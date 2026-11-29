@@ -8,7 +8,7 @@
 **Production deployment:** `dpl_mehgAmxWsQvcpS7LmQ4hwDyRs9Kw` (`target=production`, `status=READY`)  
 **Production release endpoint:** `{"release":"26aebcc","environment":"production"}`  
 **Source package:** `D:\DROS-MATH-PRODUCTION-CERTIFICATION-26aebcc\dros-math-26aebcc-source.zip`  
-**Package SHA-256:** `D53B16BFAF104AE044E46BF8D045711D91E5354BC996257A925A0688A102A471`
+**Package SHA-256:** `32CD2B5EAF24C13D57B8377A9627C96278C9FAA4D5D967B85E6DDA63ED8B0B4F` (recomputed 2026-11-29; matches `SHA256SUMS.txt`)
 
 ## 1. Four distinct states (do not conflate)
 

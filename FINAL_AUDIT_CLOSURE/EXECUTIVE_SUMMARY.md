@@ -15,7 +15,7 @@ This decision applies to the **audit branch / release candidate**. The deployed 
 ## What was recovered and verified
 
 - All prior A-01…A-30 findings were recovered from `D:\DROS-MATH-AUDIT-87facee\FINDINGS-REGISTER.md` and the Sprint 02 remediation register, then re-checked against current source and evidence.
-- Production identity was independently re-verified: health 200, release endpoint `26aebcc` / `production`, deployment `dpl_mehgAmxWsQvcpS7LmQ4hwDyRs9Kw` target production/READY, package SHA-256 `D53B16…A471`.
+- Production identity was independently re-verified: health 200, release endpoint `26aebcc` / `production`, deployment `dpl_mehgAmxWsQvcpS7LmQ4hwDyRs9Kw` target production/READY, package SHA-256 `32CD2B5E…0B4F` (matches `SHA256SUMS.txt`).
 - The full API surface was inventoried: **88 route handlers**, including **55 admin routes** (25 Super-Admin-gated, 30 granular-permission-gated) and **33 non-admin routes**. Every admin route has a server-side gate.
 - Parent, student, payment, exam, community, file and admin lifecycles were audited endpoint by endpoint. The route-by-route result is in `API_AUTHORIZATION_MATRIX.md`.
 

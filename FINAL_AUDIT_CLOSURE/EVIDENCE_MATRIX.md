@@ -24,7 +24,7 @@ Each claim in this closure package maps to one of: live Production read-only obs
 | A-10 Preview/Prod isolation | Sprint 04 infrastructure report; `sameHost=false` | Prior UAT report | PASS |
 | A-11 Preview protection | SSO 302 + Preview 38/38 | Prior UAT report | PASS |
 | A-12 demo accounts | No Production DB credential; read-only MCP `ENOTFOUND` | None this session | OPEN |
-| A-13 provenance | Release endpoint + deployment + package SHA-256 | Production read-only + prior checksum | PASS (identity/artifact) |
+| A-13 provenance | Release endpoint + deployment + `EVIDENCE/package-sha256.txt` (`32CD2B…0B4F`) | Production read-only + checksum | PASS (identity/artifact) |
 | A-14 real-PG migrations | 0000–0005 applied to Neon UAT; 10/10 regression | Prior UAT report | PASS |
 | A-15 TLS verification | `rejectUnauthorized:true`; Neon UAT connection | Source + prior UAT | PASS |
 | A-16 private S3 | Preview upload 201 / signed 302 / unsigned 403 | Prior Preview evidence | PASS |
