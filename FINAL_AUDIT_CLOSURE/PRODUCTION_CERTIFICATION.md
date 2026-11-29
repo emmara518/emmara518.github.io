@@ -1,0 +1,85 @@
+# Production Certification
+
+**Certification date:** 2026-11-29  
+**Deployed release:** `26aebcc687dedf1bd1d7deb68b106fd96a2683a3`  
+**Deployment:** `dpl_mehgAmxWsQvcpS7LmQ4hwDyRs9Kw` — target production, READY  
+**Production alias:** `https://emmara518-github-io.vercel.app`  
+**Candidate:** `audit/closure-26aebcc` @ `a586827` (not deployed)
+
+## Decision
+
+> **B — RELEASE CANDIDATE READY — PENDING OWNER ACTIONS**
+
+This is a decision about the **release candidate**, not a retroactive certification of the deployed `26aebcc` artifact.
+
+### Why B
+
+- All confirmed **source** defects from this closure pass are fixed on the candidate and covered by regression tests.
+- Static gates, 349 unit/integration tests, 38/38 UAT, build and PGlite migration are green.
+- The remaining items are owner/release actions: apply migration 0006 to real PostgreSQL, deploy the candidate, verify demo accounts, and decide parent OTP/password reset/CSP backlog.
+- No Critical or High **unfixed source** defect remains on the candidate.
+
+### Why not A
+
+A (`PRODUCTION CORE VALIDATED`) would require the deployed Production artifact to contain the verified controls. It does not:
+
+- Deployed `26aebcc` still contains C-01 (assistant content bypass), C-03 (community group/status leaks) and C-08 (admin wallet stale-read overdraw), plus the other candidate fixes.
+- Migration 0006 has not been applied to real PostgreSQL.
+- A-12 (demo accounts) is unverified.
+- C-15 (parent phone-only credential) remains a design risk while the feature is enabled.
+
+### Why not C
+
+C (`SECURITY / RELEASE BLOCKED`) would be correct if the candidate had an unfixed Critical/High source defect or if the remaining work were not actionable. Here the candidate is green, the release path is defined, and the owner actions are concrete. C remains the correct label **for deploying the current `26aebcc` artifact as the closure release**; it is not the label for the candidate.
+
+### Why not D
+
+The audit is complete enough to decide: 88/88 routes reviewed, all prior findings recovered, all domains audited, all confirmed source defects either fixed or explicitly listed as open/accepted/not verified.
+
+## Production read-only verification
+
+| Check | Result |
+|---|---|
+| `/api/health` | 200 |
+| `/api/health/version` | 200 — `{"release":"26aebcc","environment":"production"}` |
+| Homepage | 200 |
+| `/courses` + `/api/v1/courses` + `/api/v1/catalog` | 200 |
+| `/login` + `/setup-password` | 200 |
+| `/manifest.webmanifest` + `/robots.txt` + `/sitemap.xml` | 200 |
+| Unknown route | 404 |
+| Anonymous `/api/v1/me/dashboard` + `/api/v1/admin/users` | 401 |
+| Anonymous `/admin`, `/dashboard` | 200 redirect shell (`NEXT_REDIRECT` meta refresh, no-store, no data) |
+| HSTS | present |
+| `X-Content-Type-Options` | `nosniff` |
+| CSP | present; `unsafe-inline`/`unsafe-eval` remain |
+| API CORS | `*` on deployed release (candidate fixes) |
+
+Full output: `EVIDENCE/production-baseline.txt`. Deployment inspection: `EVIDENCE/vercel-deployment.txt`.
+
+## What is certified
+
+- The deployed `26aebcc` artifact is **identifiable** (release endpoint + deployment + package SHA-256) and **healthy at the core** for the checked public/anonymous surfaces.
+- The candidate `a586827` is **QA-verified** on the evidence listed in `TEST_RESULTS.md`.
+- The prior real-PostgreSQL/Preview controls (wallet concurrency, coupon final use, exam grading/timing, session hashing, rate-limit 429, private S3, SSO) remain valid unless a future change contradicts them.
+
+## What is NOT certified
+
+- Authenticated Production admin UI with an owner credential (not used).
+- Real payment-provider acceptance (no approved sandbox credentials).
+- Production load/soak/chaos (prohibited).
+- Production DB schema/state as of today (no Production DB credential in this environment).
+- Demo-account disposition (A-12).
+- Real-PostgreSQL application of migration 0006 (C-17).
+- Parent self-registration safety while phone-only (C-15).
+- 100% accessibility; Lighthouse accessibility was 96 with manual contrast review remaining.
+- “100% secure” or “100% complete” — not claimed.
+
+## Conditions to move to A
+
+1. C-17: apply 0006 to real PostgreSQL UAT, then Production with backup; archive reconciliation zero rows.
+2. C-16: deploy the candidate and verify the new release identity/headers.
+3. A-12: disable/rotate/revoke demo accounts and record evidence.
+4. Keep parent/self-top-up flags closed until C-15/PSP acceptance is resolved.
+5. Re-run 38/38 and the read-only smoke against the deployed candidate.
+
+When 1–5 are green, a new certification can move to **A — PRODUCTION CORE VALIDATED**. Until then, the honest status is **B**, and the live `26aebcc` artifact remains **not closure-certified**.

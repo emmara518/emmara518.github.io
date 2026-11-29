@@ -1,0 +1,36 @@
+﻿DROS MATH - Production read-only evidence
+Captured: 2026-11-29T05:46:49.0607099+02:00
+Base: https://emmara518-github-io.vercel.app
+
+== Release identity ==
+{"release":"26aebcc","environment":"production"}
+
+== HTTP status ==
+200	/api/health
+200	/api/health/version
+200	/
+200	/courses
+200	/api/v1/courses
+200	/api/v1/catalog
+200	/login
+200	/setup-password
+200	/manifest.webmanifest
+200	/robots.txt
+200	/sitemap.xml
+404	/definitely-missing
+401	/api/v1/me/dashboard
+401	/api/v1/admin/users
+
+== Anonymous console pages (body markers only) ==
+/admin status=200 meta_refresh=True redirect_marker=True
+/dashboard status=200 meta_refresh=True redirect_marker=True
+
+== Response headers (health) ==
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Cache-Control: public, max-age=0, must-revalidate
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.youtube-nocookie.com https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https: blob:; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self' https://api.stripe.com https://api.paymob.com; media-src 'self' https://www.youtube-nocookie.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Referrer-Policy: strict-origin-when-cross-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+X-Content-Type-Options: nosniff

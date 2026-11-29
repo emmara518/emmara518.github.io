@@ -1,0 +1,69 @@
+# Executive Summary — DROS MATH Master Audit & Final Release Closure
+
+**Date:** 2026-11-29  
+**Scope:** Recover the prior A-01…A-30 audit, verify the current Production baseline independently, finish Parent/Student/Payment, authorization, financial, exam, community, file and infrastructure audits, fix confirmed source defects on a dedicated branch with regression tests, and issue an honest closure decision.  
+**Branch:** `audit/closure-26aebcc`  
+**Closure commit:** `a586827`  
+**Base Production release:** `26aebcc`
+
+## Decision (single required value)
+
+> **B — RELEASE CANDIDATE READY — PENDING OWNER ACTIONS**
+
+This decision applies to the **audit branch / release candidate**. The deployed Production release `26aebcc` is **not** certified for closure: it predates the fixes and migration in this report. It remains a healthy, identifiable baseline only.
+
+## What was recovered and verified
+
+- All prior A-01…A-30 findings were recovered from `D:\DROS-MATH-AUDIT-87facee\FINDINGS-REGISTER.md` and the Sprint 02 remediation register, then re-checked against current source and evidence.
+- Production identity was independently re-verified: health 200, release endpoint `26aebcc` / `production`, deployment `dpl_mehgAmxWsQvcpS7LmQ4hwDyRs9Kw` target production/READY, package SHA-256 `D53B16…A471`.
+- The full API surface was inventoried: **88 route handlers**, including **55 admin routes** (25 Super-Admin-gated, 30 granular-permission-gated) and **33 non-admin routes**. Every admin route has a server-side gate.
+- Parent, student, payment, exam, community, file and admin lifecycles were audited endpoint by endpoint. The route-by-route result is in `API_AUTHORIZATION_MATRIX.md`.
+
+## Confirmed defects fixed on the candidate
+
+| ID | Severity | Defect | Status |
+|---|---|---|---|
+| C-01 | High | Assistants with zero grants were treated as content admins for files, community and assignment lists | FIXED & VERIFIED |
+| C-03 | High | Community group/status authorization gaps (group id filter bypass, custom-group post listing, pending-post exposure, reply media) | FIXED & VERIFIED |
+| C-08 | High | Admin wallet debit checked a stale balance before locking, allowing concurrent overdraw | FIXED & VERIFIED |
+| C-02 | Medium | Exam prerequisite was evaluated against the target exam’s passing score | FIXED & VERIFIED |
+| C-04 | Medium | Repeated likes inflated the public counter | FIXED & VERIFIED |
+| C-05 | Medium | Assignment resubmission erased grades and ignored the due date | FIXED & VERIFIED |
+| C-06 | Medium | Cancelled subscriptions could not be repurchased; purchase/redemption needed explicit serialization | FIXED & VERIFIED |
+| C-07 | Medium | Parent self-registration ignored the auto-link feature flag | FIXED & VERIFIED |
+| C-09 | Low/Medium | Manual enrollment did not create a payment row | FIXED & VERIFIED |
+| C-10 | Medium | Assistant schema, invitation uniqueness and duplicate FK drift were not canonical migrations | FIXED & VERIFIED |
+| C-11 | Low | Payment proof, post, like and top-up mutations lacked dedicated rate limits | FIXED & VERIFIED |
+| C-12 | Low | API CORS wildcard | FIXED & VERIFIED (candidate; not deployed) |
+| C-13 | Low | Service worker cached authenticated HTML | FIXED & VERIFIED |
+| C-14 | Low | Repository shipped a default database credential | FIXED & VERIFIED |
+| C-15 | Low | Payment-request rejection was not transactional | FIXED & VERIFIED |
+
+The prior P0/P1 controls (wallet overdraw, PGlite fallback, exam races/timing, coupon race, session hashing, rate limits, manual enrollment, TLS, private storage, Preview isolation, etc.) remain fixed and verified by prior real-PostgreSQL/Preview evidence plus current tests.
+
+## Verification results
+
+| Gate | Result |
+|---|---|
+| TypeScript | PASS |
+| ESLint | PASS — 0 errors (1 pre-existing warning in an untracked k6 fixture) |
+| Unit + integration | **349/349 PASS** (20 files) |
+| Local UAT smoke | **38/38 PASS** |
+| Production build | PASS — Next.js 16.2.6, 45 app routes, standalone output |
+| Migration 0006 SQL | PASS on a fresh PGlite database built from `SCHEMA_SQL` |
+| Production read-only | Public pages/APIs 200; anonymous protected APIs 401; unknown 404; no data in anonymous console shell |
+
+## What is still open (honest list)
+
+- **A-12 (High, owner):** Production demo-account inventory/rotation. No Production DB credential was available in this environment; status must be verified by the owner.
+- **C-16 (release blocker):** The candidate fixes and migration 0006 are **not deployed**. The live `26aebcc` release still contains C-01, C-03, C-08 and the other candidate fixes.
+- **C-17 (High if enabled, owner):** Parent registration still uses the guardian phone as the only credential. Both parent flags are fail-closed; do not enable until OTP/verification exists.
+- **A-23 / C-18:** No self-service password reset; admin-only recovery is the current policy.
+- **A-24b:** CSP still needs `unsafe-inline` for Next.js hydration; accepted risk pending a nonce-based CSP project.
+- **A-25 / A-26 / A-28:** Pagination, admin-overview error surfacing and disabled-UI states remain operational improvements.
+- **C-19:** Per-question exam timing is enforced cumulatively at submit time; the current UI submits all answers at the end, so an early answer can be rejected if the student submits after its individual deadline. Product decision required.
+- **C-20:** Migration 0006 has not been applied to real PostgreSQL UAT/Production.
+
+## No overclaim
+
+This report does **not** claim 100% security, 100% completeness, or Production certification of `26aebcc`. It claims exactly what the evidence supports: the candidate code is tested and ready for owner-reviewed deployment, and the live Production baseline is healthy but predates the closure fixes.

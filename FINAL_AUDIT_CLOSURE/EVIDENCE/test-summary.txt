@@ -1,0 +1,19 @@
+﻿DROS MATH - Closure test summary
+Commit: a586827 (audit/closure-26aebcc)
+Captured: 2026-11-29T05:51:05.7975540+02:00
+
+Typecheck: PASS (tsc --noEmit)
+Lint: PASS (0 errors, 1 pre-existing warning in untracked tests/ultra/fixtures/k6-ultra-smoke.js)
+Unit: 20 files, 349/349 tests PASS
+Sprint-02 integration: 13/13 PASS (includes prerequisite score, like dedupe, subscription reactivation, invitation unique index, conditional wallet debit)
+Local UAT smoke: 38/38 PASS (PGlite, final commit)
+Build: PASS (Next.js 16.2.6, 45 app routes, standalone output)
+Migration 0006 SQL: PASS on PGlite after full SCHEMA_SQL bootstrap
+Production read-only: health/version/home/courses/catalog/login/setup/manifest/robots/sitemap 200; anonymous protected APIs 401; unknown 404; console pages return a no-store shell with NEXT_REDIRECT meta refresh.
+
+NOT RUN:
+- Authenticated Production admin UI (owner credential not used)
+- Real payment-provider acceptance (no approved test credentials)
+- Production load/soak/chaos
+- Migration 0006 against real PostgreSQL UAT/Production
+- Demo-account inventory in Production DB (no Production DB credential in this environment)

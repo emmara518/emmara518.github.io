@@ -1,0 +1,116 @@
+# Final Handover — DROS MATH Audit Closure
+
+**Prepared:** 2026-11-29  
+**Package:** `D:\mr-mohamed-saeed\FINAL_AUDIT_CLOSURE\`  
+**Candidate branch:** `audit/closure-26aebcc`  
+**Candidate commit:** `a586827`  
+**Base Production release:** `26aebcc`  
+**Production deployment:** `dpl_mehgAmxWsQvcpS7LmQ4hwDyRs9Kw` (unchanged)
+
+## 1. What is in this package
+
+| File | Purpose |
+|---|---|
+| `EXECUTIVE_SUMMARY.md` | Scope, fixes, results, decision |
+| `RELEASE_BASELINE.md` | Production identity, four states, infrastructure |
+| `MASTER_FINDINGS_REGISTER.md` | A-01…A-30 + C-series + UAT reconstruction |
+| `EVIDENCE_MATRIX.md` | Finding → evidence mapping |
+| `API_AUTHORIZATION_MATRIX.md` | 88-route gate matrix + high-risk review |
+| `PARENT_STUDENT_PAYMENT_AUDIT.md` | Parent/student/payment lifecycle |
+| `SECURITY_AUDIT.md` | AuthN/AuthZ, headers, files, infra, risks |
+| `FINANCIAL_INTEGRITY_AUDIT.md` | Wallet/coupon/order/payment/invoice invariants + reconciliation SQL |
+| `FIXES_IMPLEMENTED.md` | File-by-file fixes and tests |
+| `TEST_RESULTS.md` | Static, unit, integration, UAT, build, migration results |
+| `OPEN_RISKS_AND_BLOCKERS.md` | Release gates and accepted risks |
+| `OWNER_ACTIONS.md` | Ordered owner checklist |
+| `PRODUCTION_CERTIFICATION.md` | Certification boundary and decision |
+| `EVIDENCE/` | Production read-only, Vercel, unit, UAT, build, lint, migration, git |
+
+## 2. Decision
+
+**B — RELEASE CANDIDATE READY — PENDING OWNER ACTIONS**
+
+The candidate is QA-verified. The deployed `26aebcc` release is **not** closure-certified; it predates the fixes and migration.
+
+## 3. How to reproduce the verification
+
+```powershell
+cd D:\mr-mohamed-saeed
+git checkout audit/closure-26aebcc
+git log --oneline -1                 # a586827
+npm run typecheck                    # PASS
+npm run lint                         # 0 errors
+npx vitest run                       # 349/349
+npm run build                        # PASS
+```
+
+Local UAT (isolated PGlite, do **not** point at Production):
+
+```powershell
+$env:DATABASE_URL=""
+$env:PGLITE_DATA_DIR="$env:TEMP\pglite-handover"
+$env:DEMO_SEED_PASSWORD="local-only-password"
+$env:MASTER_ADMIN_PASSWORD="local-only-password"
+$env:PUBLIC_REGISTRATION_ENABLED="false"
+$env:AUTO_PARENT_LINK_ENABLED="false"
+$env:WALLET_SELF_TOPUP_ENABLED="false"
+npx next dev -p 3111
+# in a second shell:
+$env:UAT_BASE="http://127.0.0.1:3111"
+$env:UAT_PASSWORD="local-only-password"
+node tests/uat/sprint02-smoke.mjs      # 38/38
+```
+
+Production read-only re-check:
+
+```powershell
+curl.exe -s https://emmara518-github-io.vercel.app/api/health/version
+curl.exe -s -o NUL -w "%{http_code}`n" https://emmara518-github-io.vercel.app/api/health
+```
+
+Do not include cookies, tokens, DB URLs or passwords in any captured output.
+
+## 4. What changed in code
+
+30 files, +835/−137, commit `a586827`:
+
+- New `hasStaffPermission` content authorization (assistant default-deny).
+- Community group/status authorization and like dedupe.
+- Exam prerequisite score correctness.
+- Assignment due/graded locks and score validation.
+- Wallet conditional debit, subscription reactivation, manual payment row, transactional rejection.
+- Parent auto-link flag enforcement.
+- Invitation uniqueness + assistant/like schema migration 0006.
+- Rate limits for uploads/posts/likes/top-up.
+- CORS origin-only, service-worker HTML cache removal, env-only Drizzle config.
+- 20 new/updated tests (349 total).
+
+Full detail: `FIXES_IMPLEMENTED.md`.
+
+## 5. What the owner must do next
+
+Follow `OWNER_ACTIONS.md` in order:
+
+1. Review/merge `a586827`.
+2. Apply migration 0006 to UAT; run 38/38 + reconciliation; archive zero rows.
+3. Resolve A-12 (demo accounts).
+4. Take a Production backup, apply 0006, deploy, verify new release identity/headers.
+5. Keep registration/parent-link/self-top-up flags closed until OTP/PSP acceptance.
+6. Decide password reset, CSP nonce, pagination, admin-overview degraded state, exam per-question UX.
+
+## 6. Honest limitations
+
+- No owner credential was used; authenticated Production admin UI is **NOT VERIFIED**.
+- No Production DB credential was available; A-12 and live schema state are **NOT VERIFIED**.
+- No real payment provider was tested.
+- No Production load/soak/chaos was run.
+- Migration 0006 is verified on PGlite, not real PostgreSQL.
+- 100% security/completeness is not claimed.
+
+## 7. Safety statement
+
+No Production deployment, promotion, rollback, redeploy, migration, secret change, owner login, real payment, or destructive/load test was performed. All pre-existing untracked QA artifacts were preserved. The Production artifact remains `26aebcc`.
+
+## 8. Contact / ownership
+
+The owner of the Production environment is the only party authorized to execute `OWNER_ACTIONS.md` sections B–F. The candidate branch is ready for that review.
