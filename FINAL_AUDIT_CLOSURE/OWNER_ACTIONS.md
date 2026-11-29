@@ -65,7 +65,7 @@ These are the actions only the owner can authorize. Do them in order; do not ski
 ## G. Product / operational backlog
 
 - [ ] A-23: decide password-reset policy; add secure reset when email/SMS delivery is available.
-- [ ] A-24b: nonce-based CSP; remove `unsafe-eval` in production first.
+- [ ] A-24 (CSP part): nonce-based CSP; remove `unsafe-eval` in production first.
 - [ ] A-25: cursor pagination for admin lists before scale-up.
 - [ ] A-26: admin overview `degraded` state instead of silent zeros.
 - [ ] A-27: invitation delivery provider/policy.

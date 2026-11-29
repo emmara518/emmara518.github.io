@@ -3,7 +3,8 @@
 **Base release:** `26aebcc`  
 **Candidate:** `audit/closure-26aebcc` @ `a586827`  
 **Status vocabulary:** `FIXED & VERIFIED` · `OPEN` · `ACCEPTED RISK` · `NOT APPLICABLE` · `NOT VERIFIED`  
-**Rule:** each finding has exactly one final status. “Verified” means the fix and its regression evidence exist on the candidate; it does **not** mean the fix is deployed.
+**Rule:** each finding has exactly one final status. “Verified” means the fix and its regression evidence exist on the candidate; it does **not** mean the fix is deployed.  
+**Provenance:** A-series and N-series identifiers are copied from the recovered source registers; C-series identifiers are new closure findings, explicitly labeled as such. No prior identifier was renamed or dropped. H-26/H-27/H-28 are UAT check labels, not authoritative findings.
 
 ## Part 1 — Recovered A-series (A-01…A-30)
 
@@ -32,8 +33,7 @@
 | A-21 | P2 | Abuse | State-changing routes lacked rate limits | **FIXED & VERIFIED** | Added upload/post/like/top-up buckets; progress/view/exam already covered; tests PASS. |
 | A-22 | P2 | Abuse | Like count incremented repeatedly by one user | **FIXED & VERIFIED** | `community_post_likes` unique row + transactional counter; repeated-like integration test returns 1. |
 | A-23 | P2 | Auth | No self-service password reset | **OPEN** | Admin-only recovery remains. Needs product decision + email/OTP delivery. |
-| A-24a | P2 | Security | API CORS wildcard `*` | **FIXED & VERIFIED** | Candidate emits CORS only for a configured first-party origin; static test. Live `26aebcc` still sends `*`. |
-| A-24b | P2 | Security | CSP allows `unsafe-inline` / `unsafe-eval` | **ACCEPTED RISK** | Next.js hydration requires inline scripts; `unsafe-eval` is still present. Mitigations: React escaping, no user HTML, `object-src 'none'`, `base-uri 'self'`. Revisit with nonce-based CSP. |
+| A-24 | P2 | Security | Broad CSP/CORS: API wildcard `*` and `unsafe-inline`/`unsafe-eval` | **ACCEPTED RISK** | CORS part fixed on candidate (origin-only; live `26aebcc` still `*`). CSP still requires inline scripts for Next hydration; `unsafe-eval` remains. Mitigations: React escaping, no user HTML, `object-src 'none'`, `base-uri 'self'`. Revisit with nonce-based CSP. |
 | A-25 | P2 | Ops | No pagination on large admin lists | **ACCEPTED RISK** | Bounded limits (8–500) and small Production volumes (6 users/6 courses/3 exams). Must add pagination before large-scale growth. |
 | A-26 | P2 | Ops | Admin overview swallows errors and returns zero stats | **OPEN** | `safe()` fallback still shows zeros on query failure. Operational/UX risk only; no financial mutation. |
 | A-27 | P2 | Invitations | Manual setup-link delivery has no email path | **OPEN** | Admin displays URL once; owner must choose delivery policy/provider. Manual policy is explicit, not silently broken. |
@@ -43,7 +43,7 @@
 
 ## Part 2 — New closure findings (C-series)
 
-C-12 (CORS) and C-13 (service-worker cache) were merged into A-24a and A-29 to avoid duplicate findings; the C-14…C-18 numbering is retained for traceability.
+C-12 (CORS) and C-13 (service-worker cache) were merged into A-24 and A-29 to avoid duplicate findings; the C-14…C-18 numbering is retained for traceability.
 
 | ID | Sev | Area | Finding | Final status | Evidence / remaining action |
 |---|---|---|---|---|---|
@@ -64,9 +64,45 @@ C-12 (CORS) and C-13 (service-worker cache) were merged into A-24a and A-29 to a
 | C-17 | Medium | DB | Migration 0006 has not been applied to real PostgreSQL UAT/Production | **NOT VERIFIED** | SQL passes on PGlite + full `SCHEMA_SQL`; owner must apply to UAT, run regression, then Production with backup. |
 | C-18 | Medium | Exams | UI submits all answers at the end; per-question deadlines can reject an answer that was selected earlier but submitted after its individual deadline | **OPEN** | Product decision: auto-submit per question, add incremental answer storage, or use a total per-question budget. Current behavior is secure but can fail a legitimate attempt. |
 
-## Part 3 — UAT reconstruction
+## Part 3 — Recovered N-series (N-01…N-16)
 
-The exact owner-supplied `UAT-xxx` identifiers are **not present** in the repository, prior audit folders, or the recovered registers. A recursive `D:\` search over `*.md/*.txt/*.json/*.csv` (excluding `node_modules/.next/.git`) for the named identifiers returned no matches — see `EVIDENCE/uat-id-search.txt`. No UAT item was dropped: the scope was reconstructed by domain and mapped to the preserved A/C findings.
+Source registers: `D:\DROS-MATH-SPRINT02-39f51b9\UPDATED-FINDINGS-REGISTER.md` (N-01…N-08) and `D:\DROS-MATH-SPRINT03-827045c\UPDATED-FINDINGS-REGISTER.md` (N-09…N-16). These IDs are preserved exactly; the status column is the **current closure status**, not a copy of the older sprint status.
+
+| ID | Area | Finding | Prior status (source) | Final status | Evidence / remaining action |
+|---|---|---|---|---|---|
+| N-01 | Build | External Google Fonts broke the build | FIXED AND TESTED | **FIXED & VERIFIED** | Local OFL fonts; `npm run build` PASS. |
+| N-02 | Exams | Exam service ignored the transaction executor | FIXED AND TESTED | **FIXED & VERIFIED** | `loadExamRoom` / start / submit use the supplied executor; sprint02 integration PASS. |
+| N-03 | Rate limit | Backend error returned `allowed:true` | FIXED | **FIXED & VERIFIED** | Fail-closed 503 path; rate-limit tests PASS. |
+| N-04 | Finance | Manual enrollment could orphan order/invoice | FIXED BUT NOT VERIFIED | **FIXED & VERIFIED** | Single transaction + real-PG concurrent enrollment PASS; payment row added (C-09). |
+| N-05 | Finance | Admin wallet clamp desynchronized the ledger | FIXED AND TESTED | **FIXED & VERIFIED** | Exact transactional adjustment; C-08 later closed a separate stale-read race. |
+| N-06 | Finance | Top-up returned a stale balance | FIXED | **FIXED & VERIFIED** | Returns the DB-updated balance; current code review. |
+| N-07 | DB | `SCHEMA_SQL` exam drift | FIXED | **FIXED & VERIFIED** | init-sql + migration 0004 reconciliation; migration journal tests. |
+| N-08 | Auth | Legacy sessions invalid after token hashing | FIXED AND TESTED | **FIXED & VERIFIED** | First-use hash upgrade bridge; integration test PASS. |
+| N-09 | DB | Migration journal omitted `0002_student_invitations` | FIXED AND TESTED | **FIXED & VERIFIED** | Journal contains 0002; `migration-journal.test.ts` PASS. |
+| N-10 | Infra | Preview resources shared Production scopes | BLOCKED | **FIXED & VERIFIED** | Sprint 04 Preview-only Neon/Redis/S3/app URL; Production values removed. |
+| N-11 | Infra | No Preview deployment existed | BLOCKED | **FIXED & VERIFIED** | Sprint 04 protected Preview deployment + SSO; 38/38 with bypass. |
+| N-12 | Tooling | PostgreSQL MCP profile cannot connect | BLOCKED — ENOTFOUND | **OPEN** | Current read-only MCP profile still fails `ENOTFOUND` (2026-11-29). Sprint 04 accessed real UAT via direct credentials; this is a tooling gap, not a Production data defect. |
+| N-13 | Storage | `S3_PUBLIC_URL` still present | FAIL | **FIXED & VERIFIED** | Absent from Preview per Sprint 04; private S3 upload/signed/unsigned tests PASS. Production env was not re-inspected. |
+| N-14 | Config | Invitation TTL env absent from Vercel | FAIL for explicit config | **FIXED & VERIFIED** | Sprint 04 records TTL 30; code default 30 with bounded 1–1440 minute override. |
+| N-15 | Config | Feature flags absent from Vercel | NOT VERIFIED | **FIXED & VERIFIED** | Sprint 04 records registration/auto-link/self-top-up false; code defaults closed for any non-`"true"` value. |
+| N-16 | Git | Remote feature branch absent | PASS for no-push boundary | **FIXED & VERIFIED** | `audit/closure-26aebcc` is now published on `origin` at the verified commit; see `FINAL_HANDOVER_INTEGRITY.md`. |
+
+### Non-finding UAT labels (H-26 / H-27 / H-28)
+
+The source `docs/UAT-READINESS-REPORT.md` explicitly states that no separate authoritative H-26/H-27/H-28 finding document exists; they are UAT check labels. They are listed here for completeness and are **not** counted as findings:
+
+| Label | Check | Disposition |
+|---|---|---|
+| H-26 | Exam/community group pages load without crashes | PASS in prior UAT |
+| H-27 | Bulk-question entry includes a required course selector | PASS in prior UAT |
+| H-28 | Payment-channel read is Super Admin-only (teacher 403, admin 200) | PASS in prior UAT and current RBAC review |
+
+## Part 4 — UAT reconstruction
+
+The exact owner-supplied `UAT-xxx` identifiers are **not present** in the repository, prior audit folders, or the recovered registers. A recursive `D:\` search over `*.md/*.txt/*.json/*.csv` (excluding `node_modules/.next/.git`) for the named identifiers returned no matches — see `EVIDENCE/uat-id-search.txt`. No UAT item was dropped: the scope was reconstructed by domain and mapped to the preserved A/C/N findings.
+
+**Original UAT register:** NOT AVAILABLE (exact IDs absent from all searched sources).  
+**Reconstructed register:** scope-complete by domain; it does not claim the original IDs, and its domain labels are not presented as owner-issued identifiers.
 
 | Reconstructed UAT domain | Scope | Mapped findings | Evidence |
 |---|---|---|---|
@@ -86,10 +122,11 @@ The exact owner-supplied `UAT-xxx` identifiers are **not present** in the reposi
 
 | Status | Count |
 |---|---:|
-| FIXED & VERIFIED | 36 |
-| OPEN | 8 |
+| FIXED & VERIFIED | 50 |
+| OPEN | 9 |
 | ACCEPTED RISK | 2 |
 | NOT VERIFIED | 1 |
 | NOT APPLICABLE | 0 |
+| **Total register entries** | **62** |
 
-The count includes the A-24a/A-24b split. The open/non-verified items are the only remaining release gates. No Critical/High confirmed implementation defect remains unfixed on the candidate; C-15 is a design risk and C-16 is a deployment gap, not an unfixed code defect.
+The count includes 30 A-series + 16 N-series + 16 C-series; H-26/H-27/H-28 are UAT labels, not findings. A-24 is one finding with a fixed CORS part and an accepted CSP residual. The open/non-verified items are the only remaining release gates. No Critical/High confirmed implementation defect remains unfixed on the candidate; C-15 is a design risk, C-16 is a deployment gap, and N-12 is a tooling gap.

@@ -18,7 +18,7 @@
 |---|---|---|---|---|
 | C-15 | High if enabled | Parent registration uses guardian phone as the only credential | `PUBLIC_REGISTRATION_ENABLED=false` and `AUTO_PARENT_LINK_ENABLED=false` in Production | Add OTP/verification or admin approval before enabling either flag |
 | A-23 | Medium | No self-service password reset | Admin-only recovery; no email provider | Decide product policy; add secure reset flow when delivery exists |
-| A-24b | Low/Medium | CSP `unsafe-inline` / `unsafe-eval` | React escaping, no user HTML, strict object/base/form directives | Nonce-based CSP project; remove `unsafe-eval` first |
+| A-24 (CSP) | Low/Medium | CSP `unsafe-inline` / `unsafe-eval` | React escaping, no user HTML, strict object/base/form directives | Nonce-based CSP project; remove `unsafe-eval` first |
 | C-18 | Medium | Per-question exam timing vs end-of-exam submission | Server-enforced deadlines; no data loss | Product decision: incremental answer save, auto-submit per question, or total per-question budget |
 
 ## 3. Operational / low risks

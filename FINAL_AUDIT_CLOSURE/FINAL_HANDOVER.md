@@ -14,7 +14,7 @@
 |---|---|
 | `EXECUTIVE_SUMMARY.md` | Scope, fixes, results, decision |
 | `RELEASE_BASELINE.md` | Production identity, four states, infrastructure |
-| `MASTER_FINDINGS_REGISTER.md` | A-01…A-30 + C-series + UAT reconstruction |
+| `MASTER_FINDINGS_REGISTER.md` | A-01…A-30 + N-01…N-16 + C-series + UAT reconstruction |
 | `EVIDENCE_MATRIX.md` | Finding → evidence mapping |
 | `API_AUTHORIZATION_MATRIX.md` | 88-route gate matrix + high-risk review |
 | `PARENT_STUDENT_PAYMENT_AUDIT.md` | Parent/student/payment lifecycle |

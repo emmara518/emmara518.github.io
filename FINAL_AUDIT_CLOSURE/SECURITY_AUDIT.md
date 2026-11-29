@@ -53,8 +53,8 @@
 | `X-Content-Type-Options` | `nosniff` | same |
 | Referrer-Policy | `strict-origin-when-cross-origin`; `/setup-password` no-referrer | same |
 | Permissions-Policy | camera/mic/geolocation/payment disabled | same |
-| CSP | present; `unsafe-inline` + `unsafe-eval` | unchanged; **ACCEPTED RISK (A-24b)** |
-| API CORS | `Access-Control-Allow-Origin: *` | origin-only or omitted; **A-24a FIXED** on candidate |
+| CSP | present; `unsafe-inline` + `unsafe-eval` | unchanged; **ACCEPTED RISK (A-24 CSP part)** |
+| API CORS | `Access-Control-Allow-Origin: *` | origin-only or omitted; **A-24 CORS part FIXED** on candidate |
 | `X-XSS-Protection` | `1; mode=block` (legacy) | same |
 
 `unsafe-inline` is required by Next.js hydration without a nonce pipeline. `unsafe-eval` is not required in production but remains; removing it should be tested in a dedicated CSP project. React escaping, no user-supplied HTML rendering, `object-src 'none'`, `base-uri 'self'` and `form-action 'self'` reduce impact.
@@ -103,7 +103,7 @@
 - C-02/C-05/C-06/C-07/C-10 fixed on candidate; C-17 migration application not verified on real PostgreSQL; C-18 exam timing UX open.
 
 ### Low / accepted
-- A-24b CSP, A-25 pagination, A-26 admin overview, A-27 delivery policy, A-28 disabled UI.
+- A-24 CSP part, A-25 pagination, A-26 admin overview, A-27 delivery policy, A-28 disabled UI.
 
 ## 8. Security conclusion
 

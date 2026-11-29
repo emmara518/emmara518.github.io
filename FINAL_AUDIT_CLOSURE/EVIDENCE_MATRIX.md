@@ -35,8 +35,8 @@ Each claim in this closure package maps to one of: live Production read-only obs
 | A-21 rate limits | Static tests; `RATE_LIMITS` buckets | Unit/static | PASS |
 | A-22 like inflation | Repeated-like integration test (1, then 1) | PGlite integration | PASS |
 | A-23 password reset | No reset route | Source review | OPEN |
-| A-24a CORS wildcard | `next.config.ts` origin-only CORS | Static | PASS on candidate |
-| A-24b CSP unsafe | `next.config.ts` CSP | Static + Production header | ACCEPTED RISK |
+| A-24 (CORS) | `next.config.ts` origin-only CORS | Static | PASS on candidate |
+| A-24 (CSP) | `next.config.ts` CSP | Static + Production header | ACCEPTED RISK |
 | A-25 pagination | Bounded list limits | Source review | ACCEPTED RISK |
 | A-26 admin overview zeros | `getAdminOverview` catch | Source review | OPEN |
 | A-27 invitation delivery | Admin displays URL once; no email provider | Source review | OPEN |
@@ -69,8 +69,31 @@ Each claim in this closure package maps to one of: live Production read-only obs
 ## Recovered prior evidence locations
 
 - `D:\DROS-MATH-AUDIT-87facee\FINDINGS-REGISTER.md` — original A-01…A-30.
-- `D:\DROS-MATH-SPRINT02-39f51b9\UPDATED-FINDINGS-REGISTER.md` — Sprint 02 remediation.
-- `D:\DROS-MATH-SPRINT04-017ed69\SPRINT04-INFRASTRUCTURE-REPORT.md` — real UAT/Preview/S3/Redis.
-- `D:\DROS-MATH-SPRINT04-017ed69\REAL-POSTGRESQL-REGRESSION.md` — real-PG 10/10.
+- `D:\DROS-MATH-SPRINT02-39f51b9\UPDATED-FINDINGS-REGISTER.md` — Sprint 02 remediation + N-01…N-08.
+- `D:\DROS-MATH-SPRINT03-827045c\UPDATED-FINDINGS-REGISTER.md` — Sprint 03 remediation + N-09…N-16.
+- `D:\DROS-MATH-SPRINT04-017ed69\SPRINT04-INFRASTRUCTURE-REPORT.md` — real UAT/Preview/S3/Redis; resolves N-10/N-11/N-13.
+- `D:\DROS-MATH-SPRINT04-017ed69\REAL-POSTGRESQL-REGRESSION.md` — real-PG 10/10; resolves N-12 data-access need (not the MCP profile itself).
 - `D:\DROS-MATH-PRODUCTION-CERTIFICATION-26aebcc\PRODUCTION-CERTIFICATION-REPORT.md` — `26aebcc` baseline.
+- `D:\DROS-MATH-AUDIT-87facee\source-staging\docs\UAT-READINESS-REPORT.md` — H-26/H-27/H-28 UAT labels (not authoritative findings).
 - `D:\DROS-MATH-SPRINT04-017ed69\UPDATED-PRODUCTION-BLOCKERS.md` — remaining infra blockers.
+
+## N-series reconciliation (N-01…N-16)
+
+| ID | Current status | Evidence |
+|---|---|---|
+| N-01 | FIXED & VERIFIED | Local fonts; build PASS |
+| N-02 | FIXED & VERIFIED | Executor threading; sprint02 integration |
+| N-03 | FIXED & VERIFIED | Fail-closed 503; rate-limit tests |
+| N-04 | FIXED & VERIFIED | Transaction + payment row (C-09) |
+| N-05 | FIXED & VERIFIED | Exact wallet adjustment; C-08 further guard |
+| N-06 | FIXED & VERIFIED | Updated balance returned |
+| N-07 | FIXED & VERIFIED | init-sql + migration 0004 |
+| N-08 | FIXED & VERIFIED | Legacy hash upgrade; integration test |
+| N-09 | FIXED & VERIFIED | Journal parity test |
+| N-10 | FIXED & VERIFIED | Sprint 04 Preview-only scopes |
+| N-11 | FIXED & VERIFIED | Sprint 04 protected Preview |
+| N-12 | OPEN | MCP profile still `ENOTFOUND`; tooling only |
+| N-13 | FIXED & VERIFIED | Preview S3 private; public URL absent |
+| N-14 | FIXED & VERIFIED | TTL 30 + bounded override |
+| N-15 | FIXED & VERIFIED | Flags false/default closed |
+| N-16 | FIXED & VERIFIED | Branch published to origin |

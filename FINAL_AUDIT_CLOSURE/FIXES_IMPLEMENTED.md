@@ -107,7 +107,7 @@ Applied to:
 - `POST /api/v1/posts/[id]/like` — `like`.
 - `POST /api/v1/me/wallet/topup` — `api` per user.
 
-### A-24a — CORS
+### A-24 (CORS part) — CORS
 
 `next.config.ts` removes `Access-Control-Allow-Origin: *`. If `NEXT_PUBLIC_APP_URL` is a valid URL, its origin is the only allowed API origin and `Vary: Origin` is added; otherwise no CORS header is emitted. Same-origin calls are unaffected.
 
