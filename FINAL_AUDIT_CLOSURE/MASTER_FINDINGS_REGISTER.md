@@ -66,7 +66,7 @@ C-12 (CORS) and C-13 (service-worker cache) were merged into A-24a and A-29 to a
 
 ## Part 3 — UAT reconstruction
 
-The exact owner-supplied `UAT-xxx` identifiers are **not present** in the repository, prior audit folders, or the recovered registers. No UAT item was dropped: the scope was reconstructed by domain and mapped to the preserved A/C findings.
+The exact owner-supplied `UAT-xxx` identifiers are **not present** in the repository, prior audit folders, or the recovered registers. A recursive `D:\` search over `*.md/*.txt/*.json/*.csv` (excluding `node_modules/.next/.git`) for the named identifiers returned no matches — see `EVIDENCE/uat-id-search.txt`. No UAT item was dropped: the scope was reconstructed by domain and mapped to the preserved A/C findings.
 
 | Reconstructed UAT domain | Scope | Mapped findings | Evidence |
 |---|---|---|---|

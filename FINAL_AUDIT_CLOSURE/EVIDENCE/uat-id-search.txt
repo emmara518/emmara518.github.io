@@ -1,0 +1,6 @@
+﻿DROS MATH - UAT identifier search
+Captured: 2026-11-29T06:06:38.4055392+02:00
+Scope: D:\ (recursive), files *.md,*.txt,*.json,*.csv, excluding node_modules/.next/.git
+Pattern: UAT-0(10|11|15|16|18|22|24|25|26|27|28|29|30|31|32|33|02|03|04|06|07)
+Result: no matching files.
+Interpretation: the exact owner-supplied UAT identifiers are not present in the repository, prior audit folders, or QA artifacts. The closure register reconstructs the scope by domain and maps it to the preserved A/C findings.
