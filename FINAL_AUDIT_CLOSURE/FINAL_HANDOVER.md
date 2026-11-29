@@ -4,7 +4,7 @@
 **Package:** `D:\mr-mohamed-saeed\FINAL_AUDIT_CLOSURE\`  
 **Candidate branch:** `audit/closure-26aebcc`  
 **Candidate code commit:** `a586827`  
-**Package docs commits:** `a411c5f` → `d137821`  
+**Package docs:** `a411c5f` and follow-up commits on the same branch  
 **Base Production release:** `26aebcc`  
 **Production deployment:** `dpl_mehgAmxWsQvcpS7LmQ4hwDyRs9Kw` (unchanged)
 
