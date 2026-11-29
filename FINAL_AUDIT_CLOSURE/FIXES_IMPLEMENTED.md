@@ -145,4 +145,4 @@ Applied to:
 
 ## 8. Files changed
 
-Stage 1A adds the backup-safety helper/tests, the migration SQL fix, the UAT preflight/apply/reconciliation scripts, and the Stage 1A evidence. The code candidate remains based on `a586827`; the Stage 1A commit is recorded in `EVIDENCE/git-baseline.txt` after commit. No Production file, secret, environment variable, deployment or database was changed.
+Stage 1A adds the backup-safety helper/tests, the migration SQL fix, the UAT preflight/apply/reconciliation scripts, and the Stage 1A evidence. The code candidate remains based on `a586827`; the Stage 1A commit is `0116b8e` on `audit/closure-26aebcc`. No Production file, secret, environment variable, deployment or database was changed.
