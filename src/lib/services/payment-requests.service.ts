@@ -153,19 +153,21 @@ export async function rejectPaymentRequest(admin: SessionUser, requestId: string
     throw new ServiceError(409, "ALREADY_REVIEWED", "تم مراجعة هذا الطلب من قبل");
   }
 
-  const [updated] = await db
-    .update(paymentRequests)
-    .set({ status: "rejected", adminNote: note, reviewedAt: new Date(), reviewedBy: admin.id })
-    .where(and(eq(paymentRequests.id, requestId), eq(paymentRequests.status, "pending")))
-    .returning({ id: paymentRequests.id });
-  if (!updated) throw new ServiceError(409, "ALREADY_REVIEWED", "تم مراجعة هذا الطلب من قبل");
+  return db.transaction(async (tx) => {
+    const [updated] = await tx
+      .update(paymentRequests)
+      .set({ status: "rejected", adminNote: note, reviewedAt: new Date(), reviewedBy: admin.id })
+      .where(and(eq(paymentRequests.id, requestId), eq(paymentRequests.status, "pending")))
+      .returning({ id: paymentRequests.id });
+    if (!updated) throw new ServiceError(409, "ALREADY_REVIEWED", "تم مراجعة هذا الطلب من قبل");
 
-  await db.insert(notifications).values({
-    userId: request.userId,
-    title: "تم رفض طلب الشحن",
-    body: note || "راجع بيانات التحويل وحاول مرة أخرى، أو تواصل مع الدعم.",
-    kind: "system",
+    await tx.insert(notifications).values({
+      userId: request.userId,
+      title: "تم رفض طلب الشحن",
+      body: note || "راجع بيانات التحويل وحاول مرة أخرى، أو تواصل مع الدعم.",
+      kind: "system",
+    });
+
+    return { id: requestId, status: "rejected" };
   });
-
-  return { id: requestId, status: "rejected" };
 }

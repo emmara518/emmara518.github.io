@@ -9,7 +9,9 @@ import {
   jsonb,
   uniqueIndex,
   index,
+  primaryKey,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 /**
  * ─────────────────────────────────────────────────────────────────
@@ -93,6 +95,24 @@ export const sessions = pgTable(
 );
 
 /**
+ * Assistant grants. Canonical schema (migration 0006); the lazy bootstrap in
+ * assistant-permissions.ts remains an idempotent fallback for older databases.
+ * Assistants have no implicit access — one row per granted capability.
+ */
+export const assistantPermissions = pgTable(
+  "assistant_permissions",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    permission: text("permission").notNull(),
+    grantedBy: uuid("granted_by").references(() => users.id, { onDelete: "set null" }),
+    grantedAt: timestamp("granted_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.permission] })],
+);
+
+/**
  * Per-user settings (notification toggles + appearance density), one row per
  * user. Typed columns mirror the product's fixed preference shape — no JSON
  * blob. Replaces the v1 filesystem store (`data/prefs/*.json`), which cannot
@@ -115,6 +135,10 @@ export const studentInvitations = pgTable(
   (t) => [
     index("student_invitations_email_idx").on(t.email),
     index("student_invitations_expiry_idx").on(t.expiresAt),
+    // At most one live (not consumed, not revoked) invitation per email.
+    uniqueIndex("student_invitations_pending_email_unique")
+      .on(t.email)
+      .where(sql`${t.consumedAt} IS NULL AND ${t.revokedAt} IS NULL`),
   ],
 );
 
@@ -641,6 +665,22 @@ export const communityPosts = pgTable(
     index("posts_status_idx").on(t.status),
     index("posts_group_idx").on(t.groupId),
   ],
+);
+
+/** One like row per user/post; the public counter is derived by incrementing once. */
+export const communityPostLikes = pgTable(
+  "community_post_likes",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    postId: uuid("post_id")
+      .notNull()
+      .references(() => communityPosts.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("community_post_likes_unique").on(t.postId, t.userId)],
 );
 
 /** Moderator/assistant answers under a student post — text plus optional media (video/image/file). */

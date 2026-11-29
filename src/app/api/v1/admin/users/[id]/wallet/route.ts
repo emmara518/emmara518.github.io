@@ -3,7 +3,7 @@ import { err, ok, parseJson } from "@/lib/http";
 import { z } from "zod";
 import { db } from "@/db";
 import { users, walletAccounts, walletTransactions, auditLogs, notifications } from "@/db/schema";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { ServiceError, toEnvelope } from "@/lib/errors";
 
 const adjustWalletSchema = z.object({
@@ -40,15 +40,23 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       if (!wallet) throw new ServiceError(500, "WALLET_UNAVAILABLE", "Wallet could not be initialized");
 
       await tx.execute(sql`SELECT id FROM wallet_accounts WHERE id = ${wallet.id} FOR UPDATE`);
-      if (amountCents < 0 && wallet.balanceCents + amountCents < 0) {
-        throw new ServiceError(422, "INSUFFICIENT_BALANCE", "Adjustment would make the wallet negative");
-      }
 
+      // The guard must be part of the UPDATE, not a check against a balance
+      // read before the lock: two concurrent debits would otherwise both pass
+      // and drive the wallet negative.
       const [updated] = await tx
         .update(walletAccounts)
         .set({ balanceCents: sql`${walletAccounts.balanceCents} + ${amountCents}` })
-        .where(eq(walletAccounts.id, wallet.id))
+        .where(
+          and(
+            eq(walletAccounts.id, wallet.id),
+            sql`${walletAccounts.balanceCents} + ${amountCents} >= 0`,
+          ),
+        )
         .returning({ balanceCents: walletAccounts.balanceCents });
+      if (!updated) {
+        throw new ServiceError(422, "INSUFFICIENT_BALANCE", "Adjustment would make the wallet negative");
+      }
 
       await tx.insert(walletTransactions).values({
         walletId: wallet.id,

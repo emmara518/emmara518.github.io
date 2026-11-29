@@ -3,7 +3,7 @@ import { requireSuperAdmin } from "@/lib/permission-guard";
 import { err, ok, parseJson } from "@/lib/http";
 import { z } from "zod";
 import { db } from "@/db";
-import { users, courses, subscriptions, orders, invoices, auditLogs } from "@/db/schema";
+import { users, courses, subscriptions, orders, payments, invoices, auditLogs } from "@/db/schema";
 import { and, eq, sql } from "drizzle-orm";
 import { ServiceError, toEnvelope } from "@/lib/errors";
 
@@ -75,6 +75,16 @@ export async function POST(request: Request) {
         orderId: order.id,
         number: invoiceNumber,
         totalCents: amountCents,
+      });
+
+      // Manual/cash enrollment must leave a payment row so the order,
+      // payment, invoice and subscription remain a complete financial chain.
+      await tx.insert(payments).values({
+        orderId: order.id,
+        provider: "manual",
+        amountCents,
+        status: "succeeded",
+        reference: invoiceNumber,
       });
 
       if (existing) {

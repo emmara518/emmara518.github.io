@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { and, eq, gt, isNull } from "drizzle-orm";
+import { and, eq, gt, isNull, lte } from "drizzle-orm";
 import { db } from "@/db";
 import { auditLogs, notifications, studentInvitations, users, walletAccounts } from "@/db/schema";
 import { hashPassword, type SessionUser } from "./auth";
@@ -8,6 +8,12 @@ import { ServiceError } from "./errors";
 const DEFAULT_TTL_MINUTES = 30;
 const MIN_TTL_MINUTES = 1;
 const MAX_TTL_MINUTES = 24 * 60;
+
+function isUniqueViolation(error: unknown): boolean {
+  const code = (error as { code?: string } | null)?.code;
+  const causeCode = (error as { cause?: { code?: string } } | null)?.cause?.code;
+  return code === "23505" || causeCode === "23505";
+}
 
 function invitationTtlMinutes(): number {
   const configured = Number(process.env.STUDENT_INVITATION_TTL_MINUTES ?? DEFAULT_TTL_MINUTES);
@@ -76,6 +82,20 @@ export async function createStudentInvitation(
     throw new ServiceError(409, "EMAIL_TAKEN", "هذا البريد مسجل بالفعل");
   }
 
+  // The partial unique index covers every live row, including expired ones.
+  // Revoke stale rows first so a legitimate re-invitation is not blocked.
+  await db
+    .update(studentInvitations)
+    .set({ revokedAt: now })
+    .where(
+      and(
+        eq(studentInvitations.email, email),
+        isNull(studentInvitations.consumedAt),
+        isNull(studentInvitations.revokedAt),
+        lte(studentInvitations.expiresAt, now),
+      ),
+    );
+
   const pending = await db
     .select({ id: studentInvitations.id })
     .from(studentInvitations)
@@ -93,22 +113,37 @@ export async function createStudentInvitation(
   }
 
   const token = generateSetupToken();
-  const [created] = await db
-    .insert(studentInvitations)
-    .values({
-      email,
-      name: input.name.trim(),
-      phone: input.phone?.trim() || null,
-      tokenHash: hashSetupToken(token),
-      expiresAt: invitationExpiresAt(now),
-      createdBy: actor.id,
-    })
-    .returning({
-      id: studentInvitations.id,
-      email: studentInvitations.email,
-      name: studentInvitations.name,
-      expiresAt: studentInvitations.expiresAt,
-    });
+  let created: {
+    id: string;
+    email: string;
+    name: string;
+    expiresAt: Date;
+  };
+  try {
+    [created] = await db
+      .insert(studentInvitations)
+      .values({
+        email,
+        name: input.name.trim(),
+        phone: input.phone?.trim() || null,
+        tokenHash: hashSetupToken(token),
+        expiresAt: invitationExpiresAt(now),
+        createdBy: actor.id,
+      })
+      .returning({
+        id: studentInvitations.id,
+        email: studentInvitations.email,
+        name: studentInvitations.name,
+        expiresAt: studentInvitations.expiresAt,
+      });
+  } catch (error) {
+    // The unique index is the race-proof guard; translate it to the same
+    // user-facing 409 the pre-check returns.
+    if (isUniqueViolation(error)) {
+      throw new ServiceError(409, "INVITATION_PENDING", "توجد دعوة نشطة لهذا البريد بالفعل");
+    }
+    throw error;
+  }
 
   await db.insert(auditLogs).values({
     actorId: actor.id,

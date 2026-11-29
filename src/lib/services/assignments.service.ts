@@ -3,7 +3,7 @@ import { db } from "@/db";
 import { assignments, assignmentSubmissions, courses, users, auditLogs } from "@/db/schema";
 import { ServiceError } from "../errors";
 import { hasActiveSubscription } from "./billing.service";
-import { isAdminRole } from "../rbac";
+import { hasStaffPermission } from "../content-access";
 import type { SessionUser } from "../auth";
 import type { AssignmentCreateInput } from "../contracts";
 
@@ -20,7 +20,7 @@ async function requireCourseBySlug(slug: string) {
 
 export async function listStudentAssignments(user: SessionUser, slug: string) {
   const course = await requireCourseBySlug(slug);
-  if (!isAdminRole(user.role)) {
+  if (!(await hasStaffPermission(user, "assignments.manage"))) {
     const enrolled = await hasActiveSubscription(user.id, course.id);
     if (!enrolled) throw new ServiceError(403, "NOT_ENROLLED", "اشترك في الكورس للوصول إلى الواجبات");
   }
@@ -56,12 +56,26 @@ export async function listStudentAssignments(user: SessionUser, slug: string) {
 }
 
 export async function submitAssignment(userId: string, assignmentId: string, textAnswer: string) {
-  const rows = await db.select().from(assignments).where(eq(assignments.id, assignmentId)).limit(1);
-  const assignment = rows[0];
-  if (!assignment) throw new ServiceError(404, "ASSIGNMENT_NOT_FOUND", "الواجب غير موجود");
+  const rows = await db
+    .select({
+      assignment: assignments,
+      courseStatus: courses.status,
+    })
+    .from(assignments)
+    .innerJoin(courses, eq(assignments.courseId, courses.id))
+    .where(eq(assignments.id, assignmentId))
+    .limit(1);
+  const assignment = rows[0]?.assignment;
+  if (!assignment || rows[0]?.courseStatus !== "published") {
+    throw new ServiceError(404, "ASSIGNMENT_NOT_FOUND", "الواجب غير موجود");
+  }
 
   const enrolled = await hasActiveSubscription(userId, assignment.courseId);
   if (!enrolled) throw new ServiceError(403, "NOT_ENROLLED", "اشترك في الكورس لتسليم الواجب");
+
+  if (assignment.dueAt && assignment.dueAt.getTime() < Date.now()) {
+    throw new ServiceError(409, "ASSIGNMENT_CLOSED", "انتهى موعد تسليم هذا الواجب");
+  }
 
   const existing = await db
     .select()
@@ -70,6 +84,11 @@ export async function submitAssignment(userId: string, assignmentId: string, tex
     .limit(1);
 
   if (existing[0]) {
+    // Resubmission is allowed before grading, but it must never erase a grade
+    // or let a student change an answer after the teacher has scored it.
+    if (existing[0].score != null) {
+      throw new ServiceError(409, "ALREADY_GRADED", "تم تصحيح هذا التسليم بالفعل");
+    }
     await db
       .update(assignmentSubmissions)
       .set({ textAnswer, submittedAt: new Date(), score: null })
@@ -149,6 +168,9 @@ export async function gradeSubmission(actor: SessionUser, submissionId: string, 
     .limit(1);
   const sub = rows[0];
   if (!sub) throw new ServiceError(404, "SUBMISSION_NOT_FOUND", "التسليم غير موجود");
+  if (!Number.isInteger(score) || score < 0) {
+    throw new ServiceError(422, "SCORE_INVALID", "الدرجة يجب أن تكون عدداً صحيحاً غير سالب");
+  }
   if (score > sub.maxScore) {
     throw new ServiceError(422, "SCORE_OVERFLOW", `الدرجة القصوى لهذا الواجب ${sub.maxScore}`);
   }

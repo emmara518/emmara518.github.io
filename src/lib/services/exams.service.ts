@@ -108,6 +108,17 @@ async function loadExamRoom(examId: string, userId: string, executor: Executor):
   }
 
   if (exam.prerequisiteExamId) {
+    // The prerequisite is passed against ITS OWN passing score, not the score
+    // configured on the exam the student is trying to open.
+    const prerequisiteRows = await executor
+      .select({ passingScore: exams.passingScore })
+      .from(exams)
+      .where(eq(exams.id, exam.prerequisiteExamId))
+      .limit(1);
+    const prerequisite = prerequisiteRows[0];
+    if (!prerequisite) {
+      throw new ServiceError(403, "PREREQ_NOT_MET", "The prerequisite exam is not available");
+    }
     const passedRows = await executor
       .select({ id: examAttempts.id, score: examAttempts.score, totalMarks: examAttempts.totalMarks })
       .from(examAttempts)
@@ -115,7 +126,7 @@ async function loadExamRoom(examId: string, userId: string, executor: Executor):
         eq(examAttempts.examId, exam.prerequisiteExamId),
         eq(examAttempts.userId, userId),
       ));
-    const passingPercent = exam.passingScore;
+    const passingPercent = prerequisite.passingScore;
     const passed = passedRows.find((r: any) => r.totalMarks > 0 && (r.score / r.totalMarks) * 100 >= passingPercent);
     if (!passed) {
       throw new ServiceError(403, "PREREQ_NOT_MET", "You must pass the prerequisite exam first");

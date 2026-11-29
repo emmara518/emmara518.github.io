@@ -1,18 +1,19 @@
 /* DROS MATH — Service Worker
  * Strategy:
- *   - HTML navigations: network-first, fall back to cached "/" offline.
+ *   - HTML navigations: network-only; offline returns a static fallback.
  *   - Static assets (/_next/static, /icons, /fonts, /images): stale-while-revalidate.
  *   - API: network-only (never cache mutable data).
  *   - YouTube embeds and other third-party origins: ignored.
  *
+ * Only immutable static assets are cached. Authenticated HTML is never stored:
+ * the root page can contain a personalized header, so a cached copy could leak
+ * one account's shell to the next user of a shared device.
+ *
  * Caches:
  *   - dros-static-v1  : static assets, fonts, icons
- *   - dros-shell-v1   : offline fallback for the root route
  */
 
 const CACHE_STATIC = "dros-static-v1";
-const CACHE_SHELL = "dros-shell-v1";
-const SHELL_URL = "/";
 const SHELL_FALLBACK =
   "<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\">" +
   "<title>DROS MATH — غير متصل</title><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
@@ -24,18 +25,7 @@ const SHELL_FALLBACK =
   "<a class=\"btn\" href=\"/\">حاول مرة أخرى</a></div></body></html>";
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    (async () => {
-      const cache = await caches.open(CACHE_SHELL);
-      try {
-        await cache.add(SHELL_URL);
-      } catch (e) {
-        // The root may be auth-gated; the SW will still work for cached
-        // static assets and the runtime fallback will catch navigations.
-      }
-      self.skipWaiting();
-    })()
-  );
+  event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener("activate", (event) => {
@@ -43,9 +33,7 @@ self.addEventListener("activate", (event) => {
     (async () => {
       const keys = await caches.keys();
       await Promise.all(
-        keys
-          .filter((k) => k !== CACHE_STATIC && k !== CACHE_SHELL)
-          .map((k) => caches.delete(k))
+        keys.filter((k) => k !== CACHE_STATIC).map((k) => caches.delete(k))
       );
       await self.clients.claim();
     })()
@@ -85,23 +73,14 @@ self.addEventListener("fetch", (event) => {
   // Never cache API responses (auth, mutations, live data).
   if (isApi(url)) return;
 
-  // HTML navigations: network-first, fall back to cached shell, then inline shell.
+  // HTML navigations: network-only. Never serve one account's authenticated
+  // shell to another user from a shared device cache.
   if (isHtmlNavigation(request)) {
     event.respondWith(
       (async () => {
         try {
-          const fresh = await fetch(request);
-          // Stash a copy of the root for the offline fallback.
-          if (url.pathname === "/" || url.pathname === "/index.html") {
-            const cache = await caches.open(CACHE_SHELL);
-            cache.put(SHELL_URL, fresh.clone()).catch(() => {});
-          }
-          return fresh;
+          return await fetch(request);
         } catch (_) {
-          const cached = await caches.match(request);
-          if (cached) return cached;
-          const shell = await caches.match(SHELL_URL);
-          if (shell) return shell;
           return new Response(SHELL_FALLBACK, {
             status: 503,
             headers: { "Content-Type": "text/html; charset=utf-8" },

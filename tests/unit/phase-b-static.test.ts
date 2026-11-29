@@ -14,10 +14,12 @@ describe("Phase B — registration, top-up and locked-content wiring", () => {
     expect(student).toContain("guardianPhone && isAutoParentLinkEnabled()");
   });
 
-  it("registration flag covers parent self-registration", () => {
+  it("parent self-registration requires BOTH fail-closed flags", () => {
     const parent = read("src/app/api/v1/auth/register-parent/route.ts");
     expect(parent).toContain("isPublicRegistrationEnabled");
     expect(parent).toContain("REGISTRATION_DISABLED");
+    expect(parent).toContain("isAutoParentLinkEnabled");
+    expect(parent).toContain("PARENT_LINK_DISABLED");
   });
 
   it("self top-up API is fail-closed", () => {

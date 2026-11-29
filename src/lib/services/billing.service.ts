@@ -87,12 +87,19 @@ export async function purchaseCourse(userId: string, courseId: string, couponCod
       throw new ServiceError(404, "COURSE_NOT_FOUND", "Ø§Ù„ÙƒÙˆØ±Ø³ ØºÙŠØ± Ù…ØªØ§Ø­ Ø­Ø§Ù„ÙŠÙ‹Ø§");
     }
 
-    const existing = await tx
-      .select({ id: subscriptions.id })
+    // Serialize purchases for this course. The unique (user_id, course_id)
+    // index is the final backstop, but the lock turns a concurrent retry into
+    // a clean 409 instead of a 500 and makes the cancelled-subscription
+    // reactivation path deterministic.
+    await tx.execute(sql`SELECT id FROM courses WHERE id = ${courseId} FOR UPDATE`);
+
+    const existingRows = await tx
+      .select({ id: subscriptions.id, status: subscriptions.status })
       .from(subscriptions)
-      .where(and(eq(subscriptions.userId, userId), eq(subscriptions.courseId, courseId), eq(subscriptions.status, "active")))
+      .where(and(eq(subscriptions.userId, userId), eq(subscriptions.courseId, courseId)))
       .limit(1);
-    if (existing[0]) {
+    const existing = existingRows[0];
+    if (existing?.status === "active") {
       throw new ServiceError(409, "ALREADY_ENROLLED", "Ø£Ù†Øª Ù…Ø´ØªØ±Ùƒ ÙÙŠ Ù‡Ø°Ø§ Ø§Ù„ÙƒÙˆØ±Ø³ Ø¨Ø§Ù„ÙØ¹Ù„");
     }
 
@@ -165,12 +172,21 @@ export async function purchaseCourse(userId: string, courseId: string, couponCod
     const invoiceNumber = `INV-${year}-${crypto.randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase()}`;
     await tx.insert(invoices).values({ orderId: order.id, number: invoiceNumber, totalCents });
 
-    await tx.insert(subscriptions).values({
-      userId,
-      courseId,
-      status: "active",
-      orderId: order.id,
-    });
+    if (existing) {
+      // Expired/cancelled subscriptions keep the same row because the schema
+      // has one unique row per (user, course). Repurchase reactivates it.
+      await tx
+        .update(subscriptions)
+        .set({ status: "active", orderId: order.id, startsAt: new Date(), endsAt: null })
+        .where(eq(subscriptions.id, existing.id));
+    } else {
+      await tx.insert(subscriptions).values({
+        userId,
+        courseId,
+        status: "active",
+        orderId: order.id,
+      });
+    }
 
     await tx.insert(notifications).values({
       userId,
@@ -323,24 +339,33 @@ export async function redeemCode(userId: string, rawCode: string) {
       throw new ServiceError(422, "CODE_COURSE_UNAVAILABLE", "Ø§Ù„ÙƒÙˆØ±Ø³ Ø§Ù„Ù…Ø±ØªØ¨Ø· Ø¨Ù‡Ø°Ø§ Ø§Ù„ÙƒÙˆØ¯ ØºÙŠØ± Ù…ØªØ§Ø­ Ø­Ø§Ù„ÙŠÙ‹Ø§");
     }
 
+    await tx.execute(sql`SELECT id FROM courses WHERE id = ${course.id} FOR UPDATE`);
     const subExisting = await tx
-      .select({ id: subscriptions.id })
+      .select({ id: subscriptions.id, status: subscriptions.status })
       .from(subscriptions)
       .where(and(eq(subscriptions.userId, userId), eq(subscriptions.courseId, course.id)))
       .limit(1);
-    if (subExisting[0]) {
+    const existingSubscription = subExisting[0];
+    if (existingSubscription?.status === "active") {
       throw new ServiceError(409, "ALREADY_ENROLLED", "Ø£Ù†Øª Ù…Ø³Ø¬Ù„ Ø¨Ø§Ù„ÙØ¹Ù„ ÙÙŠ Ù‡Ø°Ø§ Ø§Ù„ÙƒÙˆØ±Ø³");
     }
 
     await tx.insert(couponRedemptions).values({ couponId: coupon.id, userId });
     await reserveCoupon(tx, coupon.id);
-    await tx.insert(subscriptions).values({
-      userId,
-      courseId: course.id,
-      status: "active",
-      startsAt: new Date(),
-      endsAt: null, // full-duration access â€” no expiry
-    });
+    if (existingSubscription) {
+      await tx
+        .update(subscriptions)
+        .set({ status: "active", startsAt: new Date(), endsAt: null })
+        .where(eq(subscriptions.id, existingSubscription.id));
+    } else {
+      await tx.insert(subscriptions).values({
+        userId,
+        courseId: course.id,
+        status: "active",
+        startsAt: new Date(),
+        endsAt: null, // full-duration access â€” no expiry
+      });
+    }
     await tx.insert(notifications).values({
       userId,
       title: "ØªÙ… ØªÙØ¹ÙŠÙ„ Ø§Ø´ØªØ±Ø§ÙƒÙƒ",

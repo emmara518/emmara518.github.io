@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { courseFiles } from "@/db/schema";
 import { requireApiUser } from "@/lib/auth";
-import { isAdminRole } from "@/lib/rbac";
+import { hasStaffPermission } from "@/lib/content-access";
 import { err } from "@/lib/http";
 import { hasActiveSubscription } from "@/lib/services/billing.service";
 import { contentTypeForKey, createSignedDownloadUrl, isLegacyUploadKey, readLegacyUpload } from "@/lib/storage";
@@ -23,7 +23,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const file = rows[0];
   if (!file) return err(404, "FILE_NOT_FOUND", "الملف غير موجود");
 
-  if (!file.isFreePreview && !isAdminRole(auth.user.role)) {
+  if (!file.isFreePreview && !(await hasStaffPermission(auth.user, "content.view"))) {
     const enrolled = await hasActiveSubscription(auth.user.id, file.courseId);
     if (!enrolled) return err(403, "NOT_ENROLLED", "هذا الملف متاح لمشتركي الكورس");
   }

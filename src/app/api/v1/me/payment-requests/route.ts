@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { requireApiUser } from "@/lib/auth";
 import { can } from "@/lib/rbac";
-import { err, ok } from "@/lib/http";
+import { applyRateLimit, err, ok } from "@/lib/http";
 import { getValidPaymentMethodIds } from "@/lib/platform-payments";
 import { createPaymentRequest, listMyPaymentRequests } from "@/lib/services/payment-requests.service";
 import { putPrivateObject } from "@/lib/storage";
@@ -23,6 +23,8 @@ export async function POST(request: Request) {
   const auth = await requireApiUser();
   if (!("user" in auth)) return err(auth.status, "UNAUTHENTICATED", "سجل الدخول مطلوب");
   if (!can(auth.user.role, "wallet:use")) return err(403, "FORBIDDEN", "غير مسموح لك بطلبات الشحن");
+  const limited = await applyRateLimit(request, "upload", `payment-request:${auth.user.id}`);
+  if (limited) return limited;
 
   let form: FormData;
   try {

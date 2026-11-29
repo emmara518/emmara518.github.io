@@ -40,6 +40,18 @@ export const RATE_LIMITS = {
     max: parsePositiveInt(process.env.RATE_LIMIT_REDEEM_MAX, 10, { min: 1, max: 1000 }),
     windowMs: parsePositiveInt(process.env.RATE_LIMIT_REDEEM_WINDOW_MS, 3600000, { min: 1000, max: 86_400_000 }),
   },
+  upload: {
+    max: parsePositiveInt(process.env.RATE_LIMIT_UPLOAD_MAX, 10, { min: 1, max: 1000 }),
+    windowMs: parsePositiveInt(process.env.RATE_LIMIT_UPLOAD_WINDOW_MS, 3600000, { min: 1000, max: 86_400_000 }),
+  },
+  post: {
+    max: parsePositiveInt(process.env.RATE_LIMIT_POST_MAX, 20, { min: 1, max: 1000 }),
+    windowMs: parsePositiveInt(process.env.RATE_LIMIT_POST_WINDOW_MS, 3600000, { min: 1000, max: 86_400_000 }),
+  },
+  like: {
+    max: parsePositiveInt(process.env.RATE_LIMIT_LIKE_MAX, 60, { min: 1, max: 1000 }),
+    windowMs: parsePositiveInt(process.env.RATE_LIMIT_LIKE_WINDOW_MS, 3600000, { min: 1000, max: 86_400_000 }),
+  },
 } as const;
 
 /** Apply rate limit and return 429 response if exceeded, or null if allowed. */

@@ -24,10 +24,12 @@ export async function linkParentByGuardianPhone(
   parentId: string,
   guardianPhone: string,
 ): Promise<string[]> {
+  const phone = guardianPhone.trim();
+  if (!phone) return [];
   const students = await db
     .select({ id: users.id })
     .from(users)
-    .where(and(eq(users.guardianPhone, guardianPhone), eq(users.role, "student")));
+    .where(and(eq(users.guardianPhone, phone), eq(users.role, "student")));
   if (!students.length) return [];
   await db
     .insert(parentLinks)

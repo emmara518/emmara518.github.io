@@ -16,6 +16,19 @@ const cspHeader = `
   form-action 'self';
 `.replace(/\s{2,}/g, " ").trim();
 
+// CORS is opt-in for a configured first-party origin. The previous wildcard
+// exposed every API response to arbitrary websites and is never combined with
+// credentials. Same-origin browser calls do not need CORS at all.
+const appOrigin = (() => {
+  const raw = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  if (!raw) return null;
+  try {
+    return new URL(raw).origin;
+  } catch {
+    return null;
+  }
+})();
+
 const nextConfig: NextConfig = {
   output: "standalone",
   serverExternalPackages: ["@electric-sql/pglite", "pg", "bcryptjs"],
@@ -35,7 +48,10 @@ const nextConfig: NextConfig = {
     ],
   },
   async headers() {
-    const securityHeaders = [
+    const securityHeaders: {
+      source: string;
+      headers: { key: string; value: string }[];
+    }[] = [
       {
         source: "/:path*",
         headers: [
@@ -51,15 +67,6 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "Referrer-Policy", value: "no-referrer" },
           { key: "Cache-Control", value: "private, no-store, max-age=0" },
-        ],
-      },
-      {
-        source: "/api/:path*",
-        headers: [
-          { key: "Access-Control-Allow-Origin", value: "*" },
-          { key: "Access-Control-Allow-Methods", value: "GET, POST, PATCH, DELETE, OPTIONS" },
-          { key: "Access-Control-Allow-Headers", value: "Content-Type, Authorization" },
-          { key: "Access-Control-Max-Age", value: "86400" },
         ],
       },
       {
@@ -81,6 +88,20 @@ const nextConfig: NextConfig = {
         ],
       },
     ];
+
+    if (appOrigin) {
+      securityHeaders.push({
+        source: "/api/:path*",
+        headers: [
+          { key: "Access-Control-Allow-Origin", value: appOrigin },
+          { key: "Vary", value: "Origin" },
+          { key: "Access-Control-Allow-Methods", value: "GET, POST, PATCH, DELETE, OPTIONS" },
+          { key: "Access-Control-Allow-Headers", value: "Content-Type, Authorization" },
+          { key: "Access-Control-Max-Age", value: "86400" },
+        ],
+      });
+    }
+
     return securityHeaders;
   },
   poweredByHeader: false,

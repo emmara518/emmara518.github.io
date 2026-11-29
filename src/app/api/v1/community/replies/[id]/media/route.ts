@@ -1,10 +1,11 @@
 import { getSessionUser } from "@/lib/auth";
-import { isAdminRole } from "@/lib/rbac";
+import { hasStaffPermission } from "@/lib/content-access";
 import { err } from "@/lib/http";
 import { db } from "@/db";
 import { communityReplies, communityPosts } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { hasActiveSubscription } from "@/lib/services/billing.service";
+import { canAccessGroup } from "@/lib/services/community.service";
 import { contentTypeForKey, createSignedDownloadUrl, isLegacyUploadKey, readLegacyUpload } from "@/lib/storage";
 import { toEnvelope } from "@/lib/errors";
 import { uuid } from "@/lib/contracts";
@@ -22,6 +23,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         mediaKey: communityReplies.mediaKey,
         mediaKind: communityReplies.mediaKind,
         courseId: communityPosts.courseId,
+        groupId: communityPosts.groupId,
         postUserId: communityPosts.userId,
       })
       .from(communityReplies)
@@ -32,9 +34,13 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     if (!reply || !reply.mediaKey) return err(404, "NOT_FOUND", "المرفق غير موجود");
 
     const allowed =
-      isAdminRole(auth.role) ||
+      (await hasStaffPermission(auth, "community.manage")) ||
       auth.id === reply.postUserId ||
-      (reply.courseId ? await hasActiveSubscription(auth.id, reply.courseId) : false);
+      (reply.groupId
+        ? await canAccessGroup(auth, reply.groupId)
+        : reply.courseId
+          ? await hasActiveSubscription(auth.id, reply.courseId)
+          : false);
     if (!allowed) return err(403, "FORBIDDEN", "غير مشترك في هذا الكورس");
 
     const fallbackMime = reply.mediaKind === "video" ? "video/mp4" : "application/octet-stream";

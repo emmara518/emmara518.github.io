@@ -2,13 +2,14 @@
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 let db: any;
 let schema: any;
 let examsService: any;
 let dashboardService: any;
 let billingService: any;
+let communityService: any;
 let ServiceError: any;
 let auth: any;
 
@@ -27,6 +28,7 @@ beforeAll(async () => {
   examsService = await import("@/lib/services/exams.service");
   dashboardService = await import("@/lib/services/dashboard.service");
   billingService = await import("@/lib/services/billing.service");
+  communityService = await import("@/lib/services/community.service");
   ServiceError = (await import("@/lib/errors")).ServiceError;
   auth = await import("@/lib/auth");
 }, 60_000);
@@ -236,5 +238,135 @@ describe("Sprint 02 integration â€” isolated PGlite", () => {
     expect(wallet.balanceCents).toBeGreaterThanOrEqual(0);
     const paid = (fulfilled[0] as any).value.totalCents;
     expect(wallet.balanceCents).toBe(startingBalance - paid);
+  });
+
+  it("counts a repeated like once", async () => {
+    const student = await seededStudent();
+    const course = (await db
+      .select()
+      .from(schema.courses)
+      .where(eq(schema.courses.slug, "algebra-1sec-term1"))
+      .limit(1))[0];
+    const [post] = await db
+      .insert(schema.communityPosts)
+      .values({ courseId: course.id, userId: student.id, body: "likes", status: "approved" })
+      .returning({ id: schema.communityPosts.id });
+    const actor = {
+      id: student.id,
+      name: student.name,
+      email: student.email,
+      role: "student" as const,
+      avatarUrl: null,
+    };
+
+    const first = await communityService.likePost(actor, post.id);
+    const second = await communityService.likePost(actor, post.id);
+    expect(first.liked).toBe(true);
+    expect(first.likesCount).toBe(1);
+    expect(second.liked).toBe(false);
+    expect(second.likesCount).toBe(1);
+
+    const [stored] = await db
+      .select({ likesCount: schema.communityPosts.likesCount })
+      .from(schema.communityPosts)
+      .where(eq(schema.communityPosts.id, post.id));
+    expect(stored.likesCount).toBe(1);
+    await db.delete(schema.communityPosts).where(eq(schema.communityPosts.id, post.id));
+  });
+
+  it("uses the prerequisite exam's own passing score", async () => {
+    const student = await seededStudent();
+    const prerequisite = (await db.select().from(schema.exams).limit(1))[0];
+    await db
+      .update(schema.exams)
+      .set({ passingScore: 50 })
+      .where(eq(schema.exams.id, prerequisite.id));
+    await db.insert(schema.examAttempts).values({
+      examId: prerequisite.id,
+      userId: student.id,
+      score: 5,
+      totalMarks: 10,
+      answers: [],
+      startedAt: new Date(Date.now() - 60_000),
+      submittedAt: new Date(),
+    });
+    const [next] = await db
+      .insert(schema.exams)
+      .values({
+        courseId: prerequisite.courseId,
+        title: `Prerequisite gate ${Date.now()}`,
+        type: "graded",
+        durationMin: 15,
+        passingScore: 100,
+        prerequisiteExamId: prerequisite.id,
+        isPublished: true,
+      })
+      .returning({ id: schema.exams.id });
+
+    // 50% clears the prerequisite (50) but not the target exam's own 100.
+    const room = await examsService.getExamRoom(next.id, student.id);
+    expect(room.exam.id).toBe(next.id);
+  });
+
+  it("reactivates a cancelled subscription instead of failing on the unique row", async () => {
+    const student = await seededStudent();
+    const course = (await db
+      .select()
+      .from(schema.courses)
+      .where(eq(schema.courses.slug, "algebra-1sec-term1"))
+      .limit(1))[0];
+    await db
+      .update(schema.subscriptions)
+      .set({ status: "cancelled" })
+      .where(eq(schema.subscriptions.userId, student.id));
+    await billingService.topUpWallet(student.id, 100_000);
+
+    const purchased = await billingService.purchaseCourse(student.id, course.id);
+    expect(purchased.orderId).toBeTruthy();
+
+    const rows = await db
+      .select({ status: schema.subscriptions.status, courseId: schema.subscriptions.courseId })
+      .from(schema.subscriptions)
+      .where(eq(schema.subscriptions.userId, student.id));
+    expect(rows.filter((row: any) => row.courseId === course.id)).toHaveLength(1);
+    expect(rows.find((row: any) => row.courseId === course.id)?.status).toBe("active");
+  });
+
+  it("enforces one live invitation per email at the database layer", async () => {
+    const email = `invite.${Date.now()}@test.local`;
+    const base = {
+      email,
+      name: "Invite Test",
+      expiresAt: new Date(Date.now() + 60_000),
+    };
+    await db.insert(schema.studentInvitations).values({ ...base, tokenHash: `hash-a-${Date.now()}` });
+    const duplicate = await db
+      .insert(schema.studentInvitations)
+      .values({ ...base, tokenHash: `hash-b-${Date.now()}` })
+      .catch((error: any) => error);
+    expect(duplicate?.code ?? duplicate?.cause?.code).toBe("23505");
+  });
+
+  it("keeps concurrent conditional wallet debits non-negative", async () => {
+    const student = await seededStudent();
+    const [wallet] = await db
+      .select({ id: schema.walletAccounts.id })
+      .from(schema.walletAccounts)
+      .where(eq(schema.walletAccounts.userId, student.id));
+    await db.update(schema.walletAccounts).set({ balanceCents: 1000 }).where(eq(schema.walletAccounts.id, wallet.id));
+
+    const debit = () =>
+      db
+        .update(schema.walletAccounts)
+        .set({ balanceCents: sql`${schema.walletAccounts.balanceCents} - 800` })
+        .where(sql`${schema.walletAccounts.id} = ${wallet.id} AND ${schema.walletAccounts.balanceCents} >= 800`)
+        .returning({ balanceCents: schema.walletAccounts.balanceCents });
+    const results = await Promise.allSettled([debit(), debit()]);
+    expect(results.filter((r: any) => r.status === "fulfilled" && r.value.length === 1)).toHaveLength(1);
+    const [after] = await db
+      .select({ balanceCents: schema.walletAccounts.balanceCents })
+      .from(schema.walletAccounts)
+      .where(eq(schema.walletAccounts.id, wallet.id));
+    expect(after.balanceCents).toBe(200);
   });
 });

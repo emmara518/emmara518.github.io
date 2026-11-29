@@ -115,6 +115,14 @@ CREATE TABLE IF NOT EXISTS "sessions" (
 
 /* -- v6 user_preferences: DB-backed settings replacing the old file store.
    Additive and idempotent. -- */
+CREATE TABLE IF NOT EXISTS "assistant_permissions" (
+	"user_id" uuid NOT NULL REFERENCES "users"("id") ON DELETE cascade,
+	"permission" text NOT NULL,
+	"granted_by" uuid REFERENCES "users"("id") ON DELETE set null,
+	"granted_at" timestamp with time zone DEFAULT now() NOT NULL,
+	PRIMARY KEY ("user_id", "permission")
+);
+
 CREATE TABLE IF NOT EXISTS "student_invitations" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"email" text NOT NULL,
@@ -124,12 +132,15 @@ CREATE TABLE IF NOT EXISTS "student_invitations" (
 	"expires_at" timestamp with time zone NOT NULL,
 	"consumed_at" timestamp with time zone,
 	"revoked_at" timestamp with time zone,
-	"created_by" uuid REFERENCES "users"("id") ON DELETE set null,
+	"created_by" uuid CONSTRAINT "student_invitations_created_by_users_id_fk" REFERENCES "users"("id") ON DELETE set null,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "student_invitations_token_hash_unique" UNIQUE("token_hash")
 );
 CREATE INDEX IF NOT EXISTS "student_invitations_email_idx" ON "student_invitations" ("email");
 CREATE INDEX IF NOT EXISTS "student_invitations_expiry_idx" ON "student_invitations" ("expires_at");
+CREATE UNIQUE INDEX IF NOT EXISTS "student_invitations_pending_email_unique"
+	ON "student_invitations" ("email")
+	WHERE "consumed_at" IS NULL AND "revoked_at" IS NULL;
 
 CREATE TABLE IF NOT EXISTS "user_preferences" (
 	"user_id" uuid PRIMARY KEY REFERENCES "users"("id") ON DELETE cascade,
@@ -421,6 +432,14 @@ CREATE TABLE IF NOT EXISTS "community_posts" (
 	"likes_count" integer DEFAULT 0 NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS "community_post_likes" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"post_id" uuid NOT NULL REFERENCES "community_posts"("id") ON DELETE cascade,
+	"user_id" uuid NOT NULL REFERENCES "users"("id") ON DELETE cascade,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "community_post_likes_unique" ON "community_post_likes" ("post_id","user_id");
 
 CREATE TABLE IF NOT EXISTS "parent_links" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,

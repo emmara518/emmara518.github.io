@@ -1,6 +1,6 @@
 import { requireApiUser } from "@/lib/auth";
 import { can } from "@/lib/rbac";
-import { err, ok, parseJson } from "@/lib/http";
+import { applyRateLimit, err, ok, parseJson } from "@/lib/http";
 import { topUpSchema } from "@/lib/contracts";
 import { isWalletSelfTopUpEnabled } from "@/lib/feature-flags";
 import { topUpWallet } from "@/lib/services/billing.service";
@@ -13,6 +13,8 @@ export async function POST(request: Request) {
   if (!isWalletSelfTopUpEnabled()) {
     return err(403, "TOPUP_DISABLED", "الشحن الذاتي للمحفظة متوقف مؤقتاً — استخدم كود الشحن أو تواصل مع الإدارة");
   }
+  const limited = await applyRateLimit(request, "api", `topup:${auth.user.id}`);
+  if (limited) return limited;
 
   const parsed = await parseJson(request, topUpSchema);
   if ("response" in parsed) return parsed.response;

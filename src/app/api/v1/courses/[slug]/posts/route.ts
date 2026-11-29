@@ -1,5 +1,5 @@
 import { requireApiUser } from "@/lib/auth";
-import { err, ok, parseJson } from "@/lib/http";
+import { applyRateLimit, err, ok, parseJson } from "@/lib/http";
 import { postSchema } from "@/lib/contracts";
 import { createPost, listPosts } from "@/lib/services/community.service";
 import { toEnvelope } from "@/lib/errors";
@@ -22,6 +22,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
 export async function POST(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const auth = await requireApiUser();
   if (!("user" in auth)) return err(auth.status, "UNAUTHENTICATED", "يجب تسجيل الدخول");
+  const limited = await applyRateLimit(request, "post", `post:${auth.user.id}`);
+  if (limited) return limited;
   const parsed = await parseJson(request, postSchema);
   if ("response" in parsed) return parsed.response;
   const { slug } = await params;

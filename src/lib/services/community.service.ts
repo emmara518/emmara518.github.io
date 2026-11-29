@@ -5,6 +5,7 @@ import {
   communityReplies,
   communityGroups,
   communityGroupMembers,
+  communityPostLikes,
   courses,
   subscriptions,
   users,
@@ -12,7 +13,7 @@ import {
 } from "@/db/schema";
 import { ServiceError } from "../errors";
 import { hasActiveSubscription } from "./billing.service";
-import { isAdminRole } from "../rbac";
+import { hasStaffPermission } from "../content-access";
 import type { SessionUser } from "../auth";
 
 /** Community — moderated course discussion with assistant answers, organized by groups. */
@@ -20,7 +21,7 @@ import type { SessionUser } from "../auth";
 type Scope = "public" | "course" | "stage" | "custom";
 
 async function canAccess(user: SessionUser, courseId: string | null): Promise<boolean> {
-  if (isAdminRole(user.role)) return true;
+  if (await hasStaffPermission(user, "community.manage")) return true;
   if (!courseId) return false;
   return hasActiveSubscription(user.id, courseId);
 }
@@ -47,7 +48,7 @@ const postColumns = {
 /* ── Group access (scope-aware) ── */
 
 export async function canAccessGroup(user: SessionUser, groupId: string): Promise<boolean> {
-  if (isAdminRole(user.role)) return true;
+  if (await hasStaffPermission(user, "community.manage")) return true;
   const g = await db
     .select({
       scope: communityGroups.scope,
@@ -86,7 +87,6 @@ export async function canAccessGroup(user: SessionUser, groupId: string): Promis
 }
 
 export async function canPostInGroup(user: SessionUser, groupId: string): Promise<boolean> {
-  if (isAdminRole(user.role)) return true;
   return canAccessGroup(user, groupId);
 }
 
@@ -97,8 +97,27 @@ export async function listPosts(user: SessionUser, slug: string, groupId?: strin
   if (!(await canAccess(user, course.id))) {
     throw new ServiceError(403, "NOT_ENROLLED", "مجتمع الكورس متاح للمشتركين");
   }
-  const conditions = [eq(communityPosts.courseId, course.id)];
-  if (groupId) conditions.push(eq(communityPosts.groupId, groupId));
+  const conditions: any[] = [eq(communityPosts.courseId, course.id)];
+  if (groupId) {
+    const groupRows = await db
+      .select({ id: communityGroups.id, courseId: communityGroups.courseId })
+      .from(communityGroups)
+      .where(eq(communityGroups.id, groupId))
+      .limit(1);
+    const group = groupRows[0];
+    if (!group) throw new ServiceError(404, "GROUP_NOT_FOUND", "المجموعة غير موجودة");
+    if (group.courseId && group.courseId !== course.id) {
+      throw new ServiceError(400, "GROUP_COURSE_MISMATCH", "المجموعة لا تخص هذا الكورس");
+    }
+    if (!(await canAccessGroup(user, groupId))) {
+      throw new ServiceError(403, "GROUP_FORBIDDEN", "لا تملك الوصول إلى هذه المجموعة");
+    }
+    conditions.push(eq(communityPosts.groupId, groupId));
+  }
+  // Student-facing list: approved posts plus the author's own pending post.
+  conditions.push(
+    or(eq(communityPosts.status, "approved"), eq(communityPosts.userId, user.id)),
+  );
   const rows = await db
     .select(postColumns)
     .from(communityPosts)
@@ -148,15 +167,44 @@ export async function likePost(user: SessionUser, postId: string) {
   const rows = await db.select().from(communityPosts).where(eq(communityPosts.id, postId)).limit(1);
   const post = rows[0];
   if (!post) throw new ServiceError(404, "POST_NOT_FOUND", "المنشور غير موجود");
-  if (!(await canAccess(user, post.courseId!))) {
+
+  // A group post is authorized by its group, not only by its course. Public
+  // groups have no courseId at all.
+  const allowed = post.groupId
+    ? await canAccessGroup(user, post.groupId)
+    : await canAccess(user, post.courseId);
+  if (!allowed) {
     throw new ServiceError(403, "NOT_ENROLLED", "مجتمع الكورس متاح للمشتركين");
   }
-  const [updated] = await db
-    .update(communityPosts)
-    .set({ likesCount: sql`${communityPosts.likesCount} + 1` })
-    .where(eq(communityPosts.id, postId))
-    .returning({ likesCount: communityPosts.likesCount });
-  return { postId, likesCount: updated.likesCount };
+  if (post.status !== "approved" && post.userId !== user.id) {
+    throw new ServiceError(404, "POST_NOT_FOUND", "المنشور غير موجود");
+  }
+
+  return db.transaction(async (tx) => {
+    // The unique (post_id, user_id) row makes repeated likes a no-op instead
+    // of inflating the public counter.
+    const [liked] = await tx
+      .insert(communityPostLikes)
+      .values({ postId, userId: user.id })
+      .onConflictDoNothing()
+      .returning({ id: communityPostLikes.id });
+
+    if (!liked) {
+      const [current] = await tx
+        .select({ likesCount: communityPosts.likesCount })
+        .from(communityPosts)
+        .where(eq(communityPosts.id, postId))
+        .limit(1);
+      return { postId, likesCount: current?.likesCount ?? post.likesCount, liked: false };
+    }
+
+    const [updated] = await tx
+      .update(communityPosts)
+      .set({ likesCount: sql`${communityPosts.likesCount} + 1` })
+      .where(eq(communityPosts.id, postId))
+      .returning({ likesCount: communityPosts.likesCount });
+    return { postId, likesCount: updated.likesCount, liked: true };
+  });
 }
 
 /* ── Group discovery (student-facing) ── */
@@ -231,7 +279,18 @@ export async function listCommunityFeed(user: SessionUser, options: { groupId?: 
 
   const conditions: any[] = [];
   if (options.groupId) {
-    conditions.push(eq(communityPosts.groupId, options.groupId));
+    // A group id is an authorization boundary, not a filter. Without this
+    // check any authenticated student could read a private/custom group by
+    // guessing its id.
+    if (!(await canAccessGroup(user, options.groupId))) {
+      throw new ServiceError(403, "GROUP_FORBIDDEN", "لا تملك الوصول إلى هذه المجموعة");
+    }
+    conditions.push(
+      or(
+        and(eq(communityPosts.groupId, options.groupId), eq(communityPosts.status, "approved")),
+        eq(communityPosts.userId, user.id),
+      ),
+    );
   } else {
     const orParts: any[] = [];
     if (visibleCourseIds.length > 0) {

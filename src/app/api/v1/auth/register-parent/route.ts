@@ -4,7 +4,7 @@ import { notifications, parentLinks, users } from "@/db/schema";
 import { parentRegisterSchema } from "@/lib/contracts";
 import { createSession, hashPassword } from "@/lib/auth";
 import { err, ok, parseJson, applyRateLimit } from "@/lib/http";
-import { isPublicRegistrationEnabled } from "@/lib/feature-flags";
+import { isAutoParentLinkEnabled, isPublicRegistrationEnabled } from "@/lib/feature-flags";
 import { linkParentByGuardianPhone } from "@/lib/services/parent.service";
 
 /**
@@ -17,6 +17,17 @@ export async function POST(request: Request) {
 
   if (!isPublicRegistrationEnabled()) {
     return err(403, "REGISTRATION_DISABLED", "تسجيل ولي الأمر الذاتي متوقف مؤقتاً — تواصل مع الإدارة");
+  }
+
+  // Parent self-registration exists only to auto-link a guardian phone. It is
+  // therefore gated by BOTH fail-closed flags: enabling public registration
+  // must never silently enable guardian-phone linking.
+  if (!isAutoParentLinkEnabled()) {
+    return err(
+      403,
+      "PARENT_LINK_DISABLED",
+      "ربط ولي الأمر تلقائياً متوقف مؤقتاً — تواصل مع الإدارة لربط الحساب",
+    );
   }
 
   const parsed = await parseJson(request, parentRegisterSchema);
