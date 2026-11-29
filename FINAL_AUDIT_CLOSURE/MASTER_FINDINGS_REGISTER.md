@@ -43,6 +43,8 @@
 
 ## Part 2 — New closure findings (C-series)
 
+C-12 (CORS) and C-13 (service-worker cache) were merged into A-24a and A-29 to avoid duplicate findings; the C-14…C-18 numbering is retained for traceability.
+
 | ID | Sev | Area | Finding | Final status | Evidence / remaining action |
 |---|---|---|---|---|---|
 | C-01 | High | AuthZ | `isAdminRole` (console shell) was used as content authorization; a zero-grant assistant could read any course file, community group/media and assignment list | **FIXED & VERIFIED** | `hasStaffPermission` helper: admin/teacher trusted; assistant needs the exact granular grant. Unit tests + static route tests. |
