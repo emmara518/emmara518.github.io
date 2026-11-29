@@ -41,7 +41,7 @@ git checkout audit/closure-26aebcc
 git log --oneline -1                 # a586827
 npm run typecheck                    # PASS
 npm run lint                         # 0 errors
-npx vitest run                       # 349/349
+npx vitest run                       # 368/368
 npm run build                        # PASS
 ```
 
@@ -84,7 +84,8 @@ Do not include cookies, tokens, DB URLs or passwords in any captured output.
 - Invitation uniqueness + assistant/like schema migration 0006.
 - Rate limits for uploads/posts/likes/top-up.
 - CORS origin-only, service-worker HTML cache removal, env-only Drizzle config.
-- 20 new/updated tests (349 total).
+- 22 new/updated test files (368 total), including backup-safety and migration-0006 invitation cleanup suites.
+- Stage 1A: migration 0006 applied to isolated UAT on PostgreSQL 18.7 after a verified `REPEATABLE READ READ ONLY` backup and journal-baseline reconciliation.
 
 Full detail: `FIXES_IMPLEMENTED.md`.
 
@@ -93,9 +94,9 @@ Full detail: `FIXES_IMPLEMENTED.md`.
 Follow `OWNER_ACTIONS.md` in order:
 
 1. Review/merge `a586827`.
-2. Apply migration 0006 to UAT; run 38/38 + reconciliation; archive zero rows.
+2. UAT migration 0006 is **done**; review `EVIDENCE/uat-migration-0006-postgres.txt` and run the 38/38 smoke when UAT credentials are available. Reconcile C-21 UAT wallet test data.
 3. Resolve A-12 (demo accounts).
-4. Take a Production backup, apply 0006, deploy, verify new release identity/headers.
+4. Take a Production backup, apply 0006 with the reviewed runner, deploy, verify new release identity/headers.
 5. Keep registration/parent-link/self-top-up flags closed until OTP/PSP acceptance.
 6. Decide password reset, CSP nonce, pagination, admin-overview degraded state, exam per-question UX.
 
@@ -105,7 +106,8 @@ Follow `OWNER_ACTIONS.md` in order:
 - No Production DB credential was available; A-12 and live schema state are **NOT VERIFIED**.
 - No real payment provider was tested.
 - No Production load/soak/chaos was run.
-- Migration 0006 is verified on PGlite, not real PostgreSQL.
+- Migration 0006 is verified on real PostgreSQL 18.7 UAT; UAT 38/38 smoke was not run because no UAT login credentials were available.
+- UAT financial reconciliation found 3 wallet accounts with opening-balance/ledger drift (C-21, UAT test-data hygiene).
 - 100% security/completeness is not claimed.
 
 ## 7. Safety statement

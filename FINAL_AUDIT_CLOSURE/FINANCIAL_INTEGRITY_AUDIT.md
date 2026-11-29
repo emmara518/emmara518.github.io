@@ -130,9 +130,26 @@ Expected result for queries 1–6: **zero rows**. Any row is a reconciliation in
 | C-08 | Admin wallet stale-read overdraw | FIXED & VERIFIED |
 | C-09 | Manual enrollment missing payment row | FIXED & VERIFIED |
 | C-14 | Rejection not transactional | FIXED & VERIFIED |
-| C-17 | Migration 0006 not applied to real PostgreSQL | NOT VERIFIED |
+| C-17 | Migration 0006 not applied to real PostgreSQL | FIXED & VERIFIED (UAT) |
+| C-19 | Backup TLS/snapshot safety | FIXED & VERIFIED |
+| C-21 | UAT wallet balance/ledger drift in 3 accounts | OPEN (UAT data) |
 
-## 9. Residual financial risks
+## 9. UAT read-only reconciliation result
+
+Executed on the isolated UAT (PostgreSQL 18.7, host fingerprint `6a096723db60bae5`) in one `REPEATABLE READ READ ONLY` transaction. Evidence: `EVIDENCE/uat-financial-reconciliation.txt`.
+
+| Check | Result |
+|---|---|
+| Wallet balance vs ledger | **FAIL** — 3 accounts, drift 100000 / 100000 / 14900 cents |
+| Paid orders without succeeded payment | PASS — 0 rows |
+| Paid orders without exactly one invoice | PASS — 0 rows |
+| Duplicate active subscriptions | PASS — 0 rows |
+| Coupon overuse | PASS — 0 rows |
+| Reviewed payment requests still pending | PASS — 0 rows |
+
+The three failing accounts are UAT test users: one has a 100000-cent balance with zero ledger rows; the other two have purchase debits without an opening top-up. This is **test-data hygiene**, not a code path in the audited purchase/top-up/adjustment flows. No UAT data was modified. Owner should reconcile or reset these accounts before using UAT wallet totals as financial truth.
+
+## 10. Residual financial risks
 
 - No automated refund workflow; refunds are manual wallet adjustments (audited).
 - Demo self top-up is disabled; if enabled, it credits without a provider settlement by design (demo only).

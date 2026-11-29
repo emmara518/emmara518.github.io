@@ -170,3 +170,17 @@ The decision remains **B — RELEASE CANDIDATE READY — PENDING OWNER ACTIONS**
 | Merge/deploy/Production write | NONE |
 
 **Integrity check result: PASS.**
+
+## 9. Stage 1A addendum (2026-11-29)
+
+This section supersedes the Stage 1A status lines above; the commit/file hashes in sections 1–6 are the historical integrity snapshot and are not rewritten.
+
+- **C-17** (0006 real PostgreSQL) is now **FIXED & VERIFIED**: applied to the existing isolated UAT on PostgreSQL 18.7; journal 7/7, tables/indexes/FK/enum PASS.
+- **C-19** (backup TLS/snapshot) **FIXED & VERIFIED**: TLS always verified, provider CA supported, one `REPEATABLE READ READ ONLY` transaction, guaranteed ROLLBACK, restore confirmation. Real UAT backup checksum and 37-table count consistency PASS.
+- **C-20** (missing UAT Drizzle journal) **FIXED & VERIFIED**: schema-equivalence check, journal baseline 0000–0005, then 0006 applied by the Drizzle runner.
+- **C-21** (UAT wallet/ledger drift in 3 accounts) **OPEN**: UAT test-data hygiene; read-only reconciliation, no writes.
+- Master Register is now **65 entries** (30 A + 16 N + 19 C); prior IDs remain preserved.
+- UAT 38/38 smoke is **NOT RUN** (no UAT login credentials); local 38/38 is not substituted for real-PostgreSQL evidence.
+- The current package hashes are in the regenerated `EVIDENCE/SHA256SUMS.txt`; the Stage 1A evidence files are listed in `EVIDENCE_MATRIX.md`.
+
+Final decision remains **B — RELEASE CANDIDATE READY — PENDING OWNER ACTIONS**. Production is still `26aebcc`; no Production connection, migration, deploy or merge was performed.

@@ -3,10 +3,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 dotenv.config({ path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".env.local") });
 import pg from "pg";
+import { buildSslConfig } from "./lib/db-safety.mjs";
 
 const c = new pg.Client({
   connectionString: process.env.DATABASE_URL,
-  ssl: /localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL ?? "") ? undefined : { rejectUnauthorized: false },
+  ssl: process.env.DATABASE_URL ? buildSslConfig(process.env.DATABASE_URL) : undefined,
 });
 await c.connect();
 // Deactivate the RC smoke account created during this regression (probe hygiene)

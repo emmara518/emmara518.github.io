@@ -1,19 +1,37 @@
-﻿DROS MATH - Closure test summary
-Commit: a586827 (audit/closure-26aebcc)
-Captured: 2026-11-29T05:51:05.7975540+02:00
+﻿DROS MATH - Closure + Stage 1A test summary
+Captured: 2026-11-29
+Candidate code: a586827 on audit/closure-26aebcc (plus Stage 1A backup/migration work)
+Production: 26aebcc (unchanged; no Production connection/migration/deploy)
 
-Typecheck: PASS (tsc --noEmit)
-Lint: PASS (0 errors, 1 pre-existing warning in untracked tests/ultra/fixtures/k6-ultra-smoke.js)
-Unit: 20 files, 349/349 tests PASS
-Sprint-02 integration: 13/13 PASS (includes prerequisite score, like dedupe, subscription reactivation, invitation unique index, conditional wallet debit)
-Local UAT smoke: 38/38 PASS (PGlite, final commit)
-Build: PASS (Next.js 16.2.6, 45 app routes, standalone output)
-Migration 0006 SQL: PASS on PGlite after full SCHEMA_SQL bootstrap
-Production read-only: health/version/home/courses/catalog/login/setup/manifest/robots/sitemap 200; anonymous protected APIs 401; unknown 404; console pages return a no-store shell with NEXT_REDIRECT meta refresh.
+Static gates:
+- Typecheck: PASS
+- Lint: PASS (0 errors, 1 pre-existing warning in untracked tests/ultra/fixtures/k6-ultra-smoke.js)
+- Build: PASS (Next.js 16.2.6, 45 app routes, standalone)
+
+Unit/integration:
+- 22 files, 368/368 tests PASS
+- Includes backup-safety (11) and migration-0006 invitation scenarios (8)
+
+Local UAT:
+- 38/38 PASS on local PGlite (app code)
+- UAT 38/38 NOT RUN: no UAT login credentials in the approved environment
+
+Real PostgreSQL UAT:
+- Existing isolated Neon UAT neondb/neondb_owner, PostgreSQL 18.7
+- Backup: REPEATABLE READ READ ONLY, SHA-256 8AC87D0D6A3501B6D5D513C77FA2E745DD6BFAF230D3FAE399ECCCA61536F472, 37 table counts consistent
+- Migration 0006: APPLIED via Drizzle runner; journal 7/7; assistant_permissions, community_post_likes, both unique indexes, one SET NULL created_by FK, assistant enum PASS
+- Canary full 0000→0006 + synthetic invitation cleanup scenarios PASS
+- Financial reconciliation: 5/6 PASS; C-21 OPEN (3 UAT wallet accounts with balance/ledger drift; no writes)
+
+Production read-only:
+- Health/version/home/courses/catalog/login/setup/manifest/robots/sitemap 200
+- Anonymous protected APIs 401; unknown 404
+- HSTS/nosniff/CSP present; CORS wildcard still on deployed 26aebcc
 
 NOT RUN:
 - Authenticated Production admin UI (owner credential not used)
-- Real payment-provider acceptance (no approved test credentials)
-- Production load/soak/chaos
-- Migration 0006 against real PostgreSQL UAT/Production
-- Demo-account inventory in Production DB (no Production DB credential in this environment)
+- Real payment-provider acceptance (no approved credentials)
+- Production load/soak/chaos (prohibited)
+- Production 0006 migration (owner maintenance window)
+- Production DB reconciliation (no Production DB credential)
+- Demo-account inventory (owner-only)

@@ -1,52 +1,70 @@
 # DROS MATH — Backup & Recovery
 
 ## Provider
-External PostgreSQL (connection-pooler host) via `DATABASE_URL` in `.env.local`.
 
-## Backup (verified procedure)
+External PostgreSQL via `DATABASE_URL`. Local development uses embedded PGlite and does not use these scripts.
+
+## Safety rules
+
+- **TLS is mandatory for remote databases.** `rejectUnauthorized` is always `true`.
+- A provider CA can be supplied with `PGSSLROOTCERT` or `DATABASE_SSL_CA` (path to a PEM file).
+- Insecure modes (`sslmode=disable`, `no-verify`, `allow`, `prefer`) are rejected for remote hosts.
+- The connection string, password and token are never printed.
+- Backup artifacts contain **student and financial data**. They are written with owner-only permissions and must never be committed, pasted into chat, or shared.
+- Backups are read-only and use **one `REPEATABLE READ READ ONLY` transaction** so every table is read from the same snapshot.
+- Any backup failure triggers `ROLLBACK`.
+- Restore is **manual only** and requires both `--confirm` and `RESTORE_CONFIRM=YES`. Nothing restores automatically.
+
+## Backup
+
 ```bash
+# DATABASE_URL must be supplied by the environment (never hard-code it)
 npm run db:backup
+# optional:
+BACKUP_DIR=backups node scripts/backup-db.mjs
 ```
-- Dumps **every public table** (row-level JSON) to `backups/dros-math-backup-<timestamp>.json`
-- Writes a SHA-256 checksum alongside (`<artifact>.sha256`)
-- Read-only; safe to run against production at any time
-- `rate_limit_hits` (transient) is excluded
+
+Output:
+
+- `backups/dros-math-backup-<timestamp>.json`
+- `backups/<artifact>.sha256`
+- console: target fingerprint, table row counts, SHA-256 — no rows or credentials
+
+The artifact is marked `"sensitive": true`, `"transaction": "REPEATABLE READ READ ONLY"` and records only a host fingerprint plus database/user labels.
 
 ### Integrity verification
+
 ```bash
-sha256sum -c backups/<artifact>.json.sha256     # linux/git-bash
-# or compare with the SHA256 printed by the backup run
+sha256sum -c backups/<artifact>.json.sha256
+# Windows:
+Get-FileHash backups\<artifact>.json -Algorithm SHA256
 ```
 
-### First verified artifact
-`backups/dros-math-backup-2026-09-11T22-45-29-511Z.json`
-SHA-256: `806601b2f0e691329c33454b4777686cf9b42e632b4fe1b4af832a0ae1908765`
-(30 users, 6 courses, 73 coupons, 13 orders, 15 subscriptions, full ledger)
+## Restore (manual, destructive-capable)
 
-## Recovery
 ```bash
-npm run db:restore -- backups/<artifact>.json
+RESTORE_CONFIRM=YES node scripts/restore-db.mjs backups/<artifact>.json --confirm
 ```
-- Verifies SHA-256 before touching the DB (aborts on mismatch)
-- Upserts rows by primary key (idempotent); does **not** delete newer rows
-- For a full point-in-time restore: truncate tables first (in FK-safe order,
-  see `src/db/schema-order.json`), then run the restore
 
-## Recommended production hardening (owner / DevOps)
-1. **Managed PITR** on the Postgres provider (preferred — enables
-   minute-granularity recovery; enable in the provider dashboard).
-2. Schedule `npm run db:backup` daily (cron / GitHub Action) and ship the
-   artifact to object storage with 30-day retention.
-3. After any schema migration (`drizzle-kit`): run a fresh backup before and
-   verify row counts after.
+- Verifies the SHA-256 checksum first; aborts on mismatch or missing checksum.
+- Requires an artifact marked `sensitive: true`.
+- Prints only the target fingerprint and row counts.
+- Upserts by primary key; does **not** truncate or delete newer rows.
+- Wraps all writes in one transaction and rolls back on any failure.
+- For a full point-in-time restore, truncate tables manually in FK-safe order first (see `src/db/schema-order.json`), then run the restore.
 
-## Rollback strategy
-- Code: redeploy the previous git commit (`git revert` + redeploy; no history
-  rewrites).
-- Data: restore the latest pre-change artifact via `npm run db:restore`.
-- Both: deploy rollback first, then data restore.
+## Provider-native snapshots
+
+Prefer a provider-native Neon snapshot/PITR when the owner has Neon access and the snapshot can be independently verified. The logical backup is the fallback when provider-native snapshots are unavailable. A provider snapshot must record the Neon project/branch identity, timestamp, and restore verification; do not infer it from an environment-variable name.
+
+## UAT / Production boundary
+
+- UAT and Production must be different hosts. Verify the host fingerprint and database/user identity before any backup or migration.
+- Never infer UAT from a variable name alone; compare `DATABASE_URL` against the explicit `UAT_*` values.
+- Do not run restore against Production without an owner-approved maintenance plan and a second independent verification.
 
 ## Migration safety
+
 - Migrations live in `drizzle/` (versioned snapshots in `drizzle/meta/`).
-- Boot-time `SCHEMA_SQL` is idempotent (`CREATE TABLE IF NOT EXISTS`) and, in
-  production, **never seeds** — see `src/db/index.ts` production guard.
+- Boot-time `SCHEMA_SQL` is idempotent (`CREATE TABLE IF NOT EXISTS`) and, in production, **never seeds** — see `src/db/index.ts` production guard.
+- Apply migrations to isolated UAT first, with a verified snapshot and a pre-migration report. Production migrations require a separate owner-approved window and backup.

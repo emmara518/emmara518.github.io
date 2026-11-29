@@ -14,7 +14,7 @@ This decision applies to the **audit branch / release candidate**. The deployed 
 
 ## What was recovered and verified
 
-- All prior A-01…A-30 and N-01…N-16 findings were recovered from the original register and the Sprint 02/03 remediation registers, then re-checked against current source and evidence. The register has **62 entries**: 30 A-series + 16 N-series + 16 C-series. A-24 is one finding with a fixed CORS part and an accepted CSP residual. H-26/H-27/H-28 are documented as UAT labels, not findings.
+- All prior A-01…A-30 and N-01…N-16 findings were recovered from the original register and the Sprint 02/03 remediation registers, then re-checked against current source and evidence. The register has **65 entries**: 30 A-series + 16 N-series + 19 C-series. A-24 is one finding with a fixed CORS part and an accepted CSP residual. H-26/H-27/H-28 are documented as UAT labels, not findings.
 - Production identity was independently re-verified: health 200, release endpoint `26aebcc` / `production`, deployment `dpl_mehgAmxWsQvcpS7LmQ4hwDyRs9Kw` target production/READY, package SHA-256 `32CD2B5E…0B4F` (matches `SHA256SUMS.txt`).
 - The full API surface was inventoried: **88 route handlers**, including **55 admin routes** (25 Super-Admin-gated, 30 granular-permission-gated) and **33 non-admin routes**. Every admin route has a server-side gate.
 - Parent, student, payment, exam, community, file and admin lifecycles were audited endpoint by endpoint. The route-by-route result is in `API_AUTHORIZATION_MATRIX.md`.
@@ -47,22 +47,26 @@ The prior P0/P1 controls (wallet overdraw, PGlite fallback, exam races/timing, c
 |---|---|
 | TypeScript | PASS |
 | ESLint | PASS — 0 errors (1 pre-existing warning in an untracked k6 fixture) |
-| Unit + integration | **349/349 PASS** (20 files) |
+| Unit + integration | **368/368 PASS** (22 files) |
 | Local UAT smoke | **38/38 PASS** |
 | Production build | PASS — Next.js 16.2.6, 45 app routes, standalone output |
-| Migration 0006 SQL | PASS on a fresh PGlite database built from `SCHEMA_SQL` |
+| Migration 0006 SQL | PASS on PGlite **and** real PostgreSQL 18.7 |
+| Migration 0006 UAT | **APPLIED** to `dros-math-uat-db`; journal 7/7; schema/index/FK checks PASS |
+| UAT backup | PASS — REPEATABLE READ READ ONLY, checksum match, 37 table counts consistent |
+| UAT financial reconciliation | 5/6 checks PASS; **C-21 OPEN** — 3 UAT wallet accounts have balance/ledger drift |
 | Production read-only | Public pages/APIs 200; anonymous protected APIs 401; unknown 404; no data in anonymous console shell |
 
 ## What is still open (honest list)
 
 - **A-12 (High, owner):** Production demo-account inventory/rotation. No Production DB credential was available in this environment; status must be verified by the owner.
-- **C-16 (release blocker):** The candidate fixes and migration 0006 are **not deployed**. The live `26aebcc` release still contains C-01, C-03, C-08 and the other candidate fixes.
-- **C-17 (High if enabled, owner):** Parent registration still uses the guardian phone as the only credential. Both parent flags are fail-closed; do not enable until OTP/verification exists.
-- **A-23 / C-18:** No self-service password reset; admin-only recovery is the current policy.
+- **C-16 (release blocker):** The candidate fixes and migration 0006 are **not deployed to Production**. UAT has 0006; the live `26aebcc` release does not.
+- **C-15 (High if enabled, owner):** Parent registration still uses the guardian phone as the only credential. Both parent flags are fail-closed; do not enable until OTP/verification exists.
+- **A-23:** No self-service password reset; admin-only recovery is the current policy.
 - **A-24 (CSP part):** still needs `unsafe-inline` for Next.js hydration; accepted risk pending a nonce-based CSP project. The CORS part is fixed on the candidate.
-- **A-25 / A-26 / A-28:** Pagination, admin-overview error surfacing and disabled-UI states remain operational improvements.
-- **C-19:** Per-question exam timing is enforced cumulatively at submit time; the current UI submits all answers at the end, so an early answer can be rejected if the student submits after its individual deadline. Product decision required.
-- **C-20:** Migration 0006 has not been applied to real PostgreSQL UAT/Production.
+- **A-25 / A-26 / A-27 / A-28:** Pagination, admin-overview error surfacing, invitation delivery policy and disabled-UI states remain operational improvements.
+- **C-18:** Per-question exam timing is enforced cumulatively at submit time; the current UI submits all answers at the end, so an early answer can be rejected if the student submits after its individual deadline. Product decision required.
+- **C-21:** UAT financial reconciliation found 3 wallet accounts with opening-balance/ledger drift. This is UAT test-data hygiene, not a source-code defect; no data was modified.
+- **N-12:** The read-only PostgreSQL MCP profile still fails `ENOTFOUND`; UAT work used the explicit approved `UAT_*` environment instead.
 
 ## No overclaim
 

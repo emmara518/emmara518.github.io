@@ -11,18 +11,17 @@ These are the actions only the owner can authorize. Do them in order; do not ski
 - [ ] Confirm no Production secret, connection string, owner password or real payment data is in the diff or evidence package.
 - [ ] Merge/cherry-pick to the release branch only after B and C below are accepted.
 
-## B. Apply migration 0006 on isolated UAT first
+## B. UAT migration 0006 — COMPLETED
 
-- [ ] Take a backup/snapshot of the UAT database.
-- [ ] Run `drizzle-kit migrate` (or the project’s migration runner) against **UAT only** with `DATABASE_URL` supplied by the environment. Do not use the deleted `drizzle.config.json` placeholder.
-- [ ] Verify:
-  - `assistant_permissions` and `community_post_likes` exist.
-  - `student_invitations_pending_email_unique` and `community_post_likes_unique` exist.
-  - exactly one `created_by` FK remains on `student_invitations`.
-- [ ] Run `npx vitest run`, the 38/38 UAT smoke, and the read-only reconciliation queries in `FINANCIAL_INTEGRITY_AUDIT.md`.
-- [ ] Archive the zero-row reconciliation output.
+- [x] Verified the isolated UAT identity (`neondb` / `neondb_owner`, host fingerprint `6a096723db60bae5`) and confirmed it is not the Production host (`ef0a4c8ba070c982`).
+- [x] Took a fixed logical backup in one `REPEATABLE READ READ ONLY` transaction; checksum + 37-table count consistency PASS.
+- [x] Compared UAT schema with a full migration canary: only `assistant_permissions` and `community_post_likes` were missing.
+- [x] Reconciled the missing Drizzle journal for 0000–0005 with exact hashes/timestamps, then applied **0006** through the Drizzle `migrate()` runner.
+- [x] Verified journal 7/7, tables/indexes/FK/enum PASS, zero duplicate live invitation groups.
+- [ ] Run the complete 38/38 UAT smoke: **BLOCKED** — no UAT login credentials were available in the approved environment. Local 38/38 remains valid for the code but is not a substitute for UAT evidence.
+- [ ] Reconcile C-21: 3 UAT wallet accounts have balance/ledger drift (test-data hygiene; no writes performed).
 
-**Acceptance:** UAT migration + regression green. If any duplicate live invitation existed, confirm the migration revoked all but the newest; notify affected users if necessary.
+**Evidence:** `EVIDENCE/backup-integrity.txt`, `EVIDENCE/uat-migration-preflight.txt`, `EVIDENCE/uat-schema-compare.txt`, `EVIDENCE/uat-migration-0006-postgres.txt`, `EVIDENCE/uat-post-migration-validation.txt`, `EVIDENCE/uat-financial-reconciliation.txt`.
 
 ## C. Production demo-account disposition (A-12)
 
@@ -38,8 +37,8 @@ These are the actions only the owner can authorize. Do them in order; do not ski
 
 - [ ] Deploy `a586827` (or a reviewed descendant) to Preview; confirm `/api/health/version` returns the new SHA and `environment=preview`.
 - [ ] Re-run 38/38 against Preview; confirm SSO protection remains active.
-- [ ] Take a Production DB backup.
-- [ ] Apply migration 0006 to Production in a maintenance window.
+- [ ] Take a verified Production DB backup (fixed backup utility).
+- [ ] Apply migration 0006 to Production in a maintenance window using the same reviewed runner and the same server-side preflight/postflight checks used on UAT.
 - [ ] Deploy to Production; do not promote until migration succeeds.
 - [ ] Verify `/api/health/version` shows the new SHA and `environment=production`.
 - [ ] Verify anonymous `/admin` and `/dashboard` still return only the redirect shell.

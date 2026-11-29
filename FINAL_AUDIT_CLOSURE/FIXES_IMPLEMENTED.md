@@ -91,9 +91,10 @@ No row → `INSUFFICIENT_BALANCE`. The stale pre-lock balance check was removed.
 - **Migration 0006** (`drizzle/0006_closure_integrity.sql`):
   - `ALTER TYPE user_role ADD VALUE IF NOT EXISTS 'assistant'`.
   - `assistant_permissions` and `community_post_likes`.
-  - Deduplicate live invitations then create the partial unique index.
-  - Reconcile duplicate `student_invitations.created_by` FKs to exactly one.
-- **Evidence:** `EVIDENCE/migration-0006-pglite.txt`; journal test.
+  - Deduplicate live invitations with **valid-first** ordering: keep the newest still-valid row; if none is valid, keep the newest expired row. This prevents a newer expired duplicate from displacing a still-valid older invitation.
+  - Create the partial unique index on live email.
+  - Drop every `student_invitations.created_by` FK and add exactly one named `ON DELETE SET NULL` FK to `users(id)`.
+- **Evidence:** `EVIDENCE/migration-0006-pglite.txt`; `EVIDENCE/uat-migration-0006-postgres.txt`; `tests/unit/migration-0006-invitations.test.ts` (8 SQL-level scenarios).
 
 ## 5. Abuse / browser hardening
 
@@ -120,7 +121,17 @@ Applied to:
 - Deleted `drizzle.config.json` (contained a local placeholder credential, no real secret).
 - Added `drizzle.config.ts` reading `DATABASE_URL`; generation works without credentials.
 
-## 6. Tests added
+## 6. Backup / restore safety (C-19)
+
+- New `scripts/lib/db-safety.mjs`:
+  - `buildSslConfig` always sets `rejectUnauthorized:true` for remote hosts; supports `PGSSLROOTCERT` / `DATABASE_SSL_CA`; rejects `sslmode=disable|no-verify|allow|prefer`.
+  - `targetIdentity` prints only a host fingerprint, database and user.
+  - `withConsistentReadOnlySnapshot` runs `BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY`, verifies `transaction_isolation`/`transaction_read_only`, `COMMIT`s on success and `ROLLBACK`s on every failure.
+- `scripts/backup-db.mjs`: one consistent snapshot; sensitive artifact with owner-only file mode; no URL/credential output; artifact marked `"sensitive": true`.
+- `scripts/restore-db.mjs`: same TLS policy; requires `--confirm` and `RESTORE_CONFIRM=YES`; checksum required; one transaction with `ROLLBACK`; no automatic restore.
+- `docs/BACKUP-RECOVERY.md`: privacy, TLS, snapshot, restore-confirmation and UAT/Production boundary rules.
+
+## 7. Tests added
 
 | File | Tests | Covers |
 |---|---:|---|
@@ -129,7 +140,9 @@ Applied to:
 | `tests/unit/sprint02-integration.test.ts` | +2 (13 total) | Likes, prerequisite, reactivation, invitation uniqueness, conditional wallet debit |
 | `tests/unit/phase-b-static.test.ts` | updated | Parent requires both flags |
 | `tests/unit/migration-journal.test.ts` | existing | 0006 journal/file parity |
+| `tests/unit/backup-safety.test.ts` | 11 | TLS/CA, snapshot isolation, COMMIT/ROLLBACK, restore confirmation |
+| `tests/unit/migration-0006-invitations.test.ts` | 8 | Multiple valid, valid-vs-expired, all-expired, consumed/revoked, concurrency, FK, enum, idempotence |
 
-## 7. Files changed
+## 8. Files changed
 
-30 files, +835/−137. See `EVIDENCE/git-baseline.txt` for the full stat. No Production file, secret, environment variable, deployment or database was changed.
+Stage 1A adds the backup-safety helper/tests, the migration SQL fix, the UAT preflight/apply/reconciliation scripts, and the Stage 1A evidence. The code candidate remains based on `a586827`; the Stage 1A commit is recorded in `EVIDENCE/git-baseline.txt` after commit. No Production file, secret, environment variable, deployment or database was changed.

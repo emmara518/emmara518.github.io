@@ -18,7 +18,7 @@ The build prints PGlite “Aborted()” warnings during static page collection b
 
 ## 2. Unit + integration
 
-`npx vitest run` → **20 files, 349/349 tests PASS** in ~13s.
+`npx vitest run` → **22 files, 368/368 tests PASS** in ~25s.
 
 | Area | Representative tests |
 |---|---|
@@ -30,10 +30,11 @@ The build prints PGlite “Aborted()” warnings during static page collection b
 | Community | repeated like dedupe, group/status authorization |
 | Invitations | token hashing, replay, expiry, duplicate live email (`23505`) |
 | Storage | key prefix, MIME, TTL, legacy path guards |
-| Migration | journal parity, 0006 SQL on PGlite |
+| Migration | journal parity, 0006 SQL on PGlite, invitation cleanup scenarios (`migration-0006-invitations.test.ts`, 8 tests) |
+| Backup safety | TLS policy, CA loading, `REPEATABLE READ READ ONLY`, COMMIT/ROLLBACK, restore confirmation (`backup-safety.test.ts`, 11 tests) |
 | Static closure | 16 assertions covering every source fix |
 
-Full log: `EVIDENCE/unit-349.txt`.
+Full log: `EVIDENCE/unit-368.txt`.
 
 ## 3. Local UAT smoke — 38/38
 
@@ -61,9 +62,50 @@ CREATED_BY_FK_COUNT 1
 
 Evidence: `EVIDENCE/migration-0006-pglite.txt`.
 
-This proves SQL syntax and idempotent behavior on a PostgreSQL-compatible engine. It does **not** replace a real PostgreSQL UAT migration (C-17).
+This proves SQL syntax and idempotent behavior on a PostgreSQL-compatible engine. It is **not** the primary real-PostgreSQL evidence; that follows.
 
-## 5. Recovered real-infrastructure evidence
+## 5. Migration 0006 on real PostgreSQL UAT — APPLIED
+
+**Environment:** existing isolated Neon UAT `dros-math-uat-db`, database `neondb`, user `neondb_owner`, host fingerprint `6a096723db60bae5`, PostgreSQL **18.7**. Production host fingerprint `ef0a4c8ba070c982`; `sameHost=false`.
+
+### Preflight
+
+- Drizzle journal was **absent** (UAT was bootstrapped from `SCHEMA_SQL`).
+- Schema comparison against a fresh full-migration canary: only `assistant_permissions` and `community_post_likes` were missing; no missing columns.
+- Invitation state: 0 live-valid, 4 live-expired, 3 consumed, 0 revoked, 0 duplicate live groups.
+- Provider-native Neon snapshot: **NOT AVAILABLE** (`neonctl` requires browser auth; no `NEON_API_KEY`).
+
+### Backup
+
+- Fixed logical backup: one `REPEATABLE READ READ ONLY` transaction, TLS verified, checksum written.
+- SHA-256 `8AC87D0D6A3501B6D5D513C77FA2E745DD6BFAF230D3FAE399ECCCA61536F472`.
+- 37 table row counts matched UAT after migration; artifact kept outside the repo (sensitive).
+
+### Apply
+
+- Journal baseline 0000–0005 recorded with exact file hashes and journal timestamps after schema equivalence was proven.
+- Migration **0006 applied by the Drizzle `migrate()` runner** (not manual SQL execution).
+- Result: journal 7/7; `assistant_permissions`, `community_post_likes`, both unique indexes, exactly one `created_by` FK (`ON DELETE SET NULL`), assistant enum present; duplicate live invitation groups 0.
+- A clean canary also ran the full 0000→0006 chain and synthetic invitation cleanup scenarios on PostgreSQL 18.7: all PASS.
+
+Evidence: `EVIDENCE/uat-migration-preflight.txt`, `EVIDENCE/uat-schema-compare.txt`, `EVIDENCE/uat-migration-0006-postgres.txt`, `EVIDENCE/uat-canary-0006-postgres.txt`, `EVIDENCE/uat-post-migration-validation.txt`.
+
+## 6. UAT financial reconciliation
+
+Read-only, one `REPEATABLE READ READ ONLY` transaction.
+
+| Check | Result |
+|---|---|
+| Wallet balance vs ledger | **FAIL** — 3 accounts: drift 100000, 100000, 14900 cents |
+| Paid orders without succeeded payment | PASS (0 rows) |
+| Paid orders without exactly one invoice | PASS (0 rows) |
+| Duplicate active subscriptions | PASS (0 rows) |
+| Coupon overuse | PASS (0 rows) |
+| Reviewed payment requests still pending | PASS (0 rows) |
+
+C-21 is a **UAT test-data hygiene** finding, not a source-code defect. No UAT data was modified. Evidence: `EVIDENCE/uat-financial-reconciliation.txt`.
+
+## 7. Recovered real-infrastructure evidence
 
 From Sprint 04 (still valid unless contradicted by current source):
 
@@ -86,7 +128,7 @@ From Sprint 04 (still valid unless contradicted by current source):
 | Preview private S3 | PASS |
 | Preview SSO protection | PASS |
 
-## 6. Production read-only checks
+## 8. Production read-only checks
 
 | Check | Result |
 |---|---|
@@ -99,18 +141,20 @@ From Sprint 04 (still valid unless contradicted by current source):
 
 Evidence: `EVIDENCE/production-baseline.txt`.
 
-## 7. Not run (and why)
+## 9. Not run (and why)
 
 | Test | Reason |
 |---|---|
+| Complete 38/38 smoke against UAT | No UAT login credentials in the approved environment; local 38/38 is not a substitute |
 | Authenticated Production admin UI | Owner credential not used |
 | Real payment-provider acceptance | No approved test credentials/test mode |
 | Production load/soak/chaos | Explicitly prohibited |
-| Migration 0006 on real PostgreSQL | No UAT DB credential in this environment; owner action |
+| Migration 0006 on Production | Owner-approved maintenance window required (C-16) |
 | Production DB reconciliation queries | No Production DB credential; queries supplied for owner |
 | Demo-account inventory/rotation | Owner-only; no Production DB access |
 
-## 8. Verdict
+## 10. Verdict
 
-- Candidate code: **green** on static gates, 349 unit/integration tests, 38/38 UAT, build and PGlite migration.
-- Real-PostgreSQL application of 0006 and Production deployment remain owner gates. No test result in this file should be read as a Production certification.
+- Candidate code: **green** on static gates, **368/368** unit/integration tests, local 38/38, build and PGlite migration.
+- **UAT real PostgreSQL:** migration 0006 applied; journal/schema/index/FK/enum PASS; backup integrity PASS; financial reconciliation 5/6 (C-21 UAT data drift).
+- Production migration/deploy remains an owner gate (C-16). No test result in this file should be read as a Production certification.

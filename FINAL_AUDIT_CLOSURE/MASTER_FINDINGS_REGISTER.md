@@ -23,7 +23,7 @@
 | A-11 | P1 | Infra | No protected Preview / end-to-end protection test | **FIXED & VERIFIED** | Preview deployment READY, SSO challenge 302 unauthenticated, 38/38 with bypass for test traffic. |
 | A-12 | P1 | Security | Public-history demo credentials not dispositioned | **OPEN** | Owner must inventory/disable/rotate/revoke. No Production DB credential was available in this environment; read-only MCP profile failed `ENOTFOUND`. |
 | A-13 | P1 | Infra | Production provenance dirty/unreproducible | **FIXED & VERIFIED** | `26aebcc` release endpoint, production deployment `dpl_mehg…` READY, source package SHA-256 `32CD2B…0B4F` matches `SHA256SUMS.txt`. Vercel CLI JSON does not expose `gitDirty`; the release identity/artifact is verified, the old `f4ba929` history is not reused. |
-| A-14 | P1 | DB | Migration tested only on PGlite | **FIXED & VERIFIED** | Real Neon UAT applied 0000–0005; 32 tables/245 columns/79 indexes/52 FKs; 10/10 regression PASS. New 0006 is C-17. |
+| A-14 | P1 | DB | Migration tested only on PGlite | **FIXED & VERIFIED** | Real Neon UAT applied 0000–0005; 32 tables/245 columns/79 indexes/52 FKs; 10/10 regression PASS. 0006 real-PG application is C-17 (now fixed). |
 | A-15 | P1 | DB | TLS certificate verification disabled | **FIXED & VERIFIED** | `rejectUnauthorized:true` for non-local DB; real Neon UAT connection succeeded. |
 | A-16 | P1 | Storage | Private storage absent/shared; legacy public URL | **FIXED & VERIFIED** | Private UAT S3, OIDC, signed URLs; upload 201 / signed 302 / unsigned 403; `S3_PUBLIC_URL` absent from Preview. |
 | A-17 | P2 | DB | Startup executed schema DDL | **FIXED & VERIFIED** | Production skips `SCHEMA_SQL`; dev/test bootstrap only; startup probe verified. |
@@ -60,9 +60,12 @@ C-12 (CORS) and C-13 (service-worker cache) were merged into A-24 and A-29 to av
 | C-11 | Low | Abuse | Payment proof, post, like and top-up mutations had no dedicated limiter | **FIXED & VERIFIED** | New `upload`/`post`/`like` buckets and top-up API limiter; static tests. |
 | C-14 | Low | Payments | Payment-request rejection updated the request and notification outside one transaction | **FIXED & VERIFIED** | Rejection now uses a single transaction; static test. |
 | C-15 | High (conditional) | Parent | Guardian phone is the only parent credential; knowing it can link to a child | **OPEN** | Both parent flags are fail-closed (production disabled). Owner must add OTP/verification before enabling parent self-registration. |
-| C-16 | High | Release | Deployed `26aebcc` does not contain C-01/C-03/C-08 or migration 0006 | **OPEN** | Release blocker. Deploy `a586827` (or a reviewed descendant) only after C-17 and owner actions. |
-| C-17 | Medium | DB | Migration 0006 has not been applied to real PostgreSQL UAT/Production | **NOT VERIFIED** | SQL passes on PGlite + full `SCHEMA_SQL`; owner must apply to UAT, run regression, then Production with backup. |
+| C-16 | High | Release | Deployed `26aebcc` does not contain C-01/C-03/C-08 or migration 0006 | **OPEN** | Release blocker. UAT 0006 is complete; Production backup + 0006 + deploy still required. Deploy `a586827` (or a reviewed descendant) only after owner actions. |
+| C-17 | Medium | DB | Migration 0006 had not been applied to real PostgreSQL UAT/Production | **FIXED & VERIFIED** | Applied to the existing isolated UAT (PostgreSQL 18.7) through the Drizzle runner; journal 7/7, tables/indexes/FK/enum PASS. Production migration remains under C-16. |
 | C-18 | Medium | Exams | UI submits all answers at the end; per-question deadlines can reject an answer that was selected earlier but submitted after its individual deadline | **OPEN** | Product decision: auto-submit per question, add incremental answer storage, or use a total per-question budget. Current behavior is secure but can fail a legitimate attempt. |
+| C-19 | High | Backup | Backup/restore disabled TLS certificate validation (`rejectUnauthorized:false`); backup had no consistent transaction or guaranteed rollback; restore had no explicit confirmation | **FIXED & VERIFIED** | TLS is always verified (provider CA supported); backup runs in one `REPEATABLE READ READ ONLY` transaction with `ROLLBACK`; restore requires `--confirm` + `RESTORE_CONFIRM=YES`. 11 backup-safety tests; real UAT backup checksum + 37-table count consistency PASS. |
+| C-20 | Medium | DB | Existing UAT had no Drizzle migration journal; running the runner would replay the non-idempotent 0000 migration | **FIXED & VERIFIED** | Independent schema comparison showed only the two 0006 tables missing; journal baseline 0000–0005 recorded with exact hashes/timestamps, then 0006 applied by `migrate()`. Evidence: `uat-migration-preflight.txt`, `uat-schema-compare.txt`, `uat-migration-0006-postgres.txt`, `uat-post-migration-validation.txt`. |
+| C-21 | Medium | Finance | UAT reconciliation found 3 wallet accounts whose balance does not equal the ledger sum (missing opening ledger rows) | **OPEN** | UAT-only test-data hygiene; read-only reconciliation found drift of 100000, 100000 and 14900 cents. No writes or data mutation. Owner should reconcile or reset the affected UAT test accounts before relying on UAT financial totals. |
 
 ## Part 3 — Recovered N-series (N-01…N-16)
 
@@ -122,11 +125,11 @@ The exact owner-supplied `UAT-xxx` identifiers are **not present** in the reposi
 
 | Status | Count |
 |---|---:|
-| FIXED & VERIFIED | 50 |
-| OPEN | 9 |
+| FIXED & VERIFIED | 53 |
+| OPEN | 10 |
 | ACCEPTED RISK | 2 |
-| NOT VERIFIED | 1 |
+| NOT VERIFIED | 0 |
 | NOT APPLICABLE | 0 |
-| **Total register entries** | **62** |
+| **Total register entries** | **65** |
 
-The count includes 30 A-series + 16 N-series + 16 C-series; H-26/H-27/H-28 are UAT labels, not findings. A-24 is one finding with a fixed CORS part and an accepted CSP residual. The open/non-verified items are the only remaining release gates. No Critical/High confirmed implementation defect remains unfixed on the candidate; C-15 is a design risk, C-16 is a deployment gap, and N-12 is a tooling gap.
+The count includes 30 A-series + 16 N-series + 19 C-series; H-26/H-27/H-28 are UAT labels, not findings. A-24 is one finding with a fixed CORS part and an accepted CSP residual. The open items are the only remaining release gates. No Critical/High confirmed implementation defect remains unfixed on the candidate; C-15 is a design risk, C-16 is a deployment gap, C-21 is UAT data hygiene, and N-12 is a tooling gap.

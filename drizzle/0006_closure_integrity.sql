@@ -26,26 +26,25 @@ CREATE UNIQUE INDEX IF NOT EXISTS "community_post_likes_unique"
 	ON "community_post_likes" ("post_id", "user_id");
 --> statement-breakpoint
 
--- Keep at most one live invitation per email. Expired duplicates are revoked
--- first so the partial index can be created on databases with legacy rows.
+-- Keep at most one live invitation per email.
+--
+-- Ordering is deliberate: a still-valid invitation (expires_at > now()) always
+-- outranks an expired one, then the newest wins. This preserves the newest
+-- valid invitation even when a newer expired duplicate exists.
+WITH live AS (
+	SELECT
+		id,
+		row_number() OVER (
+			PARTITION BY email
+			ORDER BY (expires_at > now()) DESC, created_at DESC, id DESC
+		) AS rn
+	FROM "student_invitations"
+	WHERE consumed_at IS NULL AND revoked_at IS NULL
+)
 UPDATE "student_invitations" AS s
 SET "revoked_at" = now()
-WHERE s."consumed_at" IS NULL
-	AND s."revoked_at" IS NULL
-	AND s."id" IN (
-		SELECT ranked.id
-		FROM (
-			SELECT
-				id,
-				row_number() OVER (
-					PARTITION BY email
-					ORDER BY created_at DESC, id DESC
-				) AS rn
-			FROM "student_invitations"
-			WHERE consumed_at IS NULL AND revoked_at IS NULL
-		) ranked
-		WHERE ranked.rn > 1
-	);
+FROM live
+WHERE s.id = live.id AND live.rn > 1;
 --> statement-breakpoint
 
 CREATE UNIQUE INDEX IF NOT EXISTS "student_invitations_pending_email_unique"
@@ -53,39 +52,28 @@ CREATE UNIQUE INDEX IF NOT EXISTS "student_invitations_pending_email_unique"
 	WHERE "consumed_at" IS NULL AND "revoked_at" IS NULL;
 --> statement-breakpoint
 
--- Reconcile the duplicate created_by foreign key created when both the
--- boot-time schema and migration 0002 ran against the same database.
+-- Reconcile created_by to exactly ONE correct foreign key with the intended
+-- delete behavior. Dropping and re-adding is deliberate: merely keeping the
+-- first existing constraint could preserve a duplicate or a wrong ON DELETE
+-- action. The table is small and the migration runs once.
 DO $$
 DECLARE
-	keep_name text;
-	extra record;
+	existing record;
 BEGIN
-	SELECT conname
-	INTO keep_name
-	FROM pg_constraint
-	WHERE conrelid = 'public.student_invitations'::regclass
-		AND contype = 'f'
-		AND pg_get_constraintdef(oid) LIKE '%created_by%'
-	ORDER BY conname
-	LIMIT 1;
+	FOR existing IN
+		SELECT conname
+		FROM pg_constraint
+		WHERE conrelid = 'public.student_invitations'::regclass
+			AND contype = 'f'
+			AND pg_get_constraintdef(oid) LIKE '%created_by%'
+	LOOP
+		EXECUTE format(
+			'ALTER TABLE "student_invitations" DROP CONSTRAINT %I',
+			existing.conname
+		);
+	END LOOP;
 
-	IF keep_name IS NULL THEN
-		ALTER TABLE "student_invitations"
-			ADD CONSTRAINT "student_invitations_created_by_users_id_fk"
-			FOREIGN KEY ("created_by") REFERENCES "users"("id") ON DELETE set null;
-	ELSE
-		FOR extra IN
-			SELECT conname
-			FROM pg_constraint
-			WHERE conrelid = 'public.student_invitations'::regclass
-				AND contype = 'f'
-				AND conname <> keep_name
-				AND pg_get_constraintdef(oid) LIKE '%created_by%'
-		LOOP
-			EXECUTE format(
-				'ALTER TABLE "student_invitations" DROP CONSTRAINT %I',
-				extra.conname
-			);
-		END LOOP;
-	END IF;
+	ALTER TABLE "student_invitations"
+		ADD CONSTRAINT "student_invitations_created_by_users_id_fk"
+		FOREIGN KEY ("created_by") REFERENCES "users"("id") ON DELETE set null;
 END $$;

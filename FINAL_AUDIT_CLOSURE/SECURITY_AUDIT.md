@@ -88,6 +88,8 @@
 | Migration/startup | Production skips `SCHEMA_SQL`; migrations are explicit (A-17) |
 | Assistant schema | Canonical migration 0006 + idempotent lazy fallback |
 | Invitation duplicate race | Partial unique index + 23505→409 |
+| Backup/restore TLS | Always `rejectUnauthorized:true`, provider CA supported; insecure modes rejected (C-19) |
+| Backup snapshot | One `REPEATABLE READ READ ONLY` transaction, explicit ROLLBACK (C-19) |
 
 ## 7. Findings by severity
 
@@ -100,7 +102,7 @@
 - **C-16 OPEN (release):** deployed `26aebcc` still contains C-01/C-03/C-08.
 
 ### Medium
-- C-02/C-05/C-06/C-07/C-10 fixed on candidate; C-17 migration application not verified on real PostgreSQL; C-18 exam timing UX open.
+- C-02/C-05/C-06/C-07/C-10/C-17/C-19/C-20 fixed and verified; C-18 exam timing UX and C-21 UAT wallet test-data drift remain open.
 
 ### Low / accepted
 - A-24 CSP part, A-25 pagination, A-26 admin overview, A-27 delivery policy, A-28 disabled UI.

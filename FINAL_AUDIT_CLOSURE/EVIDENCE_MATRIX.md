@@ -57,9 +57,12 @@ Each claim in this closure package maps to one of: live Production read-only obs
 | C-14 rejection transaction | `db.transaction` in reject | Static | PASS |
 | C-15 parent phone-only | Registration design review; flags off | Source review | OPEN |
 | C-16 candidate not deployed | Release endpoint still `26aebcc` | Production read-only | OPEN |
-| C-17 0006 not real-PG | Only PGlite evidence | Evidence gap | NOT VERIFIED |
+| C-17 0006 real-PG | `EVIDENCE/uat-migration-0006-postgres.txt`, `EVIDENCE/uat-post-migration-validation.txt` | Real PostgreSQL 18.7 UAT | PASS |
 | C-18 per-question UX | `exam-room.tsx` submits all answers at end; service checks individual deadlines | Source review | OPEN |
-| Unit suite | `EVIDENCE/unit-349.txt` | Vitest | 349/349 |
+| C-19 backup TLS/snapshot | `EVIDENCE/backup-integrity.txt`; `tests/unit/backup-safety.test.ts`; `EVIDENCE/uat-backup-count-compare.txt` | Real UAT + unit | PASS |
+| C-20 UAT journal baseline | `EVIDENCE/uat-migration-preflight.txt`, `EVIDENCE/uat-schema-compare.txt`, `EVIDENCE/uat-migration-0006-postgres.txt` | Real UAT + schema compare | PASS |
+| C-21 UAT wallet drift | `EVIDENCE/uat-financial-reconciliation.txt` | Real UAT read-only | OPEN (UAT data) |
+| Unit suite | `EVIDENCE/unit-368.txt` | Vitest | 368/368 |
 | Local UAT | `EVIDENCE/uat-38-final.txt` | Local PGlite | 38/38 |
 | Build | `EVIDENCE/build.txt` | Next build | PASS |
 | Lint | `EVIDENCE/lint.txt` | ESLint | 0 errors |
@@ -97,3 +100,14 @@ Each claim in this closure package maps to one of: live Production read-only obs
 | N-14 | FIXED & VERIFIED | TTL 30 + bounded override |
 | N-15 | FIXED & VERIFIED | Flags false/default closed |
 | N-16 | FIXED & VERIFIED | Branch published to origin |
+
+## Stage 1A UAT evidence
+
+- `EVIDENCE/backup-integrity.txt` — fixed backup, `REPEATABLE READ READ ONLY`, checksum, 37-table count consistency.
+- `EVIDENCE/uat-migration-preflight.txt` — PostgreSQL 18.7, UAT identity, missing journal (pre-state), invitation counts.
+- `EVIDENCE/uat-schema-compare.txt` — existing UAT vs full migration canary; only the two 0006 tables missing.
+- `EVIDENCE/uat-migration-0006-postgres.txt` — 0000–0005 journal baseline + 0006 applied by Drizzle; journal 7/7; schema/index/FK/enum PASS.
+- `EVIDENCE/uat-canary-0006-postgres.txt` — clean canary full chain + synthetic cleanup scenarios PASS.
+- `EVIDENCE/uat-post-migration-validation.txt` — post-state, unique index, one FK, duplicate-live-groups 0.
+- `EVIDENCE/uat-financial-reconciliation.txt` — 5/6 checks PASS; C-21 UAT wallet drift.
+- `EVIDENCE/uat-backup-count-compare.txt` — backup table counts match UAT.

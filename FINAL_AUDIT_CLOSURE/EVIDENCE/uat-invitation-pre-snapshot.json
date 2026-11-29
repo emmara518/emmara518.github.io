@@ -1,0 +1,13 @@
+{
+  "capturedAt": "2026-11-29T05:39:01.731Z",
+  "target": {
+    "hostFingerprint": "6a096723db60bae5",
+    "hostIsNeon": true,
+    "database": "neondb",
+    "user": "neondb_owner",
+    "port": "5432",
+    "sslmode": "require"
+  },
+  "salt": "0b89a68c8d5d4dc5be8c3ccc7da2834d",
+  "rows": []
+}
