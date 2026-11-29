@@ -17,7 +17,7 @@ This is a decision about the **release candidate**, not a retroactive certificat
 - All confirmed **source** defects from this closure pass are fixed on the candidate and covered by regression tests.
 - Static gates, 349 unit/integration tests, 38/38 UAT, build and PGlite migration are green.
 - The remaining items are owner/release actions: apply migration 0006 to real PostgreSQL, deploy the candidate, verify demo accounts, and decide parent OTP/password reset/CSP backlog.
-- No Critical or High **unfixed source** defect remains on the candidate.
+- No Critical or High **confirmed implementation** defect remains unfixed on the candidate; C-15 is a design risk and C-16 is a deployment gap.
 
 ### Why not A
 

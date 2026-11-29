@@ -92,4 +92,4 @@ The exact owner-supplied `UAT-xxx` identifiers are **not present** in the reposi
 | NOT VERIFIED | 1 |
 | NOT APPLICABLE | 0 |
 
-The count includes the A-24a/A-24b split. The open/non-verified items are the only remaining release gates; no Critical/High source defect remains unfixed on the candidate.
+The count includes the A-24a/A-24b split. The open/non-verified items are the only remaining release gates. No Critical/High confirmed implementation defect remains unfixed on the candidate; C-15 is a design risk and C-16 is a deployment gap, not an unfixed code defect.
