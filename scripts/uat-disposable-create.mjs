@@ -80,6 +80,8 @@ try {
   const verify = new pg.Client({ connectionString: safeConnectionString(dbUrl), ssl: buildSslConfig(dbUrl), application_name: "dros-stage1b-verify" });
   await verify.connect();
   try {
+    const server = await verify.query(`SELECT version() AS version, current_database() AS database, current_user AS username`);
+    report.server = server.rows[0];
     const journal = await verify.query(`SELECT id, created_at FROM drizzle.__drizzle_migrations ORDER BY id`);
     const tables = await verify.query(
       `SELECT tablename FROM pg_tables WHERE schemaname='public'
