@@ -63,6 +63,7 @@ Each claim in this closure package maps to one of: live Production read-only obs
 | C-20 UAT journal baseline | `EVIDENCE/uat-migration-preflight.txt`, `EVIDENCE/uat-schema-compare.txt`, `EVIDENCE/uat-migration-0006-postgres.txt` | Real UAT + schema compare | PASS |
 | C-21 UAT wallet drift | `EVIDENCE/uat-financial-reconciliation.txt`, `EVIDENCE/uat-c21-root-cause.txt` | Real UAT read-only | OPEN (UAT data) |
 | C-22 public evidence exposure | `EVIDENCE/public-evidence-scan.txt` | Repo scan + sanitization | PASS (historical exposure documented) |
+| C-23 Preview CORS/app URL | `EVIDENCE/preview-security-headers.txt`, `EVIDENCE/preview-data-isolation.txt` | Preview deployment | OPEN (branch-scoped config) |
 | Real PostgreSQL 38/38 | `EVIDENCE/uat-postgres-38-final.txt` | Disposable Neon UAT, PG 18.7 | 38/38 PASS |
 | Clean financial reconciliation | `EVIDENCE/uat-postgres-financial-reconciliation.txt` | Disposable PG, counts only | All zero rows |
 | Disposable migration/seed | `EVIDENCE/disposable-pg-migration.txt`, `EVIDENCE/disposable-pg-identity.txt` | Real PostgreSQL | PASS |
@@ -125,3 +126,13 @@ Each claim in this closure package maps to one of: live Production read-only obs
 - `EVIDENCE/uat-postgres-financial-reconciliation.txt` — all financial invariants zero on disposable PG.
 - `EVIDENCE/postgres-tls-validation.txt` — `pg` TLS integration (TLSv1.3).
 - `EVIDENCE/disposable-db-cleanup.txt` — disposable DB dropped, 0 remaining.
+- `EVIDENCE/candidate-git-identity.txt` — canonical full SHA and ancestry.
+- `EVIDENCE/candidate-runtime-diff.txt` — runtime diff and post-27f0b72 freeze.
+- `EVIDENCE/vercel-preview-deployment.txt` — Preview deployment ID/target/status.
+- `EVIDENCE/preview-build-logs.txt` — Preview build logs.
+- `EVIDENCE/preview-release-identity.txt` — `8d2f45d` / preview.
+- `EVIDENCE/preview-security-headers.txt` — headers, SSO, CORS/C-23.
+- `EVIDENCE/preview-auth-smoke.txt` — public/auth smoke.
+- `EVIDENCE/preview-anonymous-shell.txt` — no data in anonymous shells.
+- `EVIDENCE/preview-data-isolation.txt` — Preview vs Production identity.
+- `EVIDENCE/preview-feature-flags.txt` — flags all false.

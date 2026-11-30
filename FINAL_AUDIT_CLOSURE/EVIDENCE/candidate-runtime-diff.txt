@@ -1,0 +1,17 @@
+DROS MATH - Candidate runtime diff
+Captured: 2026-11-30T04:53:24.0896378+02:00
+Canonical: 8d2f45d1ae943505aaed407ab64c124d3466d9a2
+Baseline: 26aebcc687dedf1bd1d7deb68b106fd96a2683a3
+
+== Runtime diff stat vs Production baseline ==
+ drizzle/0006_closure_integrity.sql                 | 79 ++++++++++++++++++++  drizzle/meta/_journal.json                         |  7 ++  next.config.ts                                     | 41 +++++++---  public/sw.js                                       | 41 +++-------  .../api/v1/admin/billing/manual-enroll/route.ts    | 12 ++-  src/app/api/v1/admin/users/[id]/wallet/route.ts    | 18 +++--  src/app/api/v1/auth/register-parent/route.ts       | 13 +++-  .../api/v1/community/replies/[id]/media/route.ts   | 12 ++-  src/app/api/v1/courses/[slug]/posts/route.ts       |  4 +-  src/app/api/v1/files/[id]/route.ts                 |  4 +-  src/app/api/v1/me/payment-requests/route.ts        |  4 +-  src/app/api/v1/me/wallet/topup/route.ts            |  4 +-  src/app/api/v1/posts/[id]/like/route.ts            |  4 +-  src/db/init-sql.ts                                 | 21 +++++-  src/db/schema.ts                                   | 40 ++++++++++  src/lib/content-access.ts                          | 25 +++++++  src/lib/http.ts                                    | 12 +++  src/lib/services/assignments.service.ts            | 32 ++++++--  src/lib/services/billing.service.ts                | 63 +++++++++++-----  src/lib/services/community.service.ts              | 87 ++++++++++++++++++----  src/lib/services/exams.service.ts                  | 13 +++-  src/lib/services/parent.service.ts                 |  4 +-  src/lib/services/payment-requests.service.ts       | 28 +++----  src/lib/student-invitations.ts                     | 69 ++++++++++++-----  24 files changed, 509 insertions(+), 128 deletions(-)
+
+== Runtime name-status vs Production baseline ==
+A	drizzle/0006_closure_integrity.sql M	drizzle/meta/_journal.json M	next.config.ts M	public/sw.js M	src/app/api/v1/admin/billing/manual-enroll/route.ts M	src/app/api/v1/admin/users/[id]/wallet/route.ts M	src/app/api/v1/auth/register-parent/route.ts M	src/app/api/v1/community/replies/[id]/media/route.ts M	src/app/api/v1/courses/[slug]/posts/route.ts M	src/app/api/v1/files/[id]/route.ts M	src/app/api/v1/me/payment-requests/route.ts M	src/app/api/v1/me/wallet/topup/route.ts M	src/app/api/v1/posts/[id]/like/route.ts M	src/db/init-sql.ts M	src/db/schema.ts A	src/lib/content-access.ts M	src/lib/http.ts M	src/lib/services/assignments.service.ts M	src/lib/services/billing.service.ts M	src/lib/services/community.service.ts M	src/lib/services/exams.service.ts M	src/lib/services/parent.service.ts M	src/lib/services/payment-requests.service.ts M	src/lib/student-invitations.ts
+
+== Runtime changes after the tested 27f0b72 commit ==
+
+RESULT: NO runtime changes after 27f0b72; 8d2f45d is runtime-identical to the commit used for the real-PostgreSQL 38/38 run.
+
+== Migration 0006 presence ==
+drizzle/0006_closure_integrity.sql

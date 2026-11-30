@@ -1,0 +1,20 @@
+DROS MATH - Preview release identity
+Captured: 2026-11-30
+
+Deployment ID: dpl_9nedwtjKaTQp2qfnNM3n7NtmXKVM
+Deployment URL: https://emmara518-github-en2aikcrm-egypthub.vercel.app
+Branch alias: https://emmara518-github-io-git-audit-closure-26aebcc-egypthub.vercel.app
+Target: preview
+Status: READY
+Full commit SHA: 8d2f45d1ae943505aaed407ab64c124d3466d9a2
+
+GET /api/health/version (with deployment protection bypass):
+{"release":"8d2f45d","environment":"preview"}
+
+Identity match: PASS — release prefix 8d2f45d == canonical commit prefix.
+Production deployment untouched: dpl_mehgAmxWsQvcpS7LmQ4hwDyRs9Kw.
+
+Note: the release endpoint returns the 7-character prefix by design; the full
+SHA above is the canonical frozen candidate. The deployment was created by
+redeploying the canonical Git-linked Preview (same branch/source), with
+explicit target=preview.

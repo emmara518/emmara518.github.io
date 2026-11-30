@@ -1,0 +1,16 @@
+DROS MATH - Preview anonymous shell content check
+Deployment: dpl_9nedwtjKaTQp2qfnNM3n7NtmXKVM
+Timestamp: 2026-11-30T04:42:19.4023899+02:00
+
+admin redirect_marker=True
+admin contains_seed_student_email=False
+admin contains_seed_parent_email=False
+admin contains_admin_username=False
+admin contains_invoice_number=False
+admin contains_ledger_field=False
+dashboard redirect_marker=True
+dashboard contains_seed_student_email=False
+dashboard contains_seed_parent_email=False
+dashboard contains_admin_username=False
+dashboard contains_invoice_number=False
+dashboard contains_ledger_field=False

@@ -1,14 +1,15 @@
-﻿# Final Handover â€” DROS MATH Audit Closure
+﻿# Final Handover — DROS MATH Audit Closure
 
-**Prepared:** 2026-11-29  
+**Prepared:** 2026-11-30  
 **Package:** `D:\mr-mohamed-saeed\FINAL_AUDIT_CLOSURE\`  
 **Candidate branch:** `audit/closure-26aebcc`  
-**Candidate code commit:** `a586827`  
-**Stage 1A commit:** `0116b8e`  
-**Stage 1B code commits:** `6704abb`, `27f0b72`, `6deadd4`  
-**Package docs:** `a411c5f` and follow-up commits on the same branch  
-**Base Production release:** `26aebcc`  
-**Production deployment:** `dpl_mehgAmxWsQvcpS7LmQ4hwDyRs9Kw` (unchanged)
+**Canonical candidate (full SHA):** `8d2f45d1ae943505aaed407ab64c124d3466d9a2`  
+**Original source closure:** `a586827`  
+**Stage 1A:** `0116b8e`  
+**Stage 1B code:** `6704abb`, `27f0b72`, `6deadd4`  
+**Base Production release:** `26aebcc687dedf1bd1d7deb68b106fd96a2683a3`  
+**Production deployment:** `dpl_mehgAmxWsQvcpS7LmQ4hwDyRs9Kw` (unchanged)  
+**Preview deployment:** `dpl_9nedwtjKaTQp2qfnNM3n7NtmXKVM` (`READY`, target preview)
 
 ## 1. What is in this package
 
@@ -16,38 +17,52 @@
 |---|---|
 | `EXECUTIVE_SUMMARY.md` | Scope, fixes, results, decision |
 | `RELEASE_BASELINE.md` | Production identity, four states, infrastructure |
-| `MASTER_FINDINGS_REGISTER.md` | A-01â€¦A-30 + N-01â€¦N-16 + C-series + UAT reconstruction |
-| `EVIDENCE_MATRIX.md` | Finding â†’ evidence mapping |
+| `MASTER_FINDINGS_REGISTER.md` | A-01…A-30 + N-01…N-16 + C-series + UAT reconstruction |
+| `EVIDENCE_MATRIX.md` | Finding → evidence mapping |
 | `API_AUTHORIZATION_MATRIX.md` | 88-route gate matrix + high-risk review |
 | `PARENT_STUDENT_PAYMENT_AUDIT.md` | Parent/student/payment lifecycle |
 | `SECURITY_AUDIT.md` | AuthN/AuthZ, headers, files, infra, risks |
-| `FINANCIAL_INTEGRITY_AUDIT.md` | Wallet/coupon/order/payment/invoice invariants + reconciliation SQL |
+| `FINANCIAL_INTEGRITY_AUDIT.md` | Wallet/coupon/order/payment/invoice invariants |
 | `FIXES_IMPLEMENTED.md` | File-by-file fixes and tests |
-| `TEST_RESULTS.md` | Static, unit, integration, UAT, build, migration results |
+| `TEST_RESULTS.md` | Static, unit, integration, UAT, Preview, build results |
 | `OPEN_RISKS_AND_BLOCKERS.md` | Release gates and accepted risks |
 | `OWNER_ACTIONS.md` | Ordered owner checklist |
 | `PRODUCTION_CERTIFICATION.md` | Certification boundary and decision |
-| `EVIDENCE/` | Production read-only, Vercel, unit, UAT, build, lint, migration, git |
+| `CANDIDATE_RELEASE_MANIFEST.md` | Frozen candidate SHA, tree, Preview identity |
+| `PREVIEW_DEPLOYMENT_REPORT.md` | Preview deployment/build/isolation |
+| `PREVIEW_SECURITY_SMOKE.md` | Preview headers/auth/CORS smoke |
+| `RELEASE_DIFF_REVIEW.md` | Runtime/migration/config/test diff review |
+| `PREVIEW_OWNER_BLOCKERS.md` | Preview/owner blockers |
+| `EVIDENCE/` | Sanitized evidence and hashes |
 
 ## 2. Decision
 
-**B â€” RELEASE CANDIDATE READY â€” PENDING OWNER ACTIONS**
+**A–D decision: B — RELEASE CANDIDATE READY — PENDING OWNER ACTIONS**
 
-The candidate is QA-verified. The deployed `26aebcc` release is **not** closure-certified; it predates the fixes and migration.
+**Stage 2 release gate: `PREVIEW VALIDATED — PENDING PRODUCTION OWNER ACTIONS`**
 
-## 3. How to reproduce the verification
+The candidate is QA-verified and Preview-deployed. The deployed `26aebcc` release is **not** closure-certified; it predates the fixes and migration. Production was not changed.
+
+## 3. Reproduce
 
 ```powershell
 cd D:\mr-mohamed-saeed
 git checkout audit/closure-26aebcc
-git log --oneline -1                 # a586827
-npm run typecheck                    # PASS
-npm run lint                         # 0 errors
-npx vitest run                       # 369/369
-npm run build                        # PASS
+git rev-parse HEAD                       # docs HEAD; canonical runtime is 8d2f45d
+npm run typecheck                        # PASS
+npm run lint                             # 0 errors
+npx vitest run                           # 369/369
+npm run build                            # PASS
 ```
 
-Local UAT (isolated PGlite, do **not** point at Production):
+Preview identity:
+
+```powershell
+vercel curl /api/health/version --deployment dpl_9nedwtjKaTQp2qfnNM3n7NtmXKVM --yes
+# {"release":"8d2f45d","environment":"preview"}
+```
+
+Local UAT (isolated PGlite, never Production):
 
 ```powershell
 $env:DATABASE_URL=""
@@ -58,67 +73,57 @@ $env:PUBLIC_REGISTRATION_ENABLED="false"
 $env:AUTO_PARENT_LINK_ENABLED="false"
 $env:WALLET_SELF_TOPUP_ENABLED="false"
 npx next dev -p 3111
-# in a second shell:
+# second shell:
 $env:UAT_BASE="http://127.0.0.1:3111"
 $env:UAT_PASSWORD="local-only-password"
-node tests/uat/sprint02-smoke.mjs      # 38/38
+node tests/uat/sprint02-smoke.mjs          # 38/38
 ```
 
-Production read-only re-check:
+## 4. What changed
 
-```powershell
-curl.exe -s https://emmara518-github-io.vercel.app/api/health/version
-curl.exe -s -o NUL -w "%{http_code}`n" https://emmara518-github-io.vercel.app/api/health
-```
+- Authorization: `hasStaffPermission`; assistant default-deny; community group/status scoping; assignment/grade locks.
+- Finance: conditional wallet debit; course lock; subscription reactivation; manual payment row; transactional rejection.
+- Exams: prerequisite uses its own passing score.
+- Parent/invitations: both fail-closed flags; partial unique invitation index; valid-first cleanup; canonical assistant/like schema.
+- Abuse/headers: upload/post/like limits; origin-only CORS; service worker no HTML cache.
+- Migration 0006 and backup/TLS safety.
+- 22 test files, 369 tests, including 12 backup-safety and 8 migration-0006 scenarios.
 
-Do not include cookies, tokens, DB URLs or passwords in any captured output.
+Full detail: `FIXES_IMPLEMENTED.md`, `RELEASE_DIFF_REVIEW.md`.
 
-## 4. What changed in code
+## 5. Evidence
 
-30 files, +835/âˆ’137, commit `a586827`:
+- Candidate identity: `EVIDENCE/candidate-git-identity.txt`
+- Runtime diff/freeze: `EVIDENCE/candidate-runtime-diff.txt`
+- Unit: `EVIDENCE/unit-369.txt` — 369/369
+- Real PostgreSQL 38/38: `EVIDENCE/uat-postgres-38-final.txt`
+- Clean financial reconciliation: `EVIDENCE/uat-postgres-financial-reconciliation.txt` — all zero
+- TLS: `EVIDENCE/postgres-tls-validation.txt` — TLSv1.3
+- Preview: `EVIDENCE/vercel-preview-deployment.txt`, `EVIDENCE/preview-release-identity.txt`, `EVIDENCE/preview-security-headers.txt`, `EVIDENCE/preview-auth-smoke.txt`, `EVIDENCE/preview-data-isolation.txt`, `EVIDENCE/preview-feature-flags.txt`
+- Public evidence scan: `EVIDENCE/public-evidence-scan.txt`
 
-- New `hasStaffPermission` content authorization (assistant default-deny).
-- Community group/status authorization and like dedupe.
-- Exam prerequisite score correctness.
-- Assignment due/graded locks and score validation.
-- Wallet conditional debit, subscription reactivation, manual payment row, transactional rejection.
-- Parent auto-link flag enforcement.
-- Invitation uniqueness + assistant/like schema migration 0006.
-- Rate limits for uploads/posts/likes/top-up.
-- CORS origin-only, service-worker HTML cache removal, env-only Drizzle config.
-- 22 new/updated test files (369 total), including backup-safety and migration-0006 invitation cleanup suites.
-- Stage 1A: migration 0006 applied to isolated UAT on PostgreSQL 18.7 after a verified `REPEATABLE READ READ ONLY` backup and journal-baseline reconciliation.
-- Stage 1B: full **38/38** on a clean disposable real-PostgreSQL UAT database; all financial invariants zero; TLS `verify-full`/TLSv1.3; public evidence sanitized (C-22); C-21 root cause documented.
+## 6. Owner actions
 
-Full detail: `FIXES_IMPLEMENTED.md`.
-
-## 5. What the owner must do next
-
-Follow `OWNER_ACTIONS.md` in order:
-
-1. Review/merge `a586827`.
-2. UAT migration 0006 is **done**; real-PostgreSQL **38/38** is **done** on the clean disposable UAT database (`EVIDENCE/uat-postgres-38-final.txt`). Reconcile C-21 retained-UAT synthetic wallet data under the documented policy.
-3. Resolve A-12 (demo accounts).
-4. Take a Production backup, apply 0006 with the reviewed runner, deploy, verify new release identity/headers.
-5. Keep registration/parent-link/self-top-up flags closed until OTP/PSP acceptance.
+1. Review/freeze `8d2f45d1ae943505aaed407ab64c124d3466d9a2`.
+2. Fix C-23: branch-scoped Preview `NEXT_PUBLIC_APP_URL` should point to the canonical audit alias; redeploy and re-smoke. Do not change Production env.
+3. A-12: inventory/rotate/revoke Production demo accounts; no approved Production DB path was used.
+4. C-21: decide disposition for 3 retained-UAT synthetic wallet accounts; do not insert arbitrary grants or delete without approval.
+5. Production: take a verified backup, apply 0006 with the reviewed runner, deploy, verify identity/headers. Separate owner window only.
 6. Decide password reset, CSP nonce, pagination, admin-overview degraded state, exam per-question UX.
+7. Decide whether historical raw-UUID exposure in commit `0116b8e` requires Git history action; no rewrite performed.
 
-## 6. Honest limitations
+## 7. Honest limitations
 
-- No owner credential was used; authenticated Production admin UI is **NOT VERIFIED**.
-- No Production DB credential was available; A-12 and live schema state are **NOT VERIFIED**.
-- No real payment provider was tested.
-- No Production load/soak/chaos was run.
-- Migration 0006 is verified on real PostgreSQL 18.7 UAT; full 38/38 passed on a clean disposable UAT database, not on the retained dirty UAT.
-- Retained UAT has 3 synthetic wallet accounts with opening-balance/ledger drift (C-21); root cause is a direct fixture insert, not an app flow. Clean disposable reconciliation is all zero.
-- Public evidence was sanitized; raw UUIDs were exposed in historical commit `0116b8e` (C-22), no history rewrite.
+- No Production DB connection, backup, migration or deploy.
+- No owner credential used.
+- No real payment.
+- No Production load/soak/chaos.
+- Preview full-write 38/38 was **NOT RUN**; real-PostgreSQL 38/38 was on a disposable UAT database, runtime-identical to `8d2f45d`.
+- Preview authenticated GETs were **NOT RUN** (no approved QA actor).
+- C-23 Preview app URL/CORS is OPEN.
+- C-21 retained-UAT drift is OPEN; the clean disposable PASS does not erase it.
 - 100% security/completeness is not claimed.
 
-## 7. Safety statement
+## 8. Safety statement
 
-No Production deployment, promotion, rollback, redeploy, migration, secret change, owner login, real payment, or destructive/load test was performed. All pre-existing untracked QA artifacts were preserved. The Production artifact remains `26aebcc`.
-
-## 8. Contact / ownership
-
-The owner of the Production environment is the only party authorized to execute `OWNER_ACTIONS.md` sections Bâ€“F. The candidate branch is ready for that review.
-
+No Production deployment, promotion, rollback, migration, backup, secret change, owner login, real payment or destructive/load test was performed. The Production artifact remains `26aebcc`. The current evidence package is sanitized; the historical UUID exposure in commit `0116b8e` remains in Git history because no rewrite was authorized.

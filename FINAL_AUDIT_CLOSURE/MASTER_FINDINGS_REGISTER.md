@@ -1,7 +1,7 @@
 # Master Findings Register
 
 **Base release:** `26aebcc`  
-**Candidate:** `audit/closure-26aebcc` @ `a586827`  
+**Candidate:** `audit/closure-26aebcc` @ `8d2f45d1ae943505aaed407ab64c124d3466d9a2`  
 **Status vocabulary:** `FIXED & VERIFIED` · `OPEN` · `ACCEPTED RISK` · `NOT APPLICABLE` · `NOT VERIFIED`  
 **Rule:** each finding has exactly one final status. “Verified” means the fix and its regression evidence exist on the candidate; it does **not** mean the fix is deployed.  
 **Provenance:** A-series and N-series identifiers are copied from the recovered source registers; C-series identifiers are new closure findings, explicitly labeled as such. No prior identifier was renamed or dropped. H-26/H-27/H-28 are UAT check labels, not authoritative findings.
@@ -60,13 +60,14 @@ C-12 (CORS) and C-13 (service-worker cache) were merged into A-24 and A-29 to av
 | C-11 | Low | Abuse | Payment proof, post, like and top-up mutations had no dedicated limiter | **FIXED & VERIFIED** | New `upload`/`post`/`like` buckets and top-up API limiter; static tests. |
 | C-14 | Low | Payments | Payment-request rejection updated the request and notification outside one transaction | **FIXED & VERIFIED** | Rejection now uses a single transaction; static test. |
 | C-15 | High (conditional) | Parent | Guardian phone is the only parent credential; knowing it can link to a child | **OPEN** | Both parent flags are fail-closed (production disabled). Owner must add OTP/verification before enabling parent self-registration. |
-| C-16 | High | Release | Deployed `26aebcc` does not contain C-01/C-03/C-08 or migration 0006 | **OPEN** | Release blocker. UAT 0006 is complete; Production backup + 0006 + deploy still required. Deploy `a586827` (or a reviewed descendant) only after owner actions. |
+| C-16 | High | Release | Deployed `26aebcc` does not contain C-01/C-03/C-08 or migration 0006 | **OPEN** | Release blocker. UAT 0006 is complete; Production backup + 0006 + deploy still required. Deploy `8d2f45d1ae943505aaed407ab64c124d3466d9a2` (or a reviewed descendant) only after owner actions. |
 | C-17 | Medium | DB | Migration 0006 had not been applied to real PostgreSQL UAT/Production | **FIXED & VERIFIED** | Applied to the existing isolated UAT (PostgreSQL 18.7) through the Drizzle runner; journal 7/7, tables/indexes/FK/enum PASS. Production migration remains under C-16. |
 | C-18 | Medium | Exams | UI submits all answers at the end; per-question deadlines can reject an answer that was selected earlier but submitted after its individual deadline | **OPEN** | Product decision: auto-submit per question, add incremental answer storage, or use a total per-question budget. Current behavior is secure but can fail a legitimate attempt. |
 | C-19 | High | Backup | Backup/restore disabled TLS certificate validation (`rejectUnauthorized:false`); backup had no consistent transaction or guaranteed rollback; restore had no explicit confirmation | **FIXED & VERIFIED** | TLS always verified; `sslmode=require` normalized to explicit `verify-full`; provider CA supported; backup runs in one `REPEATABLE READ READ ONLY` transaction with `ROLLBACK`; restore requires `--confirm` + `RESTORE_CONFIRM=YES`. 12 backup-safety tests; real UAT backup checksum + 37-table counts; installed `pg` client reports TLSv1.3. See `EVIDENCE/postgres-tls-validation.txt`. |
 | C-20 | Medium | DB | Existing UAT had no Drizzle migration journal; running the runner would replay the non-idempotent 0000 migration | **FIXED & VERIFIED** | Independent schema comparison showed only the two 0006 tables missing; journal baseline 0000–0005 recorded with exact hashes/timestamps, then 0006 applied by `migrate()`. Evidence: `uat-migration-preflight.txt`, `uat-schema-compare.txt`, `uat-migration-0006-postgres.txt`, `uat-post-migration-validation.txt`. |
 | C-21 | Medium | Finance | UAT reconciliation found 3 wallet accounts whose balance does not equal the ledger sum (missing opening ledger rows) | **OPEN** | Root cause understood: direct opening-balance insert at fixture creation on 2026-11-19, bypassing `wallet_transactions`; accounts are synthetic-test-domain with no phone/guardian/session/audit. No app flow creates this state. Retained UAT is not mutated; clean disposable DB validates the code path. See `EVIDENCE/uat-c21-root-cause.txt`. |
 | C-22 | Medium | Evidence | Public Stage 1A evidence exposed 3 raw UAT user UUIDs; the invitation snapshot also carried invitation ids, email HMACs and a per-run salt | **FIXED & VERIFIED** | Raw UUIDs replaced by `UAT-ACCOUNT-01..03`; canary emails by `CANARY-GROUP-*`; snapshot stripped of ids/HMAC/salt. Public scan PASS (no high-risk credentials). Historical exposure remains in commit `0116b8e`; no history rewrite or force-push. See `EVIDENCE/public-evidence-scan.txt`. |
+| C-23 | Medium | Preview config | Preview `NEXT_PUBLIC_APP_URL` is empty in the env pull, while the built Preview returns `Access-Control-Allow-Origin` for the `feat/prod-hardening` branch alias instead of the canonical audit branch alias; invitation setup URL generation is therefore misconfigured | **OPEN** | No wildcard and no Production resource exposure, but CORS/setup URL do not match the intended audit Preview origin. Project-wide env was not changed without owner review. See `EVIDENCE/preview-data-isolation.txt` and `EVIDENCE/preview-security-headers.txt`. |
 
 ## Part 3 — Recovered N-series (N-01…N-16)
 
@@ -127,10 +128,10 @@ The exact owner-supplied `UAT-xxx` identifiers are **not present** in the reposi
 | Status | Count |
 |---|---:|
 | FIXED & VERIFIED | 54 |
-| OPEN | 10 |
+| OPEN | 11 |
 | ACCEPTED RISK | 2 |
 | NOT VERIFIED | 0 |
 | NOT APPLICABLE | 0 |
-| **Total register entries** | **66** |
+| **Total register entries** | **67** |
 
-The count includes 30 A-series + 16 N-series + 20 C-series; H-26/H-27/H-28 are UAT labels, not findings. A-24 is one finding with a fixed CORS part and an accepted CSP residual. The open items are the only remaining release gates. No Critical/High confirmed implementation defect remains unfixed on the candidate; C-15 is a design risk, C-16 is a deployment gap, C-21 is retained-UAT data hygiene, and N-12 is a tooling gap. C-22 is closed for the current package but its historical exposure is documented.
+The count includes 30 A-series + 16 N-series + 21 C-series; H-26/H-27/H-28 are UAT labels, not findings. A-24 is one finding with a fixed CORS part and an accepted CSP residual. The open items are the only remaining release gates. No Critical/High confirmed implementation defect remains unfixed on the candidate; C-15 is a design risk, C-16 is a deployment gap, C-21 is retained-UAT data hygiene, C-23 is a Preview environment configuration gap, and N-12 is a tooling gap. C-22 is closed for the current package but its historical exposure is documented.

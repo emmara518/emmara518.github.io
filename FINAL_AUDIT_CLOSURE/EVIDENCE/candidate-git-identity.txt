@@ -1,0 +1,18 @@
+DROS MATH - Canonical candidate git identity
+Captured: 2026-11-30T04:52:26.5458146+02:00
+
+Canonical candidate (full SHA): 8d2f45d1ae943505aaed407ab64c124d3466d9a2
+Remote branch: origin/audit/closure-26aebcc
+Remote HEAD: 8d2f45d1ae943505aaed407ab64c124d3466d9a2
+Local HEAD: 8d2f45d1ae943505aaed407ab64c124d3466d9a2
+Production baseline: 26aebcc687dedf1bd1d7deb68b106fd96a2683a3
+
+Ancestor checks:
+a586827: YES
+0116b8e: YES
+6704abb: YES
+27f0b72: YES
+6deadd4: YES
+8d2f45d: YES
+
+Freeze rule: canonical candidate is 8d2f45d; later Stage 2 documentation commits do not change runtime code.

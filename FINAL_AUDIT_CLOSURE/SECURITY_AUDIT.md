@@ -1,6 +1,6 @@
 # Security Audit — Closure Candidate
 
-**Candidate:** `audit/closure-26aebcc` @ `a586827`  
+**Candidate:** `audit/closure-26aebcc` @ `8d2f45d1ae943505aaed407ab64c124d3466d9a2`  
 **Deployed baseline:** `26aebcc` (pre-closure)  
 **Scope:** authentication, session management, RBAC, object-level authorization, input/file handling, headers/CORS/CSP, secrets, infrastructure fail-closed behavior.  
 **Constraints:** no Production writes, no owner credential, no real payment, no load/chaos against Production.
@@ -102,9 +102,10 @@
 - **C-16 OPEN (release):** deployed `26aebcc` still contains C-01/C-03/C-08.
 
 ### Medium
-- C-02/C-05/C-06/C-07/C-10/C-17/C-19/C-20/C-22 fixed and verified; C-18 exam timing UX and C-21 retained-UAT wallet test-data drift remain open.
+- C-02/C-05/C-06/C-07/C-10/C-17/C-19/C-20/C-22 fixed and verified; C-18 exam timing UX, C-21 retained-UAT wallet test-data drift, and C-23 Preview CORS/app-URL branch mismatch remain open.
 - C-19 now includes explicit `verify-full` normalization and an installed-`pg` TLS integration check (client TLSv1.3); no ambiguous `sslmode=require` warning remains.
 - C-22: the public Stage 1A evidence exposed three raw UAT UUIDs and a snapshot salt/HMAC; the current package is sanitized (`UAT-ACCOUNT-01..03`, `CANARY-GROUP-*`), and the historical commit `0116b8e` is documented. No history rewrite.
+- C-23: Preview CORS returns the `feat/prod-hardening` branch alias, not the canonical audit alias; no wildcard and no Production resource, but the invitation setup URL is branch-misconfigured. Preview env was not changed without owner review.
 
 ### Low / accepted
 - A-24 CSP part, A-25 pagination, A-26 admin overview, A-27 delivery policy, A-28 disabled UI.

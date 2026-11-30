@@ -1,6 +1,6 @@
 # Open Risks and Blockers
 
-**Candidate:** `audit/closure-26aebcc` @ `a586827`  
+**Candidate:** `audit/closure-26aebcc` @ `8d2f45d1ae943505aaed407ab64c124d3466d9a2`  
 **Deployed Production:** `26aebcc` (pre-closure)  
 **Rule:** the candidate is not released and Production is not closure-certified until the release gates below are closed.
 
@@ -8,7 +8,7 @@
 
 | ID | Severity | Item | Why it blocks | Required action |
 |---|---|---|---|---|
-| C-16 | High | Deployed `26aebcc` does not contain C-01/C-03/C-08 or migration 0006 | Live Production still runs pre-fix authorization/financial code; UAT has 0006 but Production does not | Take a Production backup, apply 0006 with the same reviewed runner, deploy `a586827` (or a reviewed descendant), verify release identity/headers |
+| C-16 | High | Deployed `26aebcc` does not contain C-01/C-03/C-08 or migration 0006 | Live Production still runs pre-fix authorization/financial code; UAT has 0006 but Production does not | Take a Production backup, apply 0006 with the same reviewed runner, deploy `8d2f45d1ae943505aaed407ab64c124d3466d9a2` (or a reviewed descendant), verify release identity/headers |
 | A-12 | High | Production demo-account disposition unverified | Public-history credentials may still be active | Owner inventory: disable/rotate/revoke sessions for any demo account; record evidence |
 
 **UAT status:** Migration 0006 was applied to `dros-math-uat-db` on PostgreSQL 18.7 after a verified logical backup and schema-equivalence check. Journal 7/7, tables/indexes/FK/enum PASS. C-17 is closed for UAT; Production remains under C-16.
@@ -32,6 +32,7 @@
 | A-28 | Low | Register/top-up UI visible while APIs disabled | APIs fail closed with clear errors | Hide/disable forms when flags are off |
 | C-21 | Medium | Retained-UAT wallet balance/ledger drift in 3 synthetic accounts | Root cause documented: direct opening-balance fixture insert on 2026-11-19, bypassing the ledger; no app flow; no data mutation | Reconcile or reset the affected UAT test accounts under the documented policy; do not use retained-UAT wallet totals as financial truth |
 | C-22 | Medium | Stage 1A public evidence exposed raw UAT UUIDs and snapshot salt/HMAC ids | Sanitized in current package; historical exposure in commit `0116b8e` remains; no history rewrite | Owner decides whether history removal is required; current package scan PASS |
+| C-23 | Medium | Preview `NEXT_PUBLIC_APP_URL`/CORS points to `feat/prod-hardening` alias, not canonical audit alias | No wildcard; no Production resource exposure; project env not changed | Correct branch-scoped Preview app URL, redeploy and re-smoke; do not change Production env |
 | CSRF | Low | No dedicated CSRF token | `SameSite=Lax` session cookie; JSON POST | Add origin/CSRF check if cross-site embedding is ever allowed |
 | Payment provider | Medium | Real provider acceptance not run | No approved test credentials | Owner-approved sandbox transaction before enabling card payments |
 
@@ -45,4 +46,4 @@
 
 ## 5. Decision impact
 
-The candidate meets the **B — RELEASE CANDIDATE READY — PENDING OWNER ACTIONS** bar: source fixes and tests are green, UAT migration/backup evidence is real, and the remaining items are owner/release actions. It does **not** meet the A bar (`PRODUCTION CORE VALIDATED` as a closure) because C-16/A-12/C-21 are still open and the deployed release predates the fixes.
+The candidate meets the **PREVIEW VALIDATED — PENDING PRODUCTION OWNER ACTIONS** bar: source fixes/tests are green, Preview is READY and isolated, UAT migration/backup and real-PostgreSQL 38/38 evidence are real, and the remaining items are owner/release actions. It does **not** meet the A bar (`PRODUCTION CORE VALIDATED` as a closure) because C-16/A-12/C-21/C-23 are still open and the deployed release predates the fixes.

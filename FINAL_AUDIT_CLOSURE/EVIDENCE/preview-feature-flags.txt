@@ -1,0 +1,11 @@
+DROS MATH - Preview feature flags
+Captured: 2026-11-30
+Scope: Vercel Preview environment only
+Raw values: NOT RECORDED (sanitized boolean state only)
+
+PUBLIC_REGISTRATION_ENABLED=false
+AUTO_PARENT_LINK_ENABLED=false
+WALLET_SELF_TOPUP_ENABLED=false
+
+Result: PASS — all three fail-closed flags are disabled in Preview.
+No flag was enabled or modified.

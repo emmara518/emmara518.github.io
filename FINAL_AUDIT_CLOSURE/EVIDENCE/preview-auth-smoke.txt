@@ -1,0 +1,24 @@
+DROS MATH - Preview auth/public smoke
+Deployment: dpl_9nedwtjKaTQp2qfnNM3n7NtmXKVM
+Timestamp: 2026-11-30T04:35:10.2054117+02:00
+/	status=200	len=125649	redirect_shell=False
+/courses	status=200	len=73227	redirect_shell=False
+/api/v1/catalog	status=200	len=2420	redirect_shell=False
+/api/v1/courses	status=200	len=3401	redirect_shell=False
+/login	status=200	len=48702	redirect_shell=False
+/setup-password	status=200	len=46172	redirect_shell=False
+/manifest.webmanifest	status=200	len=2335	redirect_shell=False
+/robots.txt	status=200	len=681	redirect_shell=False
+/sitemap.xml	status=200	len=1220	redirect_shell=False
+/api/health	status=200	len=495	redirect_shell=False
+/api/health/version	status=200	len=529	redirect_shell=False
+/api/v1/me/dashboard	status=401	len=574	redirect_shell=False
+/api/v1/admin/users	status=401	len=567	redirect_shell=False
+/admin	status=200	len=35242	redirect_shell=True
+/dashboard	status=200	len=22231	redirect_shell=True
+/definitely-missing	status=404	len=38879	redirect_shell=False
+
+== Anonymous console shell content ==
+/admin: redirect_marker=true; seed_student_email=false; seed_parent_email=false; admin_username=false; invoice_number=false; ledger_field=false
+/dashboard: redirect_marker=true; seed_student_email=false; seed_parent_email=false; admin_username=false; invoice_number=false; ledger_field=false
+Result: no protected data in the anonymous shell.

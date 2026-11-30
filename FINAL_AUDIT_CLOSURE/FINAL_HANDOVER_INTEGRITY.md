@@ -194,3 +194,12 @@ Final decision remains **B — RELEASE CANDIDATE READY — PENDING OWNER ACTIONS
 - TLS: `sslmode=require` normalized to explicit `verify-full`; installed `pg` client reports TLSv1.3.
 - Master Register is now **66 entries** (30 A + 16 N + 20 C): 54 FIXED, 10 OPEN, 2 ACCEPTED RISK, 0 NOT VERIFIED.
 - Stage 1B code commits: `6704abb`, `27f0b72`, `6deadd4`; final package/docs commit and manifest hash are reported after the final commit.
+
+## 11. Stage 2 addendum (2026-11-30)
+
+- Canonical frozen candidate: `8d2f45d1ae943505aaed407ab64c124d3466d9a2`; runtime-identical to the tested `27f0b72`.
+- Preview deployment: `dpl_9nedwtjKaTQp2qfnNM3n7NtmXKVM`, target preview, READY, release `8d2f45d` / `preview`.
+- Preview is isolated from Production (DB host `6a096723db60bae5` vs `ef0a4c8ba070c982`; Redis/S3 not shared), SSO active, flags false.
+- C-23 OPEN: Preview CORS/app URL points to the `feat/prod-hardening` branch alias, not the canonical audit alias.
+- Master Register is **67 entries** (30 A + 16 N + 21 C): 54 FIXED, 11 OPEN, 2 ACCEPTED RISK, 0 NOT VERIFIED.
+- Current package manifest: `EVIDENCE/SHA256SUMS.txt` (regenerated after Stage 2 reports).

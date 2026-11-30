@@ -1,23 +1,25 @@
 # Release Baseline — DROS MATH Closure
 
-**Audit date:** 2026-11-29  
+**Audit date:** 2026-11-30  
 **Audit branch:** `audit/closure-26aebcc`  
-**Closure commit:** `a586827` (source fixes + regression tests)  
+**Original source closure:** `a586827`  
+**Canonical candidate:** `8d2f45d1ae943505aaed407ab64c124d3466d9a2`  
 **Base release commit:** `26aebcc687dedf1bd1d7deb68b106fd96a2683a3`  
 **Production alias:** `https://emmara518-github-io.vercel.app`  
 **Production deployment:** `dpl_mehgAmxWsQvcpS7LmQ4hwDyRs9Kw` (`target=production`, `status=READY`)  
 **Production release endpoint:** `{"release":"26aebcc","environment":"production"}`  
+**Preview deployment:** `dpl_9nedwtjKaTQp2qfnNM3n7NtmXKVM` (`target=preview`, `status=READY`)  
 **Source package:** `D:\DROS-MATH-PRODUCTION-CERTIFICATION-26aebcc\dros-math-26aebcc-source.zip`  
-**Package SHA-256:** `32CD2B5EAF24C13D57B8377A9627C96278C9FAA4D5D967B85E6DDA63ED8B0B4F` (recomputed 2026-11-29; matches `SHA256SUMS.txt`)
+**Package SHA-256:** `32CD2B5EAF24C13D57B8377A9627C96278C9FAA4D5D967B85E6DDA63ED8B0B4F` (matches `SHA256SUMS.txt`)
 
 ## 1. Four distinct states (do not conflate)
 
 | State | Identity | What it means |
 |---|---|---|
-| Deployed Production | `26aebcc` / `dpl_mehgAmxWsQvcpS7LmQ4hwDyRs9Kw` | Live release. It does **not** contain the closure fixes in this report. |
-| Audit / release-candidate branch | `audit/closure-26aebcc` / `a586827` | Source fixes + migration 0006 + regression tests. Not deployed, not merged. |
-| QA-verified code | `a586827` + Stage 1A/1B on isolated PGlite and real UAT | Typecheck, lint, 369 unit/integration tests, local 38/38, real-PostgreSQL 38/38 on a clean disposable UAT DB, production build, real-PostgreSQL 0006 migration. |
-| Future release | A new Vercel deployment from a reviewed commit after migration 0006 is applied | Required before any claim that the closure fixes are live. |
+| Deployed Production | `26aebcc` / `dpl_mehgAmxWsQvcpS7LmQ4hwDyRs9Kw` | Live release. It does **not** contain the closure fixes. |
+| Audit / release-candidate branch | `audit/closure-26aebcc` / `8d2f45d1ae943505aaed407ab64c124d3466d9a2` | Source fixes + migration 0006 + tests + evidence. Runtime-identical to tested `27f0b72`. |
+| Preview release candidate | `dpl_9nedwtjKaTQp2qfnNM3n7NtmXKVM` / `8d2f45d` | READY Preview, target preview, SSO-protected, isolated UAT resources. Not Production. |
+| QA-verified code | `8d2f45d` runtime + Stage 1A/1B evidence | 369 unit/integration, real-PostgreSQL 38/38 on disposable UAT, clean financial reconciliation, TLSv1.3. |
 
 **No Production deployment, promotion, rollback, redeploy, migration, secret change, owner login, or real payment was performed during this audit.**
 

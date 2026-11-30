@@ -1,14 +1,16 @@
 # Production Certification
 
-**Certification date:** 2026-11-29  
+**Certification date:** 2026-11-30  
 **Deployed release:** `26aebcc687dedf1bd1d7deb68b106fd96a2683a3`  
 **Deployment:** `dpl_mehgAmxWsQvcpS7LmQ4hwDyRs9Kw` — target production, READY  
 **Production alias:** `https://emmara518-github-io.vercel.app`  
-**Candidate:** `audit/closure-26aebcc` @ `a586827` (not deployed)
+**Candidate:** `audit/closure-26aebcc` @ `8d2f45d1ae943505aaed407ab64c124d3466d9a2` (Preview READY; not deployed to Production)
 
 ## Decision
 
-> **B — RELEASE CANDIDATE READY — PENDING OWNER ACTIONS**
+> **Stage 2 release gate: `PREVIEW VALIDATED — PENDING PRODUCTION OWNER ACTIONS`**
+>
+> The A–D certification decision remains **B — RELEASE CANDIDATE READY — PENDING OWNER ACTIONS** because Production is still `26aebcc`.
 
 This is a decision about the **release candidate**, not a retroactive certification of the deployed `26aebcc` artifact.
 
@@ -18,7 +20,8 @@ This is a decision about the **release candidate**, not a retroactive certificat
 - Static gates, **369/369** unit/integration tests, local 38/38, build and PGlite migration are green.
 - Migration 0006 is applied and verified on real PostgreSQL 18.7 UAT (journal 7/7, schema/index/FK/enum PASS); the fixed backup and explicit TLSv1.3 integration are verified.
 - Full **38/38** passed on a clean disposable real-PostgreSQL UAT database; all financial invariants returned zero rows there.
-- The remaining items are owner/release actions: apply 0006 to Production, deploy the candidate, verify demo accounts, reconcile C-21 retained-UAT test data, and decide parent OTP/password reset/CSP backlog.
+- Preview deployment `dpl_9nedwtjKaTQp2qfnNM3n7NtmXKVM` is READY at canonical `8d2f45d`, isolated from Production, SSO-protected; read-only security/auth smoke passed with C-23 (branch-scoped app URL/CORS) OPEN.
+- The remaining items are owner/release actions: apply 0006 to Production, deploy the candidate, verify demo accounts, reconcile C-21 retained-UAT test data, fix C-23 Preview env, and decide parent OTP/password reset/CSP backlog.
 - No Critical or High **confirmed implementation** defect remains unfixed on the candidate; C-15 is a design risk and C-16 is a deployment gap.
 
 ### Why not A
@@ -61,7 +64,7 @@ Full output: `EVIDENCE/production-baseline.txt`. Deployment inspection: `EVIDENC
 ## What is certified
 
 - The deployed `26aebcc` artifact is **identifiable** (release endpoint + deployment + package SHA-256) and **healthy at the core** for the checked public/anonymous surfaces.
-- The candidate `a586827` is **QA-verified** on the evidence listed in `TEST_RESULTS.md`.
+- The candidate `8d2f45d1ae943505aaed407ab64c124d3466d9a2` is **QA-verified** on the evidence listed in `TEST_RESULTS.md`.
 - The prior real-PostgreSQL/Preview controls (wallet concurrency, coupon final use, exam grading/timing, session hashing, rate-limit 429, private S3, SSO) remain valid unless a future change contradicts them.
 
 ## What is NOT certified

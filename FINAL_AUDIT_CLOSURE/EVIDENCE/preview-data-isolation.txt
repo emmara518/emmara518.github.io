@@ -1,0 +1,75 @@
+{
+  "capturedAt": "2026-11-30T02:23:02.530Z",
+  "preview": {
+    "db": {
+      "hostFingerprint": "6a096723db60bae5",
+      "database": "neondb",
+      "user": "neondb_owner"
+    },
+    "redis": {
+      "hostFingerprint": "e27091a75c98c5a8",
+      "port": "6379",
+      "tls": true
+    },
+    "s3BucketFingerprint": "87e2a4df5d282a4b",
+    "appHost": null,
+    "flags": {
+      "publicRegistration": false,
+      "autoParentLink": false,
+      "walletSelfTopUp": false
+    }
+  },
+  "production": {
+    "db": {
+      "hostFingerprint": "ef0a4c8ba070c982",
+      "database": "neondb",
+      "user": "neondb_owner"
+    },
+    "redis": null,
+    "s3BucketFingerprint": null,
+    "appHost": null
+  },
+  "isolation": {
+    "databaseSameHost": false,
+    "redisSameHost": false,
+    "s3SameBucket": false,
+    "appSameHost": false
+  },
+  "expectedUatFingerprints": {
+    "pooled": "6a096723db60bae5",
+    "unpooled": "7a8da98a1cbf855a",
+    "production": "ef0a4c8ba070c982"
+  },
+  "flagsAllFalse": true,
+  "pass": true
+}
+
+== Preview app URL / CORS observation ==
+NEXT_PUBLIC_APP_URL in preview env pull: EMPTY
+Observed runtime Access-Control-Allow-Origin: https://emmara518-github-io-git-feat-prod-hardening-egypthub.vercel.app
+Intended audit branch alias: https://emmara518-github-io-git-audit-closure-26aebcc-egypthub.vercel.app
+appUrlMatchesAuditOrigin=false
+C-23=OPEN (branch-scoped Preview configuration; not changed without owner review)
+
+== Verdict ==
+databaseIsolation=PASS (different host)
+redisIsolation=PASS (different host; Production value not exposed)
+s3Isolation=PASS (different bucket fingerprint; Production value not exposed)
+featureFlags=PASS (all false)
+appUrlConfig=FAIL (C-23: feat/prod-hardening alias instead of audit alias)
+
+== Project protection (sanitized) ==
+ssoProtection.deploymentType=all_except_custom_domains
+gitForkProtection=true
+protectionBypass.count=1 (automation bypass, identifier redacted)
+
+== Project Git / branch visibility ==
+Git repository association: confirmed by branch alias and Git-linked deployments
+Preview branch behavior: branch alias points to audit/closure-26aebcc deployment
+Production branch setting: NOT EXPOSED by the Vercel CLI project inspect output; owner must confirm in project settings
+Production deployment remains dpl_mehgAmxWsQvcpS7LmQ4hwDyRs9Kw target production READY
+
+== Post-Preview Production check ==
+Production release: {"release":"26aebcc","environment":"production"}
+Production deployment expected: dpl_mehgAmxWsQvcpS7LmQ4hwDyRs9Kw
+Production unchanged: YES

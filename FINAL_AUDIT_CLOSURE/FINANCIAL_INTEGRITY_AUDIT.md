@@ -1,6 +1,6 @@
 # Financial Integrity Audit
 
-**Candidate:** `audit/closure-26aebcc` @ `a586827`  
+**Candidate:** `audit/closure-26aebcc` @ `8d2f45d1ae943505aaed407ab64c124d3466d9a2`  
 **Scope:** wallet ledger, purchases, coupons, manual enrollment, payment requests, invoices, subscriptions, admin adjustments.  
 **Money unit:** integer EGP cents. **No Production writes or real payments were performed.**
 

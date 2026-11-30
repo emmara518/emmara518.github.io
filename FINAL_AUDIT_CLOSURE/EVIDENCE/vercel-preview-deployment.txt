@@ -1,0 +1,27 @@
+DROS MATH - Vercel Preview deployment
+Captured: 2026-11-30
+
+Action: `vercel redeploy dpl_Cb89yVyxmZXEXg8UuvzAJ4t9jQcj --target preview --non-interactive`
+Result: READY in 1m
+Deployment ID: dpl_9nedwtjKaTQp2qfnNM3n7NtmXKVM
+Deployment URL: https://emmara518-github-en2aikcrm-egypthub.vercel.app
+Branch alias: https://emmara518-github-io-git-audit-closure-26aebcc-egypthub.vercel.app
+Target: preview (explicit; no --prod)
+Status: READY
+Full commit SHA: 8d2f45d1ae943505aaed407ab64c124d3466d9a2
+Build result: PASS — Next.js build completed; standalone output ready
+Build logs: EVIDENCE/preview-build-logs.txt
+Release endpoint: {"release":"8d2f45d","environment":"preview"}
+
+Deployment protection: SSO, all_except_custom_domains
+Git fork protection: true
+Production deployment: dpl_mehgAmxWsQvcpS7LmQ4hwDyRs9Kw (unchanged)
+Production alias: https://emmara518-github-io.vercel.app (unchanged; not targeted)
+
+Safety:
+- No --prod flag.
+- No promote.
+- No Production alias assignment.
+- No merge.
+- No Production env change.
+- No project-wide env change.

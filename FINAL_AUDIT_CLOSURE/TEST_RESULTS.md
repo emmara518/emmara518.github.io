@@ -1,8 +1,8 @@
 # Test Results
 
-**Candidate:** `audit/closure-26aebcc` @ `a586827`  
-**Run date:** 2026-11-29  
-**Environment:** local Windows, isolated PGlite, local Next dev for UAT, no Production writes.
+**Candidate:** `audit/closure-26aebcc` @ `8d2f45d1ae943505aaed407ab64c124d3466d9a2`  
+**Run date:** 2026-11-29/30 (Stage 1A/1B/2)  
+**Environment:** local Windows, isolated PGlite, disposable real PostgreSQL UAT, Vercel Preview; no Production writes.
 
 ## 1. Static gates
 
@@ -57,7 +57,7 @@ A dedicated disposable database was created in the same Neon UAT project:
 - Production fingerprint `ef0a4c8ba070c982`; `sameHost=false`.
 - Full migration chain 0000–0006 + idempotent `SCHEMA_SQL` bootstrap.
 - Synthetic demo fixtures only; no real student data copied.
-- Code commit at run: `27f0b7212de80d2d79fcf5fd8003c292195758e7`.
+- Code commit at run: `27f0b7212de80d2d79fcf5fd8003c292195758e7`, runtime-identical to canonical `8d2f45d1ae943505aaed407ab64c124d3466d9a2`.
 
 ```
 UAT_SMOKE 38/38
@@ -180,11 +180,31 @@ From Sprint 04 (still valid unless contradicted by current source):
 
 Evidence: `EVIDENCE/production-baseline.txt`.
 
+## 8b. Preview release gate
+
+| Check | Result |
+|---|---|
+| Deployment | `dpl_9nedwtjKaTQp2qfnNM3n7NtmXKVM`, target preview, READY |
+| Canonical identity | `{"release":"8d2f45d","environment":"preview"}` |
+| Public surfaces | home/courses/catalog/API courses/login/setup/manifest/robots/sitemap/health 200 |
+| Anonymous protected APIs | 401 |
+| Anonymous `/admin`, `/dashboard` | 200 redirect shell; no protected data |
+| Unknown route | 404 |
+| Security headers | HSTS/CSP/nosniff/referrer/permissions present; no wildcard CORS |
+| SSO | 302 challenge; active |
+| Data isolation | UAT DB host `6a096723db60bae5` vs Production `ef0a4c8ba070c982`; Redis/S3 not shared |
+| Feature flags | all false |
+| C-23 | OPEN — CORS/app URL points to `feat/prod-hardening` alias, not canonical audit alias |
+
+Evidence: `EVIDENCE/vercel-preview-deployment.txt`, `EVIDENCE/preview-release-identity.txt`, `EVIDENCE/preview-security-headers.txt`, `EVIDENCE/preview-auth-smoke.txt`, `EVIDENCE/preview-data-isolation.txt`, `EVIDENCE/preview-feature-flags.txt`.
+
 ## 9. Not run (and why)
 
 | Test | Reason |
 |---|---|
 | Complete 38/38 smoke against retained UAT | No retained-UAT login credentials; the required real-PostgreSQL 38/38 was executed on a clean disposable UAT database with synthetic fixtures |
+| Hosted Preview full-write 38/38 | No disposable DB attached to Preview; real-PG 38/38 disposable evidence is runtime-identical |
+| Authenticated Preview GETs | No approved Preview QA actor used |
 | Authenticated Production admin UI | Owner credential not used |
 | Real payment-provider acceptance | No approved test credentials/test mode |
 | Production load/soak/chaos | Explicitly prohibited |
@@ -198,4 +218,5 @@ Evidence: `EVIDENCE/production-baseline.txt`.
 - **Real PostgreSQL:** migration 0006 applied on retained UAT; clean disposable UAT database passed **38/38**, all financial invariants returned zero rows, invitation concurrency passed, and TLS is explicit `verify-full` with a TLSv1.3 client socket.
 - **C-21:** retained-UAT wallet/ledger drift remains OPEN; root cause is documented and the clean disposable database proves the code path is sound. The drift is not disguised or retroactively erased.
 - **C-22:** public evidence sanitized; historical exposure in commit `0116b8e` is documented; no history rewrite.
-- Production migration/deploy remains an owner gate (C-16). No test result in this file should be read as a Production certification.
+- **Preview:** READY at `8d2f45d`, isolated, SSO active, read-only security/auth smoke PASS; **C-23 OPEN** (branch-scoped CORS/app URL).
+- Production migration/deploy remains an owner gate (C-16). No test result in this file should be read as a Production certification. Stage 2 status: `PREVIEW VALIDATED — PENDING PRODUCTION OWNER ACTIONS`.
