@@ -21,12 +21,7 @@ import { fileURLToPath } from "node:url";
 import fs from "node:fs";
 import crypto from "node:crypto";
 import pg from "pg";
-import {
-  buildSslConfig,
-  redactError,
-  targetIdentity,
-  withConsistentReadOnlySnapshot,
-} from "./lib/db-safety.mjs";
+import { safeConnectionString, buildSslConfig, redactError, targetIdentity, withConsistentReadOnlySnapshot } from "./lib/db-safety.mjs";
 
 dotenv.config({
   path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".env.local"),
@@ -54,7 +49,7 @@ fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
 let client;
 try {
   client = new Client({
-    connectionString: url,
+    connectionString: safeConnectionString(url),
     ssl: buildSslConfig(url),
     application_name: "dros-math-backup",
   });

@@ -23,7 +23,7 @@ import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { readMigrationFiles } from "drizzle-orm/migrator";
-import { buildSslConfig, redactError, targetIdentity } from "./lib/db-safety.mjs";
+import { safeConnectionString, buildSslConfig, redactError, targetIdentity } from "./lib/db-safety.mjs";
 
 const adminUrl = process.env.UAT_DATABASE_URL_UNPOOLED;
 const mainUrl = process.env.DATABASE_URL;
@@ -57,7 +57,7 @@ if (baseline.length !== 6) {
 }
 
 const client = new pg.Client({
-  connectionString: adminUrl,
+  connectionString: safeConnectionString(adminUrl),
   ssl: buildSslConfig(adminUrl),
   application_name: "dros-uat-apply-0006",
 });
@@ -122,7 +122,7 @@ try {
 }
 
 const pool = new pg.Pool({
-  connectionString: adminUrl,
+  connectionString: safeConnectionString(adminUrl),
   ssl: buildSslConfig(adminUrl),
   max: 1,
   application_name: "dros-uat-migrate-0006",
@@ -138,7 +138,7 @@ try {
 }
 
 const verify = new pg.Client({
-  connectionString: adminUrl,
+  connectionString: safeConnectionString(adminUrl),
   ssl: buildSslConfig(adminUrl),
   application_name: "dros-uat-verify-0006",
 });

@@ -37,6 +37,20 @@ export function buildSslConfig(connectionString, env = process.env) {
   };
 }
 
+/**
+ * Normalize an ambiguous libpq SSL mode to explicit verify-full. The caller
+ * still supplies an explicit `ssl` object with `rejectUnauthorized: true`;
+ * this only removes the pg driver's legacy alias warning.
+ */
+export function safeConnectionString(connectionString) {
+  const url = new URL(connectionString);
+  const mode = url.searchParams.get("sslmode");
+  if (mode === "require" || mode === "prefer" || mode === "verify-ca") {
+    url.searchParams.set("sslmode", "verify-full");
+  }
+  return url.toString();
+}
+
 export function targetIdentity(connectionString) {
   const url = new URL(connectionString);
   const hostFingerprint = crypto

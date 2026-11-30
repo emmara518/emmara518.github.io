@@ -12,7 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import pg from "pg";
-import { buildSslConfig, redactError, targetIdentity } from "./lib/db-safety.mjs";
+import { safeConnectionString, buildSslConfig, redactError, targetIdentity } from "./lib/db-safety.mjs";
 
 const mode = process.argv[2];
 if (mode !== "pre" && mode !== "post") {
@@ -36,7 +36,7 @@ function hmac(email, salt) {
 
 const { Client } = pg;
 const client = new Client({
-  connectionString: url,
+  connectionString: safeConnectionString(url),
   ssl: buildSslConfig(url),
   application_name: `dros-uat-${mode}flight`,
 });

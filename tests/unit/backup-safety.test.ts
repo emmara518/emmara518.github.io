@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildSslConfig,
+  safeConnectionString,
   targetIdentity,
   withConsistentReadOnlySnapshot,
 } from "../../scripts/lib/db-safety.mjs";
@@ -30,12 +31,12 @@ function fakeClient(overrides: Record<string, unknown> = {}) {
 
 describe("backup TLS policy", () => {
   it("does not use TLS for loopback hosts", () => {
-    expect(buildSslConfig("postgresql://u:p@127.0.0.1:5432/db")).toBeUndefined();
-    expect(buildSslConfig("postgresql://u:p@localhost:5432/db")).toBeUndefined();
+    expect(buildSslConfig("postgresql://user@127.0.0.1:5432/db")).toBeUndefined();
+    expect(buildSslConfig("postgresql://user@localhost:5432/db")).toBeUndefined();
   });
 
   it("always verifies remote certificates", () => {
-    const ssl = buildSslConfig("postgresql://u:p@db.example.test:5432/db?sslmode=require");
+    const ssl = buildSslConfig("postgresql://user@db.example.test:5432/db?sslmode=require");
     expect(ssl).toMatchObject({ rejectUnauthorized: true });
   });
 
@@ -43,21 +44,27 @@ describe("backup TLS policy", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dros-ca-"));
     const caPath = path.join(dir, "ca.pem");
     fs.writeFileSync(caPath, "test-ca");
-    const ssl = buildSslConfig("postgresql://u:p@db.example.test:5432/db", { PGSSLROOTCERT: caPath });
+    const ssl = buildSslConfig("postgresql://user@db.example.test:5432/db", { PGSSLROOTCERT: caPath });
     expect(ssl).toMatchObject({ rejectUnauthorized: true, ca: "test-ca" });
   });
 
+  it("normalizes ambiguous sslmode values to verify-full", () => {
+    const normalized = safeConnectionString("postgresql://user@db.example.test:5432/db?sslmode=require");
+    expect(normalized).toContain("sslmode=verify-full");
+    expect(normalized).not.toContain("sslmode=require");
+  });
+
   it("rejects insecure remote sslmode values", () => {
-    expect(() => buildSslConfig("postgresql://u:p@db.example.test:5432/db?sslmode=no-verify")).toThrow(
+    expect(() => buildSslConfig("postgresql://user@db.example.test:5432/db?sslmode=no-verify")).toThrow(
       /Refusing insecure sslmode/,
     );
-    expect(() => buildSslConfig("postgresql://u:p@db.example.test:5432/db?sslmode=disable")).toThrow(
+    expect(() => buildSslConfig("postgresql://user@db.example.test:5432/db?sslmode=disable")).toThrow(
       /Refusing insecure sslmode/,
     );
   });
 
   it("exposes only a host fingerprint, database and user", () => {
-    const identity = targetIdentity("postgresql://neondb_owner:secret@ep-test.neon.tech/neondb?sslmode=require");
+    const identity = targetIdentity("postgresql://neondb_owner@ep-test.neon.tech/neondb?sslmode=require");
     expect(identity.hostFingerprint).toHaveLength(16);
     expect(identity.database).toBe("neondb");
     expect(identity.user).toBe("neondb_owner");
@@ -113,6 +120,7 @@ describe("backup/restore source safety", () => {
       const source = read(file);
       expect(source).not.toMatch(/rejectUnauthorized\s*:\s*false/);
       expect(source).toContain("buildSslConfig");
+      expect(source).toContain("safeConnectionString");
     }
   });
 

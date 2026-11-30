@@ -8,7 +8,7 @@ import pg from "pg";
 import crypto from "node:crypto";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { buildSslConfig, redactError, targetIdentity } from "./lib/db-safety.mjs";
+import { safeConnectionString, buildSslConfig, redactError, targetIdentity } from "./lib/db-safety.mjs";
 
 const adminUrl = process.env.UAT_DATABASE_URL_UNPOOLED;
 const mainUrl = process.env.DATABASE_URL;
@@ -24,7 +24,7 @@ if (!adminIdentity.hostIsNeon || adminIdentity.database !== mainIdentity.databas
 }
 
 const dbName = `dros_uat_compare_${Date.now()}_${crypto.randomBytes(3).toString("hex")}`;
-const admin = new pg.Client({ connectionString: adminUrl, ssl: buildSslConfig(adminUrl) });
+const admin = new pg.Client({ connectionString: safeConnectionString(adminUrl), ssl: buildSslConfig(adminUrl) });
 const report = { existing: mainIdentity, canary: dbName, missingColumns: [], missingTables: [], extraTables: [], pass: false };
 
 async function columns(client) {
@@ -48,15 +48,15 @@ try {
   canaryUrl.pathname = `/${dbName}`;
   canaryUrl = canaryUrl.toString();
 
-  const pool = new pg.Pool({ connectionString: canaryUrl, ssl: buildSslConfig(canaryUrl), max: 1 });
+  const pool = new pg.Pool({ connectionString: safeConnectionString(canaryUrl), ssl: buildSslConfig(canaryUrl), max: 1 });
   try {
     await migrate(drizzle(pool), { migrationsFolder: `${process.cwd()}/drizzle` });
   } finally {
     await pool.end().catch(() => {});
   }
 
-  const canary = new pg.Client({ connectionString: canaryUrl, ssl: buildSslConfig(canaryUrl) });
-  const existing = new pg.Client({ connectionString: mainUrl, ssl: buildSslConfig(mainUrl) });
+  const canary = new pg.Client({ connectionString: safeConnectionString(canaryUrl), ssl: buildSslConfig(canaryUrl) });
+  const existing = new pg.Client({ connectionString: safeConnectionString(mainUrl), ssl: buildSslConfig(mainUrl) });
   await Promise.all([canary.connect(), existing.connect()]);
   try {
     const canaryCols = await columns(canary);

@@ -21,7 +21,7 @@ import crypto from "node:crypto";
 import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { buildSslConfig, redactError, targetIdentity } from "./lib/db-safety.mjs";
+import { safeConnectionString, buildSslConfig, redactError, targetIdentity } from "./lib/db-safety.mjs";
 
 const adminUrl = process.env.UAT_DATABASE_URL_UNPOOLED;
 const mainUrl = process.env.DATABASE_URL;
@@ -41,7 +41,7 @@ const suffix = `${Date.now()}_${crypto.randomBytes(3).toString("hex")}`;
 const fullDb = `dros_uat_full_${suffix}`;
 const cleanDb = `dros_uat_clean_${suffix}`;
 const admin = new pg.Client({
-  connectionString: adminUrl,
+  connectionString: safeConnectionString(adminUrl),
   ssl: buildSslConfig(adminUrl),
   application_name: "dros-uat-canary-admin",
 });
@@ -73,7 +73,7 @@ function makePre0006Folder() {
 
 async function runMigrations(connectionString, migrationsFolder) {
   const pool = new pg.Pool({
-    connectionString,
+    connectionString: safeConnectionString(connectionString),
     ssl: buildSslConfig(connectionString),
     max: 1,
     application_name: "dros-uat-canary-migrate",
@@ -88,7 +88,7 @@ async function runMigrations(connectionString, migrationsFolder) {
 
 async function verify(connectionString, { expectCleanup, expectPreRows, expectedByEmail = null }) {
   const client = new pg.Client({
-    connectionString,
+    connectionString: safeConnectionString(connectionString),
     ssl: buildSslConfig(connectionString),
     application_name: "dros-uat-canary-verify",
   });
@@ -185,7 +185,7 @@ try {
 
   // Real-PostgreSQL uniqueness check after 0006.
   const uniqueClient = new pg.Client({
-    connectionString: fullUrl,
+    connectionString: safeConnectionString(fullUrl),
     ssl: buildSslConfig(fullUrl),
     application_name: "dros-uat-canary-unique",
   });
@@ -219,7 +219,7 @@ try {
   await runMigrations(cleanUrl, preDir);
 
   const seedClient = new pg.Client({
-    connectionString: cleanUrl,
+    connectionString: safeConnectionString(cleanUrl),
     ssl: buildSslConfig(cleanUrl),
     application_name: "dros-uat-canary-seed",
   });

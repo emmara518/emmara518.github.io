@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 dotenv.config({ path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".env.local") });
 import pg from "pg";
-import { buildSslConfig } from "./lib/db-safety.mjs";
+import { safeConnectionString, buildSslConfig } from "./lib/db-safety.mjs";
 
 /**
  * RELEASE HYGIENE — verified, reversible actions only (evidence in
@@ -18,7 +18,7 @@ import { buildSslConfig } from "./lib/db-safety.mjs";
  * parent 01093243914) are NEVER touched. Backup artifact: backups/*.json
  */
 const c = new pg.Client({
-  connectionString: process.env.DATABASE_URL,
+  connectionString: safeConnectionString(process.env.DATABASE_URL),
   ssl: process.env.DATABASE_URL ? buildSslConfig(process.env.DATABASE_URL) : undefined,
 });
 await c.connect();

@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url";
 import fs from "node:fs";
 import crypto from "node:crypto";
 import pg from "pg";
-import { buildSslConfig, redactError, targetIdentity } from "./lib/db-safety.mjs";
+import { safeConnectionString, buildSslConfig, redactError, targetIdentity } from "./lib/db-safety.mjs";
 
 dotenv.config({
   path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".env.local"),
@@ -89,7 +89,7 @@ const tables = Object.keys(dump.tables).sort((a, b) => {
 let client;
 try {
   client = new Client({
-    connectionString: url,
+    connectionString: safeConnectionString(url),
     ssl: buildSslConfig(url),
     application_name: "dros-math-restore",
   });

@@ -17,6 +17,7 @@ export function buildSslConfig(
   connectionString: string,
   env?: Record<string, string | undefined>,
 ): SslConfig | undefined;
+export function safeConnectionString(connectionString: string): string;
 export function targetIdentity(connectionString: string): TargetIdentity;
 export function redactError(error: unknown): string;
 export function withConsistentReadOnlySnapshot<T>(

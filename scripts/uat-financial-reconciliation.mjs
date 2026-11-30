@@ -6,7 +6,7 @@
  * Usage: node --env-file=<uat.env> scripts/uat-financial-reconciliation.mjs
  */
 import pg from "pg";
-import { buildSslConfig, redactError, targetIdentity, withConsistentReadOnlySnapshot } from "./lib/db-safety.mjs";
+import { safeConnectionString, buildSslConfig, redactError, targetIdentity, withConsistentReadOnlySnapshot } from "./lib/db-safety.mjs";
 
 const url = process.env.DATABASE_URL;
 if (!url) {
@@ -15,7 +15,7 @@ if (!url) {
 }
 
 const client = new pg.Client({
-  connectionString: url,
+  connectionString: safeConnectionString(url),
   ssl: buildSslConfig(url),
   application_name: "dros-uat-reconciliation",
 });
