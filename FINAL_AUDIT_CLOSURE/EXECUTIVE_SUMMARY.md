@@ -14,7 +14,7 @@ This decision applies to the **audit branch / release candidate**. The deployed 
 
 ## What was recovered and verified
 
-- All prior A-01…A-30 and N-01…N-16 findings were recovered from the original register and the Sprint 02/03 remediation registers, then re-checked against current source and evidence. The register has **65 entries**: 30 A-series + 16 N-series + 19 C-series. A-24 is one finding with a fixed CORS part and an accepted CSP residual. H-26/H-27/H-28 are documented as UAT labels, not findings.
+- All prior A-01…A-30 and N-01…N-16 findings were recovered from the original register and the Sprint 02/03 remediation registers, then re-checked against current source and evidence. The register has **66 entries**: 30 A-series + 16 N-series + 20 C-series. A-24 is one finding with a fixed CORS part and an accepted CSP residual. H-26/H-27/H-28 are documented as UAT labels, not findings.
 - Production identity was independently re-verified: health 200, release endpoint `26aebcc` / `production`, deployment `dpl_mehgAmxWsQvcpS7LmQ4hwDyRs9Kw` target production/READY, package SHA-256 `32CD2B5E…0B4F` (matches `SHA256SUMS.txt`).
 - The full API surface was inventoried: **88 route handlers**, including **55 admin routes** (25 Super-Admin-gated, 30 granular-permission-gated) and **33 non-admin routes**. Every admin route has a server-side gate.
 - Parent, student, payment, exam, community, file and admin lifecycles were audited endpoint by endpoint. The route-by-route result is in `API_AUTHORIZATION_MATRIX.md`.
@@ -34,10 +34,10 @@ This decision applies to the **audit branch / release candidate**. The deployed 
 | C-09 | Low/Medium | Manual enrollment did not create a payment row | FIXED & VERIFIED |
 | C-10 | Medium | Assistant schema, invitation uniqueness and duplicate FK drift were not canonical migrations | FIXED & VERIFIED |
 | C-11 | Low | Payment proof, post, like and top-up mutations lacked dedicated rate limits | FIXED & VERIFIED |
-| C-12 | Low | API CORS wildcard | FIXED & VERIFIED (candidate; not deployed) |
-| C-13 | Low | Service worker cached authenticated HTML | FIXED & VERIFIED |
-| C-14 | Low | Repository shipped a default database credential | FIXED & VERIFIED |
-| C-15 | Low | Payment-request rejection was not transactional | FIXED & VERIFIED |
+| C-14 | Low | Payment-request rejection was not transactional | FIXED & VERIFIED |
+| C-19 | High | Backup/restore disabled TLS validation and lacked a consistent snapshot | FIXED & VERIFIED |
+| C-20 | Medium | Existing UAT lacked a Drizzle journal; runner would replay non-idempotent 0000 | FIXED & VERIFIED |
+| C-22 | Medium | Public evidence exposed raw UAT UUIDs and snapshot salt/ids | FIXED & VERIFIED (historical exposure documented) |
 
 The prior P0/P1 controls (wallet overdraw, PGlite fallback, exam races/timing, coupon race, session hashing, rate limits, manual enrollment, TLS, private storage, Preview isolation, etc.) remain fixed and verified by prior real-PostgreSQL/Preview evidence plus current tests.
 
@@ -47,13 +47,17 @@ The prior P0/P1 controls (wallet overdraw, PGlite fallback, exam races/timing, c
 |---|---|
 | TypeScript | PASS |
 | ESLint | PASS — 0 errors (1 pre-existing warning in an untracked k6 fixture) |
-| Unit + integration | **368/368 PASS** (22 files) |
+| Unit + integration | **369/369 PASS** (22 files) |
 | Local UAT smoke | **38/38 PASS** |
+| Real PostgreSQL UAT smoke | **38/38 PASS** on a clean disposable UAT database (PostgreSQL 18.7) |
 | Production build | PASS — Next.js 16.2.6, 45 app routes, standalone output |
 | Migration 0006 SQL | PASS on PGlite **and** real PostgreSQL 18.7 |
 | Migration 0006 UAT | **APPLIED** to `dros-math-uat-db`; journal 7/7; schema/index/FK checks PASS |
-| UAT backup | PASS — REPEATABLE READ READ ONLY, checksum match, 37 table counts consistent |
-| UAT financial reconciliation | 5/6 checks PASS; **C-21 OPEN** — 3 UAT wallet accounts have balance/ledger drift |
+| UAT backup | PASS — REPEATABLE READ READ ONLY, checksum match, 37/39 table counts consistent |
+| Retained-UAT reconciliation | 5/6 checks PASS; **C-21 OPEN** — 3 synthetic test accounts have opening-balance/ledger drift, root cause documented |
+| Clean disposable reconciliation | **All checks zero rows** — wallet/ledger, payments, invoices, subscriptions, coupons, payment requests |
+| Evidence security | PASS — raw UUIDs/emails/salts sanitized; no high-risk credentials; historical exposure documented (C-22) |
+| TLS integration | PASS — `pg` client TLSv1.3, `verify-full`, `rejectUnauthorized:true` |
 | Production read-only | Public pages/APIs 200; anonymous protected APIs 401; unknown 404; no data in anonymous console shell |
 
 ## What is still open (honest list)
@@ -70,4 +74,4 @@ The prior P0/P1 controls (wallet overdraw, PGlite fallback, exam races/timing, c
 
 ## No overclaim
 
-This report does **not** claim 100% security, 100% completeness, or Production certification of `26aebcc`. It claims exactly what the evidence supports: the candidate code is tested and ready for owner-reviewed deployment, and the live Production baseline is healthy but predates the closure fixes.
+This report does **not** claim 100% security, 100% completeness, or Production certification of `26aebcc`. It claims exactly what the evidence supports: the candidate code is tested and ready for owner-reviewed deployment, and the live Production baseline is healthy but predates the closure fixes. The current evidence package is sanitized, but the historical UUID exposure in commit `0116b8e` remains in Git history because no rewrite was authorized (C-22).

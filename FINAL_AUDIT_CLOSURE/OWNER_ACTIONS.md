@@ -14,14 +14,15 @@ These are the actions only the owner can authorize. Do them in order; do not ski
 ## B. UAT migration 0006 — COMPLETED
 
 - [x] Verified the isolated UAT identity (`neondb` / `neondb_owner`, host fingerprint `6a096723db60bae5`) and confirmed it is not the Production host (`ef0a4c8ba070c982`).
-- [x] Took a fixed logical backup in one `REPEATABLE READ READ ONLY` transaction; checksum + 37-table count consistency PASS.
+- [x] Took a fixed logical backup in one `REPEATABLE READ READ ONLY` transaction; checksum + table-count consistency PASS (37 pre-0006, 39 post-0006).
 - [x] Compared UAT schema with a full migration canary: only `assistant_permissions` and `community_post_likes` were missing.
 - [x] Reconciled the missing Drizzle journal for 0000–0005 with exact hashes/timestamps, then applied **0006** through the Drizzle `migrate()` runner.
 - [x] Verified journal 7/7, tables/indexes/FK/enum PASS, zero duplicate live invitation groups.
-- [ ] Run the complete 38/38 UAT smoke: **BLOCKED** — no UAT login credentials were available in the approved environment. Local 38/38 remains valid for the code but is not a substitute for UAT evidence.
-- [ ] Reconcile C-21: 3 UAT wallet accounts have balance/ledger drift (test-data hygiene; no writes performed).
+- [x] Run the complete 38/38 smoke against real PostgreSQL on a clean disposable UAT database: **38/38 PASS**.
+- [ ] Reconcile C-21 in the retained UAT: 3 synthetic test accounts have opening-balance/ledger drift. Root cause is direct fixture insert; no app flow and no data mutation. Use the documented policy or reset those test accounts separately.
+- [ ] Re-run the retained-UAT 38/38 only if retained-UAT credentials are made available; the disposable 38/38 is the required real-PostgreSQL evidence.
 
-**Evidence:** `EVIDENCE/backup-integrity.txt`, `EVIDENCE/uat-migration-preflight.txt`, `EVIDENCE/uat-schema-compare.txt`, `EVIDENCE/uat-migration-0006-postgres.txt`, `EVIDENCE/uat-post-migration-validation.txt`, `EVIDENCE/uat-financial-reconciliation.txt`.
+**Evidence:** `EVIDENCE/backup-integrity.txt`, `EVIDENCE/uat-migration-preflight.txt`, `EVIDENCE/uat-schema-compare.txt`, `EVIDENCE/uat-migration-0006-postgres.txt`, `EVIDENCE/uat-post-migration-validation.txt`, `EVIDENCE/uat-financial-reconciliation.txt`, `EVIDENCE/uat-c21-root-cause.txt`, `EVIDENCE/uat-postgres-38-final.txt`, `EVIDENCE/uat-postgres-financial-reconciliation.txt`, `EVIDENCE/disposable-pg-migration.txt`, `EVIDENCE/disposable-db-cleanup.txt`.
 
 ## C. Production demo-account disposition (A-12)
 
@@ -70,6 +71,7 @@ These are the actions only the owner can authorize. Do them in order; do not ski
 - [ ] A-27: invitation delivery provider/policy.
 - [ ] A-28: hide/disable register and top-up UI when flags are off.
 - [ ] C-18: decide per-question exam timing UX (incremental save, auto-submit, or total budget).
+- [ ] C-22: decide whether the historical raw-UUID exposure in commit `0116b8e` requires a Git history rewrite; this needs explicit owner approval (no rewrite was performed).
 
 ## H. Evidence to archive after each step
 

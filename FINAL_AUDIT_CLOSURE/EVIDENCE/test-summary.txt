@@ -1,6 +1,7 @@
-﻿DROS MATH - Closure + Stage 1A test summary
-Captured: 2026-11-29
-Candidate code: a586827 on audit/closure-26aebcc (plus Stage 1A backup/migration work)
+DROS MATH - Closure + Stage 1A/1B test summary
+Captured: 2026-11-30
+Candidate code: a586827 on audit/closure-26aebcc (plus Stage 1A/1B)
+Stage 1B code at 38/38 run: 27f0b7212de80d2d79fcf5fd8003c292195758e7
 Production: 26aebcc (unchanged; no Production connection/migration/deploy)
 
 Static gates:
@@ -9,24 +10,26 @@ Static gates:
 - Build: PASS (Next.js 16.2.6, 45 app routes, standalone)
 
 Unit/integration:
-- 22 files, 368/368 tests PASS
-- Includes backup-safety (11) and migration-0006 invitation scenarios (8)
+- 22 files, 369/369 tests PASS
+- Includes backup-safety (12) and migration-0006 invitation scenarios (8)
 
-Local UAT:
-- 38/38 PASS on local PGlite (app code)
-- UAT 38/38 NOT RUN: no UAT login credentials in the approved environment
+Real PostgreSQL retained UAT:
+- Existing isolated Neon UAT, PostgreSQL 18.7
+- Migration 0006 applied via Drizzle; journal 7/7; schema/index/FK/enum PASS
+- Backup: REPEATABLE READ READ ONLY, checksum match, table counts consistent
+- Financial reconciliation: 5/6 PASS; C-21 OPEN (3 synthetic accounts with direct opening-balance fixture drift; no writes)
+- C-21 root cause documented; clean disposable DB validates the code path
 
-Real PostgreSQL UAT:
-- Existing isolated Neon UAT neondb/neondb_owner, PostgreSQL 18.7
-- Backup: REPEATABLE READ READ ONLY, SHA-256 8AC87D0D6A3501B6D5D513C77FA2E745DD6BFAF230D3FAE399ECCCA61536F472, 37 table counts consistent
-- Migration 0006: APPLIED via Drizzle runner; journal 7/7; assistant_permissions, community_post_likes, both unique indexes, one SET NULL created_by FK, assistant enum PASS
-- Canary full 0000→0006 + synthetic invitation cleanup scenarios PASS
-- Financial reconciliation: 5/6 PASS; C-21 OPEN (3 UAT wallet accounts with balance/ledger drift; no writes)
+Real PostgreSQL disposable UAT:
+- Full 0000-0006 + idempotent SCHEMA_SQL + synthetic seed
+- 38/38 smoke PASS
+- All financial invariants zero rows; invitation concurrency 1 success / 1 23505
+- TLS: explicit verify-full, client socket TLSv1.3
+- Disposable database dropped; 0 remaining
 
-Production read-only:
-- Health/version/home/courses/catalog/login/setup/manifest/robots/sitemap 200
-- Anonymous protected APIs 401; unknown 404
-- HSTS/nosniff/CSP present; CORS wildcard still on deployed 26aebcc
+Evidence security:
+- Public scan PASS; raw UUIDs/emails/salt sanitized (C-22)
+- Historical exposure in commit 0116b8e documented; no history rewrite
 
 NOT RUN:
 - Authenticated Production admin UI (owner credential not used)
@@ -35,3 +38,4 @@ NOT RUN:
 - Production 0006 migration (owner maintenance window)
 - Production DB reconciliation (no Production DB credential)
 - Demo-account inventory (owner-only)
+- Retained-UAT 38/38 (credentials unavailable; disposable PG used instead)

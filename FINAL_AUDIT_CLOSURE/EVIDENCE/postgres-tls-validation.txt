@@ -1,0 +1,35 @@
+{
+  "target": {
+    "hostFingerprint": "6a096723db60bae5",
+    "hostIsNeon": true,
+    "database": "neondb",
+    "user": "neondb_owner",
+    "port": "5432",
+    "sslmode": "require"
+  },
+  "originalSslmode": "require",
+  "normalizedSslmode": "verify-full",
+  "sslConfig": {
+    "present": true,
+    "rejectUnauthorized": true,
+    "hasCustomCa": false
+  },
+  "insecureModesRejected": {
+    "disable": true,
+    "no-verify": true,
+    "allow": true,
+    "prefer": true
+  },
+  "connection": {
+    "ok": true,
+    "clientSocketEncrypted": true,
+    "clientTlsProtocol": "TLSv1.3",
+    "serverReportedSsl": false,
+    "serverTlsVersion": null,
+    "serverCipher": null,
+    "database": "neondb",
+    "username": "neondb_owner",
+    "note": "Neon pooler may report pg_stat_ssl.ssl=false because TLS terminates at the pooler; clientSocketEncrypted is the authoritative client-side check."
+  },
+  "pass": true
+}

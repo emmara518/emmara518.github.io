@@ -132,7 +132,8 @@ Expected result for queries 1–6: **zero rows**. Any row is a reconciliation in
 | C-14 | Rejection not transactional | FIXED & VERIFIED |
 | C-17 | Migration 0006 not applied to real PostgreSQL | FIXED & VERIFIED (UAT) |
 | C-19 | Backup TLS/snapshot safety | FIXED & VERIFIED |
-| C-21 | UAT wallet balance/ledger drift in 3 accounts | OPEN (UAT data) |
+| C-21 | Retained-UAT wallet balance/ledger drift in 3 synthetic accounts | OPEN (UAT data; root cause documented) |
+| C-22 | Public evidence exposed raw UAT UUIDs / snapshot salt | FIXED & VERIFIED (current package) |
 
 ## 9. UAT read-only reconciliation result
 
@@ -147,7 +148,9 @@ Executed on the isolated UAT (PostgreSQL 18.7, host fingerprint `6a096723db60bae
 | Coupon overuse | PASS — 0 rows |
 | Reviewed payment requests still pending | PASS — 0 rows |
 
-The three failing accounts are UAT test users: one has a 100000-cent balance with zero ledger rows; the other two have purchase debits without an opening top-up. This is **test-data hygiene**, not a code path in the audited purchase/top-up/adjustment flows. No UAT data was modified. Owner should reconcile or reset these accounts before using UAT wallet totals as financial truth.
+The three failing accounts are synthetic-test-domain accounts created within three seconds on 2026-11-19: one has a 100000-cent balance with zero ledger rows; the other two have purchase debits without an opening top-up. The opening balances were inserted directly into `wallet_accounts`, bypassing `wallet_transactions`; no audited app flow creates that state. This is **retained-UAT test-data hygiene**, not a code path in the purchase/top-up/redeem/admin-adjustment flows. No UAT data was modified. Owner should reconcile or reset these accounts under the documented policy before using retained-UAT wallet totals as financial truth.
+
+A clean disposable PostgreSQL UAT database (same migration chain + synthetic seed) returned **zero rows for every financial check**, including wallet/ledger, paid orders/payments, invoices, subscriptions, coupons and payment requests. This validates the code path without erasing or disguising the retained-UAT drift. Evidence: `EVIDENCE/uat-c21-root-cause.txt`, `EVIDENCE/uat-postgres-financial-reconciliation.txt`.
 
 ## 10. Residual financial risks
 

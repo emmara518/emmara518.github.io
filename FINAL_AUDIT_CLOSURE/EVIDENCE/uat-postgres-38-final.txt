@@ -1,0 +1,55 @@
+DROS MATH - Real PostgreSQL UAT 38/38
+Timestamp: 2026-11-30T02:40:18.9254224+02:00
+Environment: disposable Neon PostgreSQL database inside the approved UAT project
+Database: dros_uat_stage1b_1795998978836_fe692a
+PostgreSQL: 18.7 (verified in disposable-pg-migration.txt)
+Host fingerprint: 7a8da98a1cbf855a (unpooled UAT); Production fingerprint ef0a4c8ba070c982 (different)
+Code commit: 27f0b7212de80d2d79fcf5fd8003c292195758e7
+Command: node tests/uat/sprint02-smoke.mjs
+PASS 01 health endpoint
+PASS 02 catalog endpoint
+PASS 03 courses endpoint
+PASS 04 invalid login rejected
+PASS 05 student login
+PASS 06 student me
+PASS 07 unauthenticated me rejected
+PASS 08 student dashboard
+PASS 09 student wallet
+PASS 10 learning room
+PASS 11 zero watch does not complete
+PASS 12 negative watch rejected
+PASS 13 excessive watch rejected
+PASS 14 unauthenticated progress rejected
+PASS 15 exam room
+PASS 16 server-owned attempt clock
+PASS 17 answers hidden before submit
+PASS 18 foreign question rejected
+PASS 19 exam submitted and graded server-side
+PASS 20 repeated attempt rejected
+PASS 21 student logout
+PASS 22 session invalidated after logout
+PASS 23 teacher login
+PASS 24 teacher admin users denied
+PASS 25 teacher financial data denied
+PASS 26 teacher invitation denied
+PASS 27 parent login
+PASS 28 parent children
+PASS 29 parent admin denied
+PASS 30 admin login
+PASS 31 admin users
+PASS 32 registration remains disabled
+PASS 33 self top-up remains disabled
+PASS 34 admin invitation created
+PASS 35 setup page renders
+PASS 36 invitation consumed
+PASS 37 invitation replay rejected
+PASS 38 new student login after setup
+
+UAT_SMOKE 38/38
+
+== Cleanup ==
+Disposable database dropped: PASS
+Remaining dros_uat_* disposable databases: 0
+See EVIDENCE/disposable-db-cleanup.txt
+
+Note: the 38/38 run was executed at code commit 27f0b7212de80d2d79fcf5fd8003c292195758e7. Later Stage 1B commits (6deadd4) are validation/scan tooling only and do not change application code.

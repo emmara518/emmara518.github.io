@@ -1,0 +1,10 @@
+
+> lint
+> eslint .
+
+
+D:\mr-mohamed-saeed\tests\ultra\fixtures\k6-ultra-smoke.js
+  37:1  warning  Unexpected default export of anonymous function  import/no-anonymous-default-export
+
+Γ£û 1 problem (0 errors, 1 warning)
+

@@ -1,0 +1,186 @@
+node : (node:14020) Warning: SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as 
+aliases for 'verify-full'.
+At line:1 char:1
++ node --env-file="$env:TEMP\opencode\uat-preview.env" scripts\uat-c21- ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:14020) Wa... 'verify-full'.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+In the next major version (pg-connection-string v3.0.0 and pg v9.0.0), these modes will adopt standard libpq 
+semantics, which have weaker security guarantees.
+
+To prepare for this change:
+- If you want the current behavior, explicitly use 'sslmode=verify-full'
+- If you want libpq compatibility now, use 'uselibpqcompat=true&sslmode=require'
+
+See https://www.postgresql.org/docs/current/libpq-ssl.html for libpq SSL mode definitions.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  "capturedAt": "2026-11-29T23:57:48.978Z",
+  "target": {
+    "hostFingerprint": "6a096723db60bae5",
+    "hostIsNeon": true,
+    "database": "neondb",
+    "user": "neondb_owner",
+    "port": "5432",
+    "sslmode": "require"
+  },
+  "transaction": "REPEATABLE READ READ ONLY",
+  "accounts": [
+    {
+      "label": "UAT-ACCOUNT-01",
+      "user": {
+        "createdAt": "2026-11-19T03:07:53.112Z",
+        "role": "student",
+        "emailClass": "synthetic-test-domain",
+        "emailLocalPattern": "generated-prefix",
+        "hasPhone": false,
+        "hasGuardianPhone": false,
+        "isActive": true
+      },
+      "wallet": {
+        "balanceCents": 100000,
+        "ledgerSum": 0,
+        "driftCents": 100000
+      },
+      "transactions": [],
+      "audit": [],
+      "orders": [],
+      "subscriptions": [],
+      "payments": [],
+      "invoices": [],
+      "sessions": 0
+    },
+    {
+      "label": "UAT-ACCOUNT-02",
+      "user": {
+        "createdAt": "2026-11-19T03:07:52.959Z",
+        "role": "student",
+        "emailClass": "synthetic-test-domain",
+        "emailLocalPattern": "generated-prefix",
+        "hasPhone": false,
+        "hasGuardianPhone": false,
+        "isActive": true
+      },
+      "wallet": {
+        "balanceCents": 82090,
+        "ledgerSum": -17910,
+        "driftCents": 100000
+      },
+      "transactions": [
+        {
+          "kind": "purchase",
+          "amountCents": -17910,
+          "createdAt": "2026-11-19T03:07:53.416Z"
+        }
+      ],
+      "audit": [
+        {
+          "action": "course.purchase",
+          "entity": "orders",
+          "createdAt": "2026-11-19T03:07:53.416Z"
+        }
+      ],
+      "orders": [
+        {
+          "status": "paid",
+          "total_cents": 17910,
+          "created_at": "2026-11-19T03:07:53.416Z",
+          "course_slug": "algebra-1sec-term1"
+        }
+      ],
+      "subscriptions": [
+        {
+          "status": "active",
+          "starts_at": "2026-11-19T03:07:53.416Z",
+          "course_slug": "algebra-1sec-term1"
+        }
+      ],
+      "payments": [
+        {
+          "provider": "wallet",
+          "status": "succeeded",
+          "amount_cents": 17910,
+          "created_at": "2026-11-19T03:07:53.416Z"
+        }
+      ],
+      "invoices": [
+        {
+          "number": "INV-2026-9CCC794AEC",
+          "total_cents": 17910,
+          "issued_at": "2026-11-19T03:07:53.416Z"
+        }
+      ],
+      "sessions": 0
+    },
+    {
+      "label": "UAT-ACCOUNT-03",
+      "user": {
+        "createdAt": "2026-11-19T03:07:50.032Z",
+        "role": "student",
+        "emailClass": "synthetic-test-domain",
+        "emailLocalPattern": "generated-prefix",
+        "hasPhone": false,
+        "hasGuardianPhone": false,
+        "isActive": true
+      },
+      "wallet": {
+        "balanceCents": 0,
+        "ledgerSum": -14900,
+        "driftCents": 14900
+      },
+      "transactions": [
+        {
+          "kind": "purchase",
+          "amountCents": -14900,
+          "createdAt": "2026-11-19T03:07:50.503Z"
+        }
+      ],
+      "audit": [
+        {
+          "action": "course.purchase",
+          "entity": "orders",
+          "createdAt": "2026-11-19T03:07:50.503Z"
+        }
+      ],
+      "orders": [
+        {
+          "status": "paid",
+          "total_cents": 14900,
+          "created_at": "2026-11-19T03:07:50.503Z",
+          "course_slug": "geometry-1sec"
+        }
+      ],
+      "subscriptions": [
+        {
+          "status": "active",
+          "starts_at": "2026-11-19T03:07:50.503Z",
+          "course_slug": "geometry-1sec"
+        }
+      ],
+      "payments": [
+        {
+          "provider": "wallet",
+          "status": "succeeded",
+          "amount_cents": 14900,
+          "created_at": "2026-11-19T03:07:50.503Z"
+        }
+      ],
+      "invoices": [
+        {
+          "number": "INV-2026-488C79355E",
+          "total_cents": 14900,
+          "issued_at": "2026-11-19T03:07:50.503Z"
+        }
+      ],
+      "sessions": 0
+    }
+  ],
+  "provenanceNote": "Labels are opaque; raw UUIDs and emails are intentionally omitted. Seed-domain accounts are application demo accounts; synthetic-test-domain accounts are test fixtures. Classification alone does not prove safe deletion."
+}
+
+== Root-cause classification ==
+ROOT_CAUSE=Wallet opening balance was inserted directly into wallet_accounts at fixture creation on 2026-11-19, bypassing wallet_transactions. Accounts 02/03 then made normal app purchases, leaving a permanent opening-balance drift.
+APPLICATION_PATH=No audited app flow creates a nonzero wallet balance without a matching wallet_transactions row (register/invite=0; topup/ledger; redeem/ledger; admin adjust/ledger; purchase/ledger). The 100000 opening balances therefore did not come from the application.
+PROVENANCE=synthetic-test-domain, generated local-part pattern, created within 3 seconds, no phone/guardian phone, no sessions, no matching audit row for the opening balance. Exact external fixture script not present in the repository.
+POLICY=Do not delete or mutate retained UAT accounts. C-21 remains OPEN for the retained UAT database. A clean disposable PostgreSQL target is used for code-level financial validation.

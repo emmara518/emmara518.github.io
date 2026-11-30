@@ -1,0 +1,29 @@
+{
+  "target": {
+    "hostFingerprint": "7a8da98a1cbf855a",
+    "hostIsNeon": true,
+    "database": "neondb",
+    "user": "neondb_owner",
+    "port": "5432",
+    "sslmode": "require"
+  },
+  "candidates": [
+    "dros_uat_stage1b_1795997555038_4f8b43",
+    "dros_uat_stage1b_1795998978836_fe692a"
+  ],
+  "dropped": [
+    {
+      "name": "dros_uat_stage1b_1795997555038_4f8b43",
+      "dropped": true
+    },
+    {
+      "name": "dros_uat_stage1b_1795998978836_fe692a",
+      "dropped": true
+    }
+  ],
+  "kept": [
+    "neondb"
+  ],
+  "pass": true,
+  "remainingDisposable": 0
+}

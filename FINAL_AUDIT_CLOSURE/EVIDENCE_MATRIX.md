@@ -61,8 +61,14 @@ Each claim in this closure package maps to one of: live Production read-only obs
 | C-18 per-question UX | `exam-room.tsx` submits all answers at end; service checks individual deadlines | Source review | OPEN |
 | C-19 backup TLS/snapshot | `EVIDENCE/backup-integrity.txt`; `tests/unit/backup-safety.test.ts`; `EVIDENCE/uat-backup-count-compare.txt` | Real UAT + unit | PASS |
 | C-20 UAT journal baseline | `EVIDENCE/uat-migration-preflight.txt`, `EVIDENCE/uat-schema-compare.txt`, `EVIDENCE/uat-migration-0006-postgres.txt` | Real UAT + schema compare | PASS |
-| C-21 UAT wallet drift | `EVIDENCE/uat-financial-reconciliation.txt` | Real UAT read-only | OPEN (UAT data) |
-| Unit suite | `EVIDENCE/unit-368.txt` | Vitest | 368/368 |
+| C-21 UAT wallet drift | `EVIDENCE/uat-financial-reconciliation.txt`, `EVIDENCE/uat-c21-root-cause.txt` | Real UAT read-only | OPEN (UAT data) |
+| C-22 public evidence exposure | `EVIDENCE/public-evidence-scan.txt` | Repo scan + sanitization | PASS (historical exposure documented) |
+| Real PostgreSQL 38/38 | `EVIDENCE/uat-postgres-38-final.txt` | Disposable Neon UAT, PG 18.7 | 38/38 PASS |
+| Clean financial reconciliation | `EVIDENCE/uat-postgres-financial-reconciliation.txt` | Disposable PG, counts only | All zero rows |
+| Disposable migration/seed | `EVIDENCE/disposable-pg-migration.txt`, `EVIDENCE/disposable-pg-identity.txt` | Real PostgreSQL | PASS |
+| TLS integration | `EVIDENCE/postgres-tls-validation.txt` | Installed `pg`, TLSv1.3 | PASS |
+| Disposable cleanup | `EVIDENCE/disposable-db-cleanup.txt` | UAT admin | PASS, 0 remaining |
+| Unit suite | `EVIDENCE/unit-369.txt` | Vitest | 369/369 |
 | Local UAT | `EVIDENCE/uat-38-final.txt` | Local PGlite | 38/38 |
 | Build | `EVIDENCE/build.txt` | Next build | PASS |
 | Lint | `EVIDENCE/lint.txt` | ESLint | 0 errors |
@@ -111,3 +117,11 @@ Each claim in this closure package maps to one of: live Production read-only obs
 - `EVIDENCE/uat-post-migration-validation.txt` — post-state, unique index, one FK, duplicate-live-groups 0.
 - `EVIDENCE/uat-financial-reconciliation.txt` — 5/6 checks PASS; C-21 UAT wallet drift.
 - `EVIDENCE/uat-backup-count-compare.txt` — backup table counts match UAT.
+- `EVIDENCE/public-evidence-scan.txt` — public evidence secret/identifier scan.
+- `EVIDENCE/uat-c21-root-cause.txt` — sanitized C-21 provenance/root cause.
+- `EVIDENCE/disposable-pg-identity.txt` — disposable PG identity vs Production.
+- `EVIDENCE/disposable-pg-migration.txt` — 0000–0006 + seed on disposable PG.
+- `EVIDENCE/uat-postgres-38-final.txt` — full 38/38 on disposable PG.
+- `EVIDENCE/uat-postgres-financial-reconciliation.txt` — all financial invariants zero on disposable PG.
+- `EVIDENCE/postgres-tls-validation.txt` — `pg` TLS integration (TLSv1.3).
+- `EVIDENCE/disposable-db-cleanup.txt` — disposable DB dropped, 0 remaining.

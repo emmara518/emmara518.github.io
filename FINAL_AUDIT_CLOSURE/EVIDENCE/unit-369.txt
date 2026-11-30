@@ -1,0 +1,55 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/mr-mohamed-saeed[39m
+
+ [32mΓ£ô[39m tests/unit/closure-fixes.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32mΓ£ô[39m tests/unit/backup-safety.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 47[2mms[22m[39m
+ [32mΓ£ô[39m tests/unit/rbac.test.ts [2m([22m[2m90 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32mΓ£ô[39m tests/unit/admin-permissions.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 141[2mms[22m[39m
+ [32mΓ£ô[39m tests/unit/phase-b-static.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m tests/unit/rate-limit.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+ [32mΓ£ô[39m tests/unit/release-hardening.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32mΓ£ô[39m tests/unit/learning-policy.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m tests/unit/contracts.test.ts [2m([22m[2m83 tests[22m[2m)[22m[32m 73[2mms[22m[39m
+ [32mΓ£ô[39m tests/unit/demo-credentials.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 72[2mms[22m[39m
+ [32mΓ£ô[39m tests/unit/feature-flags.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32mΓ£ô[39m tests/unit/exam-timing.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32mΓ£ô[39m tests/unit/content-access.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32mΓ£ô[39m tests/unit/student-invitations-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 6772[2mms[22m[39m
+ [32mΓ£ô[39m tests/unit/migration-0006-invitations.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 7189[2mms[22m[39m
+ [32mΓ£ô[39m tests/unit/exam-policy.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32mΓ£ô[39m tests/unit/migration-journal.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+[90mstdout[2m | tests/unit/student-invitations.test.ts
+[22m[39mΓ£ö seed complete
+
+[90mstdout[2m | tests/unit/student-invitations.test.ts
+[22m[39m[db] Embedded database initialized & seeded successfully
+
+[90mstdout[2m | tests/unit/lib-core.test.ts
+[22m[39mΓ£ö seed complete
+
+[90mstdout[2m | tests/unit/lib-core.test.ts
+[22m[39m[db] Embedded database initialized & seeded successfully
+
+ [32mΓ£ô[39m tests/unit/student-invitations.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 718[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m student invitation wiring[2m > [22mhas the invitation table in schema, init SQL, and migration [33m 377[2mms[22m[39m
+ [32mΓ£ô[39m tests/unit/preferences.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+[90mstdout[2m | tests/unit/sprint02-integration.test.ts
+[22m[39mΓ£ö seed complete
+
+[90mstdout[2m | tests/unit/sprint02-integration.test.ts
+[22m[39m[db] Embedded database initialized & seeded successfully
+
+ [32mΓ£ô[39m tests/unit/sprint02-integration.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 14006[2mms[22m[39m
+ [32mΓ£ô[39m tests/unit/storage.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 223[2mms[22m[39m
+ [32mΓ£ô[39m tests/unit/lib-core.test.ts [2m([22m[2m35 tests[22m[2m)[22m[33m 4445[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m auth ΓÇö bcrypt hashing (cost 12)[2m > [22mhashes and verifies [33m 1107[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m auth ΓÇö bcrypt hashing (cost 12)[2m > [22mempty password still round-trips but verifies false against other [33m 1074[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m auth ΓÇö bcrypt hashing (cost 12)[2m > [22municode password round-trip [33m 731[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m auth ΓÇö bcrypt hashing (cost 12)[2m > [22mhashes differ across calls (unique salt) [33m 733[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m auth ΓÇö bcrypt hashing (cost 12)[2m > [22mtampered hash fails [33m 733[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m22 passed[39m[22m[90m (22)[39m
+[2m      Tests [22m [1m[32m369 passed[39m[22m[90m (369)[39m
+[2m   Start at [22m 03:44:21
+[2m   Duration [22m 25.56s[2m (transform 5.47s, setup 0ms, collect 64.35s, tests 33.94s, environment 9ms, prepare 27.70s)[22m
+

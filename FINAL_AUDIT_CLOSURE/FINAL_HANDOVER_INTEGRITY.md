@@ -184,3 +184,13 @@ This section supersedes the Stage 1A status lines above; the commit/file hashes 
 - The current package hashes are in the regenerated `EVIDENCE/SHA256SUMS.txt`; the Stage 1A evidence files are listed in `EVIDENCE_MATRIX.md`.
 
 Final decision remains **B — RELEASE CANDIDATE READY — PENDING OWNER ACTIONS**. Production is still `26aebcc`; no Production connection, migration, deploy or merge was performed.
+
+## 10. Stage 1B addendum (2026-11-30)
+
+- **C-21** remains **OPEN** for the retained UAT: root cause is a direct opening-balance fixture insert on 2026-11-19, not an application flow. No retained-UAT data was modified.
+- **C-22** **FIXED & VERIFIED** for the current package: raw UAT UUIDs and canary emails were sanitized; snapshot ids/HMAC/salt removed; public scan PASS. Historical exposure in commit `0116b8e` is documented; no history rewrite.
+- Real-PostgreSQL **38/38** passed on a clean disposable UAT database (PostgreSQL 18.7); disposable DB dropped with 0 remaining.
+- Clean disposable financial reconciliation: every check zero rows.
+- TLS: `sslmode=require` normalized to explicit `verify-full`; installed `pg` client reports TLSv1.3.
+- Master Register is now **66 entries** (30 A + 16 N + 20 C): 54 FIXED, 10 OPEN, 2 ACCEPTED RISK, 0 NOT VERIFIED.
+- Stage 1B code commits: `6704abb`, `27f0b72`, `6deadd4`; final package/docs commit and manifest hash are reported after the final commit.

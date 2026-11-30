@@ -1,0 +1,27 @@
+{
+  "capturedAt": "2026-11-30T01:38:59.229Z",
+  "scope": "git tracked text files + FINAL_AUDIT_CLOSURE/EVIDENCE",
+  "filesScanned": 438,
+  "findings": [
+    {
+      "label": "database-url-env",
+      "file": "docs/03-backend-specification.md",
+      "line": 177
+    }
+  ],
+  "countsByLabel": {
+    "database-url-env": 1
+  },
+  "publicEvidenceIdentifierChecks": [],
+  "highRisk": false,
+  "result": "PASS ΓÇö no high-risk credentials",
+  "note": "Matches are reported by file/line/label only; raw values are never printed."
+}
+
+== Interpretation ==
+Confirmed exposure before Stage 1B: 3 raw UAT user UUIDs in uat-financial-reconciliation.txt (public commit 0116b8e). Sanitized to UAT-ACCOUNT-01..03.
+Synthetic canary emails in uat-canary-0006-postgres.txt sanitized to CANARY-GROUP-01..04.
+uat-invitation-pre-snapshot.json sanitized: removed raw invitation ids, email HMACs and per-run salt; retained count/identity/conclusion.
+Remaining scan hit: docs/03-backend-specification.md uses a documentation placeholder with an ellipsis, not a credential.
+No private keys, AWS keys, Stripe live/test keys, GitHub/Slack tokens, session cookies, database URLs with passwords, or backup contents found.
+Historical exposure: raw UUIDs were public in commit 0116b8e until the Stage 1B sanitization commit. No email/phone/name/password/token was exposed. History rewrite/force-push is not performed; owner approval is required if removal from history is demanded.

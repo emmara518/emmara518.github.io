@@ -1,13 +1,13 @@
 {
   "capturedAt": "2026-11-29T05:39:01.731Z",
+  "publicEvidence": true,
+  "sanitized": true,
   "target": {
     "hostFingerprint": "6a096723db60bae5",
     "hostIsNeon": true,
     "database": "neondb",
-    "user": "neondb_owner",
-    "port": "5432",
-    "sslmode": "require"
+    "user": "neondb_owner"
   },
-  "salt": "0b89a68c8d5d4dc5be8c3ccc7da2834d",
-  "rows": []
+  "liveValidSnapshotRows": 0,
+  "note": "Public sanitized copy. Raw invitation ids, email hashes and the per-run salt were removed because they serve no audit purpose in the public package. The preflight evidence records that zero live-valid invitations existed before migration; no valid invitation was revoked."
 }

@@ -15,9 +15,10 @@ This is a decision about the **release candidate**, not a retroactive certificat
 ### Why B
 
 - All confirmed **source** defects from this closure pass are fixed on the candidate and covered by regression tests.
-- Static gates, **368/368** unit/integration tests, local 38/38, build and PGlite migration are green.
-- Migration 0006 is applied and verified on real PostgreSQL 18.7 UAT (journal 7/7, schema/index/FK/enum PASS); the fixed backup is verified.
-- The remaining items are owner/release actions: apply 0006 to Production, deploy the candidate, verify demo accounts, run the UAT 38/38 with UAT credentials, reconcile C-21 UAT test data, and decide parent OTP/password reset/CSP backlog.
+- Static gates, **369/369** unit/integration tests, local 38/38, build and PGlite migration are green.
+- Migration 0006 is applied and verified on real PostgreSQL 18.7 UAT (journal 7/7, schema/index/FK/enum PASS); the fixed backup and explicit TLSv1.3 integration are verified.
+- Full **38/38** passed on a clean disposable real-PostgreSQL UAT database; all financial invariants returned zero rows there.
+- The remaining items are owner/release actions: apply 0006 to Production, deploy the candidate, verify demo accounts, reconcile C-21 retained-UAT test data, and decide parent OTP/password reset/CSP backlog.
 - No Critical or High **confirmed implementation** defect remains unfixed on the candidate; C-15 is a design risk and C-16 is a deployment gap.
 
 ### Why not A
@@ -80,7 +81,7 @@ Full output: `EVIDENCE/production-baseline.txt`. Deployment inspection: `EVIDENC
 1. C-16: take a Production backup, apply 0006 with the reviewed runner, deploy the candidate and verify the new release identity/headers.
 2. A-12: disable/rotate/revoke demo accounts and record evidence.
 3. Keep parent/self-top-up flags closed until C-15/PSP acceptance is resolved.
-4. Reconcile C-21 UAT wallet test data; run the UAT 38/38 when UAT credentials are available.
+4. Reconcile C-21 retained-UAT synthetic wallet test data under the documented policy.
 5. Re-run 38/38 and the read-only smoke against the deployed candidate.
 
 When 1–5 are green, a new certification can move to **A — PRODUCTION CORE VALIDATED**. Until then, the honest status is **B**, and the live `26aebcc` artifact remains **not closure-certified**.

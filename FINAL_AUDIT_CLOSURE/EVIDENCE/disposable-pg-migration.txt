@@ -1,0 +1,81 @@
+Γ£ö seed complete
+{
+  "database": "dros_uat_stage1b_1795998978836_fe692a",
+  "target": {
+    "hostFingerprint": "7a8da98a1cbf855a",
+    "hostIsNeon": true,
+    "database": "neondb",
+    "user": "neondb_owner",
+    "port": "5432",
+    "sslmode": "require"
+  },
+  "migrated": true,
+  "seeded": true,
+  "journal": {
+    "count": 7,
+    "entries": [
+      {
+        "id": 1,
+        "created_at": "1787336513881"
+      },
+      {
+        "id": 2,
+        "created_at": "1787686563014"
+      },
+      {
+        "id": 3,
+        "created_at": "1787686563015"
+      },
+      {
+        "id": 4,
+        "created_at": "1793629749935"
+      },
+      {
+        "id": 5,
+        "created_at": "1793632221956"
+      },
+      {
+        "id": 6,
+        "created_at": "1793632639639"
+      },
+      {
+        "id": 7,
+        "created_at": "1795000000000"
+      }
+    ]
+  },
+  "schema": {
+    "tables": [
+      "assistant_permissions",
+      "community_post_likes",
+      "student_invitations"
+    ],
+    "indexes": [
+      "community_post_likes_unique",
+      "student_invitations_pending_email_unique"
+    ],
+    "createdByForeignKeys": [
+      {
+        "conname": "student_invitations_created_by_users_id_fk",
+        "definition": "FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL"
+      }
+    ],
+    "assistantEnumCount": 1
+  },
+  "seedCounts": {
+    "users": 5,
+    "courses": 6,
+    "exams": 3,
+    "subscriptions": 2,
+    "parent_links": 2,
+    "wallets": 2,
+    "wallet_transactions": 4
+  },
+  "schemaSqlApplied": true,
+  "server": {
+    "version": "PostgreSQL 18.7 (3190d2f) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",
+    "database": "dros_uat_stage1b_1795998978836_fe692a",
+    "username": "neondb_owner"
+  },
+  "pass": true
+}

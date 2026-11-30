@@ -18,7 +18,7 @@ The build prints PGlite “Aborted()” warnings during static page collection b
 
 ## 2. Unit + integration
 
-`npx vitest run` → **22 files, 368/368 tests PASS** in ~25s.
+`npx vitest run` → **22 files, 369/369 tests PASS** in ~20s.
 
 | Area | Representative tests |
 |---|---|
@@ -31,10 +31,10 @@ The build prints PGlite “Aborted()” warnings during static page collection b
 | Invitations | token hashing, replay, expiry, duplicate live email (`23505`) |
 | Storage | key prefix, MIME, TTL, legacy path guards |
 | Migration | journal parity, 0006 SQL on PGlite, invitation cleanup scenarios (`migration-0006-invitations.test.ts`, 8 tests) |
-| Backup safety | TLS policy, CA loading, `REPEATABLE READ READ ONLY`, COMMIT/ROLLBACK, restore confirmation (`backup-safety.test.ts`, 11 tests) |
+| Backup safety | TLS policy, CA loading, `verify-full` normalization, `REPEATABLE READ READ ONLY`, COMMIT/ROLLBACK, restore confirmation (`backup-safety.test.ts`, 12 tests) |
 | Static closure | 16 assertions covering every source fix |
 
-Full log: `EVIDENCE/unit-368.txt`.
+Full log: `EVIDENCE/unit-369.txt`.
 
 ## 3. Local UAT smoke — 38/38
 
@@ -47,6 +47,23 @@ UAT_SMOKE 38/38
 Coverage includes: health/catalog/courses, invalid login, student login/me/dashboard/wallet, learning room, zero/negative/excessive watch, unauthenticated progress, exam room/clock/answer secrecy/foreign question/submission/replay, logout/session invalidation, teacher admin/financial/invitation denial, parent login/children/admin denial, admin login/users, registration disabled, top-up disabled, invitation create/setup/replay/new login.
 
 Full log: `EVIDENCE/uat-38-final.txt`.
+
+## 3b. Real PostgreSQL 38/38 — disposable UAT database
+
+A dedicated disposable database was created in the same Neon UAT project:
+
+- Database: `dros_uat_stage1b_1795998978836_fe692a` (dropped after tests).
+- PostgreSQL 18.7; `neondb_owner`; host fingerprint `7a8da98a1cbf855a` (unpooled UAT).
+- Production fingerprint `ef0a4c8ba070c982`; `sameHost=false`.
+- Full migration chain 0000–0006 + idempotent `SCHEMA_SQL` bootstrap.
+- Synthetic demo fixtures only; no real student data copied.
+- Code commit at run: `27f0b7212de80d2d79fcf5fd8003c292195758e7`.
+
+```
+UAT_SMOKE 38/38
+```
+
+All 38 checks passed against real PostgreSQL. Evidence: `EVIDENCE/uat-postgres-38-final.txt`; identity: `EVIDENCE/disposable-pg-identity.txt`; migration/seed: `EVIDENCE/disposable-pg-migration.txt`.
 
 ## 4. Migration 0006 on PGlite
 
@@ -90,20 +107,42 @@ This proves SQL syntax and idempotent behavior on a PostgreSQL-compatible engine
 
 Evidence: `EVIDENCE/uat-migration-preflight.txt`, `EVIDENCE/uat-schema-compare.txt`, `EVIDENCE/uat-migration-0006-postgres.txt`, `EVIDENCE/uat-canary-0006-postgres.txt`, `EVIDENCE/uat-post-migration-validation.txt`.
 
-## 6. UAT financial reconciliation
+## 6. Financial reconciliation
+
+### Retained UAT — C-21 still OPEN
 
 Read-only, one `REPEATABLE READ READ ONLY` transaction.
 
 | Check | Result |
 |---|---|
-| Wallet balance vs ledger | **FAIL** — 3 accounts: drift 100000, 100000, 14900 cents |
+| Wallet balance vs ledger | **FAIL** — 3 synthetic accounts: drift 100000, 100000, 14900 cents |
 | Paid orders without succeeded payment | PASS (0 rows) |
 | Paid orders without exactly one invoice | PASS (0 rows) |
 | Duplicate active subscriptions | PASS (0 rows) |
 | Coupon overuse | PASS (0 rows) |
 | Reviewed payment requests still pending | PASS (0 rows) |
 
-C-21 is a **UAT test-data hygiene** finding, not a source-code defect. No UAT data was modified. Evidence: `EVIDENCE/uat-financial-reconciliation.txt`.
+Root cause: direct opening-balance insert at fixture creation on 2026-11-19, bypassing `wallet_transactions`; the accounts are synthetic-test-domain with no phone/guardian/session/audit and no app flow that creates this state. Retained UAT is not mutated. Evidence: `EVIDENCE/uat-c21-root-cause.txt`, `EVIDENCE/uat-financial-reconciliation.txt` (sanitized to UAT-ACCOUNT-01..03).
+
+### Clean disposable PostgreSQL — all zero
+
+| Check | Result |
+|---|---|
+| Wallet balance vs ledger | PASS — 0 rows |
+| Paid orders without succeeded payment | PASS — 0 rows |
+| Paid orders without exactly one invoice | PASS — 0 rows |
+| Duplicate active subscriptions | PASS — 0 rows |
+| Coupon overuse | PASS — 0 rows |
+| Reviewed payment requests still pending | PASS — 0 rows |
+| Duplicate live invitation groups | PASS — 0 rows |
+| Invitation concurrency | PASS — 1 insert, 1 `23505`, 1 live row |
+
+Evidence: `EVIDENCE/uat-postgres-financial-reconciliation.txt` (counts only, no user identifiers).
+
+## 6b. Evidence security and TLS
+
+- Public evidence scan: PASS — no high-risk credentials; raw UAT UUIDs/emails/salts sanitized (C-22). `EVIDENCE/public-evidence-scan.txt`.
+- TLS integration with installed `pg`: PASS — `sslmode=require` normalized to `verify-full`, `rejectUnauthorized:true`, client socket TLSv1.3. `EVIDENCE/postgres-tls-validation.txt`.
 
 ## 7. Recovered real-infrastructure evidence
 
@@ -145,7 +184,7 @@ Evidence: `EVIDENCE/production-baseline.txt`.
 
 | Test | Reason |
 |---|---|
-| Complete 38/38 smoke against UAT | No UAT login credentials in the approved environment; local 38/38 is not a substitute |
+| Complete 38/38 smoke against retained UAT | No retained-UAT login credentials; the required real-PostgreSQL 38/38 was executed on a clean disposable UAT database with synthetic fixtures |
 | Authenticated Production admin UI | Owner credential not used |
 | Real payment-provider acceptance | No approved test credentials/test mode |
 | Production load/soak/chaos | Explicitly prohibited |
@@ -155,6 +194,8 @@ Evidence: `EVIDENCE/production-baseline.txt`.
 
 ## 10. Verdict
 
-- Candidate code: **green** on static gates, **368/368** unit/integration tests, local 38/38, build and PGlite migration.
-- **UAT real PostgreSQL:** migration 0006 applied; journal/schema/index/FK/enum PASS; backup integrity PASS; financial reconciliation 5/6 (C-21 UAT data drift).
+- Candidate code: **green** on static gates, **369/369** unit/integration tests, local 38/38, build and PGlite migration.
+- **Real PostgreSQL:** migration 0006 applied on retained UAT; clean disposable UAT database passed **38/38**, all financial invariants returned zero rows, invitation concurrency passed, and TLS is explicit `verify-full` with a TLSv1.3 client socket.
+- **C-21:** retained-UAT wallet/ledger drift remains OPEN; root cause is documented and the clean disposable database proves the code path is sound. The drift is not disguised or retroactively erased.
+- **C-22:** public evidence sanitized; historical exposure in commit `0116b8e` is documented; no history rewrite.
 - Production migration/deploy remains an owner gate (C-16). No test result in this file should be read as a Production certification.

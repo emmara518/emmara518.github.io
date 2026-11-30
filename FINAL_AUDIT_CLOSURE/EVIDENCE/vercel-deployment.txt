@@ -1,4 +1,4 @@
-﻿DROS MATH - Vercel deployment read-only inspection
+DROS MATH - Vercel deployment read-only inspection
 Captured: 2026-11-29T05:47:11+02:00
 
 > Fetched deployment "emmara518-github-f0b2zbya6-egypthub.vercel.app" in egypthub

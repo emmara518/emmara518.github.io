@@ -1,4 +1,4 @@
-﻿DROS MATH - Git baseline and closure commit
+DROS MATH - Git baseline and closure commit
 Captured: 2026-11-29T05:51:27.3280012+02:00
 
 == Branches / HEAD ==

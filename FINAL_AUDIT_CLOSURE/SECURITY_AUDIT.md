@@ -102,11 +102,13 @@
 - **C-16 OPEN (release):** deployed `26aebcc` still contains C-01/C-03/C-08.
 
 ### Medium
-- C-02/C-05/C-06/C-07/C-10/C-17/C-19/C-20 fixed and verified; C-18 exam timing UX and C-21 UAT wallet test-data drift remain open.
+- C-02/C-05/C-06/C-07/C-10/C-17/C-19/C-20/C-22 fixed and verified; C-18 exam timing UX and C-21 retained-UAT wallet test-data drift remain open.
+- C-19 now includes explicit `verify-full` normalization and an installed-`pg` TLS integration check (client TLSv1.3); no ambiguous `sslmode=require` warning remains.
+- C-22: the public Stage 1A evidence exposed three raw UAT UUIDs and a snapshot salt/HMAC; the current package is sanitized (`UAT-ACCOUNT-01..03`, `CANARY-GROUP-*`), and the historical commit `0116b8e` is documented. No history rewrite.
 
 ### Low / accepted
 - A-24 CSP part, A-25 pagination, A-26 admin overview, A-27 delivery policy, A-28 disabled UI.
 
 ## 8. Security conclusion
 
-The candidate closes all confirmed **source** authorization and financial-integrity defects found in this pass. It is not “100% secure”: the deployed release predates the fixes, the Production demo-account inventory is unverified, parent phone-only linking remains a design risk while enabled, and CSP/CSRF hardening is incomplete. Those are explicitly listed in `OPEN_RISKS_AND_BLOCKERS.md`.
+The candidate closes all confirmed **source** authorization and financial-integrity defects found in this pass. It is not “100% secure”: the deployed release predates the fixes, the Production demo-account inventory is unverified, parent phone-only linking remains a design risk while enabled, and CSP/CSRF hardening is incomplete. The public evidence package was sanitized (C-22), but the historical UUID exposure in commit `0116b8e` remains in Git history because no rewrite was authorized. Those items are explicitly listed in `OPEN_RISKS_AND_BLOCKERS.md`.

@@ -1,0 +1,73 @@
+{
+  "target": {
+    "hostFingerprint": "7a8da98a1cbf855a",
+    "hostIsNeon": true,
+    "database": "dros_uat_stage1b_1795998978836_fe692a",
+    "user": "neondb_owner",
+    "port": "5432",
+    "sslmode": "require"
+  },
+  "server": {
+    "version": "PostgreSQL 18.7 (3190d2f) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",
+    "database": "dros_uat_stage1b_1795998978836_fe692a",
+    "username": "neondb_owner"
+  },
+  "journal": {
+    "n": 7,
+    "last_at": "1795000000000"
+  },
+  "schema": {
+    "tables": [
+      "assistant_permissions",
+      "community_post_likes",
+      "student_invitations"
+    ],
+    "indexes": [
+      "community_post_likes_unique",
+      "student_invitations_pending_email_unique"
+    ],
+    "createdByForeignKeys": [
+      {
+        "conname": "student_invitations_created_by_users_id_fk",
+        "definition": "FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL"
+      }
+    ],
+    "assistantEnumCount": 1
+  },
+  "checks": {
+    "wallet_balance_vs_ledger": {
+      "count": 0,
+      "pass": true
+    },
+    "paid_orders_without_succeeded_payment": {
+      "count": 0,
+      "pass": true
+    },
+    "paid_orders_without_exactly_one_invoice": {
+      "count": 0,
+      "pass": true
+    },
+    "duplicate_active_subscriptions": {
+      "count": 0,
+      "pass": true
+    },
+    "coupon_overuse": {
+      "count": 0,
+      "pass": true
+    },
+    "reviewed_but_pending_payment_requests": {
+      "count": 0,
+      "pass": true
+    },
+    "duplicate_live_invitation_groups": {
+      "count": 0,
+      "pass": true
+    }
+  },
+  "invitationConcurrency": {
+    "fulfilled": 1,
+    "rejected": 1,
+    "rejectedCode": "23505"
+  },
+  "pass": true
+}

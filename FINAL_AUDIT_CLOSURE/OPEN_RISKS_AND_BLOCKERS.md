@@ -30,7 +30,8 @@
 | A-26 | Low | Admin overview returns zeros on query failure | `safe()` fallback; no mutation | Add `degraded` flag/banner so operators do not trust false zeros |
 | A-27 | Low | Manual invitation delivery has no email path | Admin displays one-time URL | Owner chooses delivery provider/policy; keep manual policy explicit |
 | A-28 | Low | Register/top-up UI visible while APIs disabled | APIs fail closed with clear errors | Hide/disable forms when flags are off |
-| C-21 | Medium | UAT wallet balance/ledger drift in 3 accounts | Read-only reconciliation; no data mutation | Reconcile or reset the affected UAT test accounts; do not use UAT wallet totals as financial truth |
+| C-21 | Medium | Retained-UAT wallet balance/ledger drift in 3 synthetic accounts | Root cause documented: direct opening-balance fixture insert on 2026-11-19, bypassing the ledger; no app flow; no data mutation | Reconcile or reset the affected UAT test accounts under the documented policy; do not use retained-UAT wallet totals as financial truth |
+| C-22 | Medium | Stage 1A public evidence exposed raw UAT UUIDs and snapshot salt/HMAC ids | Sanitized in current package; historical exposure in commit `0116b8e` remains; no history rewrite | Owner decides whether history removal is required; current package scan PASS |
 | CSRF | Low | No dedicated CSRF token | `SameSite=Lax` session cookie; JSON POST | Add origin/CSRF check if cross-site embedding is ever allowed |
 | Payment provider | Medium | Real provider acceptance not run | No approved test credentials | Owner-approved sandbox transaction before enabling card payments |
 

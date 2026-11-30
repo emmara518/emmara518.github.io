@@ -1,4 +1,4 @@
-﻿DROS MATH - Production source package checksum
+DROS MATH - Production source package checksum
 Captured: 2026-11-29T06:00:04.7083214+02:00
 Path: D:\DROS-MATH-PRODUCTION-CERTIFICATION-26aebcc\dros-math-26aebcc-source.zip
 SHA-256: 32CD2B5EAF24C13D57B8377A9627C96278C9FAA4D5D967B85E6DDA63ED8B0B4F

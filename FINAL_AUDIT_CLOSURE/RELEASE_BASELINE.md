@@ -16,7 +16,7 @@
 |---|---|---|
 | Deployed Production | `26aebcc` / `dpl_mehgAmxWsQvcpS7LmQ4hwDyRs9Kw` | Live release. It does **not** contain the closure fixes in this report. |
 | Audit / release-candidate branch | `audit/closure-26aebcc` / `a586827` | Source fixes + migration 0006 + regression tests. Not deployed, not merged. |
-| QA-verified code | `a586827` + Stage 1A on isolated PGlite and real UAT | Typecheck, lint, 368 unit/integration tests, local 38/38 smoke, production build, real-PostgreSQL 0006 migration. |
+| QA-verified code | `a586827` + Stage 1A/1B on isolated PGlite and real UAT | Typecheck, lint, 369 unit/integration tests, local 38/38, real-PostgreSQL 38/38 on a clean disposable UAT DB, production build, real-PostgreSQL 0006 migration. |
 | Future release | A new Vercel deployment from a reviewed commit after migration 0006 is applied | Required before any claim that the closure fixes are live. |
 
 **No Production deployment, promotion, rollback, redeploy, migration, secret change, owner login, or real payment was performed during this audit.**
@@ -82,8 +82,9 @@ Last verified snapshot from the prior production certification: **6 users, 6 cou
 - Production host fingerprint `ef0a4c8ba070c982`; `sameHost=false`.
 - Fixed logical backup: `REPEATABLE READ READ ONLY`, TLS verified, SHA-256 `8AC87D0D6A3501B6D5D513C77FA2E745DD6BFAF230D3FAE399ECCCA61536F472`.
 - Migration 0006 applied through the Drizzle runner after journal baseline reconciliation; journal 7/7; schema/index/FK/enum PASS.
-- UAT financial reconciliation: 5/6 PASS; C-21 (3 UAT wallet accounts with opening-balance/ledger drift) is open UAT data hygiene.
-- UAT 38/38 smoke: **NOT RUN** — no UAT login credentials in the approved environment.
+- Retained-UAT financial reconciliation: 5/6 PASS; C-21 (3 synthetic wallet accounts with opening-balance/ledger drift) remains OPEN with root cause documented. Clean disposable reconciliation is all zero.
+- Real-PostgreSQL **38/38**: PASS on a clean disposable UAT database (PostgreSQL 18.7); retained-UAT 38/38 was not run because its credentials were unavailable.
+- Public evidence sanitized (C-22); historical exposure in commit `0116b8e` documented, no history rewrite.
 - Production remains `26aebcc`; no Production connection, migration, deploy or merge.
 
 ## 7. Baseline conclusion
