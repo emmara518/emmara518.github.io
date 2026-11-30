@@ -112,7 +112,7 @@ try {
 
   report.pass =
     report.journal.n === 7 &&
-    report.journal.last_at === 1795000000000 &&
+    Number(report.journal.last_at) === 1795000000000 &&
     report.schema.tables.includes("assistant_permissions") &&
     report.schema.tables.includes("community_post_likes") &&
     report.schema.indexes.includes("community_post_likes_unique") &&

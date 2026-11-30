@@ -34,7 +34,14 @@ const evidenceFiles = fs.existsSync(evidenceDir)
   : [];
 const files = [...new Set([...tracked, ...evidenceFiles])];
 
+const selfSkip = new Set([
+  "scripts/public-evidence-scan.mjs",
+  "FINAL_AUDIT_CLOSURE/EVIDENCE/public-evidence-scan.txt",
+]);
+
 for (const file of files) {
+  const normalized = file.replace(/\\/g, "/");
+  if (selfSkip.has(normalized)) continue;
   let text;
   try {
     const stat = fs.statSync(file);
