@@ -34,6 +34,7 @@
 | `RELEASE_DIFF_REVIEW.md` | Runtime/migration/config/test diff review |
 | `PREVIEW_OWNER_BLOCKERS.md` | Preview/owner blockers |
 | `OWNER_DELIVERY_MESSAGE_AR.md` | Ready-to-send Arabic owner message (formal + WhatsApp) |
+| `OWNER_GO_LIVE_MESSAGE_AR.md` | Ready-to-send launch message (add courses now; students/payments after deployment window) |
 | `EVIDENCE/` | Sanitized evidence and hashes |
 
 ## 2. Decision
