@@ -1,6 +1,6 @@
 import { requireApiUser } from "@/lib/auth";
 import { can } from "@/lib/rbac";
-import { err, ok, parseJson } from "@/lib/http";
+import { err, ok, parseJson, isUuid } from "@/lib/http";
 import { progressSchema } from "@/lib/contracts";
 import { markVideoProgress } from "@/lib/services/dashboard.service";
 import { toEnvelope } from "@/lib/errors";
@@ -14,6 +14,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if ("response" in parsed) return parsed.response;
 
   const { id } = await params;
+
+  if (!isUuid(id)) return err(404, "NOT_FOUND", "العنصر غير موجود");
   if (parsed.data.videoId !== id) return err(422, "MISMATCH", "معرّف الفيديو غير متطابق");
 
   try {

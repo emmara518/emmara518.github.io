@@ -1,6 +1,6 @@
 import { getSessionUser } from "@/lib/auth";
 import { isAdminRole } from "@/lib/rbac";
-import { err } from "@/lib/http";
+import { err, isUuid } from "@/lib/http";
 import { db } from "@/db";
 import { communityReplies, communityPosts } from "@/db/schema";
 import { eq } from "drizzle-orm";
@@ -24,6 +24,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const auth = await getSessionUser();
   if (!auth) return err(401, "UNAUTHENTICATED", "يجب تسجيل الدخول");
   const { id } = await params;
+
+  if (!isUuid(id)) return err(404, "NOT_FOUND", "العنصر غير موجود");
 
   try {
     const rows = await db

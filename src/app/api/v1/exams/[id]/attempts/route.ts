@@ -1,6 +1,6 @@
 import { requireApiUser } from "@/lib/auth";
 import { can } from "@/lib/rbac";
-import { err, ok, parseJson } from "@/lib/http";
+import { err, ok, parseJson, isUuid } from "@/lib/http";
 import { examSubmitSchema } from "@/lib/contracts";
 import { submitAttempt } from "@/lib/services/exams.service";
 import { toEnvelope } from "@/lib/errors";
@@ -14,6 +14,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if ("response" in parsed) return parsed.response;
 
   const { id } = await params;
+
+  if (!isUuid(id)) return err(404, "NOT_FOUND", "العنصر غير موجود");
   try {
     const result = await submitAttempt(id, auth.user.id, parsed.data.answers);
     return ok(result, { status: 201 });

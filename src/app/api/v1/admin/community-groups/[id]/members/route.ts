@@ -1,6 +1,6 @@
 import { requireApiUser } from "@/lib/auth";
 import { ADMIN_ROLES, can } from "@/lib/rbac";
-import { err, ok, parseJson } from "@/lib/http";
+import { err, ok, parseJson, isUuid } from "@/lib/http";
 import { z } from "zod";
 import {
   listCommunityGroupMembersAdmin,
@@ -15,6 +15,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const auth = await requireApiUser(ADMIN_ROLES);
   if (!("user" in auth)) return err(auth.status, "UNAUTHENTICATED", "يجب تسجيل الدخول");
   const { id } = await params;
+
+  if (!isUuid(id)) return err(404, "NOT_FOUND", "العنصر غير موجود");
   try {
     return ok({ members: await listCommunityGroupMembersAdmin(id) });
   } catch (e) {

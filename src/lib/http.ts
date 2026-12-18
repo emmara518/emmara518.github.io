@@ -14,6 +14,17 @@ export function ok<T>(data: T, init?: ResponseInit) {
   return NextResponse.json({ ok: true, data } satisfies ApiOk<T>, init);
 }
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Path params that address a row by UUID. A malformed id used to reach the
+ * database and come back as a 500 ("invalid input syntax for type uuid"); it is
+ * a 404, not a server error.
+ */
+export function isUuid(value: string): boolean {
+  return UUID_PATTERN.test(value);
+}
+
 export function err(status: number, code: string, message: string) {
   return NextResponse.json({ ok: false, error: { code, message } } satisfies ApiErr, { status });
 }

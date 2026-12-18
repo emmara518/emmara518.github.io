@@ -3,7 +3,7 @@ import { db } from "@/db";
 import { courseFiles } from "@/db/schema";
 import { requireApiUser } from "@/lib/auth";
 import { isAdminRole } from "@/lib/rbac";
-import { err } from "@/lib/http";
+import { err, isUuid } from "@/lib/http";
 import { hasActiveSubscription } from "@/lib/services/billing.service";
 import { getObject } from "@/lib/storage";
 
@@ -17,6 +17,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const auth = await requireApiUser();
   if (!("user" in auth)) return err(auth.status, "UNAUTHENTICATED", "يجب تسجيل الدخول");
   const { id } = await params;
+
+  if (!isUuid(id)) return err(404, "NOT_FOUND", "العنصر غير موجود");
 
   const rows = await db.select().from(courseFiles).where(eq(courseFiles.id, id)).limit(1);
   const file = rows[0];

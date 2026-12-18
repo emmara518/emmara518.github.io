@@ -1,6 +1,6 @@
 import { requireApiUser } from "@/lib/auth";
 import { ADMIN_ROLES, can } from "@/lib/rbac";
-import { err, ok } from "@/lib/http";
+import { err, ok, isUuid } from "@/lib/http";
 import { createPostReplyAdmin, listPostRepliesAdmin } from "@/lib/services/admin.service";
 import { toEnvelope } from "@/lib/errors";
 import { putObject } from "@/lib/storage";
@@ -23,6 +23,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const auth = await requireApiUser(ADMIN_ROLES);
   if (!("user" in auth)) return err(auth.status, "UNAUTHENTICATED", "يجب تسجيل الدخول");
   const { id } = await params;
+
+  if (!isUuid(id)) return err(404, "NOT_FOUND", "العنصر غير موجود");
   try {
     const replies = await listPostRepliesAdmin(id);
     return ok({ replies });
