@@ -1296,7 +1296,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       }),
     });
     if (done) {
-      pushToast("ok", "تم إنشاء المقرر الدراسي بنجاح.");
+      pushToast("ok", "اتحفظ المقرر كمسودة — انشره من الجدول عشان يظهر للطلبة.");
       setCTitle("");
       setCSlug("");
       setCSummary("");
@@ -3550,8 +3550,11 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             </label>
             <Button type="submit" disabled={busy} variant="primary" className="w-full">
               {busy ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
-              حفظ ونشر المقرر
+              حفظ كمسودة
             </Button>
+            <p className="text-[11px] leading-relaxed text-muted">
+              المقرر بيتحفظ كمسودة. تنشره من جدول الكورسات بزرار «نشر» عشان يظهر للطلبة.
+            </p>
           </form>
         </Card>
       )}

@@ -210,7 +210,7 @@ export async function submitAttempt(examId: string, userId: string, answers: Exa
         prompt: r.prompt,
         options: r.options,
         chosen: r.chosen,
-        correct: r.correct,
+        correct: null as unknown as boolean,
         marks: r.marks,
         correctIndex: null,
         explanation: null,
