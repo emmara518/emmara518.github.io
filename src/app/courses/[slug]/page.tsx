@@ -30,7 +30,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const course = await getCourseBySlug(slug);
-  return { title: course ? course.title : "كورس غير موجود" };
+  /* notFound() from the page body runs after the response has started
+     streaming, so a missing course answered 200 with the not-found screen.
+     Metadata is resolved before the body, so the status is settled here. */
+  if (!course || course.status !== "published") notFound();
+  return { title: course.title };
 }
 
 export default async function CourseDetailPage({
