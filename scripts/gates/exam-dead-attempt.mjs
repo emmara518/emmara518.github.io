@@ -89,9 +89,14 @@ const waitUp = async () => {
   }
   return false;
 };
+/* Boot the built app when a build exists (about 1.5s instead of a dev-server
+   compile), so this gate fits inside one agent run; fall back to dev otherwise. */
 const startServer = async () => {
   const log = fs.openSync("/tmp/gate-g20-dev.log", "a");
-  spawn("npm", ["run", "dev"], { detached: true, stdio: ["ignore", log, log] }).unref();
+  const built = fs.existsSync(".next/BUILD_ID");
+  const cmd = built ? "npx" : "npm";
+  const args = built ? ["next", "start", "-p", "3000", "-H", "0.0.0.0"] : ["run", "dev"];
+  spawn(cmd, args, { detached: true, stdio: ["ignore", log, log] }).unref();
   return waitUp();
 };
 
@@ -145,7 +150,7 @@ const createExam = async (title, extra) => {
   const body = await (
     await post(
       "/api/v1/admin/exams",
-      { courseId: course.id, title, durationMin: DURATION_MIN, isPublished: true, showResultsImmediately: true, ...extra },
+      { courseId: course.id, title, durationMin: DURATION_MIN, isPublished: false, showResultsImmediately: true, ...extra },
       admin,
     )
   )
@@ -153,6 +158,9 @@ const createExam = async (title, extra) => {
     .catch(() => ({}));
   const id = body?.data?.exam?.id ?? body?.data?.id;
   if (id) await post(`/api/v1/admin/exams/${id}/questions`, { questionIds: [questionId] }, admin);
+  /* The API refuses to publish an empty exam (422 EXAM_HAS_NO_QUESTIONS), so the
+     draft is published only after the question is attached. */
+  if (id) await post(`/api/v1/admin/exams/${id}`, { isPublished: true }, admin, "PATCH");
   return id;
 };
 const openExamId = await createExam(`GATE-DEAD-OPEN-${stamp}`, {});

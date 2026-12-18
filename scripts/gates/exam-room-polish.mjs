@@ -77,19 +77,51 @@ const qBody = await qRes.json().catch(() => ({}));
 const questionId = qBody?.data?.id;
 check("a question with a Latin equation is created", Boolean(questionId), String(qRes.status));
 
-const createExam = async (title, extra) => {
+/* An exam cannot be created already published: the API refuses an empty paper
+   with 422 EXAM_HAS_NO_QUESTIONS (a student would sit in front of no questions
+   with a running clock). Create the draft, attach the questions, then publish. */
+const createExam = async (title, extra, questionIds = [questionId]) => {
   const res = await post(
     "/api/v1/admin/exams",
-    { courseId: course.id, title, durationMin: 10, isPublished: true, showResultsImmediately: true, ...extra },
+    { courseId: course.id, title, durationMin: 10, isPublished: false, showResultsImmediately: true, ...extra },
     admin,
   );
   const body = await res.json().catch(() => ({}));
   const id = body?.data?.exam?.id ?? body?.data?.id;
-  if (id) await post(`/api/v1/admin/exams/${id}/questions`, { questionIds: [questionId] }, admin);
+  if (!id) return id;
+  await post(`/api/v1/admin/exams/${id}/questions`, { questionIds }, admin);
+  const published = await post(`/api/v1/admin/exams/${id}`, { isPublished: true }, admin, "PATCH");
+  if (!published.ok) console.log(`info  publishing ${title} answered ${published.status}`);
   return id;
 };
 
-const roomExamId = await createExam(`GATE-POLISH-ROOM-${stamp}`, {});
+/* The room must be taller than the 1000px viewport, otherwise the page cannot
+   scroll and the sticky-header assertion below has nothing to measure. One
+   question gave a ~700px page: the check read the at-rest 76px and failed. */
+const fillerIds = [];
+for (let i = 1; i <= 5; i++) {
+  const res = await post(
+    "/api/v1/admin/questions",
+    {
+      subjectId,
+      courseId: course.id,
+      topic: "GATE-FILLER",
+      prompt: `سؤال تدريبي ${i}: ما ناتج ${i} + ${i}؟`,
+      options: [String(i * 2), String(i * 2 + 1), String(i), String(i * 3)],
+      correctIndex: 0,
+      explanation: `${i} + ${i} = ${i * 2}`,
+      marks: 1,
+      difficulty: 1,
+    },
+    admin,
+  );
+  const body = await res.json().catch(() => ({}));
+  const fid = body?.data?.id;
+  if (fid) fillerIds.push(fid);
+}
+check("filler questions exist so the room scrolls", fillerIds.length === 5, `${fillerIds.length}/5`);
+
+const roomExamId = await createExam(`GATE-POLISH-ROOM-${stamp}`, {}, [questionId, ...fillerIds]);
 const singleExamId = await createExam(`GATE-POLISH-SINGLE-${stamp}`, { maxAttempts: 1 });
 check("both fixture exams exist", Boolean(roomExamId && singleExamId), `${roomExamId} / ${singleExamId}`);
 
@@ -97,8 +129,10 @@ const cleanup = async () => {
   for (const id of [roomExamId, singleExamId]) {
     if (id) await fetch(`${BASE}/api/v1/admin/exams/${id}/delete`, { method: "DELETE", headers: { cookie: admin } });
   }
-  if (questionId) {
-    await fetch(`${BASE}/api/v1/admin/questions/${questionId}`, { method: "DELETE", headers: { cookie: admin } });
+  for (const qid of [questionId, ...fillerIds]) {
+    if (qid) {
+      await fetch(`${BASE}/api/v1/admin/questions/${qid}`, { method: "DELETE", headers: { cookie: admin } });
+    }
   }
 };
 

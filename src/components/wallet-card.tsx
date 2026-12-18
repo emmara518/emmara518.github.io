@@ -20,7 +20,7 @@ export function WalletCard({
   transactions?: WalletTxnView[];
 }) {
   return (
-    <Card className="type-corner-mark space-y-4 p-5">
+    <Card className="skin-balance type-corner-mark space-y-4 p-5">
       <div className="flex items-center justify-between">
         <h2 className="type-card-heading">
           <Wallet size={16} className="text-brand" /> محفظتي

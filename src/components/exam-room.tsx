@@ -274,7 +274,7 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
   /* ── running view ── */
   return (
     <div className="space-y-6">
-      <Card className="sticky top-[52px] z-30 flex items-center justify-between gap-2 p-3 sm:gap-3 sm:p-4">
+      <Card className="skin-exam-bar sticky top-[52px] z-30 flex items-center justify-between gap-2 p-3 sm:gap-3 sm:p-4">
         <div className="min-w-0 space-y-0.5">
           <h1 className="truncate text-sm font-black text-sr-ink sm:type-headline-display">{room.exam.title}</h1>
           <p className="hidden truncate font-mono text-xs text-sr-muted sm:block">
@@ -282,7 +282,12 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <Badge tone={urgent ? "danger" : "brand"} className="font-mono text-sm" aria-label="الوقت المتبقي">
+          <Badge
+            tone={urgent ? "danger" : "brand"}
+            className="skin-timer font-mono text-sm"
+            data-urgent={urgent ? "true" : "false"}
+            aria-label="الوقت المتبقي"
+          >
             <Clock size={13} aria-hidden />
             {String(mm).padStart(2, "0")}:{String(ss).padStart(2, "0")}
           </Badge>
@@ -332,12 +337,24 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
                   aria-checked={selected}
                   onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: oi }))}
                   className={cn(
-                    "rounded-[6px] border px-4 py-3 text-start text-sm transition-all",
+                    "skin-option flex min-h-13 items-center gap-3 rounded-[6px] border px-4 py-3 text-start text-sm transition-all",
                     selected
                       ? "border-sr-primary bg-[var(--brand-soft)] font-bold text-sr-primary"
-                      : "border-[#cbd5e1] text-sr-ink hover:border-sr-primary/40 hover:bg-sr-surface2/50",
+                      : "border-line-strong bg-surface text-sr-ink hover:border-sr-primary/40 hover:bg-surface2/50",
                   )}
                 >
+                  {/* The option used to be a bare text box: nothing said it could be
+                      pressed and nothing marked the chosen one. A radio dot plus the
+                      surface contrast gives both states a shape at 390px. */}
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "grid size-5 shrink-0 place-items-center rounded-full border-2 transition-colors",
+                      selected ? "border-brand bg-brand" : "border-line-strong bg-surface",
+                    )}
+                  >
+                    {selected ? <span className="block size-2 rounded-full bg-white" /> : null}
+                  </span>
                   <MathText>{opt}</MathText>
                 </button>
               );
