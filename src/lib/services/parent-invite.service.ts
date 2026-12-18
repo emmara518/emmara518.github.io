@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { ServiceError } from "../errors";
@@ -16,12 +16,41 @@ import { ServiceError } from "../errors";
  * every code that was shared before it without a schema change.
  */
 
-function secret(): string {
-  const value = process.env.PARENT_INVITE_SECRET || process.env.SESSION_SECRET;
-  if (!value || value.length < 16) {
-    throw new ServiceError(500, "INVITE_SECRET_MISSING", "إعداد الخادم ناقص — تواصل مع الإدارة");
+let cachedSecret: string | null = null;
+
+/**
+ * The HMAC key.
+ *
+ * It used to require PARENT_INVITE_SECRET or SESSION_SECRET to be present and at
+ * least 16 characters, and threw when they were not. Production had neither, so
+ * every code lookup answered 500, the settings page swallowed the error, and
+ * parent registration was impossible with no visible reason.
+ *
+ * A missing env secret is not a reason to break the feature: a random key is
+ * generated once per install and stored in app_schema_meta, so codes work out of
+ * the box and stay stable across restarts. A configured secret still wins, and
+ * rotating it invalidates every code that was shared before.
+ */
+async function secret(): Promise<string> {
+  const configured = process.env.PARENT_INVITE_SECRET || process.env.SESSION_SECRET;
+  if (configured && configured.length >= 16) return configured;
+  if (cachedSecret) return cachedSecret;
+
+  const read = await db.execute(sql`select value from app_schema_meta where key = 'parent_invite_secret' limit 1`);
+  const row = (read as unknown as { rows?: { value?: string }[] }).rows?.[0];
+  if (row?.value && row.value.length >= 32) {
+    cachedSecret = row.value;
+    return cachedSecret;
   }
-  return value;
+
+  const generated = crypto.randomBytes(32).toString("hex");
+  await db.execute(
+    sql`insert into app_schema_meta (key, value) values ('parent_invite_secret', ${generated}) on conflict (key) do nothing`,
+  );
+  const again = await db.execute(sql`select value from app_schema_meta where key = 'parent_invite_secret' limit 1`);
+  const stored = (again as unknown as { rows?: { value?: string }[] }).rows?.[0]?.value;
+  cachedSecret = stored && stored.length >= 32 ? stored : generated;
+  return cachedSecret;
 }
 
 export function inviteVersionOf(preferences: unknown): number {
@@ -31,9 +60,9 @@ export function inviteVersionOf(preferences: unknown): number {
 }
 
 /** Six digits, derived — nothing is stored, so nothing can leak from the table. */
-export function inviteCodeFor(studentId: string, version: number): string {
+export async function inviteCodeFor(studentId: string, version: number): Promise<string> {
   const digest = crypto
-    .createHmac("sha256", secret())
+    .createHmac("sha256", await secret())
     .update(`parent-invite:${studentId}:${version}`)
     .digest();
   return String(digest.readUInt32BE(0) % 1_000_000).padStart(6, "0");
@@ -49,7 +78,7 @@ export async function getStudentInvite(studentId: string) {
   const student = rows[0];
   if (!student) throw new ServiceError(404, "NOT_FOUND", "الحساب غير موجود");
   const version = inviteVersionOf(student.preferences);
-  return { code: inviteCodeFor(student.id, version), version };
+  return { code: await inviteCodeFor(student.id, version), version };
 }
 
 /** Issue a new code; every previously shared code stops working immediately. */
@@ -67,7 +96,7 @@ export async function regenerateStudentInvite(studentId: string) {
     .update(users)
     .set({ preferences: { ...prefs, guardianInviteVersion: version } })
     .where(eq(users.id, studentId));
-  return { code: inviteCodeFor(studentId, version), version };
+  return { code: await inviteCodeFor(studentId, version), version };
 }
 
 function sameCode(a: string, b: string): boolean {
@@ -88,7 +117,11 @@ export async function studentsMatchingInvite(
     .select({ id: users.id, name: users.name, preferences: users.preferences })
     .from(users)
     .where(and(eq(users.guardianPhone, guardianPhone), eq(users.role, "student")));
-  return students
-    .filter((s) => sameCode(inviteCodeFor(s.id, inviteVersionOf(s.preferences)), code))
-    .map((s) => ({ id: s.id, name: s.name }));
+  const matches: { id: string; name: string }[] = [];
+  for (const student of students) {
+    if (sameCode(await inviteCodeFor(student.id, inviteVersionOf(student.preferences)), code)) {
+      matches.push({ id: student.id, name: student.name });
+    }
+  }
+  return matches;
 }

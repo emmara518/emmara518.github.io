@@ -61,6 +61,7 @@ export function SettingsTabs({
   invoices,
   preferences,
   parentInviteCode,
+  parentInviteError = null,
 }: {
   initialTab: TabKey;
   profile: ProfileShape;
@@ -70,6 +71,7 @@ export function SettingsTabs({
   preferences: UserPreferences;
   /** Present only for student accounts: the code a parent needs to link. */
   parentInviteCode?: string | null;
+  parentInviteError?: string | null;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -135,6 +137,15 @@ export function SettingsTabs({
           <div className="space-y-8">
             <SecurityTab sessions={sessions} />
             {parentInviteCode ? <ParentInviteCard initialCode={parentInviteCode} /> : null}
+            {!parentInviteCode && parentInviteError ? (
+              <Card className="space-y-2 p-5">
+                <p className="text-sm font-black text-ink">كود ربط ولي الأمر غير متاح الآن</p>
+                <p className="text-xs leading-6 text-danger">{parentInviteError}</p>
+                <p className="text-xs leading-6 text-muted">
+                  كلّم إدارة المنصة — كود الربط لازم يتولّد قبل ما ولي الأمر يقدر يسجّل.
+                </p>
+              </Card>
+            ) : null}
           </div>
         ) : null}
         {active === "subscriptions" ? (

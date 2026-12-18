@@ -7,6 +7,7 @@ import { listInvoices } from "@/lib/services/billing.service";
 import { getPreferences, DEFAULT_PREFERENCES } from "@/lib/services/preferences.service";
 import { SettingsTabs } from "@/components/settings-tabs";
 import { getStudentInvite } from "@/lib/services/parent-invite.service";
+import { ServiceError } from "@/lib/errors";
 import { TABS, type TabKey } from "@/lib/settings-tabs";
 import type { InvoiceRow } from "@/components/invoice-table";
 
@@ -34,7 +35,16 @@ export default async function SettingsPage({
     getAccountOverview(user.id, token),
     listInvoices(user.id, 24),
     getPreferences(user.id).catch(() => DEFAULT_PREFERENCES),
-    user.role === "student" ? getStudentInvite(user.id).catch(() => null) : Promise.resolve(null),
+    user.role === "student"
+      ? getStudentInvite(user.id)
+          .then((invite) => ({ code: invite.code, error: null as string | null }))
+          .catch((e: unknown) => ({
+            code: null,
+            /* The card used to disappear on any failure, so the student never
+               learned that parent linking was broken. Show the reason instead. */
+            error: e instanceof ServiceError ? e.message : "تعذر تحميل كود ربط ولي الأمر",
+          }))
+      : Promise.resolve(null),
   ]);
 
   if (!data.profile) redirect("/login");
@@ -61,6 +71,7 @@ export default async function SettingsPage({
       <SettingsTabs
         initialTab={tab}
         parentInviteCode={parentInvite?.code ?? null}
+        parentInviteError={parentInvite?.error ?? null}
         profile={{
           name: data.profile.name,
           email: data.profile.email,
