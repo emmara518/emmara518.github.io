@@ -6,6 +6,7 @@
  */
 import { gate, loadSpec, withPage, openScreen, watchConsole, label } from "./lib/parity.mjs";
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const P = gate("P8", "1440 و390 — مفيش خروج عن الشاشة ولا قصّ");
 const spec = loadSpec();
 const screens = spec.screens.filter((s) => s.path && s.viewports !== false);
@@ -173,6 +174,92 @@ await withPage(async (page) => {
           expected: "مفيش خلية أضيق من 64px بره حاوية سكرول",
           actual: m.narrowCells.length === 0 ? "مفيش خلية مضغوطة" : m.narrowCells.map((c) => `«${c.text}» ${c.width}px`).join(" · "),
         });
+      }
+      // Sections behind client-side state share one URL, so the default view is
+      // the only one a plain page load measures. Walk every nav item, confirm it
+      // actually opens a section, and run the phone checks on each.
+      const SECTION_SELECTOR = {
+        "admin-nav": "aside a, aside button",
+        "student-nav": 'nav[aria-label="تنقل مساحة الطالب"] a',
+      };
+      const navSelector = SECTION_SELECTOR[screen.sections];
+      if (navSelector && vp.width <= 390) {
+        const items = await page.evaluate((sel) => {
+          const seen = new Set();
+          return [...document.querySelectorAll(sel)]
+            .filter((el) => {
+              const st = getComputedStyle(el);
+              const r = el.getBoundingClientRect();
+              return st.display !== "none" && r.width > 2 && r.height > 2 && !el.hasAttribute("aria-expanded") && (el.innerText || "").trim();
+            })
+            .map((el) => ({
+              text: (el.innerText || "").replace(/\s+/g, " ").trim(),
+              // The section already on screen changes nothing when clicked:
+              // that is correct behaviour, not a dead nav item.
+              active:
+                el.getAttribute("aria-current") === "page" ||
+                /(^|\s)(active|is-active|bg-sr-primary|bg-primary)($|\s)/.test(typeof el.className === "string" ? el.className : ""),
+            }))
+            .filter((x) => (seen.has(x.text) ? false : seen.add(x.text)));
+        }, navSelector);
+        const signature = () => {
+          const main = document.querySelector("main") || document.body;
+          const head = main.querySelector("h1, h2") || main;
+          return `${(head.innerText || "").replace(/\s+/g, " ").trim().slice(0, 40)}|${(main.innerText || "").length}`;
+        };
+        let measured = 0;
+        for (const item of items.slice(0, Number(process.env.PARITY_SECTIONS_MAX || 60))) {
+          const section = item.text;
+          const before = await page.evaluate(signature);
+          const clicked = await page.evaluate(
+            ({ sel, text }) => {
+              const el = [...document.querySelectorAll(sel)].find((n) => (n.innerText || "").replace(/\s+/g, " ").trim() === text);
+              if (!el) return false;
+              el.scrollIntoView({ block: "center" });
+              el.click();
+              return true;
+            },
+            { sel: navSelector, text: section },
+          );
+          if (!clicked) continue;
+          await sleep(900);
+          const after = await page.evaluate(signature);
+          if (!item.active) P.check({
+            screen: `${label(screen)} › ${section}`,
+            element: "390 — البند بيفتح قسم",
+            ok: after !== before,
+            expected: "محتوى الشاشة بيتغير بعد الضغط",
+            actual: after === before ? "نفس القسم — البند مش بيفتح حاجة" : "اتغير",
+          });
+          const sm = await page.evaluate(measure);
+          P.check({
+            screen: `${label(screen)} › ${section}`,
+            element: "390 — مفيش سكرول أفقي",
+            ok: sm.scroll <= sm.client + 1,
+            expected: `scrollWidth ≤ ${sm.client}`,
+            actual: `scrollWidth ${sm.scroll}`,
+          });
+          P.check({
+            screen: `${label(screen)} › ${section}`,
+            element: "390 — مفيش عنصر بره الشاشة",
+            ok: sm.outside.length === 0,
+            expected: "0 عنصر خارج الشاشة",
+            actual: sm.outside.length === 0 ? "0" : sm.outside.slice(0, 3).map((o) => `${o.what} [${o.left}→${o.right}]`).join(" · ") + (sm.outside.length > 3 ? ` … +${sm.outside.length - 3}` : ""),
+          });
+          const badTables = sm.tables.filter((t) => (t.width > sm.client + 1 && !t.scrollable) || t.clippedCells > 0);
+          P.check({
+            screen: `${label(screen)} › ${section}`,
+            element: "390 — كل جدول مقروء",
+            ok: badTables.length === 0 && sm.narrowCells.length === 0,
+            expected: "مفيش جدول مضغوط/مقصوص ولا خلية أضيق من 64px",
+            actual:
+              badTables.length === 0 && sm.narrowCells.length === 0
+                ? "سليم"
+                : [...badTables.slice(0, 3).map((t) => `${t.cols} عمود · ${t.width}px${t.scrollable ? "" : " · مفيش سكرول"}${t.clippedCells ? ` · ${t.clippedCells} خلية مقصوصة` : ""}`), ...sm.narrowCells.slice(0, 3).map((c) => `«${c.text}» ${c.width}px`)].join(" · "),
+          });
+          measured++;
+        }
+        if (measured === 0) P.check({ screen: label(screen), element: "390 — أقسام", ok: false, expected: "بنود ظاهرة في القائمة", actual: "مفيش ولا بند اتضغط" });
       }
       P.check({
         screen: label(screen),
