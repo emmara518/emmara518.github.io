@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Link from "next/link";
+import { getSessionUser } from "@/lib/auth";
 import { RefHero } from "@/components/site/ref-hero";
 import { WhatsAppFab } from "@/components/site/ref-parts";
 import { YearAccordion } from "@/components/site/year-accordion";
@@ -25,6 +27,7 @@ export default async function YearPage({ params }: { params: Promise<{ grade: st
   const current = grades.find((g) => g.slug === grade);
   if (!current) notFound();
 
+  const viewer = await getSessionUser();
   const [categories, courses] = await Promise.all([
     listCourseCategories(grade),
     listCourses({ gradeSlug: grade }),
@@ -36,7 +39,29 @@ export default async function YearPage({ params }: { params: Promise<{ grade: st
 
       <section className="mx-auto max-w-[1425px] px-4 pb-[112px] pt-[128px]">
         <div className="mt-[96px]">
-          <YearAccordion categories={categories} gradeName={current.name} />
+          {viewer ? (
+            /* Signed in, the reference shows one block: a link to the
+               student's own subscription plus the «كورسات أخرى» card. */
+            <div className="space-y-6">
+              <Link
+                href="/dashboard/subscriptions"
+                className="flex h-[172px] w-full items-center justify-between gap-4 rounded-[6px] border border-dashed border-sr-primary bg-sr-surface2 px-5 text-start transition-colors hover:bg-sr-blush/30"
+              >
+                <span className="text-base font-bold text-sr-ink">شوف اشتراكك</span>
+                <span aria-hidden className="grid size-9 place-items-center rounded-full bg-sr-card text-sr-muted shadow-sm">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+              </Link>
+              <YearAccordion
+                categories={categories.filter((c) => c.kind === "other")}
+                gradeName={current.name}
+              />
+            </div>
+          ) : (
+            <YearAccordion categories={categories} gradeName={current.name} />
+          )}
           {categories.length === 0 && courses.length > 0 ? (
             <p className="mt-6 text-center text-sm text-sr-muted">
               {courses.length} كورس متاح في {current.name} — التصنيفات لسه بتتظبط.
