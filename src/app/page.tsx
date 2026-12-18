@@ -53,20 +53,20 @@ export default async function HomePage() {
     <main className="site-ref min-h-screen overflow-x-clip">
       {/* ── Hero ───────────────────────────────────────────────── */}
       <section className="relative flex min-h-screen items-center overflow-hidden pb-10 pt-20">
-        <div className="mx-auto grid max-w-[1320px] items-center gap-10 px-4 sm:px-8 lg:grid-cols-[1.05fr_0.95fr]">
+        <div className="grid w-full items-center gap-10 px-4 sm:px-8 lg:w-[1166px] lg:grid-cols-[544px_506px] lg:gap-[116px] lg:px-0 lg:ms-[107px]">
           <div className="text-center lg:text-start">
-            <h1 className="font-sr-body text-5xl font-bold leading-[1.05] text-sr-ink sm:text-7xl lg:text-[88px] lg:leading-[96px]">
+            <h1 className="font-sr-body text-5xl font-bold leading-[1.05] text-sr-ink sm:text-7xl lg:text-[80px] lg:leading-[96px]">
               م/ محمد <span className="text-sr-primary">سعيد</span>
             </h1>
 
-            <p className="mt-6 font-sr-body text-xl font-bold text-sr-ink sm:text-3xl">
+            <p className="mt-6 font-sr-body text-xl font-normal text-sr-ink sm:text-3xl lg:text-[36px] lg:leading-[40px]">
               هتفهم <span className="text-sr-blush">✕</span>{" "}
               <span className="text-sr-primary">هتتأسس = هتقفلها</span>
             </p>
 
             <Link
               href="/register"
-              className="mt-10 inline-flex items-center gap-2 rounded-xl bg-sr-cta px-8 py-4 font-sr-display text-lg font-bold text-white shadow-[0_3px_8px_rgba(17,17,26,0.25),0_12px_36px_rgba(0,0,0,0.1)] transition-transform hover:-translate-y-0.5 sm:mt-14 sm:text-xl"
+              className="mt-10 inline-flex items-center gap-2 rounded-xl bg-sr-cta px-8 py-4 font-sr-display text-lg font-bold leading-7 text-white shadow-[0_3px_8px_rgba(17,17,26,0.25),0_12px_36px_rgba(0,0,0,0.1)] transition-transform hover:-translate-y-0.5 sm:mt-14 sm:text-xl"
             >
               <span aria-hidden>🙋</span>
               اشترك دلوقتي
