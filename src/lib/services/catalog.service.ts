@@ -3,6 +3,7 @@ import { db, ensureDbReady } from "@/db";
 import { cached } from "@/lib/cache";
 import {
   academicStages,
+  courseCategories,
   grades,
   subjects,
   courses,
@@ -30,6 +31,7 @@ export type CourseCardModel = {
   stageName: string;
   subjectName: string;
   subjectSlug: string;
+  categoryId: string | null;
   teacherName: string;
   lessonsCount: number;
   totalSeconds: number;
@@ -94,6 +96,7 @@ async function listCoursesUncached(filters?: {
       stageName: academicStages.name,
       subjectName: subjects.name,
       subjectSlug: subjects.slug,
+      categoryId: courses.categoryId,
       teacherName: users.name,
     })
     .from(courses)
@@ -251,4 +254,40 @@ export async function getPublishedCourseIds(): Promise<string[]> {
     .from(courses)
     .where(eq(courses.status, "published"));
   return rows.map((r) => r.id);
+}
+
+export type CategoryGroup = {
+  id: string;
+  name: string;
+  slug: string;
+  kind: string;
+  priceCents: number | null;
+  courses: CourseCardModel[];
+};
+
+/**
+ * The reference's year page lists subscription categories, not courses: each
+ * card carries the category name and how many courses sit under it, and the
+ * courses open inside the card. Categories with no published course in this
+ * grade are dropped — the reference shows only the ones that hold something.
+ */
+export async function listCourseCategories(gradeSlug: string): Promise<CategoryGroup[]> {
+  const all = await listCourses({ gradeSlug });
+  await ensureDbReady();
+  const rows = await db
+    .select({
+      id: courseCategories.id,
+      name: courseCategories.name,
+      slug: courseCategories.slug,
+      kind: courseCategories.kind,
+      priceCents: courseCategories.priceCents,
+      sortOrder: courseCategories.sortOrder,
+    })
+    .from(courseCategories)
+    .where(eq(courseCategories.isActive, true))
+    .orderBy(courseCategories.sortOrder);
+
+  return rows
+    .map((c) => ({ ...c, courses: all.filter((x) => x.categoryId === c.id) }))
+    .filter((c) => c.courses.length > 0);
 }

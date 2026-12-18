@@ -104,6 +104,22 @@ export const sessions = pgTable(
 );
 
 /* ── courses & content ── */
+/** Subscription category shown as an accordion card on a year page.
+ *  Same model as the admin branch's course_categories: kind is the machine
+ *  name, name is the label the reference prints, price_cents the headline. */
+export const courseCategories = pgTable("course_categories", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: text("name").notNull().unique(),
+  slug: text("slug").notNull().unique(),
+  kind: text("kind").notNull().default("other"),
+  description: text("description"),
+  priceCents: integer("price_cents"),
+  sortOrder: integer("sort_order").notNull().default(0),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const courses = pgTable(
   "courses",
   {
@@ -121,6 +137,8 @@ export const courses = pgTable(
     teacherId: uuid("teacher_id")
       .notNull()
       .references(() => users.id),
+    /** Subscription category (one per course), nullable. */
+    categoryId: uuid("category_id").references(() => courseCategories.id, { onDelete: "set null" }),
     priceCents: integer("price_cents").notNull().default(0),
     /** Struck-through price shown next to the live one (null = no discount). */
     priceBeforeDiscountCents: integer("price_before_discount"),

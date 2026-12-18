@@ -104,6 +104,31 @@ ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "grade_label" text;
 ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "address" text;
 CREATE INDEX IF NOT EXISTS "users_guardian_phone_idx" ON "users" ("guardian_phone");
 
+
+-- Subscription categories (mirrors drizzle/0006). Safe to run on a database
+-- where the admin branch already created them.
+CREATE TABLE IF NOT EXISTS "course_categories" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"name" text NOT NULL,
+	"slug" text NOT NULL,
+	"kind" text DEFAULT 'other' NOT NULL,
+	"description" text,
+	"price_cents" integer,
+	"sort_order" integer DEFAULT 0 NOT NULL,
+	"is_active" boolean DEFAULT true NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "course_categories_name_unique" UNIQUE("name"),
+	CONSTRAINT "course_categories_slug_unique" UNIQUE("slug")
+);
+ALTER TABLE "courses" ADD COLUMN IF NOT EXISTS "category_id" uuid;
+INSERT INTO "course_categories" ("name","slug","kind","sort_order") VALUES
+	('إشتراك بالشهر','monthly','monthly',1),
+	('إشتراك بالحصة','per-session','per_session',2),
+	('Final Revision','final-revision','final_revision',3),
+	('كورسات أخرى','other','other',4)
+ON CONFLICT ("slug") DO NOTHING;
+
 CREATE TABLE IF NOT EXISTS "sessions" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"token" text NOT NULL,
