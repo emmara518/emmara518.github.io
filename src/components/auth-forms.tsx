@@ -138,6 +138,7 @@ export function RegisterForm() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [guardianPhone, setGuardianPhone] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [lastName, setLastName] = useState("");
   const [governorate, setGovernorate] = useState("");
   const [gradeLabel, setGradeLabel] = useState("");
@@ -187,7 +188,7 @@ export function RegisterForm() {
       <Field label="العنوان بالتفصيل">
         <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="الشارع، المدينة" autoComplete="street-address" />
       </Field>
-      <Field label="البريد الإلكتروني">
+      <Field label="البريد الإلكتروني - أختياري">
         <Input
           type="email"
           dir="ltr"
@@ -198,7 +199,7 @@ export function RegisterForm() {
           autoComplete="email"
         />
       </Field>
-      <Field label="رقم الموبايل" hint="اختياري — 11 رقمًا يبدأ بـ 01">
+      <Field label="رقم الهاتف">
         <Input
           dir="ltr"
           inputMode="numeric"
@@ -208,10 +209,7 @@ export function RegisterForm() {
           autoComplete="tel"
         />
       </Field>
-      <Field
-        label="رقم موبايل ولي الأمر"
-        hint="يُستخدم لربط حساب ولي الأمر بنتائجك — سيتمكن من متابعة نتائجك واختباراتك به"
-      >
+      <Field label="رقم هاتف ولي الأمر">
         <Input
           dir="ltr"
           inputMode="numeric"
@@ -224,7 +222,7 @@ export function RegisterForm() {
           autoComplete="tel"
         />
       </Field>
-      <Field label="كلمة المرور" hint="8 أحرف على الأقل">
+      <Field label="كلمة السر" hint="8 أحرف على الأقل">
         <PasswordInput
           dir="ltr"
           required
@@ -235,8 +233,24 @@ export function RegisterForm() {
           autoComplete="new-password"
         />
       </Field>
+      <Field label="تأكيد كلمة السر">
+        <PasswordInput
+          dir="ltr"
+          required
+          minLength={8}
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+          placeholder="••••••••"
+          autoComplete="new-password"
+        />
+      </Field>
       <ErrorNote message={error} />
-      <Button type="submit" disabled={loading} size="lg" className="w-full">
+      <Button
+        type="submit"
+        disabled={loading || (confirmPassword.length > 0 && confirmPassword !== password)}
+        size="lg"
+        className="w-full"
+      >
         {loading ? <Loader2 size={17} className="animate-spin" /> : <UserPlus size={17} />}
         إنشاء الحساب
       </Button>

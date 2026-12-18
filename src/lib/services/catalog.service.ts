@@ -287,7 +287,7 @@ export async function listCourseCategories(gradeSlug: string): Promise<CategoryG
     .where(eq(courseCategories.isActive, true))
     .orderBy(courseCategories.sortOrder);
 
-  return rows
-    .map((c) => ({ ...c, courses: all.filter((x) => x.categoryId === c.id) }))
-    .filter((c) => c.courses.length > 0);
+  // Every active category shows, like the reference — a category with no
+  // published course in this grade still appears, just with a zero count.
+  return rows.map((c) => ({ ...c, courses: all.filter((x) => x.categoryId === c.id) }));
 }

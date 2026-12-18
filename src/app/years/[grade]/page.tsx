@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { RefHero } from "@/components/site/ref-hero";
-import { SectionTitle, WhatsAppFab } from "@/components/site/ref-parts";
+import { WhatsAppFab } from "@/components/site/ref-parts";
 import { YearAccordion } from "@/components/site/year-accordion";
 import { listCourseCategories, listCourses, listGrades } from "@/lib/services/catalog.service";
 
@@ -34,12 +34,8 @@ export default async function YearPage({ params }: { params: Promise<{ grade: st
     <main className="site-ref min-h-screen">
       <RefHero />
 
-      <section className="mx-auto max-w-[1320px] px-4 pb-[112px] pt-16 sm:px-8">
-        <div className="flex h-[158px] items-center justify-center">
-          <SectionTitle>أحدث الكورسات</SectionTitle>
-        </div>
-
-        <div className="mt-[112px]">
+      <section className="mx-auto max-w-[1425px] px-4 pb-[112px] pt-[128px]">
+        <div className="mt-[96px]">
           <YearAccordion categories={categories} gradeName={current.name} />
           {categories.length === 0 && courses.length > 0 ? (
             <p className="mt-6 text-center text-sm text-sr-muted">

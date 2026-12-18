@@ -27,7 +27,7 @@ export function RefHero() {
             </Link>
           </div>
 
-          <div className="relative mx-auto aspect-[374/499] w-full max-w-[520px] lg:aspect-auto">
+          <div className="relative mx-auto w-full max-w-[520px] max-lg:aspect-[374/499]">
             <div
               aria-hidden
               className="absolute inset-x-6 bottom-0 top-10 rounded-[45%_55%_60%_40%/50%] bg-sr-primary/90"
@@ -38,7 +38,7 @@ export function RefHero() {
               width={988}
               height={1163}
               priority
-              className="relative z-10 h-auto w-full object-contain drop-shadow-[0_18px_40px_rgba(0,0,0,0.18)] lg:object-none"
+              className="relative z-10 h-auto w-full drop-shadow-[0_18px_40px_rgba(0,0,0,0.18)]"
             />
           </div>
         </div>
