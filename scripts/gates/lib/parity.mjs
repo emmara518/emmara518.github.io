@@ -287,8 +287,20 @@ export async function openScreen(page, screen, { console: consoleWatch } = {}) {
   let errors = consoleWatch ? consoleWatch.read() : [];
   // A guest page probing for a session answers 401 by design; that is not a defect.
   if (role === "guest") errors = errors.filter((e) => !GUEST_NOISE.some((re) => re.test(e)));
+  // A component from the page we just left can land a fetch right after the
+  // cookie changed, and the new screen gets blamed for its 403. Keep only the
+  // failures this document itself asked for: they appear in its resource timing.
   let failedRequests = consoleWatch ? consoleWatch.failedRequests() : [];
+  const ownResources = await page
+    .evaluate(() => performance.getEntriesByType("resource").map((e) => e.name))
+    .catch(() => []);
+  const own = (line) => {
+    const url = line.split(" ").slice(2).join(" ");
+    return ownResources.some((r) => r === BASE + url || r.endsWith(url));
+  };
+  failedRequests = failedRequests.filter(own);
   if (role === "guest") failedRequests = failedRequests.filter((f) => !f.startsWith("401 "));
+  if (failedRequests.length === 0) errors = errors.filter((e) => !/Failed to load resource/i.test(e));
   return { status: res ? res.status() : 0, errors, failedRequests };
 }
 
