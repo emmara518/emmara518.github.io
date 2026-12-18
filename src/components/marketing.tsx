@@ -146,6 +146,7 @@ export type CourseCardData = {
   title: string;
   summary: string;
   priceCents: number;
+  priceBeforeDiscountCents?: number | null;
   coverImageUrl?: string | null;
   gradeName: string;
   subjectName: string;

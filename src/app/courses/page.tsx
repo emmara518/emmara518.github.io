@@ -21,19 +21,22 @@ export default async function CoursesPage({
   ]);
 
   return (
-    <main className="relative">
-      <div className="relative overflow-hidden border-b border-line">
-        <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16">
-          <div className="type-eyebrow-display">CATALOG</div>
-          <h1 className="mt-3 type-headline-display">كورسات دروس ماث</h1>
-          <div className="type-flourish mt-3" aria-hidden />
-          <p className="mt-4 max-w-xl text-base leading-8 text-muted">
-            اختر صفك وفرع الرياضيات، وابدأ بالدروس المجانية قبل الاشتراك — كل كورس يشمل ملفات واختبارات إلكترونية.
+    <main className="site-ref min-h-screen pt-20">
+      <section className="mx-auto max-w-[1320px] px-4 pt-6 sm:px-8">
+        <div className="rounded-[1.3rem] bg-sr-card px-5 py-7 shadow-[var(--sr-shadow)] sm:px-8">
+          <p className="text-xs font-bold text-sr-primary">كل الكورسات</p>
+          <h1 className="mt-2 font-sr-display text-2xl font-bold text-sr-ink sm:text-3xl">
+            كورسات دروس ماث
+          </h1>
+          <div className="mt-3 h-1 w-24 rounded-full bg-sr-primary/70" aria-hidden />
+          <p className="mt-3 max-w-xl text-sm leading-8 text-sr-muted">
+            اختر صفك وفرع الرياضيات، وابدأ بالدروس المجانية قبل الاشتراك — كل كورس يشمل ملفات
+            واختبارات إلكترونية.
           </p>
         </div>
-      </div>
+      </section>
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
+      <div className="mx-auto max-w-[1320px] px-4 py-8 sm:px-8">
         <CatalogBrowser
           initialCourses={courses}
           grades={grades.map((g) => ({ id: g.id, name: g.name, slug: g.slug }))}

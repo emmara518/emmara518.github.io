@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { BookOpen, Loader2, Search } from "lucide-react";
-import { CourseCard, type CourseCardData } from "./marketing";
+import { type CourseCardData } from "./marketing";
+import { CourseCard } from "./site/ref-parts";
 import { EmptyState, Input, Select, Skeleton } from "./ui";
 import { cn } from "@/lib/utils";
 
@@ -57,7 +58,7 @@ export function CatalogBrowser({
   return (
     <div className="space-y-8">
       {/* filter bar */}
-      <div className="grid gap-3 rounded-2xl border border-line bg-surface/70 p-3 backdrop-blur sm:grid-cols-[1fr_220px_220px]">
+      <div className="grid gap-3 rounded-[1rem] bg-sr-card p-3 shadow-[var(--sr-shadow)] sm:grid-cols-[1fr_220px_220px]">
         <div className="relative">
           {loading ? (
             <Loader2
@@ -98,7 +99,7 @@ export function CatalogBrowser({
         </Select>
       </div>
 
-      <div className="flex items-center justify-between font-mono text-xs text-muted">
+      <div className="flex items-center justify-between text-xs text-sr-muted">
         <span>
           {courses.length === 1 ? "كورس واحد" : `${courses.length} كورسات`} {loading ? "· جارٍ التحديث…" : ""}
         </span>
@@ -123,7 +124,7 @@ export function CatalogBrowser({
                 setSubject("");
                 setQ("");
               }}
-              className="text-sm font-bold text-brand hover:underline"
+              className="text-sm font-bold text-sr-primary hover:underline"
             >
               إعادة ضبط التصفية
             </button>
@@ -132,7 +133,17 @@ export function CatalogBrowser({
       ) : (
         <div className={cn("grid gap-5 sm:grid-cols-2 lg:grid-cols-3")}>
           {courses.map((c) => (
-            <CourseCard key={c.id} course={c} />
+            <CourseCard
+                key={c.id}
+                slug={c.slug}
+                title={c.title}
+                summary={c.summary}
+                priceCents={c.priceCents}
+                priceBeforeDiscountCents={c.priceBeforeDiscountCents ?? null}
+                coverImageUrl={c.coverImageUrl ?? null}
+                gradeName={c.gradeName}
+                subjectName={c.subjectName}
+              />
           ))}
         </div>
       )}
