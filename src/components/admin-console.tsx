@@ -878,8 +878,12 @@ const [examShowResults, setExamShowResults] = useState(true);
 const [examGroups, setExamGroups] = useState<{ id: string; name: string; courseId: string }[]>([]);
 const [availableExams, setAvailableExams] = useState<{ id: string; title: string }[]>([]);
 
-  // Load exam groups + available exams (for prerequisite dropdown) when the active view
+  // Load exam groups + available exams (for prerequisite dropdown) when the active view.
+  // Guarded: these are admin endpoints, so nothing is requested unless the
+  // console is actually mounted for an admin. A student page must never fire them.
   useEffect(() => {
+    const actorRole = (actor as { role?: string } | undefined)?.role;
+    if (actorRole !== "admin" && actorRole !== "super_admin") return;
     const cookie = (document.cookie.match(/dros_session=([^;]+)/)?.[1] ?? "");
     const headers = { cookie: "dros_session=" + cookie };
     let cancelled = false;
