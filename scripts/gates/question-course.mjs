@@ -60,14 +60,18 @@ await withPage(
     ]);
     await page.goto(BASE + "/admin", { waitUntil: "domcontentloaded", timeout: 60000 });
     await sleep(2000);
-    await page.waitForFunction(() => document.body.innerText.includes("بنك الأسئلة"), { timeout: 40000 }).catch(() => {});
+    await page.waitForFunction(() => document.body.innerText.length > 100, { timeout: 40000 }).catch(() => {});
     await sleep(2000);
-    const navOk = await clickText(page, "الامتحانات وبنك الأسئلة");
-    check("the exams section opens", navOk);
-    await sleep(2000);
-    /* the console keeps its screen in the query string, so open the
-       single-question form directly instead of hunting for toolbar buttons */
+    /* The console keeps its screen in the query string, and the sidebar labels
+       were renamed in the parity redesign («الامتحانات والأسئلة», not
+       «الامتحانات وبنك الأسئلة»). Open the screen by URL instead of hunting a
+       label, so a copy change cannot turn this into a false red. */
     await page.goto(BASE + "/admin?c=exams&s=questions_manage", { waitUntil: "domcontentloaded", timeout: 60000 });
+    const navOk = await page
+      .waitForFunction(() => document.body.innerText.includes("حفظ السؤال في البنك"), { timeout: 40000 })
+      .then(() => true)
+      .catch(() => false);
+    check("the exams section opens", navOk);
     await page.waitForFunction(() => document.body.innerText.includes("حفظ السؤال في البنك"), { timeout: 40000 }).catch(() => {});
     await sleep(1500);
     const addOk = await evalSafe(page, () => document.body.innerText.includes("حفظ السؤال في البنك"));

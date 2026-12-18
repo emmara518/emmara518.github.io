@@ -27,22 +27,25 @@ await withPage(
       page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 60000 }).catch(() => {}),
       page.click('button[type="submit"]'),
     ]);
-    await page.goto(BASE + "/admin", { waitUntil: "domcontentloaded", timeout: 60000 });
-    await page.waitForFunction(() => document.body.innerText.includes("الفيديوهات والمحاضرات"), { timeout: 40000 }).catch(() => {});
-    await sleep(2000);
-    await page.evaluate(() => {
-      const b = [...document.querySelectorAll("button")].find((n) => n.textContent.includes("الفيديوهات والمحاضرات"));
-      b?.click();
-    });
+    /* The console keeps its screen in the query string and the sidebar labels
+       were renamed in the parity redesign, so open the videos screen by URL. */
+    await page.goto(BASE + "/admin?c=academic&s=videos_manage", { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.waitForFunction(() => document.body.innerText.length > 100, { timeout: 40000 }).catch(() => {});
     await sleep(2500);
 
-    const card = await page.evaluate(() => {
-      const b = document.querySelector('button[class*="shadow-card"]');
+    /* Pick a course card by its own title rather than by a utility class. */
+    const titles = (await (await fetch(BASE + "/api/v1/courses")).json())?.data?.courses?.map((c) => c.title) ?? [];
+    const card = await page.evaluate((titles) => {
+      const candidates = [...document.querySelectorAll("button, [role=button], a")].filter((n) => {
+        const t = (n.textContent || "").replace(/\s+/g, " ").trim();
+        return t.length > 3 && t.length < 200 && titles.some((title) => title && t.includes(title));
+      });
+      const b = candidates[0] ?? null;
       b?.scrollIntoView({ block: "center" });
       b?.click();
-      return Boolean(b);
-    });
-    check("a course card opens the content manager", card);
+      return b ? (b.textContent || "").replace(/\s+/g, " ").trim().slice(0, 40) : null;
+    }, titles);
+    check("a course card opens the content manager", Boolean(card), card ?? `no card matching ${titles.slice(0, 2).join(" / ")}`);
     await sleep(2500);
 
     const opened = await page.evaluate(() => {

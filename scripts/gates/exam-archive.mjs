@@ -29,14 +29,53 @@ const asAdmin = (path, init = {}) =>
 const catalog = await (await fetch(BASE + "/api/v1/courses")).json();
 const courseId = catalog.data?.courses?.[0]?.id;
 
+/* An exam cannot be published empty: `EXAM_HAS_NO_QUESTIONS` is an intended rule.
+   So the gate walks the real admin path — draft, attach a question, then publish. */
 const created = await asAdmin("/api/v1/admin/exams", {
   method: "POST",
   headers: { "content-type": "application/json" },
-  body: JSON.stringify({ title: `GATE-ARCHIVE-${Date.now()}`, courseId, durationMin: 20, isPublished: true }),
+  body: JSON.stringify({ title: `GATE-ARCHIVE-${Date.now()}`, courseId, durationMin: 20, isPublished: false }),
 });
 const createdBody = await created.json().catch(() => ({}));
 const examId = createdBody?.data?.exam?.id ?? createdBody?.data?.id ?? null;
-check("a throwaway exam is created", Boolean(examId), String(created.status));
+check("a throwaway exam is created as a draft", Boolean(examId), String(created.status));
+
+let questionId = null;
+let throwawayQuestion = null;
+if (examId) {
+  const bank = (await (await asAdmin("/api/v1/admin/questions")).json())?.data?.questions ?? [];
+  questionId = bank[0]?.id ?? null;
+  if (!questionId) {
+    const made = await asAdmin("/api/v1/admin/questions", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        prompt: `GATE-ARCHIVE-Q-${Date.now()}`,
+        type: "mcq",
+        subject: "algebra",
+        difficulty: "easy",
+        marks: 1,
+        choices: ["أ", "ب", "ج", "د"],
+        correctIndex: 0,
+      }),
+    });
+    const madeBody = await made.json().catch(() => ({}));
+    questionId = madeBody?.data?.question?.id ?? madeBody?.data?.id ?? null;
+    throwawayQuestion = questionId;
+  }
+  const attached = await asAdmin(`/api/v1/admin/exams/${examId}/questions`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ questionIds: [questionId] }),
+  });
+  check("a question is attached to the draft", attached.status === 200 || attached.status === 201, String(attached.status));
+  const published = await asAdmin(`/api/v1/admin/exams/${examId}`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ isPublished: true }),
+  });
+  check("the draft publishes once it has a question", published.status === 200, String(published.status));
+}
 
 const rows = (await (await asAdmin("/api/v1/admin/exams")).json())?.data?.exams ?? [];
 check("the new exam is in the admin list", rows.some((e) => e.id === examId), examId ?? "no id");

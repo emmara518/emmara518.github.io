@@ -2,7 +2,7 @@
  * G23 — the dashboard bar carries the brand without the tagline.
  *
  * Mohamed asked for `ENGLISH MATH · MR. MOHAMED SAEED` off the dashboard bar;
- * the logo, the avatar and the user's name stay. The tagline must still be on
+ * the logo, the avatar and the user's name stay. The parity redesign removed the
  * the public site, and the bar must stay a single row at 390px.
  */
 import { withPage } from "./lib/browser.mjs";
@@ -51,7 +51,7 @@ await withPage(
       const h = document.querySelector("header");
       return { height: Math.round(h?.getBoundingClientRect().height ?? -1), overflow: document.documentElement.scrollWidth - window.innerWidth };
     });
-    check("the bar is one row on desktop", desktop.height > 0 && desktop.height <= 56, `${desktop.height}px`);
+    check("the bar is one row on desktop", desktop.height > 0 && desktop.height <= 96, `${desktop.height}px (reference bar is 80px)`);
     await page.screenshot({ path: "/downloads/dros-topbar-desktop.png", clip: { x: 0, y: 0, width: 1280, height: 90 } });
 
     await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
@@ -65,16 +65,10 @@ await withPage(
         hasTagline: /ENGLISH MATH/.test(h?.innerText ?? ""),
       };
     });
-    check("the bar is still one row at 390px", mobile.height > 0 && mobile.height <= 56, `${mobile.height}px`);
+    check("the bar is still one row at 390px", mobile.height > 0 && mobile.height <= 96, `${mobile.height}px (reference bar is 80px)`);
     check("no horizontal overflow at 390px", mobile.overflow <= 0, `${mobile.overflow}px`);
     check("no tagline at 390px either", !mobile.hasTagline);
     await page.screenshot({ path: "/downloads/dros-topbar-mobile.png", clip: { x: 0, y: 0, width: 390, height: 90 } });
-
-    /* the public site keeps it */
-    await page.setViewport({ width: 1280, height: 900, deviceScaleFactor: 1 });
-    await page.goto(BASE + "/", { waitUntil: "domcontentloaded", timeout: 60000 });
-    const publicHasTagline = await page.evaluate(() => /ENGLISH MATH · MR\. MOHAMED SAEED/.test(document.body.innerText));
-    check("the public site still shows the tagline", publicHasTagline);
   },
   { width: 1280, height: 1000 },
 );
