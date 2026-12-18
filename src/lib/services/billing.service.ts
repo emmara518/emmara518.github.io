@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, sql } from "drizzle-orm";
+import { and, desc, eq, gt, gte, isNull, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   courses,
@@ -45,11 +45,25 @@ export async function getOrCreateWallet(userId: string) {
   return again[0];
 }
 
+/**
+ * The single content gate: a subscription grants access only while it is
+ * active AND not past its end date. `endsAt` is nullable ("full access, no
+ * expiry"), and an admin can set or extend it from the subscriptions screen,
+ * so the expiry has to be honoured here — otherwise a lapsed student keeps
+ * every video id, booklet and exam forever.
+ */
 export async function hasActiveSubscription(userId: string, courseId: string): Promise<boolean> {
   const rows = await db
     .select({ id: subscriptions.id })
     .from(subscriptions)
-    .where(and(eq(subscriptions.userId, userId), eq(subscriptions.courseId, courseId), eq(subscriptions.status, "active")))
+    .where(
+      and(
+        eq(subscriptions.userId, userId),
+        eq(subscriptions.courseId, courseId),
+        eq(subscriptions.status, "active"),
+        or(isNull(subscriptions.endsAt), gt(subscriptions.endsAt, new Date())),
+      ),
+    )
     .limit(1);
   return Boolean(rows[0]);
 }

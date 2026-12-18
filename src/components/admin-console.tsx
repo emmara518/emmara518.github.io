@@ -1069,19 +1069,27 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
     unmarkPending(key);
   }
 
+  /**
+   * The button archives; it does not delete. Deleting used to take the exam's
+   * attempts with it through ON DELETE CASCADE, so one click could erase a
+   * class's graded papers. The row stays and the results stay; the exam simply
+   * leaves the students' view.
+   */
   function requestDeleteExam(ex: ExamRow) {
     setConfirmReq({
-      title: `حذف امتحان «${ex.title}»؟`,
-      description: "سيُحذف الامتحان ومحاولاته المرتبطة نهائياً.",
-      confirmLabel: "حذف نهائي",
+      title: `أرشفة امتحان «${ex.title}»؟`,
+      description: "هيتشال من صفحة الطلاب وغرفة الكورس، لكن المحاولات والنتائج بتتحفظ زي ما هي.",
+      confirmLabel: "أرشفة",
       tone: "danger",
       onConfirm: async () => {
         const key = `exam-${ex.id}`;
         markPending(key);
         const done = await api(`/api/v1/admin/exams/${ex.id}/delete`, { method: "DELETE" });
         if (done) {
-          setLocalExams((prev) => prev.filter((item) => item.id !== ex.id));
-          pushToast("ok", `تم حذف الامتحان «${ex.title}».`);
+          setLocalExams((prev) =>
+            prev.map((item) => (item.id === ex.id ? { ...item, isPublished: false, isActive: false } : item)),
+          );
+          pushToast("ok", `اتأرشف الامتحان «${ex.title}» — النتائج محفوظة.`);
         }
         unmarkPending(key);
       },

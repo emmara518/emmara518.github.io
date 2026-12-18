@@ -10,8 +10,19 @@ export type ApiOk<T> = { ok: true; data: T };
 export type ApiErr = { ok: false; error: { code: string; message: string } };
 export type ApiResult<T> = ApiOk<T> | ApiErr;
 
+/**
+ * Every API response is per-request and may carry the caller's own data
+ * (enrolment flags, video ids, wallet figures). It must never be stored by a
+ * shared cache, so the default is private + no-store. The few genuinely public
+ * reads (the catalog list) set their own public header after calling ok().
+ */
+const PRIVATE_HEADERS = { "Cache-Control": "private, no-store" } as const;
+
 export function ok<T>(data: T, init?: ResponseInit) {
-  return NextResponse.json({ ok: true, data } satisfies ApiOk<T>, init);
+  return NextResponse.json(
+    { ok: true, data } satisfies ApiOk<T>,
+    { ...init, headers: { ...PRIVATE_HEADERS, ...(init?.headers as Record<string, string> | undefined) } },
+  );
 }
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -26,7 +37,10 @@ export function isUuid(value: string): boolean {
 }
 
 export function err(status: number, code: string, message: string) {
-  return NextResponse.json({ ok: false, error: { code, message } } satisfies ApiErr, { status });
+  return NextResponse.json(
+    { ok: false, error: { code, message } } satisfies ApiErr,
+    { status, headers: PRIVATE_HEADERS },
+  );
 }
 
 /** Rate limit configs per endpoint category */

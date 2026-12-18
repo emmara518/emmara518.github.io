@@ -59,3 +59,7 @@ OWNS: src/app/api/v1/courses/**, src/app/courses/**, src/lib/storage.ts, src/app
 - [ ] G13: A parent account cannot be opened from a guardian mobile number alone: right number + wrong code and wrong number + right code both answer 403 INVALID_INVITE, the correct pair links exactly that student, a regenerated code kills the old one, an unlinked child id is refused, and repeated attempts hit 429.
   CHECK: node scripts/gates/parent-invite.mjs
   EXPECT: parent invite verification passed
+
+- [ ] G14: Deleting an exam archives it — the row and its attempts survive and it leaves the students' view; a purge without the attempt count is refused with 409 EXAM_HAS_ATTEMPTS; a purge with the count goes through.
+  CHECK: node scripts/gates/exam-archive.mjs
+  EXPECT: exam archive verification passed
