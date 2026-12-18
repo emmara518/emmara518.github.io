@@ -26,14 +26,14 @@ export default function NotFound() {
         <div className="flex lg:basis-3/5 items-center justify-center px-10 pb-20">
           <div className="w-full">
             <div className="flex w-full items-center justify-center gap-6">
+              <span className="font-sr-display text-[32px] font-bold leading-[48px] tracking-widest text-sr-ink">
+                NOT FOUND
+              </span>
               <span className="font-sr-display text-[64px] font-bold leading-[96px] text-sr-ink">4</span>
               <span aria-hidden className="grid size-[96px] place-items-center">
                 <Image src="/brand/doodle-math.svg" alt="" width={96} height={96} className="size-[96px] object-contain" />
               </span>
               <span className="font-sr-display text-[64px] font-bold leading-[96px] text-sr-ink">4</span>
-              <span className="font-sr-display text-[32px] font-bold leading-[48px] tracking-widest text-sr-ink">
-                NOT FOUND
-              </span>
             </div>
 
             <div className="mx-auto mt-6 h-2 w-1/2 rounded-[6px] bg-[#D1D5DB]" aria-hidden />
