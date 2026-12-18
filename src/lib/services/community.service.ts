@@ -28,8 +28,12 @@ async function canAccess(user: SessionUser, courseId: string | null): Promise<bo
 async function courseBySlug(slug: string) {
   const rows = await db.select().from(courses).where(eq(courses.slug, slug)).limit(1);
   const course = rows[0];
-  if (!course || course.status !== "published") {
+  if (!course) {
     throw new ServiceError(404, "COURSE_NOT_FOUND", "الكورس غير موجود");
+  }
+  /* A draft is a different failure from a wrong slug — say which one it is. */
+  if (course.status !== "published") {
+    throw new ServiceError(404, "COURSE_NOT_PUBLISHED", "الكورس غير منشور");
   }
   return course;
 }
