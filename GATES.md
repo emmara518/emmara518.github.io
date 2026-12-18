@@ -67,3 +67,7 @@ OWNS: src/app/api/v1/courses/**, src/app/courses/**, src/lib/storage.ts, src/app
 - [ ] G15: Enrolling takes an explicit confirmation: the first click opens a dialog and sends no request, the dialog names the course, the total and the balance after, a valid coupon changes the price on the button before checkout, and only the confirm button fires POST /enroll.
   CHECK: node scripts/gates/enroll-confirm.mjs
   EXPECT: enroll confirmation verification passed
+
+- [ ] G16: An exam availability window entered in the admin form is accepted: the raw datetime-local string still fails the contract with 422, the Cairo-converted instant is created, and the stored value is that same instant.
+  CHECK: node scripts/gates/exam-window.mjs
+  EXPECT: exam window verification passed

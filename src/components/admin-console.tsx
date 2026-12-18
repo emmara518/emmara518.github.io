@@ -1,5 +1,6 @@
 "use client";
 
+import { cairoWallClockToIso } from "@/lib/cairo-time";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -1612,8 +1613,12 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
     if (examMaxAttempts && Number(examMaxAttempts) > 0) body.maxAttempts = Number(examMaxAttempts);
     if (examPerQuestionSec && Number(examPerQuestionSec) > 0) body.perQuestionSec = Number(examPerQuestionSec);
     if (examPrerequisiteId) body.prerequisiteExamId = examPrerequisiteId;
-    if (examAvailableFrom) body.availableFrom = examAvailableFrom;
-    if (examAvailableUntil) body.availableUntil = examAvailableUntil;
+    // datetime-local is a wall clock with no zone; the API takes a real instant.
+    // Send Cairo time, explicitly converted.
+    const availableFrom = cairoWallClockToIso(examAvailableFrom);
+    const availableUntil = cairoWallClockToIso(examAvailableUntil);
+    if (availableFrom) body.availableFrom = availableFrom;
+    if (availableUntil) body.availableUntil = availableUntil;
     const done = await api("/api/v1/admin/exams", {
       method: "POST",
       body: JSON.stringify(body),
@@ -3967,10 +3972,10 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               </Field>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="متاح من">
+              <Field label="متاح من" hint="بتوقيت القاهرة">
                 <Input type="datetime-local" value={examAvailableFrom} onChange={(e) => setExamAvailableFrom(e.target.value)} />
               </Field>
-              <Field label="متاح حتى">
+              <Field label="متاح حتى" hint="بتوقيت القاهرة">
                 <Input type="datetime-local" value={examAvailableUntil} onChange={(e) => setExamAvailableUntil(e.target.value)} />
               </Field>
             </div>
