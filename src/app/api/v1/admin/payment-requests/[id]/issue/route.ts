@@ -9,6 +9,8 @@ const issueSchema = z.object({
   kind: z.enum(["wallet_balance", "course_access"]),
   amountEgp: z.number().min(1).max(50000).optional(),
   courseId: z.string().uuid().optional(),
+  // Required by the service when the credited amount differs from the receipt.
+  reason: z.string().trim().max(500).optional(),
 });
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {

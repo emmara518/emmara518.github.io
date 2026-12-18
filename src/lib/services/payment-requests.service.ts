@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { coupons, notifications, paymentRequests, users } from "@/db/schema";
+import { coupons, notifications, paymentRequests, users, auditLogs } from "@/db/schema";
 import { ServiceError } from "../errors";
 import type { SessionUser } from "../auth";
 
@@ -90,7 +90,7 @@ export async function getPaymentRequestScreenshot(id: string) {
 export async function issueCodeForRequest(
   admin: SessionUser,
   requestId: string,
-  input: { kind: IssueKind; amountEgp?: number; courseId?: string },
+  input: { kind: IssueKind; amountEgp?: number; courseId?: string; reason?: string },
 ) {
   const rows = await db.select().from(paymentRequests).where(eq(paymentRequests.id, requestId)).limit(1);
   const request = rows[0];
@@ -103,6 +103,31 @@ export async function issueCodeForRequest(
   }
   if (input.kind === "course_access" && !input.courseId) {
     throw new ServiceError(422, "COURSE_REQUIRED", "حدد الكورس المطلوب تفعيله");
+  }
+
+  /* The receipt is the source of truth for how much money arrived. Raising the
+     credited amount above it needs a written reason and cannot exceed twice the
+     receipt — otherwise a 50 EGP transfer could be credited as 5,000. */
+  if (input.kind === "wallet_balance") {
+    const receipt = request.amountEgp;
+    const credited = input.amountEgp ?? 0;
+    if (credited !== receipt) {
+      const reason = (input.reason ?? "").trim();
+      if (reason.length < 5) {
+        throw new ServiceError(
+          422,
+          "REASON_REQUIRED",
+          `المبلغ مختلف عن الإيصال (${receipt} ج.م) — لازم تكتب سبب واضح للتعديل`,
+        );
+      }
+      if (credited > receipt * 2) {
+        throw new ServiceError(
+          422,
+          "AMOUNT_ABOVE_CAP",
+          `مبلغ الشحن لا يمكن يتعدى ضعف الإيصال (${receipt * 2} ج.م) — يحتاج موافقة تانية`,
+        );
+      }
+    }
   }
 
   const code = generateCode();
@@ -129,6 +154,24 @@ export async function issueCodeForRequest(
       .where(and(eq(paymentRequests.id, requestId), eq(paymentRequests.status, "pending")))
       .returning({ id: paymentRequests.id });
     if (!updated) throw new ServiceError(409, "ALREADY_REVIEWED", "تم مراجعة هذا الطلب من قبل");
+
+    // Every approval leaves a trace: who credited whom, how much, and against
+    // which receipt — a changed amount is exactly what an audit must show.
+    await tx.insert(auditLogs).values({
+      actorId: admin.id,
+      action: "payment_requests.approve",
+      entity: "payment_request",
+      entityId: requestId,
+      meta: {
+        studentId: request.userId,
+        receiptEgp: request.amountEgp,
+        creditedEgp: input.kind === "wallet_balance" ? (input.amountEgp ?? 0) : null,
+        courseId: input.courseId ?? null,
+        changed: input.kind === "wallet_balance" ? (input.amountEgp ?? 0) !== request.amountEgp : false,
+        reason: (input.reason ?? "").trim() || null,
+        code,
+      },
+    });
 
     await tx.insert(notifications).values({
       userId: request.userId,
