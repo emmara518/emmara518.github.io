@@ -475,7 +475,8 @@ export function AdminConsole({
   /* Modals */
   const [walletModalUser, setWalletModalUser] = useState<UserRow | null>(null);
   const [walletAdjustAmount, setWalletAdjustAmount] = useState("50");
-  const [walletAdjustReason, setWalletAdjustReason] = useState("مكافأة تميز في الامتحان");
+  // No pre-filled reason: every wallet adjustment must state its own cause.
+  const [walletAdjustReason, setWalletAdjustReason] = useState("");
   const [printVouchersModal, setPrintVouchersModal] = useState<string[] | null>(null);
 
   /* Code generator */
