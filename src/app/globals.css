@@ -1456,7 +1456,14 @@ html.dark {
   background-color: transparent !important;
   box-shadow: none !important;
 }
-html:not(.dark) body:has(.site-ref) { background-color: #ffffff !important; }
+html:not(.dark) /* Dark theme: the same single bottom rule, one step lighter so it stays
+   visible on #080c14 (the reference's #6b7280 is measured on white). */
+html.dark .site-ref input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
+html.dark .site-ref select,
+html.dark .site-ref textarea {
+  border-color: #9ca3af !important;
+}
+body:has(.site-ref) { background-color: #ffffff !important; }
 html.dark body:has(.site-ref) { background-color: #080c14 !important; }
 .site-ref input:not([type="checkbox"]):not([type="radio"]):focus,
 .site-ref select:focus,
