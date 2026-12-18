@@ -57,7 +57,7 @@ export function YearCard({
   return (
     <Link href={href} className="group block">
       <article className="relative">
-        <div className="relative aspect-[16/10] overflow-hidden rounded-t-[1rem] bg-sr-surface2">
+        <div className="relative aspect-[3/2] overflow-hidden rounded-t-[1rem] bg-sr-surface2">
           <Image
             src={image}
             alt={title}
@@ -66,7 +66,7 @@ export function YearCard({
             className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
         </div>
-        <div className="relative -mt-12 mx-4 rounded-t-[1rem] rounded-b-[.4rem] bg-sr-card px-4 pb-5 pt-4 shadow-[var(--sr-shadow)]">
+        <div className="relative -mt-10 mx-4 flex h-[192px] flex-col justify-center rounded-t-[1rem] rounded-b-[.4rem] bg-sr-card px-4 shadow-[var(--sr-shadow)]">
           <h3 className="text-center text-base font-bold leading-6 text-sr-ink sm:text-lg">{title}</h3>
           <div className="mx-auto mt-3 h-px w-4/5 bg-sr-primary/70" />
           <p className="mt-3 text-center text-sm leading-6 text-sr-muted">{subtitle}</p>

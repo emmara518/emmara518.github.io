@@ -50,9 +50,9 @@ export default async function HomePage() {
     });
 
   return (
-    <main className="site-ref min-h-screen overflow-x-clip pt-20">
+    <main className="site-ref min-h-screen overflow-x-clip">
       {/* ── Hero ───────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden pb-10 pt-10 sm:pt-16">
+      <section className="relative flex min-h-screen items-center overflow-hidden pb-10 pt-20">
         <div className="mx-auto grid max-w-[1320px] items-center gap-10 px-4 sm:px-8 lg:grid-cols-[1.05fr_0.95fr]">
           <div className="text-center lg:text-start">
             <h1 className="font-sr-body text-5xl font-bold leading-[1.05] text-sr-ink sm:text-7xl lg:text-[88px] lg:leading-[96px]">
@@ -91,10 +91,12 @@ export default async function HomePage() {
       </section>
 
       {/* ── Years ──────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-[1320px] px-4 py-14 sm:px-8">
-        <SectionTitle>السنوات الدراسية !</SectionTitle>
+      <section className="mx-auto max-w-[1320px] px-4 pb-[112px] pt-16 sm:px-8">
+        <div className="flex h-[158px] items-center justify-center">
+          <SectionTitle>السنوات الدراسية !</SectionTitle>
+        </div>
 
-        <div className="mt-14 grid gap-x-6 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-[112px] grid gap-x-[27px] gap-y-16 sm:grid-cols-2 lg:grid-cols-4">
           {grades.map((g) => (
             <YearCard
               key={g.id}
@@ -108,8 +110,9 @@ export default async function HomePage() {
       </section>
 
       {/* ── Slanted ticker ─────────────────────────────────────── */}
-      <div className="relative my-10 -rotate-2 overflow-hidden bg-sr-primary py-4">
-        <div className="sr-marquee-track flex w-max items-center gap-10 whitespace-nowrap font-sr-display text-2xl font-bold text-white">
+      <div className="pb-[188px] pt-[187px]">
+      <div className="relative -rotate-2 overflow-hidden bg-sr-primary py-[72px]">
+        <div className="sr-marquee-track flex h-[56px] w-max items-center gap-10 whitespace-nowrap font-sr-display text-2xl font-bold text-white">
           {Array.from({ length: 16 }).map((_, i) => (
             <span key={i} className="flex items-center gap-10">
               هتفهم و هتقفلها
@@ -120,10 +123,13 @@ export default async function HomePage() {
           ))}
         </div>
       </div>
+      </div>
 
-      {/* ── Why us ─────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-[1320px] px-4 py-10 sm:px-8">
-        <div className="rounded-[1.3rem] border border-sr-line bg-sr-panel px-5 py-12 sm:px-10">
+      {/* ── Why us + About ──────────────────────────────────────────
+          The reference puts both blocks inside ONE panel: 1283 wide, 1057
+          tall, with 80px below it. Measured on their page at 1440. */}
+      <section className="relative flex justify-center pb-20">
+        <div className="w-[98%] max-w-[1283px] rounded-[1.3rem] border border-sr-line bg-sr-panel px-5 py-12 sm:w-[90%] sm:px-10">
           <h2 className="text-center font-sr-display text-3xl font-bold text-sr-primary-dark sm:text-[48px] sm:leading-[1.1]">
             ليه تختار دروس ماث
           </h2>
@@ -146,44 +152,34 @@ export default async function HomePage() {
               </article>
             ))}
           </div>
-        </div>
-      </section>
 
-      {/* ── About ──────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-[1320px] px-4 py-10 sm:px-8">
-        <div className="relative overflow-hidden rounded-[1.3rem] border border-sr-line bg-sr-panel px-5 py-12 sm:px-10">
-          <span aria-hidden className="pointer-events-none absolute bottom-6 start-6 text-5xl text-sr-line">
-            π
-          </span>
-          <span aria-hidden className="pointer-events-none absolute end-6 top-6 text-5xl text-sr-line">
-            ∑
-          </span>
+          <div className="mt-[144px] border-t border-sr-line pt-[144px]">
+            <div className="grid items-center gap-10 md:grid-cols-[1fr_auto]">
+              <div className="text-center md:text-start">
+                <h2 className="font-sr-display text-3xl font-bold text-sr-ink sm:text-[48px] sm:leading-[1.1]">
+                  عن منصة دروس ماث؟
+                </h2>
+                <p className="mt-6 text-base leading-9 text-sr-ink sm:text-lg">
+                  م.محمد سعيد وفرلك منصه متكاملة لطلاب الثانوية اولي وتانيه عشان نأسس طالبنا صح ونكمل معاهم
+                  الرحلة — الماث مش صعب، بس محتاجة طريقة .. والطريقة عندنا سجل وشوف.
+                </p>
+                <Link
+                  href="/register"
+                  className="mt-8 inline-flex items-center gap-2 rounded-xl bg-sr-cta px-8 py-4 font-sr-display text-base font-bold text-white shadow-[0_3px_8px_rgba(17,17,26,0.25),0_12px_36px_rgba(0,0,0,0.1)]"
+                >
+                  فهمني math
+                  <span aria-hidden>🎓</span>
+                </Link>
+              </div>
 
-          <div className="grid items-center gap-10 md:grid-cols-[1fr_auto]">
-            <div className="text-center md:text-start">
-              <h2 className="font-sr-display text-3xl font-bold text-sr-ink sm:text-[48px] sm:leading-[1.1]">
-                عن منصة دروس ماث؟
-              </h2>
-              <p className="mt-6 text-base leading-9 text-sr-ink sm:text-lg">
-                م.محمد سعيد وفرلك منصه متكاملة لطلاب الثانوية اولي وتانيه عشان نأسس طالبنا صح ونكمل معاهم
-                الرحلة — الماث مش صعب، بس محتاجة طريقة .. والطريقة عندنا سجل وشوف.
-              </p>
-              <Link
-                href="/register"
-                className="mt-8 inline-flex items-center gap-2 rounded-xl bg-sr-cta px-8 py-4 font-sr-display text-base font-bold text-white shadow-[0_3px_8px_rgba(17,17,26,0.25),0_12px_36px_rgba(0,0,0,0.1)]"
-              >
-                فهمني math
-                <span aria-hidden>🎓</span>
-              </Link>
+              <Image
+                src="/brand/ms-logo.png"
+                alt="Mr. Mohamed Saeed"
+                width={1059}
+                height={647}
+                className="mx-auto h-auto w-48 sm:w-56"
+              />
             </div>
-
-            <Image
-              src="/brand/ms-logo.png"
-              alt="Mr. Mohamed Saeed"
-              width={1059}
-              height={647}
-              className="mx-auto h-auto w-48 sm:w-56"
-            />
           </div>
         </div>
       </section>
