@@ -828,11 +828,25 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
     };
   }, [activeCategory, activeSubFeature]);
 
+  /* The approve card shows the receipt amount but the input never wrote it into
+     state, so validation read an empty value and every approval was refused
+     until the admin retyped the number. Seed the field from the request. */
+  useEffect(() => {
+    if (!paymentRequests.length) return;
+    setPrIssueAmount((prev) => {
+      const next = { ...prev };
+      for (const r of paymentRequests) if (next[r.id] == null) next[r.id] = String(r.amountEgp ?? 0);
+      return next;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paymentRequests]);
+
   async function handleIssueRequestCode(id: string) {
     const kind = prIssueKind[id] ?? "wallet_balance";
+    const requestAmount = paymentRequests.find((r) => r.id === id)?.amountEgp ?? 0;
     const body =
       kind === "wallet_balance"
-        ? { kind, amountEgp: Number(prIssueAmount[id] || 0) }
+        ? { kind, amountEgp: Number(prIssueAmount[id] ?? requestAmount) || 0 }
         : { kind, courseId: prIssueCourse[id] || undefined };
     if (kind === "wallet_balance" && (!body.amountEgp || (body.amountEgp ?? 0) <= 0)) {
       pushToast("err", "حدد مبلغ الرصيد");
