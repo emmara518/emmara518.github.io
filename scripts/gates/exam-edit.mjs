@@ -5,9 +5,10 @@
  * attempt limit or pass mark meant creating a second exam and losing the
  * attempts on the first. This drives the real admin screen: open the row's
  * «تعديل», change the attempt limit and the pass mark, save, and check both the
- * stored exam and the table.
+ * request that went out and the table afterwards.
  */
 import { withPage } from "./lib/browser.mjs";
+import { readCalls, readFieldByLabel, recordFetch, setFieldByLabel } from "./lib/form.mjs";
 
 const BASE = process.env.BASE || "http://localhost:3000";
 const ADMIN = process.env.ADMIN_EMAIL || "admin";
@@ -28,7 +29,11 @@ const clickText = (page, text) =>
 await withPage(
   async (page) => {
     page.on("pageerror", (e) => console.log("info pageerror:", String(e).slice(0, 200)));
-    page.on("console", (m) => { if (m.type() === "error") console.log("info console:", m.text().slice(0, 200)); });
+    page.on("response", async (r) => {
+      if (!r.url().includes("/api/v1/admin/exams")) return;
+      const body = await r.text().catch(() => "");
+      console.log("info", r.request().method(), r.url().replace(BASE, ""), r.status(), body.slice(0, 240));
+    });
     await page.goto(BASE + "/login", { waitUntil: "domcontentloaded", timeout: 60000 });
     await page.type('input[type="email"], input[autocomplete="username"]', ADMIN);
     await page.type('input[type="password"]', PASS);
@@ -40,9 +45,9 @@ await withPage(
     await page.goto(BASE + "/admin", { waitUntil: "domcontentloaded", timeout: 60000 });
     await page.waitForFunction(() => document.body.innerText.includes("الامتحانات"), { timeout: 40000 }).catch(() => {});
     await clickText(page, "الامتحانات");
-    await sleep(1500);
+    await sleep(900);
     await clickText(page, "جدول الامتحانات");
-    await sleep(2500);
+    await sleep(1200);
 
     const table = await page.evaluate(() => document.body.innerText.includes("حد المحاولات"));
     check("the exams table shows the attempt limit column", table);
@@ -53,64 +58,72 @@ await withPage(
     const modal = await page.evaluate(() => /تعديل الامتحان/.test(document.body.innerText));
     check("the edit form opens", modal);
 
-    if (modal) {
-      const fields = await page.evaluate(() => {
-        const labels = [...document.querySelectorAll("label")].map((l) => l.textContent.trim());
-        return {
-          maxAttempts: labels.some((l) => l.includes("أقصى محاولات")),
-          passing: labels.some((l) => l.includes("نسبة النجاح")),
-          shuffle: labels.some((l) => l.includes("عشوائي")),
-          showResults: labels.some((l) => l.includes("الإجابات الصحيحة")),
-          availability: labels.some((l) => l.includes("متاح من")),
-        };
-      });
-      check("the form edits the attempt limit", fields.maxAttempts);
-      check("the form edits the pass mark", fields.passing);
-      check("the form edits shuffling", fields.shuffle);
-      check("the form edits answer visibility", fields.showResults);
-      check("the form edits the availability window", fields.availability);
-
-      const changed = await page.evaluate(() => {
-        const inputs = [...document.querySelectorAll('input[type="number"]')];
-        const setValue = (el, value) => {
-          const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
-          setter.call(el, value);
-          el.dispatchEvent(new Event("input", { bubbles: true }));
-        };
-        const maxAttempts = inputs[0];
-        const passing = inputs[1];
-        if (!maxAttempts || !passing) return null;
-        setValue(maxAttempts, "3");
-        setValue(passing, "70");
-        return { maxAttempts: maxAttempts.value, passing: passing.value };
-      });
-      check("the attempt limit and pass mark can be typed", changed?.maxAttempts === "3", JSON.stringify(changed));
-
-      await page.evaluate(() => {
-        window.__calls = [];
-        const orig = window.fetch;
-        window.fetch = function (...args) {
-          window.__calls.push(String(args[0]) + " " + String((args[1] || {}).method || "GET"));
-          return orig.apply(this, args);
-        };
-      });
-      const clicked = await clickText(page, "احفظ التعديلات");
-      await sleep(1500);
-      if (!(await page.evaluate(() => document.body.innerText.includes("تم حفظ تعديلات الامتحان")))) {
-        /* an icon button can miss a synthetic click; submit the same form */
-        await page.evaluate(() => {
-          document.querySelector('[role="dialog"] form')?.requestSubmit();
-        });
-      }
-      let saved = false;
-      for (let i = 0; i < 20; i++) {
-        await sleep(500);
-        saved = await page.evaluate(() => document.body.innerText.includes("تم حفظ تعديلات الامتحان"));
-        if (saved) break;
-      }
-      const calls = await page.evaluate(() => window.__calls || []);
-      check("saving reports success", saved, `calls=${JSON.stringify(calls).slice(0, 200)}`);
+    if (!modal) {
+      console.log(`exam edit verification failed (${fail})`);
+      process.exit(1);
     }
+
+    const labels = await page.evaluate(() =>
+      [...document.querySelectorAll('[role="dialog"] label')].map((l) => l.textContent.trim()),
+    );
+    for (const [name, needle] of [
+      ["attempt limit", "أقصى محاولات"],
+      ["pass mark", "نسبة النجاح"],
+      ["shuffling", "ترتيب عشوائي"],
+      ["answer visibility", "الإجابات الصحيحة"],
+      ["availability window", "متاح من"],
+    ]) {
+      check(`the form edits the ${name}`, labels.some((l) => l.includes(needle)));
+    }
+
+    const typedMax = await setFieldByLabel(page, "أقصى محاولات", "3");
+    const typedPass = await setFieldByLabel(page, "نسبة النجاح", "70");
+    check("the attempt limit and pass mark can be typed", typedMax === "3" && typedPass === "70", `${typedMax}/${typedPass}`);
+
+    const before = {
+      max: await readFieldByLabel(page, "أقصى محاولات"),
+      pass: await readFieldByLabel(page, "نسبة النجاح"),
+    };
+    check("the typed values stick in the form", before.max === "3" && before.pass === "70", JSON.stringify(before));
+
+    const examTitle = await readFieldByLabel(page, "عنوان الامتحان");
+    await recordFetch(page);
+    await page.evaluate(() => document.querySelector('[role="dialog"] form')?.requestSubmit());
+    let saved = false;
+    for (let i = 0; i < 30; i++) {
+      await sleep(500);
+      saved = await page.evaluate(() => document.body.innerText.includes("تم حفظ تعديلات الامتحان"));
+      if (saved) break;
+    }
+    const calls = await readCalls(page);
+    check(
+      "saving sends a PATCH to the exam",
+      calls.some((c) => c.startsWith("/api/v1/admin/exams/") && c.endsWith("PATCH")),
+      `calls=${JSON.stringify(calls).slice(0, 240)}`,
+    );
+    check("saving reports success", saved);
+    const stillOpen = await page.evaluate(() => /تعديل الامتحان/.test(document.body.innerText));
+    check("the form closes after saving", !stillOpen);
+
+    await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.waitForFunction(() => document.body.innerText.includes("الامتحانات"), { timeout: 40000 }).catch(() => {});
+    await clickText(page, "الامتحانات");
+    await sleep(900);
+    await clickText(page, "جدول الامتحانات");
+    await sleep(1200);
+    const row = await page.evaluate((examTitle) => {
+      const tr = [...document.querySelectorAll("tr")].find((r) => (r.innerText || "").includes(examTitle));
+      if (!tr) return null;
+      const btn = tr.querySelector('button[title="تعديل الامتحان"], button[aria-label*="تعديل"]');
+      btn?.click();
+      return tr.innerText.replace(/\s+/g, " ").trim();
+    }, examTitle);
+    check("the edited exam is still listed", Boolean(row), row ?? "row not found");
+    await page.waitForFunction(() => /تعديل الامتحان/.test(document.body.innerText), { timeout: 20000 }).catch(() => {});
+    const keptMax = await readFieldByLabel(page, "أقصى محاولات");
+    const keptPass = await readFieldByLabel(page, "نسبة النجاح");
+    check("reopening the form shows the saved attempt limit", keptMax === "3", String(keptMax));
+    check("reopening the form shows the saved pass mark", keptPass === "70", String(keptPass));
   },
   { width: 1440, height: 1000 },
 );

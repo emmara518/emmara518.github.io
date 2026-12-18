@@ -21,6 +21,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const updateData: Record<string, unknown> = {};
     if (parsed.data.status !== undefined) updateData.status = parsed.data.status;
     if (parsed.data.title !== undefined) updateData.title = parsed.data.title;
+    if (parsed.data.summary !== undefined) updateData.summary = parsed.data.summary;
+    if (parsed.data.gradeId !== undefined) updateData.gradeId = parsed.data.gradeId;
+    if (parsed.data.subjectId !== undefined) updateData.subjectId = parsed.data.subjectId;
     if (parsed.data.priceEgp !== undefined) updateData.priceCents = Math.round(parsed.data.priceEgp * 100);
     if (parsed.data.coverUrl !== undefined) updateData.coverImageUrl = parsed.data.coverUrl || null;
     if (parsed.data.requireSequential !== undefined) updateData.requireSequentialProgress = parsed.data.requireSequential;

@@ -86,6 +86,7 @@ import {
 } from "./admin/primitives";
 import { PasswordRequestsCard } from "@/components/password-requests-card";
 import { ExamEditModal, type EditableExam } from "@/components/exam-edit-modal";
+import { CourseEditModal, type EditableCourse } from "@/components/course-edit-modal";
 import type {
   AttemptRow,
   CouponRow,
@@ -520,6 +521,7 @@ export function AdminConsole({
   const [prIssueReason, setPrIssueReason] = useState<Record<string, string>>({});
   const [examQuestionsFor, setExamQuestionsFor] = useState<{ id: string; title: string } | null>(null);
   const [editingExam, setEditingExam] = useState<EditableExam | null>(null);
+  const [editingCourse, setEditingCourse] = useState<EditableCourse | null>(null);
   const [prIssueCourse, setPrIssueCourse] = useState<Record<string, string>>({});
   const [prCopiedId, setPrCopiedId] = useState<string | null>(null);
   const [prRejectOpen, setPrRejectOpen] = useState<string | null>(null);
@@ -1540,7 +1542,9 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
     setNvBusy(true);
     const data = await api("/api/v1/admin/videos", {
       method: "POST",
-      body: JSON.stringify({ lessonId: addVideoForLesson, title, youtubeVideoId: ytId, durationSec: Number(nvDuration) || 0 }),
+      /* The field is labelled in minutes but the API stores seconds: typing 5
+         used to save 5s, so the course showed "0 دقيقة". */
+      body: JSON.stringify({ lessonId: addVideoForLesson, title, youtubeVideoId: ytId, durationSec: Math.round((Number(nvDuration) || 0) * 60) }),
     }, { noRefresh: true, silent: true });
     setNvBusy(false);
     if (!data) { pushToast("err", "فشل إضافة الفيديو"); return; }
@@ -2232,6 +2236,26 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       hideOnMobile: true,
       render: (c) => (
         <div className="flex items-center justify-center gap-1.5">
+          <button
+            type="button"
+            onClick={() =>
+              setEditingCourse({
+                id: c.id,
+                title: c.title,
+                summary: c.summary ?? "",
+                priceCents: c.priceCents,
+                gradeId: c.gradeId ?? null,
+                subjectId: c.subjectId ?? null,
+                status: c.status,
+                requireSequentialProgress: c.requireSequentialProgress,
+              })
+            }
+            aria-label={`تعديل ${c.title}`}
+            title="تعديل الكورس"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:border-brand/50 hover:text-brand"
+          >
+            <Pencil size={14} />
+          </button>
           <button
             type="button"
             onClick={() => setCoverModal({ course: c, url: c.coverImageUrl ?? "" })}
@@ -3926,6 +3950,19 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
         </Card>
       )}
 
+      {editingCourse ? (
+        <CourseEditModal
+          course={editingCourse}
+          grades={grades}
+          subjects={subjects}
+          onClose={() => setEditingCourse(null)}
+          onSaved={(message) => {
+            pushToast("ok", message);
+            router.refresh();
+          }}
+        />
+      ) : null}
+
       {editingExam ? (
         <ExamEditModal
           exam={editingExam}
@@ -3933,7 +3970,6 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           onSaved={(message) => {
             pushToast("ok", message);
             router.refresh();
-            window.location.reload();
           }}
         />
       ) : null}

@@ -13,8 +13,11 @@ export type CourseRow = {
   id: string;
   slug: string;
   title: string;
+  summary?: string | null;
   status: "draft" | "published" | "archived";
   priceCents: number;
+  gradeId?: string | null;
+  subjectId?: string | null;
   coverImageUrl: string | null;
   requireSequentialProgress: boolean;
   createdAt: string;
