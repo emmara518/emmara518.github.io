@@ -1,40 +1,56 @@
 export const dynamic = "force-dynamic";
 
+import Image from "next/image";
 import Link from "next/link";
-import { Home, Search } from "lucide-react";
 
+/**
+ * 404 in the reference's shape: the same two-column split as the auth pages —
+ * a 60% content column on one side and a full-height art panel on the other.
+ * Measured on their page at 1440: content column 855, panel 570 x 900, the
+ * "4 · 4 NOT FOUND" row 96 tall at y=371, a 8px grey rule at y=491, the note
+ * at y=547 and the teal link at y=588.
+ */
 export default function NotFound() {
   return (
-    <main className="site-ref min-h-screen pt-20">
-      <div className="mx-auto grid max-w-[900px] place-items-center px-4 py-16 text-center sm:px-8">
-        <div className="w-full rounded-[1.3rem] bg-sr-card px-6 py-12 shadow-[var(--sr-shadow)] sm:px-12">
-          <p className="font-sr-display text-[88px] font-bold leading-none text-sr-primary sm:text-[120px]">
-            404
-          </p>
-          <h1 className="mt-2 font-sr-display text-2xl font-bold text-sr-ink sm:text-3xl">
-            الصفحة دي خارج نطاق الحل
-          </h1>
-          <div className="mx-auto mt-4 h-1 w-24 rounded-full bg-sr-primary/70" aria-hidden />
-          <p className="mx-auto mt-4 max-w-md text-sm leading-8 text-sr-muted">
-            زي ما بنبحث عن قيمة مش موجودة في المجال… الرابط اللي فتحته مش موجود. ارجع للرئيسية أو شوف
-            الكورسات المتاحة وكمّل من هناك.
-          </p>
+    <main className="site-ref pt-20">
+      <div className="flex min-h-[900px] flex-col lg:flex-row">
+        <div className="relative hidden overflow-hidden bg-[#CD1818] lg:block lg:basis-2/5">
+          <Image
+            src="/brand/about-illustration.png"
+            alt=""
+            fill
+            sizes="40vw"
+            className="object-cover opacity-80 mix-blend-luminosity"
+          />
+        </div>
+        <div className="flex lg:basis-3/5 items-center justify-center px-10 pb-20">
+          <div className="w-full">
+            <div className="flex w-full items-center justify-center gap-6">
+              <span className="font-sr-display text-[64px] font-bold leading-[96px] text-sr-ink">4</span>
+              <span aria-hidden className="grid size-[96px] place-items-center">
+                <Image src="/brand/doodle-math.svg" alt="" width={96} height={96} className="size-[96px] object-contain" />
+              </span>
+              <span className="font-sr-display text-[64px] font-bold leading-[96px] text-sr-ink">4</span>
+              <span className="font-sr-display text-[32px] font-bold leading-[48px] tracking-widest text-sr-ink">
+                NOT FOUND
+              </span>
+            </div>
 
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 rounded-[.4rem] bg-sr-primary px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#BE123C]"
-            >
-              <Home size={16} /> الصفحة الرئيسية
-            </Link>
-            <Link
-              href="/courses"
-              className="inline-flex items-center gap-2 rounded-[.4rem] border border-sr-line px-5 py-3 text-sm font-bold text-sr-ink transition-colors hover:border-sr-primary hover:text-sr-primary"
-            >
-              <Search size={16} /> كل الكورسات
-            </Link>
+            <div className="mx-auto mt-6 h-2 w-1/2 rounded-[6px] bg-[#D1D5DB]" aria-hidden />
+
+            <div className="mt-6 flex flex-col items-center gap-2 text-center">
+              <p className="font-sr-body text-xl font-bold leading-[30px] text-sr-muted">
+                ! عذرًا و لكن هذه الصفحة غير موجودة علي الموقع
+              </p>
+              <p className="font-sr-body text-base font-bold text-[#14B8A6]">
+                <Link href="/" className="hover:underline">
+                  ! العودة للصفحة الرئيسية
+                </Link>
+              </p>
+            </div>
           </div>
         </div>
+
       </div>
     </main>
   );

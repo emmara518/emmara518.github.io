@@ -106,6 +106,20 @@ export function SiteHeader({ user, pending = false }: { user: HeaderUser; pendin
           ) : pending ? null : (
             <>
               <Link
+                href="/register"
+                className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-sr-primary px-4 py-2.5 font-sr-display text-sm font-medium text-white transition-transform hover:brightness-110"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+                  <path
+                    d="M15 20a5 5 0 0 0-10 0M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8m9 9v-4m2 2h-4"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                أكونت جديد
+              </Link>
+              <Link
                 href="/login"
                 className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap px-2 py-2 text-sm font-medium text-sr-ink transition-colors hover:text-sr-primary sm:inline-flex"
               >
@@ -119,20 +133,6 @@ export function SiteHeader({ user, pending = false }: { user: HeaderUser; pendin
                     strokeLinejoin="round"
                   />
                 </svg>
-              </Link>
-              <Link
-                href="/register"
-                className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-sr-primary px-4 py-2.5 font-sr-display text-sm font-medium text-white transition-transform hover:brightness-110"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
-                  <path
-                    d="M15 20a5 5 0 0 0-10 0M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8m9 9v-4m2 2h-4"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                  />
-                </svg>
-                أكونت جديد
               </Link>
             </>
           )}

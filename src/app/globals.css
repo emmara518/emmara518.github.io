@@ -124,9 +124,9 @@ html:not(.dark) {
      This decision:  all headings in the utility app render in Cairo (which
      supports 800), so font-extrabold / font-black produce a real heavy
      weight instead of silently falling back to 700. */
-  --font-sans: var(--font-cairo), "Cairo", "Segoe UI", Tahoma, sans-serif;
-  --font-display: var(--font-cairo), "Cairo", "Segoe UI", sans-serif;
-  --font-brand: var(--font-cairo), "Cairo", "Segoe UI", sans-serif;
+  --font-sans: "Almarai", "Segoe UI", Tahoma, sans-serif;
+  --font-display: "Almarai", "Segoe UI", sans-serif;
+  --font-brand: "Almarai", "Segoe UI", sans-serif;
   --font-ui: var(--font-cairo), "Cairo", "Segoe UI", Tahoma, sans-serif;
   --font-mono: var(--font-plex-mono), "IBM Plex Mono", "Courier New", monospace;
   --font-math: var(--font-plex-mono), "IBM Plex Mono", "Courier New", monospace;
@@ -1363,7 +1363,7 @@ html[data-motion="paused"] .pipeline-marquee-track {
   --sr-muted: #6b7280;
   --sr-surface: #ffffff;
   --sr-surface2: #f3f4f6;
-  --sr-line: #d1d5db;
+  --sr-line: #cbd5e1;
   --sr-card: #ffffff;
   --sr-panel: #f3f4f6;
   --sr-footer: #1f2937;
@@ -1442,4 +1442,24 @@ html.dark {
 [data-course-card]:hover [data-card-panel],
 [data-course-card]:focus-visible [data-card-panel] {
   box-shadow: -5px 8px 28px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Reference inputs: a single bottom rule, square corners, grey #6b7280.
+   Their form fields carry no box — measured on /login and /register. */
+.site-ref input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
+.site-ref select,
+.site-ref textarea {
+  border-width: 0 0 1px 0 !important;
+  border-style: solid !important;
+  border-color: #6b7280 !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+body:has(.site-ref) { background-color: #ffffff !important; }
+.site-ref input:not([type="checkbox"]):not([type="radio"]):focus,
+.site-ref select:focus,
+.site-ref textarea:focus {
+  border-color: #111827;
+  --tw-ring-shadow: 0 0 #0000;
 }

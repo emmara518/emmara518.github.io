@@ -26,7 +26,7 @@ export function AuthShell({
   } as CSSProperties;
 
   return (
-    <main className="site-ref pt-20">
+    <main className="site-ref bg-white pt-20">
       {/* Their auth pages are a plain two-column split: form on one side (60%),
           a full-height photo panel on the other (40%). Measured at 1440:
           form column 855 wide, its inner box 684, the panel 570 x 900. */}
@@ -70,7 +70,7 @@ export function AuthShell({
               </span>
             </div>
             <p className="mt-12 font-sr-body text-base leading-6 text-sr-muted">{sub}</p>
-            <div className="mt-12 [&_input]:h-[51px] [&_select]:h-[51px]">{children}</div>
+            <div className="mt-12 [&_input]:h-[51px] [&_select]:h-[51px] [&_input]:rounded-none [&_input]:border-0 [&_input]:border-b [&_input]:border-b-[#6b7280] [&_input]:bg-transparent [&_select]:rounded-none [&_select]:border-0 [&_select]:border-b [&_select]:border-b-[#6b7280] [&_select]:bg-transparent">{children}</div>
           </div>
         </div>
 
