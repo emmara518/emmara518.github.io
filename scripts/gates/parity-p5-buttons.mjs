@@ -117,6 +117,9 @@ await withPage(async (page) => {
         continue;
       }
       await openScreen(page, screen, { console: consoleWatch });
+      // Let hydration attach handlers: clicking a button that exists but is not
+      // wired yet reported a live control as dead (admin group header, 2026-12-18).
+      await sleep(700);
       await page.evaluate(instrument);
       await sleep(350);
       const before = await page.evaluate(readEffect);
