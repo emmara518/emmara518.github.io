@@ -41,7 +41,7 @@ export function InvoiceTable({
   return (
     <div
       className={cn(
-        "overflow-x-auto rounded-2xl border border-line bg-surface",
+        "skin-invoices overflow-x-auto rounded-2xl border border-line bg-surface",
         compact && "border-0",
       )}
     >

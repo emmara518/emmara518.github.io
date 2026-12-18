@@ -49,7 +49,7 @@ export function ExamResultView({
           انتهى الوقت واتسلّم الامتحان تلقائيًا.
         </p>
       ) : null}
-      <Card className="flex flex-col items-center gap-5 p-10 text-center">
+      <Card className="skin-score flex flex-col items-center gap-5 p-10 text-center">
         <div className="relative grid size-36 place-items-center">
           <svg className="absolute inset-0 -rotate-90" viewBox="0 0 100 100" aria-hidden>
             <circle cx="50" cy="50" r="44" fill="none" stroke="var(--surface-2)" strokeWidth="8" />

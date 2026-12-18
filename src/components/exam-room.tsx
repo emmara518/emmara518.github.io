@@ -274,7 +274,7 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
   /* ── running view ── */
   return (
     <div className="space-y-6">
-      <Card className="sticky top-[52px] z-30 flex items-center justify-between gap-2 p-3 sm:gap-3 sm:p-4">
+      <Card className="skin-exam-bar sticky top-[52px] z-30 flex items-center justify-between gap-2 p-3 sm:gap-3 sm:p-4">
         <div className="min-w-0 space-y-0.5">
           <h1 className="truncate text-sm font-black text-sr-ink sm:type-headline-display">{room.exam.title}</h1>
           <p className="hidden truncate font-mono text-xs text-sr-muted sm:block">
@@ -282,7 +282,12 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <Badge tone={urgent ? "danger" : "brand"} className="font-mono text-sm" aria-label="الوقت المتبقي">
+          <Badge
+            tone={urgent ? "danger" : "brand"}
+            className="skin-timer font-mono text-sm"
+            data-urgent={urgent ? "true" : "false"}
+            aria-label="الوقت المتبقي"
+          >
             <Clock size={13} aria-hidden />
             {String(mm).padStart(2, "0")}:{String(ss).padStart(2, "0")}
           </Badge>

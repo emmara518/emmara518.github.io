@@ -46,7 +46,7 @@ export function DashboardShell({
   }, [mobileMenuOpen, focus]);
 
   return (
-    <div className="flex min-h-screen bg-bg text-ink font-sans">
+    <div className="student-skin flex min-h-screen bg-bg text-ink font-sans">
       {/* Desktop sidebar — hidden in focus mode */}
       {!focus && (
         <div className="hidden lg:block shrink-0">

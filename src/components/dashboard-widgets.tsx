@@ -63,7 +63,7 @@ export function NextActionCard({
   progressPct?: number;
 }) {
   return (
-    <Card className="type-corner-mark p-5 sm:p-6">
+    <Card className="skin-hero type-corner-mark p-5 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 space-y-1.5">
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-muted">
