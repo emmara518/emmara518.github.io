@@ -132,6 +132,7 @@ export async function getExamRoom(examId: string, userId: string) {
       perQuestionSec: exam.perQuestionSec,
       passingScore: exam.passingScore,
       showResultsImmediately: exam.showResultsImmediately,
+      maxAttempts: exam.maxAttempts,
       courseTitle: exam.courseTitle,
       courseSlug: exam.courseSlug,
       totalMarks: questions.reduce((s, q) => s + q.marks, 0),

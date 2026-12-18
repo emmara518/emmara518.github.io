@@ -75,3 +75,7 @@ OWNS: src/app/api/v1/courses/**, src/app/courses/**, src/lib/storage.ts, src/app
 - [ ] G17: An exam attempt has a server-side start and deadline: starting writes startedAt on the server, a second start resumes the same attempt and the same deadline, an open attempt does not count against maxAttempts, a draft answer can be saved on it, submitting closes it, and a submitted attempt refuses further draft saves.
   CHECK: node scripts/gates/attempt-lifecycle.mjs
   EXPECT: attempt lifecycle verification passed
+
+- [ ] G18: The exam room keeps the clock and the answers across a reload: the room opens on a start screen when nothing is in progress, the clock counts down from the server deadline, and a reload neither resets the clock nor loses the answer.
+  CHECK: node scripts/gates/exam-room.mjs
+  EXPECT: exam room verification passed

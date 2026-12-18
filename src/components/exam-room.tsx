@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Award, CircleCheckBig, CircleX, Clock, LoaderCircle as Loader2, RotateCcw } from "lucide-react";
+import { Award, CircleCheckBig, CircleX, Clock, LoaderCircle as Loader2, RotateCcw, ShieldCheck } from "lucide-react";
 import { Badge, Button, Card, buttonStyles } from "./ui";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +15,7 @@ export type ExamRoomData = {
     courseTitle: string;
     courseSlug: string;
     totalMarks: number;
+    maxAttempts?: number | null;
   };
   questions: {
     id: string;
@@ -26,6 +27,8 @@ export type ExamRoomData = {
   }[];
   attemptsCount: number;
   bestScore: number | null;
+  /** The attempt in progress, with the deadline the server enforces. */
+  openAttempt?: { id: string; startedAt: string; deadline: string } | null;
 };
 
 type ResultData = {
@@ -43,64 +46,154 @@ type ResultData = {
   }[];
 };
 
+type Phase = "intro" | "running" | "submitting" | "result";
+
+const draftKey = (examId: string, attemptId: string) => `dros:exam:${examId}:${attemptId}`;
+
 export function ExamRoom({ room }: { room: ExamRoomData }) {
+  const [phase, setPhase] = useState<Phase>(room.openAttempt ? "running" : "intro");
+  const [attemptId, setAttemptId] = useState<string | null>(room.openAttempt?.id ?? null);
+  const [deadline, setDeadline] = useState<string | null>(room.openAttempt?.deadline ?? null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [secondsLeft, setSecondsLeft] = useState(room.exam.durationMin * 60);
-  const [phase, setPhase] = useState<"running" | "submitting" | "result">("running");
   const [result, setResult] = useState<ResultData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [autoSubmitted, setAutoSubmitted] = useState(false);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
   const submittedRef = useRef(false);
   const answersRef = useRef<Record<string, number>>({});
 
-  // Keep answersRef in sync with answers state
   useEffect(() => {
     answersRef.current = answers;
   }, [answers]);
 
-  async function submit(current: Record<string, number>) {
-    if (submittedRef.current) return;
-    submittedRef.current = true;
-    setPhase("submitting");
+  /* Restore the draft: the answers used to live only in React state, so a reload
+     wiped them. localStorage is the first layer; the server copy is the second. */
+  useEffect(() => {
+    if (!attemptId) return;
     try {
-      const res = await fetch(`/api/v1/exams/${room.exam.id}/attempts`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          answers: room.questions.map((q) => ({
-            questionId: q.id,
-            choiceIndex: current[q.id] ?? null,
-          })),
-        }),
-      });
+      const raw = window.localStorage.getItem(draftKey(room.exam.id, attemptId));
+      if (raw) {
+        const parsed = JSON.parse(raw) as Record<string, number>;
+        if (parsed && typeof parsed === "object") setAnswers(parsed);
+      }
+    } catch {
+      /* ignore a corrupt draft */
+    }
+  }, [attemptId, room.exam.id]);
+
+  /* The countdown is derived from the server deadline, not from a local counter:
+     reloading used to reset the clock to the full duration. */
+  useEffect(() => {
+    if (phase !== "running" || !deadline) return;
+    const tick = () => {
+      const left = Math.max(0, Math.round((new Date(deadline).getTime() - Date.now()) / 1000));
+      setSecondsLeft(left);
+    };
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, [phase, deadline]);
+
+  const start = useCallback(async () => {
+    setError(null);
+    try {
+      const res = await fetch(`/api/v1/exams/${room.exam.id}/attempts/start`, { method: "POST" });
       const json = await res.json();
       if (!json.ok) {
-        setError(json.error?.message ?? "تعذر تسليم الاختبار");
-        submittedRef.current = false;
-        setPhase("running");
+        setError(json.error?.message ?? "تعذر بدء الامتحان");
         return;
       }
-      setResult(json.data);
-      setPhase("result");
-    } catch {
-      setError("مشكلة في الاتصال — حاول مجددًا");
-      submittedRef.current = false;
+      setAttemptId(json.data.attempt.id);
+      setDeadline(json.data.attempt.deadline);
       setPhase("running");
+    } catch {
+      setError("مشكلة في الاتصال — حاول مرة أخرى");
     }
-  }
+  }, [room.exam.id]);
 
-  // Auto-submit when time runs out - use ref to avoid stale closure
+  /* Sync the draft to the server, debounced, and keep the local copy current. */
+  useEffect(() => {
+    if (!attemptId || phase !== "running") return;
+    try {
+      window.localStorage.setItem(draftKey(room.exam.id, attemptId), JSON.stringify(answers));
+    } catch {
+      /* private mode */
+    }
+    if (Object.keys(answers).length === 0) return;
+    const handle = window.setTimeout(async () => {
+      setSaveState("saving");
+      try {
+        const res = await fetch(`/api/v1/exams/${room.exam.id}/attempts/${attemptId}/answers`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            answers: room.questions.map((q) => ({ questionId: q.id, choiceIndex: answers[q.id] ?? null })),
+          }),
+        });
+        setSaveState(res.ok ? "saved" : "idle");
+      } catch {
+        setSaveState("idle");
+      }
+    }, 800);
+    return () => window.clearTimeout(handle);
+  }, [answers, attemptId, phase, room.exam.id, room.questions]);
+
+  const submit = useCallback(
+    async (current: Record<string, number>, auto = false) => {
+      if (submittedRef.current) return;
+      submittedRef.current = true;
+      setPhase("submitting");
+      setConfirmOpen(false);
+      try {
+        const res = await fetch(`/api/v1/exams/${room.exam.id}/attempts`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            attemptId: attemptId ?? undefined,
+            answers: room.questions.map((q) => ({
+              questionId: q.id,
+              choiceIndex: current[q.id] ?? null,
+            })),
+          }),
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          setError(json.error?.message ?? "تعذر تسليم الاختبار");
+          submittedRef.current = false;
+          setPhase("running");
+          return;
+        }
+        setResult(json.data);
+        setAutoSubmitted(auto);
+        setPhase("result");
+        if (attemptId) {
+          try {
+            window.localStorage.removeItem(draftKey(room.exam.id, attemptId));
+          } catch {
+            /* ignore */
+          }
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch {
+        setError("مشكلة في الاتصال — حاول مجددًا");
+        submittedRef.current = false;
+        setPhase("running");
+      }
+    },
+    [attemptId, room.exam.id, room.questions],
+  );
+
+  /* Time is up: the server refuses anything past the deadline, so hand in. */
   useEffect(() => {
     if (phase !== "running") return;
-    if (secondsLeft <= 0) {
-      submit(answersRef.current);
-      return;
-    }
-    const t = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [secondsLeft, phase, room.exam.id]);
+    if (secondsLeft > 0) return;
+    void submit(answersRef.current, true);
+  }, [secondsLeft, phase, submit]);
 
   const answeredCount = Object.keys(answers).length;
+  const unanswered = room.questions.length - answeredCount;
   const mm = Math.floor(secondsLeft / 60);
   const ss = secondsLeft % 60;
   const urgent = secondsLeft < 60;
@@ -115,6 +208,14 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
     const C = 2 * Math.PI * 44;
     return (
       <div className="space-y-8">
+        {autoSubmitted ? (
+          <p
+            role="status"
+            className="rounded-xl bg-[var(--gold-soft)] px-4 py-3 text-sm font-bold text-[var(--gold-ink)]"
+          >
+            انتهى الوقت واتسلّم الامتحان تلقائيًا.
+          </p>
+        ) : null}
         <Card className="flex flex-col items-center gap-5 p-10 text-center">
           <div className="relative grid size-36 place-items-center">
             <svg className="absolute inset-0 -rotate-90" viewBox="0 0 100 100">
@@ -147,18 +248,9 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
             <Link href="/dashboard/exams" className={buttonStyles("primary", "md")}>
               <Award size={16} /> العودة للاختبارات
             </Link>
-            <button
-              onClick={() => {
-                submittedRef.current = false;
-                setAnswers({});
-                setResult(null);
-                setSecondsLeft(room.exam.durationMin * 60);
-                setPhase("running");
-              }}
-              className={buttonStyles("outline", "md")}
-            >
-              <RotateCcw size={15} /> إعادة الاختبار
-            </button>
+            <Link href="/dashboard" className={buttonStyles("outline", "md")}>
+              لوحة الطالب
+            </Link>
           </div>
         </Card>
 
@@ -201,6 +293,49 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
     );
   }
 
+  /* ── intro view: nothing starts until the student presses ابدأ ── */
+  if (phase === "intro") {
+    const remaining =
+      room.exam.maxAttempts != null ? Math.max(0, room.exam.maxAttempts - room.attemptsCount) : null;
+    return (
+      <div className="mx-auto max-w-xl space-y-5">
+        <Card className="space-y-5 p-6">
+          <h1 className="type-headline-display">{room.exam.title}</h1>
+          <dl className="space-y-2 rounded-xl bg-surface2 p-4 text-sm">
+            <div className="flex items-center justify-between">
+              <dt className="text-muted">عدد الأسئلة</dt>
+              <dd className="font-mono tnum">{room.questions.length}</dd>
+            </div>
+            <div className="flex items-center justify-between">
+              <dt className="text-muted">الدرجة الكلية</dt>
+              <dd className="font-mono tnum">{room.exam.totalMarks}</dd>
+            </div>
+            <div className="flex items-center justify-between">
+              <dt className="text-muted">المدة</dt>
+              <dd className="font-mono tnum">{room.exam.durationMin} دقيقة</dd>
+            </div>
+            <div className="flex items-center justify-between">
+              <dt className="text-muted">المحاولات</dt>
+              <dd className="font-mono tnum">
+                {remaining == null ? "غير محدودة" : `باقي ${remaining} من ${room.exam.maxAttempts}`}
+              </dd>
+            </div>
+          </dl>
+          <p className="text-sm leading-7 text-muted">
+            العدّاد بيبدأ لما تضغط «ابدأ». الوقت بيتحسب على السيرفر، فقفل الصفحة أو الريفريش مش بيجدد الوقت —
+            ولو خرجت وعدت، بترجع لنفس المحاولة وإجاباتك اللي اتسجلت.
+          </p>
+          {error ? (
+            <p className="rounded-xl bg-danger/10 px-4 py-3 text-sm font-semibold text-danger">{error}</p>
+          ) : null}
+          <Button size="lg" className="w-full" onClick={() => void start()}>
+            <ShieldCheck size={17} /> ابدأ الامتحان
+          </Button>
+        </Card>
+      </div>
+    );
+  }
+
   /* ── running view ── */
   return (
     <div className="space-y-6">
@@ -212,12 +347,15 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <Badge tone={urgent ? "danger" : "brand"} className="font-mono text-sm">
-            <Clock size={13} />
+          <Badge tone={urgent ? "danger" : "brand"} className="font-mono text-sm" aria-label="الوقت المتبقي">
+            <Clock size={13} aria-hidden />
             {String(mm).padStart(2, "0")}:{String(ss).padStart(2, "0")}
           </Badge>
           <span className="font-mono text-xs text-muted">
             {answeredCount}/{room.questions.length} مُجاب
+          </span>
+          <span className="text-xs text-muted" aria-live="polite">
+            {saveState === "saving" ? "جارٍ الحفظ…" : saveState === "saved" ? "محفوظ" : ""}
           </span>
         </div>
       </Card>
@@ -274,11 +412,51 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
       ))}
 
       <div className="flex justify-center pb-8">
-        <Button size="lg" disabled={phase === "submitting" || (answeredCount === 0 && room.questions.length > 0)} onClick={() => void submit(answers)}>
+        <Button
+          size="lg"
+          disabled={phase === "submitting" || (answeredCount === 0 && room.questions.length > 0)}
+          onClick={() => setConfirmOpen(true)}
+        >
           {phase === "submitting" ? <Loader2 size={17} className="animate-spin" /> : <Award size={17} />}
           {phase === "submitting" ? "جارٍ التصحيح…" : "تسليم الاختبار وتصحيحه فورًا"}
         </Button>
       </div>
+
+      {confirmOpen ? (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="submit-confirm-title"
+        >
+          <div className="w-full max-w-md space-y-4 rounded-2xl border border-line bg-surface p-5 shadow-lift">
+            <h2 id="submit-confirm-title" className="text-base font-black text-ink">
+              تسليم الامتحان؟
+            </h2>
+            <p className="text-sm leading-7 text-muted">
+              جاوبت <b className="font-mono text-ink">{answeredCount}</b> من{" "}
+              <b className="font-mono text-ink">{room.questions.length}</b>
+              {unanswered > 0 ? (
+                <>
+                  {" "}
+                  — باقي <b className="font-mono text-danger">{unanswered}</b> سؤال فاضي.
+                </>
+              ) : (
+                " — كل الأسئلة متجاوبة."
+              )}{" "}
+              بعد التسليم مش هتقدر تعدّل.
+            </p>
+            <div className="flex flex-col gap-2 sm:flex-row-reverse">
+              <Button size="lg" className="w-full" onClick={() => void submit(answers)}>
+                تأكيد التسليم
+              </Button>
+              <Button type="button" variant="outline" size="lg" className="w-full" onClick={() => setConfirmOpen(false)}>
+                رجوع للأسئلة
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
