@@ -1395,7 +1395,7 @@ html.dark {
   --sr-surface2: #111827;
   --sr-line: #1f2937;
   --sr-card: #111827;
-  --sr-panel: #111827;
+  --sr-panel: #1c1b1f;
   --sr-footer: #111827;
   --sr-blush: #990020;
   --sr-on-primary: #ffccd7;
@@ -1456,7 +1456,8 @@ html.dark {
   background-color: transparent !important;
   box-shadow: none !important;
 }
-body:has(.site-ref) { background-color: #ffffff !important; }
+html:not(.dark) body:has(.site-ref) { background-color: #ffffff !important; }
+html.dark body:has(.site-ref) { background-color: #080c14 !important; }
 .site-ref input:not([type="checkbox"]):not([type="radio"]):focus,
 .site-ref select:focus,
 .site-ref textarea:focus {
