@@ -513,6 +513,7 @@ export function AdminConsole({
   const [prBusyId, setPrBusyId] = useState<string | null>(null);
   const [prIssueKind, setPrIssueKind] = useState<Record<string, "wallet_balance" | "course_access">>({});
   const [prIssueAmount, setPrIssueAmount] = useState<Record<string, string>>({});
+  const [prIssueReason, setPrIssueReason] = useState<Record<string, string>>({});
   const [prIssueCourse, setPrIssueCourse] = useState<Record<string, string>>({});
   const [prCopiedId, setPrCopiedId] = useState<string | null>(null);
   const [prRejectOpen, setPrRejectOpen] = useState<string | null>(null);
@@ -846,7 +847,11 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
     const requestAmount = paymentRequests.find((r) => r.id === id)?.amountEgp ?? 0;
     const body =
       kind === "wallet_balance"
-        ? { kind, amountEgp: Number(prIssueAmount[id] ?? requestAmount) || 0 }
+        ? {
+            kind,
+            amountEgp: Number(prIssueAmount[id] ?? requestAmount) || 0,
+            reason: (prIssueReason[id] ?? "").trim() || undefined,
+          }
         : { kind, courseId: prIssueCourse[id] || undefined };
     if (kind === "wallet_balance" && (!body.amountEgp || (body.amountEgp ?? 0) <= 0)) {
       pushToast("err", "حدد مبلغ الرصيد");
@@ -4520,13 +4525,27 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                             </div>
 
                             {kind === "wallet_balance" ? (
-                              <Input
-                                type="number"
-                                min={1}
-                                placeholder="مبلغ الرصيد ج.م"
-                                value={prIssueAmount[r.id] ?? String(r.amountEgp)}
-                                onChange={(e) => setPrIssueAmount({ ...prIssueAmount, [r.id]: e.target.value })}
-                              />
+                              <>
+                                <Input
+                                  type="number"
+                                  min={1}
+                                  placeholder="مبلغ الرصيد ج.م"
+                                  value={prIssueAmount[r.id] ?? String(r.amountEgp)}
+                                  onChange={(e) => setPrIssueAmount({ ...prIssueAmount, [r.id]: e.target.value })}
+                                />
+                                {Number(prIssueAmount[r.id] ?? r.amountEgp) !== r.amountEgp ? (
+                                  <div className="space-y-1">
+                                    <Input
+                                      placeholder="سبب تعديل المبلغ (مطلوب)"
+                                      value={prIssueReason[r.id] ?? ""}
+                                      onChange={(e) => setPrIssueReason({ ...prIssueReason, [r.id]: e.target.value })}
+                                    />
+                                    <p className="text-[11px] text-warning">
+                                      الإيصال {r.amountEgp} ج.م — أقصى مبلغ {r.amountEgp * 2} ج.م
+                                    </p>
+                                  </div>
+                                ) : null}
+                              </>
                             ) : (
                               <Select
                                 value={prIssueCourse[r.id] ?? ""}
