@@ -62,7 +62,11 @@ let course = null;
 let paidRes = null;
 for (const c of allCourses) {
   const r = await fetch(`${BASE}/api/v1/courses/${c.slug}/content`, { headers: { cookie: subscriber } });
-  if (r.status === 200) {
+  if (r.status !== 200) continue;
+  const body = await r.clone().json().catch(() => ({}));
+  // 200 is no longer proof of ownership: a free-preview lesson answers 200 to
+  // anyone. The course under test is the one this student is actually enrolled in.
+  if (body?.data?.enrolled === true) {
     course = c;
     paidRes = r;
     break;
@@ -78,7 +82,16 @@ check(
   "no lesson text in the public course API",
   guestLessons.every((l) => !("description" in l) && !l.content),
 );
-check("no youtube id in the public course API", !/youtubeVideoId|youtu/.test(guestRaw));
+const paidIdsInPublic = guestLessons
+  .filter((l) => !l.isFreePreview)
+  .flatMap((l) => (l.videos ?? []).map((v) => v.youtubeVideoId))
+  .filter(Boolean);
+check("no paid youtube id in the public course API", paidIdsInPublic.length === 0, `${paidIdsInPublic.length} leaked`);
+const freeLessons = guestLessons.filter((l) => l.isFreePreview);
+if (freeLessons.length > 0) {
+  const freePlayable = freeLessons.flatMap((l) => (l.videos ?? []).map((v) => v.youtubeVideoId)).filter(Boolean);
+  check("the free-preview lesson keeps its embed id in the public API", freePlayable.length > 0, `${freePlayable.length} ids`);
+}
 check(
   "the course really has locked lessons to protect",
   guestLessons.some((l) => !l.unlocked),
@@ -93,11 +106,31 @@ const strangerContent = await fetch(`${BASE}/api/v1/courses/${course.slug}/conte
   headers: { cookie: stranger },
 });
 const strangerBody = await strangerContent.json().catch(() => ({}));
-check(
-  "signed-in non-subscriber gets 403 NOT_ENROLLED",
-  strangerContent.status === 403 && strangerBody?.error?.code === "NOT_ENROLLED",
-  `${strangerContent.status} ${strangerBody?.error?.code ?? ""}`,
-);
+const freeIds = guestLessons.filter((l) => l.isFreePreview).map((l) => l.id);
+const strangerLessons = strangerBody?.data?.lessons ?? [];
+
+// The free-preview lesson is the public hook and MUST keep working: a regression
+// here makes the course page advertise a lesson nobody can play.
+if (freeIds.length > 0) {
+  check(
+    "a signed-in non-subscriber still gets the free-preview lesson (200)",
+    strangerContent.status === 200,
+    String(strangerContent.status),
+  );
+  check(
+    "only free-preview lessons are in that payload",
+    strangerLessons.length > 0 && strangerLessons.every((l) => freeIds.includes(l.id)),
+    `${strangerLessons.length} lessons, ${freeIds.length} free`,
+  );
+  const freeVideoIds = strangerLessons.flatMap((l) => (l.videos ?? []).map((v) => v.youtubeVideoId)).filter(Boolean);
+  check("the free-preview lesson carries a playable id", freeVideoIds.length > 0, `${freeVideoIds.length} ids`);
+} else {
+  check(
+    "a course with no free preview refuses a non-subscriber with 403 NOT_ENROLLED",
+    strangerContent.status === 403 && strangerBody?.error?.code === "NOT_ENROLLED",
+    `${strangerContent.status} ${strangerBody?.error?.code ?? ""}`,
+  );
+}
 
 const paid = await paidRes.json().catch(() => ({}));
 const paidLessons = paid.data?.lessons ?? [];
@@ -118,7 +151,11 @@ const lockedText = paidLessons.filter((l) => lockedIds.has(l.id)).map((l) => (l.
 const leakedText = lockedText.filter((d) => pageHtml.includes(d));
 check("no locked lesson text in the public course page", leakedText.length === 0, `${leakedText.length}/${lockedText.length} leaked`);
 check("locked lessons really carry video ids to protect", lockedVideoIds.length > 0, `${lockedVideoIds.length} videos`);
-const leakedIds = lockedVideoIds.filter((id) => pageHtml.includes(id));
+const freeVideoIdsPublic = guestLessons
+  .filter((l) => l.isFreePreview)
+  .flatMap((l) => (l.videos ?? []).map((v) => v.youtubeVideoId))
+  .filter(Boolean);
+const leakedIds = lockedVideoIds.filter((id) => pageHtml.includes(id) && !freeVideoIdsPublic.includes(id));
 check("no locked youtube id in the public course page", leakedIds.length === 0, leakedIds.length ? `${leakedIds.length} leaked` : "");
 
 /* ── 4. the learning room RSC payload of a non-subscriber ── */
@@ -127,7 +164,7 @@ const room = await fetch(`${BASE}/dashboard/courses/${course.slug}`, {
   redirect: "manual",
 });
 const roomBody = await room.text();
-const roomLeaks = lockedVideoIds.filter((id) => roomBody.includes(id));
+const roomLeaks = lockedVideoIds.filter((id) => roomBody.includes(id) && !freeVideoIdsPublic.includes(id));
 check(
   "no youtube id in a non-subscriber's learning room payload",
   room.status === 200 && roomLeaks.length === 0,

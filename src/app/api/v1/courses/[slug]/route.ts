@@ -39,7 +39,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
     owned,
     contentLocked: !owned,
     /** Where the paid payload lives; this route never carries it. */
-    contentEndpoint: owned ? `/api/v1/courses/${course.slug}/content` : null,
+    contentEndpoint: `/api/v1/courses/${course.slug}/content`,
     lessons: curriculum.lessons.map((l) => ({
       id: l.id,
       title: l.title,
@@ -52,6 +52,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
         title: v.title,
         durationSec: v.durationSec,
         sortOrder: v.sortOrder,
+        // The free-preview lesson is the public hook, so its embed id is public
+        // too. Every paid lesson answers null here.
+        youtubeVideoId: owned || l.isFreePreview ? v.youtubeVideoId : null,
       })),
     })),
     files: curriculum.files

@@ -23,25 +23,34 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   }
 
   const enrolled = isAdminRole(auth.user.role) || (await hasActiveSubscription(auth.user.id, course.id));
-  if (!enrolled) {
-    return err(403, "NOT_ENROLLED", "هذا المحتوى متاح لمشتركي الكورس فقط");
-  }
-
   const curriculum = await getCourseCurriculum(course.id);
 
-  return ok({
-    courseId: course.id,
-    lessons: curriculum.lessons.map((l) => ({
+  // A free-preview lesson is content the platform gives away on purpose: it is
+  // the hook on the public course page. It stays reachable without a
+  // subscription; everything else is paid and never leaves this route.
+  const visible = curriculum.lessons
+    .filter((l) => enrolled || l.isFreePreview)
+    .map((l) => ({
       id: l.id,
       title: l.title,
       description: l.description,
+      isFreePreview: l.isFreePreview,
       videos: l.videos.map((v) => ({
         id: v.id,
         title: v.title,
         durationSec: v.durationSec,
-        youtubeVideoId: v.youtubeVideoId,
+        youtubeVideoId: enrolled || l.isFreePreview ? v.youtubeVideoId : null,
       })),
-    })),
+    }));
+
+  if (!enrolled && visible.length === 0) {
+    return err(403, "NOT_ENROLLED", "هذا المحتوى متاح لمشتركي الكورس فقط");
+  }
+
+  return ok({
+    courseId: course.id,
+    enrolled,
+    lessons: visible,
     files: curriculum.files.map((f) => ({
       id: f.id,
       title: f.title,
