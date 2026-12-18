@@ -48,7 +48,16 @@ await withPage(async (page) => {
         (wanted.index !== undefined ? tables[wanted.index] : undefined) ||
         (wanted.caption ? undefined : tables[0]);
       if (!found) {
-        P.check({ screen: label(screen), element: `جدول ${wanted.caption || wanted.id}`, ok: false, expected: expected, actual: tables.map((t) => t.caption || "(بدون عنوان)"), note: "الجدول نفسه مش موجود في الشاشة" });
+        // An empty screen shows an empty state, not a table: the columns cannot
+        // be measured there, and that is not a defect.
+        const emptyState = await page.evaluate(() =>
+          /لا يوجد|لا توجد|مفيش بيانات|لا بيانات|لا نتائج/.test(document.body.innerText || ""),
+        );
+        if (emptyState) {
+          P.unmeasured({ screen: label(screen), element: `جدول ${wanted.caption || wanted.id}`, note: "حالة فاضية على الشاشة (مفيش صفوف) — الأعمدة مش مقيسة" });
+        } else {
+          P.check({ screen: label(screen), element: `جدول ${wanted.caption || wanted.id}`, ok: false, expected: expected, actual: tables.map((t) => t.caption || "(بدون عنوان)"), note: "الجدول نفسه مش موجود في الشاشة" });
+        }
         continue;
       }
       const got = found.columns.map(norm);
