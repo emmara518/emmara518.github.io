@@ -140,6 +140,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
               {/* Next dev-tools bubble is dev-only chrome; keep it out of review screenshots. */}
         <style>{`nextjs-portal{display:none !important}`}</style>
+        {/* Reference form fields: one bottom rule on light, none on dark
+            (their dark login measures border: 0px none). Kept here because a
+            rule appended to globals.css does not survive the dev build. */}
+        <style>{`
+          html:not(.dark) .site-ref input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
+          html:not(.dark) .site-ref select,
+          html:not(.dark) .site-ref textarea{border-width:0 0 1px 0 !important;border-style:solid !important;border-color:#6b7280 !important;border-radius:0 !important;background-color:transparent !important;box-shadow:none !important}
+          html.dark .site-ref input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
+          html.dark .site-ref select,
+          html.dark .site-ref textarea{border-width:0 !important;border-color:transparent !important;border-radius:0 !important;background-color:transparent !important;box-shadow:none !important}
+        `}</style>
       </head>
       <body className="min-h-screen font-sans antialiased bg-bg text-ink">
         <a
