@@ -1920,12 +1920,25 @@ html[data-theme="dark"] .student-skin .type-eyebrow-display {
   background: linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%);
 }
 
-/* Selected answer: crimson ring + blush wash, unmistakable at 390px. */
-.student-skin [role="radio"][aria-checked="true"] {
+/* Answer options: a control shape when idle, an unmistakable chosen state.
+   Idle = white pill + slate border + hollow dot; chosen = blush wash, crimson
+   border, filled dot. Measured against the reference card surface (#f3f4f6),
+   where a bare border-line was invisible. */
+.student-skin .skin-option {
+  box-shadow: -1px 1px 0 rgba(17, 24, 39, 0.04);
+}
+
+.student-skin .skin-option[aria-checked="true"] {
   border-color: var(--sk-primary);
   background: var(--sk-blush-soft);
   color: var(--sk-primary-dark);
-  box-shadow: inset 0 0 0 1px var(--sk-primary);
+  box-shadow: inset 0 0 0 1.5px var(--sk-primary);
+}
+
+html.dark .student-skin .skin-option[aria-checked="true"],
+html[data-theme="dark"] .student-skin .skin-option[aria-checked="true"] {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fff;
 }
 
 /* ── 8. Result screen ── */

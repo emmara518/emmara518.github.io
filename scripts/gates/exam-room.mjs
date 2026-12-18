@@ -91,6 +91,23 @@ await withPage(async (page) => {
 
   const counterText = await page.evaluate(() => document.body.innerText);
   check("the answered counter reflects the restored answer", /1\/\d+/.test(counterText), (counterText.match(/\d+\/\d+/) ?? [])[0]);
+
+  /* Leave no open attempt behind: this gate starts one and never hands it in,
+     so the next gate in the batch (attempt-lifecycle) failed with "no attempt
+     is open before starting". */
+  const cleanup = await page.evaluate(async (base, id) => {
+    const room = await (await fetch(`${base}/api/v1/exams/${id}`, { cache: "no-store" })).json();
+    const open = room?.data?.openAttempt;
+    if (!open) return "none";
+    const qs = room?.data?.questions ?? [];
+    const res = await fetch(`${base}/api/v1/exams/${id}/attempts`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ attemptId: open.id, answers: qs.map((q) => ({ questionId: q.id, choiceIndex: null })) }),
+    });
+    return String(res.status);
+  }, BASE, examId);
+  check("the gate leaves no open attempt behind", cleanup === "none" || cleanup === "201", cleanup);
 }, { width: 1280, height: 1000 });
 
 console.log(fail === 0 ? "exam room verification passed" : `exam room verification failed (${fail})`);

@@ -89,9 +89,14 @@ const waitUp = async () => {
   }
   return false;
 };
+/* Boot the built app when a build exists (about 1.5s instead of a dev-server
+   compile), so this gate fits inside one agent run; fall back to dev otherwise. */
 const startServer = async () => {
   const log = fs.openSync("/tmp/gate-g20-dev.log", "a");
-  spawn("npm", ["run", "dev"], { detached: true, stdio: ["ignore", log, log] }).unref();
+  const built = fs.existsSync(".next/BUILD_ID");
+  const cmd = built ? "npx" : "npm";
+  const args = built ? ["next", "start", "-p", "3000", "-H", "0.0.0.0"] : ["run", "dev"];
+  spawn(cmd, args, { detached: true, stdio: ["ignore", log, log] }).unref();
   return waitUp();
 };
 

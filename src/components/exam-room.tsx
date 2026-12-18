@@ -337,12 +337,24 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
                   aria-checked={selected}
                   onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: oi }))}
                   className={cn(
-                    "rounded-[6px] border px-4 py-3 text-start text-sm transition-all",
+                    "skin-option flex min-h-13 items-center gap-3 rounded-[6px] border px-4 py-3 text-start text-sm transition-all",
                     selected
                       ? "border-sr-primary bg-[var(--brand-soft)] font-bold text-sr-primary"
-                      : "border-[#cbd5e1] text-sr-ink hover:border-sr-primary/40 hover:bg-sr-surface2/50",
+                      : "border-line-strong bg-surface text-sr-ink hover:border-sr-primary/40 hover:bg-surface2/50",
                   )}
                 >
+                  {/* The option used to be a bare text box: nothing said it could be
+                      pressed and nothing marked the chosen one. A radio dot plus the
+                      surface contrast gives both states a shape at 390px. */}
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "grid size-5 shrink-0 place-items-center rounded-full border-2 transition-colors",
+                      selected ? "border-brand bg-brand" : "border-line-strong bg-surface",
+                    )}
+                  >
+                    {selected ? <span className="block size-2 rounded-full bg-white" /> : null}
+                  </span>
                   <MathText>{opt}</MathText>
                 </button>
               );
