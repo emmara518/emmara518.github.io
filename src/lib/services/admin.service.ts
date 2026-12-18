@@ -302,6 +302,7 @@ export async function listExamsAdmin() {
       passingScore: exams.passingScore,
       maxAttempts: exams.maxAttempts,
       shuffleQuestions: exams.shuffleQuestions,
+      showResultsImmediately: exams.showResultsImmediately,
       availableFrom: exams.availableFrom,
       availableUntil: exams.availableUntil,
       isPublished: exams.isPublished,

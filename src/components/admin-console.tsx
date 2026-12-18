@@ -85,6 +85,7 @@ import {
   statusTone,
 } from "./admin/primitives";
 import { PasswordRequestsCard } from "@/components/password-requests-card";
+import { ExamEditModal, type EditableExam } from "@/components/exam-edit-modal";
 import type {
   AttemptRow,
   CouponRow,
@@ -518,6 +519,7 @@ export function AdminConsole({
   const [prIssueAmount, setPrIssueAmount] = useState<Record<string, string>>({});
   const [prIssueReason, setPrIssueReason] = useState<Record<string, string>>({});
   const [examQuestionsFor, setExamQuestionsFor] = useState<{ id: string; title: string } | null>(null);
+  const [editingExam, setEditingExam] = useState<EditableExam | null>(null);
   const [prIssueCourse, setPrIssueCourse] = useState<Record<string, string>>({});
   const [prCopiedId, setPrCopiedId] = useState<string | null>(null);
   const [prRejectOpen, setPrRejectOpen] = useState<string | null>(null);
@@ -2405,9 +2407,14 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
     },
     {
       key: "attempts",
-      header: "المحاولات",
-      sortValue: (e) => e.attemptsCount,
-      render: (e) => <span className="font-semibold tabular-nums">{e.attemptsCount}</span>,
+      header: "حد المحاولات",
+      sortValue: (e) => (e.maxAttempts == null ? 999 : e.maxAttempts),
+      render: (e) => (
+        <span className="tabular-nums">
+          <span className="font-semibold text-ink">{e.maxAttempts == null ? "∞" : e.maxAttempts}</span>
+          <span className="ms-1 text-xs text-muted">({e.attemptsCount} مستخدمة)</span>
+        </span>
+      ),
     },
     {
       key: "avg",
@@ -2451,6 +2458,31 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           >
             <ListChecks size={14} />
             <span className="hidden sm:inline">الأسئلة</span>
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              setEditingExam({
+                id: e.id,
+                title: e.title,
+                description: e.description ?? null,
+                type: String(e.type || "graded"),
+                durationMin: e.durationMin,
+                maxAttempts: e.maxAttempts ?? null,
+                passingScore: e.passingScore ?? 50,
+                shuffleQuestions: Boolean(e.shuffleQuestions),
+                showResultsImmediately: Boolean(e.showResultsImmediately),
+                availableFrom: e.availableFrom ?? null,
+                availableUntil: e.availableUntil ?? null,
+                isPublished: e.isPublished,
+              })
+            }
+            aria-label={`تعديل ${e.title}`}
+            title="تعديل"
+            className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:border-brand/50 hover:text-brand cursor-pointer"
+          >
+            <Pencil size={14} />
+            <span className="hidden sm:inline">تعديل</span>
           </button>
           <button
             type="button"
@@ -3893,6 +3925,18 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           />
         </Card>
       )}
+
+      {editingExam ? (
+        <ExamEditModal
+          exam={editingExam}
+          onClose={() => setEditingExam(null)}
+          onSaved={(message) => {
+            pushToast("ok", message);
+            router.refresh();
+            window.location.reload();
+          }}
+        />
+      ) : null}
 
       {examQuestionsFor ? (
         <ExamQuestionsModal
