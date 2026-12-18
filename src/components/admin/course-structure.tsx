@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Badge, Button, Card } from "@/components/ui";
 import { SectionHeader } from "@/components/admin/primitives";
 import { formatEGP } from "@/lib/format";
+import { MobileList, MobileRow } from "@/components/admin/mobile-list";
 import { cn } from "@/lib/utils";
 import { FolderTree, Layers, ArrowRightLeft, Pencil } from "lucide-react";
 
@@ -133,7 +134,29 @@ export function CourseCategoriesScreen() {
         {loading ? (
           <p className="py-10 text-center text-base text-muted">جارِ التحميل…</p>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <MobileList
+            items={rows}
+            render={(c) => (
+              <MobileRow
+                key={c.id}
+                title={c.name}
+                badge={<Badge tone={c.isActive ? "success" : "muted"}>{c.isActive ? "مفعّلة" : "معطّلة"}</Badge>}
+                meta={[
+                  { label: "النوع", value: KIND_LABEL[c.kind] ?? c.kind },
+                  { label: "السعر", value: c.priceCents ? formatEGP(c.priceCents) : "—" },
+                  { label: "عدد الكورسات", value: c.coursesCount },
+                  { label: "الترتيب", value: c.sortOrder },
+                ]}
+                actions={
+                  <Button type="button" variant="outline" size="sm" className="h-9 text-xs" onClick={() => void toggle(c)}>
+                    {c.isActive ? "تعطيل" : "تفعيل"}
+                  </Button>
+                }
+              />
+            )}
+          />
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[38rem] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-line">
@@ -163,6 +186,7 @@ export function CourseCategoriesScreen() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Card>
     </div>
@@ -328,7 +352,54 @@ export function CourseSectionsScreen({ mode }: { mode: "manage" | "edit" | "move
         ) : visible.length === 0 ? (
           <p className="py-10 text-center text-base text-muted">لا توجد مجموعات بعد.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <MobileList
+            items={visible}
+            render={(s) => {
+              const draft = drafts[s.id] ?? { name: s.name, sortOrder: String(s.sortOrder) };
+              return (
+                <MobileRow
+                  key={s.id}
+                  title={mode === "edit" ? (
+                    <input
+                      value={draft.name}
+                      onChange={(e) => setDrafts({ ...drafts, [s.id]: { ...draft, name: e.target.value } })}
+                      className="w-full rounded-lg border border-line bg-surface px-2 py-1.5 text-sm font-semibold text-ink"
+                    />
+                  ) : s.name}
+                  badge={<Badge tone={s.isActive ? "success" : "muted"}>{s.isActive ? "مفعّلة" : "معطّلة"}</Badge>}
+                  meta={[
+                    { label: "الكورس", value: s.courseTitle },
+                    { label: "الترتيب", value: s.sortOrder },
+                  ]}
+                  actions={
+                    <>
+                      {mode === "move" && (
+                        <label className="flex items-center gap-1.5 text-xs font-bold text-muted">
+                          <input
+                            type="checkbox"
+                            checked={picked.includes(s.id)}
+                            onChange={(e) => setPicked(e.target.checked ? [...picked, s.id] : picked.filter((x) => x !== s.id))}
+                          />
+                          اختيار
+                        </label>
+                      )}
+                      {mode === "edit" && (
+                        <Button type="button" variant="outline" size="sm" className="h-9 text-xs" onClick={() => void saveRow(s)}>حفظ</Button>
+                      )}
+                      <Button type="button" variant="outline" size="sm" className="h-9 text-xs" onClick={() => void toggleRow(s)}>
+                        {s.isActive ? "تعطيل" : "تفعيل"}
+                      </Button>
+                      {mode === "edit" && (
+                        <Button type="button" variant="outline" size="sm" className="h-9 text-xs" onClick={() => void removeRow(s)}>حذف</Button>
+                      )}
+                    </>
+                  }
+                />
+              );
+            }}
+          />
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[36rem] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-line">
@@ -383,6 +454,7 @@ export function CourseSectionsScreen({ mode }: { mode: "manage" | "edit" | "move
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Card>
     </div>

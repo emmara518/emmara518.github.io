@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Badge, Button, Card } from "@/components/ui";
 import { SectionHeader } from "@/components/admin/primitives";
 import { formatDate } from "@/lib/format";
+import { MobileList, MobileRow } from "@/components/admin/mobile-list";
 import { cn } from "@/lib/utils";
 import { ClipboardCheck, CalendarClock, Lock, LogOut } from "lucide-react";
 
@@ -78,7 +79,23 @@ export function EssayScheduleScreen() {
         {rows.length === 0 ? (
           <p className="py-10 text-center text-base text-muted">لا توجد أسئلة مقالية بعد.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <MobileList
+            items={rows}
+            render={(q) => (
+              <MobileRow
+                key={q.id}
+                title={q.prompt}
+                badge={<Badge tone={q.isActive ? "success" : "muted"}>{q.isActive ? "مفعّل" : "معطّل"}</Badge>}
+                meta={[
+                  { label: "الدرجة", value: q.maxScore },
+                  { label: "موعد التصحيح", value: q.reviewDueAt ? formatDate(q.reviewDueAt) : "غير محدد" },
+                  { label: "المراجعات", value: `${q.gradedCount} / ${q.reviewsCount}` },
+                ]}
+              />
+            )}
+          />
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[34rem] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-line">
@@ -98,6 +115,7 @@ export function EssayScheduleScreen() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Card>
     </div>
@@ -182,7 +200,24 @@ export function EssayReviewScreen() {
         {reviews.length === 0 ? (
           <p className="py-10 text-center text-base text-muted">لا توجد مراجعات بعد.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <MobileList
+            items={reviews}
+            render={(r) => (
+              <MobileRow
+                key={r.id}
+                title={r.questionPrompt}
+                badge={<Badge tone={DECISION[r.decision]?.tone ?? "muted"}>{DECISION[r.decision]?.label ?? r.decision}</Badge>}
+                meta={[
+                  { label: "الطالب", value: r.studentName },
+                  { label: "المصحح", value: r.reviewerName ?? "—" },
+                  { label: "الدرجة", value: r.score ?? "—" },
+                  { label: "الوقت", value: formatDate(r.reviewedAt) },
+                ]}
+              />
+            )}
+          />
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[34rem] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-line">
@@ -203,6 +238,7 @@ export function EssayReviewScreen() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Card>
     </div>
@@ -237,7 +273,35 @@ export function PrepaidLessonsScreen() {
       {rows.length === 0 ? (
         <p className="py-10 text-center text-base text-muted">لا توجد محاضرات.</p>
       ) : (
-        <div className="overflow-x-auto">
+        <>
+        <MobileList
+          items={rows}
+          render={(l) => (
+            <MobileRow
+              key={l.id}
+              title={l.title}
+              badge={<Badge tone={l.isPrepaid ? "success" : "muted"}>{l.isPrepaid ? "مسبقة الدفع" : "ضمن الاشتراك"}</Badge>}
+              meta={[
+                { label: "الكورس", value: l.courseTitle },
+                { label: "السعر", value: l.isPrepaid ? `${((l.prepaidPriceCents ?? 0) / 100).toFixed(0)} ج.م` : "—" },
+              ]}
+              actions={
+                <>
+                  <input
+                    type="number" min="0" aria-label={`سعر ${l.title}`}
+                    value={prices[l.id] ?? (l.prepaidPriceCents ? String(l.prepaidPriceCents / 100) : "")}
+                    onChange={(e) => setPrices({ ...prices, [l.id]: e.target.value })}
+                    placeholder="السعر"
+                    className="h-9 w-20 rounded-xl border border-line bg-surface px-2 text-sm tabular-nums text-ink"
+                  />
+                  <Button type="button" variant="outline" size="sm" className="h-9 text-xs" onClick={() => void save(l, true)}>تفعيل</Button>
+                  <Button type="button" variant="outline" size="sm" className="h-9 text-xs" onClick={() => void save(l, false)}>إلغاء</Button>
+                </>
+              }
+            />
+          )}
+        />
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[30rem] border-collapse text-sm">
             <thead>
               <tr className="border-b border-line">
@@ -268,6 +332,7 @@ export function PrepaidLessonsScreen() {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </Card>
   );
@@ -308,7 +373,28 @@ export function SessionRevocationScreen() {
       {rows.length === 0 ? (
         <p className="py-10 text-center text-base text-muted">لا توجد جلسات في هذه القائمة.</p>
       ) : (
-        <div className="overflow-x-auto">
+        <>
+        <MobileList
+          items={rows}
+          render={(s) => (
+            <MobileRow
+              key={s.id}
+              title={s.userName}
+              badge={s.revokedAt ? <Badge tone="danger">خرج</Badge> : <Badge tone="success">فعّالة</Badge>}
+              meta={[
+                { label: "البريد", value: s.userEmail },
+                { label: "بدأت", value: formatDate(s.createdAt) },
+                { label: "الخروج", value: s.revokedAt ? formatDate(s.revokedAt) : "—" },
+              ]}
+              actions={
+                !s.revokedAt ? (
+                  <Button type="button" variant="outline" size="sm" className="h-9 text-xs" onClick={() => void revoke(s)}>إنهاء الجلسة</Button>
+                ) : undefined
+              }
+            />
+          )}
+        />
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[30rem] border-collapse text-sm">
             <thead>
               <tr className="border-b border-line">
@@ -328,6 +414,7 @@ export function SessionRevocationScreen() {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </Card>
   );

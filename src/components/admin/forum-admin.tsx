@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Badge, Button, Card } from "@/components/ui";
 import { SectionHeader } from "@/components/admin/primitives";
 import { formatDate } from "@/lib/format";
+import { MobileList, MobileRow } from "@/components/admin/mobile-list";
 import { cn } from "@/lib/utils";
 import { Bell, MessageSquare, RotateCcw, Send, Trash2, MessagesSquare } from "lucide-react";
 
@@ -146,7 +147,35 @@ export function ForumPostsScreen({ view }: { view: keyof typeof VIEW_META }) {
       ) : empty ? (
         <p className="py-10 text-center text-base text-muted">لا توجد منشورات في هذه القائمة.</p>
       ) : (
-        <div className="overflow-x-auto">
+        <>
+        <MobileList
+          items={rows}
+          render={(p) => (
+            <MobileRow
+              key={p.id}
+              title={p.body}
+              badge={<Badge tone="brand">{ROLE_LABEL[p.authorRole] ?? p.authorRole}</Badge>}
+              meta={[
+                { label: "الكاتب", value: p.authorName },
+                { label: "المكان", value: p.groupName ?? p.courseTitle ?? "منتدى عام" },
+                { label: "الردود", value: p.repliesCount },
+                { label: view === "deleted" ? "حذفه" : "التاريخ", value: view === "deleted" ? (p.deletedByName ?? "—") : formatDate(view === "approved" ? (p.reviewedAt ?? p.createdAt) : p.createdAt) },
+              ]}
+              actions={
+                view === "deleted" ? (
+                  <Button type="button" variant="outline" size="sm" className="h-9 gap-1.5 text-xs" disabled={busy === p.id} onClick={() => void moderate(p.id, "restore")}>
+                    <RotateCcw size={13} /> استرجاع
+                  </Button>
+                ) : (
+                  <Button type="button" variant="outline" size="sm" className="h-9 gap-1.5 text-xs" disabled={busy === p.id} onClick={() => void moderate(p.id, "delete")}>
+                    <Trash2 size={13} /> حذف
+                  </Button>
+                )
+              }
+            />
+          )}
+        />
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[42rem] border-collapse text-sm">
             <thead>
               <tr className="border-b border-line">
@@ -210,6 +239,7 @@ export function ForumPostsScreen({ view }: { view: keyof typeof VIEW_META }) {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </Card>
   );
@@ -263,7 +293,24 @@ export function ForumCommentsScreen() {
       ) : visible.length === 0 ? (
         <p className="py-10 text-center text-base text-muted">لا توجد تعليقات مطابقة.</p>
       ) : (
-        <div className="overflow-x-auto">
+        <>
+        <MobileList
+          items={visible}
+          render={(c) => (
+            <MobileRow
+              key={c.id}
+              title={c.body || "—"}
+              badge={<Badge tone={c.mediaKind === "none" ? "muted" : "brand"}>{c.mediaKind === "none" ? "نص" : c.mediaKind === "image" ? "صورة" : c.mediaKind === "video" ? "فيديو" : "ملف"}</Badge>}
+              meta={[
+                { label: "الكاتب", value: c.authorName },
+                { label: "على منشور", value: c.postBody },
+                { label: "كاتب المنشور", value: c.postAuthorName },
+                { label: "التاريخ", value: formatDate(c.createdAt) },
+              ]}
+            />
+          )}
+        />
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[40rem] border-collapse text-sm">
             <thead>
               <tr className="border-b border-line">
@@ -298,6 +345,7 @@ export function ForumCommentsScreen() {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </Card>
   );
@@ -403,7 +451,22 @@ export function ForumNotificationsScreen() {
         ) : rows.length === 0 ? (
           <p className="py-10 text-center text-base text-muted">لم يُرسل إشعار منتدى بعد.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <MobileList
+            items={rows}
+            render={(n) => (
+              <MobileRow
+                key={n.id}
+                title={n.title}
+                badge={<Badge tone={n.read ? "muted" : "success"}>{n.read ? "مقروء" : "لم يُقرأ"}</Badge>}
+                meta={[
+                  { label: "المستلم", value: n.userName },
+                  { label: "التاريخ", value: formatDate(n.createdAt) },
+                ]}
+              />
+            )}
+          />
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[34rem] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-line">
@@ -433,6 +496,7 @@ export function ForumNotificationsScreen() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Card>
     </div>
