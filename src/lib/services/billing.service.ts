@@ -68,6 +68,73 @@ export async function hasActiveSubscription(userId: string, courseId: string): P
   return Boolean(rows[0]);
 }
 
+export type PurchaseQuote = {
+  courseId: string;
+  priceCents: number;
+  discountCents: number;
+  totalCents: number;
+  balanceCents: number;
+  balanceAfterCents: number;
+  couponCode: string | null;
+  couponError: string | null;
+  canAfford: boolean;
+};
+
+/**
+ * What the student is about to spend, computed on the server.
+ *
+ * The enroll button showed the list price and the server charged whatever it
+ * decided at click time — with a coupon in the box the two numbers differed and
+ * the student only found out from the invoice. The confirmation dialog reads
+ * this, so the price it shows is the price purchaseCourse will charge.
+ */
+export async function quotePurchase(
+  userId: string,
+  courseId: string,
+  couponCode?: string,
+): Promise<PurchaseQuote> {
+  const code = couponCode?.trim().toUpperCase();
+  const courseRows = await db.select().from(courses).where(eq(courses.id, courseId)).limit(1);
+  const course = courseRows[0];
+  if (!course || course.status !== "published") {
+    throw new ServiceError(404, "COURSE_NOT_FOUND", "الكورس غير متاح حاليًا");
+  }
+
+  let discountCents = 0;
+  let couponError: string | null = null;
+  let appliedCode: string | null = null;
+  if (code) {
+    const cRows = await db.select().from(coupons).where(eq(coupons.code, code)).limit(1);
+    const coupon = cRows[0];
+    const valid =
+      coupon &&
+      coupon.kind === "course_percent" &&
+      coupon.isActive &&
+      coupon.usedCount < coupon.maxUses &&
+      (!coupon.expiresAt || coupon.expiresAt > new Date());
+    if (valid) {
+      discountCents = Math.round((course.priceCents * coupon.percentOff) / 100);
+      appliedCode = coupon.code;
+    } else {
+      couponError = "كوبون الخصم غير صالح أو منتهي";
+    }
+  }
+
+  const wallet = await getOrCreateWallet(userId);
+  const totalCents = Math.max(course.priceCents - discountCents, 0);
+  return {
+    courseId: course.id,
+    priceCents: course.priceCents,
+    discountCents,
+    totalCents,
+    balanceCents: wallet.balanceCents,
+    balanceAfterCents: wallet.balanceCents - totalCents,
+    couponCode: appliedCode,
+    couponError,
+    canAfford: wallet.balanceCents >= totalCents,
+  };
+}
+
 export async function purchaseCourse(userId: string, courseId: string, couponCode?: string): Promise<PurchaseResult> {
   const code = couponCode?.trim().toUpperCase();
 

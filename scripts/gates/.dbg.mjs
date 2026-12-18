@@ -1,0 +1,23 @@
+import { withPage } from "./lib/browser.mjs";
+const BASE = "http://localhost:3000";
+await withPage(async (page) => {
+  page.on("console", (m) => console.log("console:", m.text().slice(0, 200)));
+  page.on("response", (r) => { if (r.url().includes("/quote")) console.log("quote resp:", r.status(), r.url()); });
+  await page.goto(BASE + "/login", { waitUntil: "networkidle2" });
+  await page.type('input[type="email"], input[autocomplete="username"]', "student@dros-math.com");
+  await page.type('input[type="password"]', "DemoDros!2026");
+  await Promise.all([page.waitForNavigation({ waitUntil: "networkidle2" }).catch(() => {}), page.click('button[type="submit"]')]);
+  await page.goto(BASE + "/courses/algebra-analytic-3sec", { waitUntil: "networkidle2" });
+  await new Promise((r) => setTimeout(r, 1500));
+  const t0 = await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent.includes("اشترك الآن"))?.textContent);
+  console.log("btn before:", t0);
+  const input = await page.$('input[placeholder*="كوبون"]');
+  console.log("input found:", Boolean(input));
+  await input.type("DROS25", { delay: 60 });
+  await new Promise((r) => setTimeout(r, 2500));
+  const t1 = await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent.includes("اشترك الآن"))?.textContent);
+  console.log("btn after:", t1);
+  const note = await page.evaluate(() => document.querySelector("#coupon-note")?.textContent);
+  console.log("note:", note);
+  return true;
+}, { width: 1280, height: 1000 });

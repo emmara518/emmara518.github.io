@@ -63,3 +63,7 @@ OWNS: src/app/api/v1/courses/**, src/app/courses/**, src/lib/storage.ts, src/app
 - [ ] G14: Deleting an exam archives it — the row and its attempts survive and it leaves the students' view; a purge without the attempt count is refused with 409 EXAM_HAS_ATTEMPTS; a purge with the count goes through.
   CHECK: node scripts/gates/exam-archive.mjs
   EXPECT: exam archive verification passed
+
+- [ ] G15: Enrolling takes an explicit confirmation: the first click opens a dialog and sends no request, the dialog names the course, the total and the balance after, a valid coupon changes the price on the button before checkout, and only the confirm button fires POST /enroll.
+  CHECK: node scripts/gates/enroll-confirm.mjs
+  EXPECT: enroll confirmation verification passed

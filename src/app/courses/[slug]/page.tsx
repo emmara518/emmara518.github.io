@@ -254,7 +254,13 @@ export default async function CourseDetailPage({
               </div>
               <Badge tone="gold">وصول كامل</Badge>
             </div>
-            <EnrollPanel slug={course.slug} priceCents={course.priceCents} owned={owned} loggedIn={Boolean(user)} />
+            <EnrollPanel
+              slug={course.slug}
+              courseTitle={course.title}
+              priceCents={course.priceCents}
+              owned={owned}
+              loggedIn={Boolean(user)}
+            />
             <ul className="space-y-2.5 border-t border-line pt-4 text-sm text-muted">
               {features.map((f) => (
                 <li key={f} className="flex items-center gap-2">
