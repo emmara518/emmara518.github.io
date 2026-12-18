@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { questionBank, subjects, auditLogs } from "@/db/schema";
 import { toEnvelope } from "@/lib/errors";
+import { eq } from "drizzle-orm";
 
 const questionSchema = z.object({
   subjectId: z.string().uuid(),
@@ -17,6 +18,30 @@ const questionSchema = z.object({
   marks: z.number().int().min(1).max(100).default(1),
   difficulty: z.number().int().min(1).max(5).default(2),
 });
+
+/** The question bank, for pickers (attaching questions to an exam). */
+export async function GET() {
+  const auth = await requireApiUser(ADMIN_ROLES);
+  if (!("user" in auth)) return err(auth.status, auth.status === 401 ? "UNAUTHENTICATED" : "FORBIDDEN", "منطقة إدارية");
+  try {
+    const rows = await db
+      .select({
+        id: questionBank.id,
+        prompt: questionBank.prompt,
+        topic: questionBank.topic,
+        difficulty: questionBank.difficulty,
+        marks: questionBank.marks,
+        subjectName: subjects.name,
+      })
+      .from(questionBank)
+      .leftJoin(subjects, eq(subjects.id, questionBank.subjectId))
+      .limit(500);
+    return ok({ questions: rows });
+  } catch (e) {
+    const envelope = toEnvelope(e);
+    return err(envelope.status, envelope.code, envelope.message);
+  }
+}
 
 export async function POST(request: Request) {
   const auth = await requireApiUser(ADMIN_ROLES);
