@@ -21,7 +21,9 @@ const patchSchema = z
       .optional(),
     density: densitySchema.optional(),
   })
-  .strict();
+  .strict()
+  // جسم فاضي كان يعدّي ويرد 200، فالواجهة تفتكر إن فيه حاجة اتحفظت وهي مفيش.
+  .refine((v) => Object.keys(v).length > 0, { message: "مفيش أي تفضيلات للتحديث" });
 
 export async function GET() {
   const auth = await requireApiUser();
