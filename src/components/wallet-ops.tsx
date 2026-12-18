@@ -287,8 +287,15 @@ export function WalletOps({
             شحن بالتحويل (إنستاباي / محافظ رقمية)
           </h2>
 
+          {channels.filter((ch) => ch.account && ch.account.trim()).length === 0 ? (
+            // No channel is configured yet (launch decision): never show a
+            // masked 010XXXXXXXX as if it were an account to transfer to.
+            <p className="rounded-xl border border-line bg-surface2/60 px-3.5 py-3 text-sm leading-7 text-ink">
+              الشحن بالتحويل هيتفتح وقت الإطلاق. للشحن دلوقتي كلّم الإدارة وهيتم إضافته لمحفظتك.
+            </p>
+          ) : null}
           <ul className="space-y-1.5">
-            {channels.map((ch) => (
+            {channels.filter((ch) => ch.account && ch.account.trim()).map((ch) => (
               <li
                 key={ch.id}
                 className="flex items-center justify-between gap-2 rounded-xl border border-line bg-surface2/50 px-3 py-2"
