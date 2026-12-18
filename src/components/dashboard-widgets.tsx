@@ -28,17 +28,9 @@ export type { LearningCardEnrollment, ExamItem as DashboardExam, Stats as Dashbo
 /** Compact "what to do next" pill for the greeting row. Hidden when there's
  *  no actionable next step. */
 export function NextBestActionChip({ action }: { action: NextAction | null }) {
-  if (!action) {
-    return (
-      <Link
-        href="/courses"
-        className="inline-flex max-w-full min-w-0 items-center gap-1.5 truncate rounded-full border border-line bg-surface px-3 py-1 text-xs font-extrabold text-ink hover:border-brand hover:text-brand"
-      >
-        <Sparkles size={12} className="shrink-0" />
-        <span className="truncate">تصفّح الكورسات</span>
-      </Link>
-    );
-  }
+  // No real next step: the "what to do now" card below already carries the
+  // primary call to action, so a second identical pill here was just noise.
+  if (!action) return null;
   const label =
     action.kind === "lesson"
       ? `الدرس التالي: ${action.lessonTitle}`
@@ -160,12 +152,7 @@ export function MyLearningList({
         <EmptyState
           icon={<BookOpen size={20} />}
           title="لسه مفيش كورسات."
-          hint="ابدأ بتصفح الكورسات المتاحة واشترك في أي كورس."
-          action={
-            <Link href="/courses" className={buttonStyles("primary", "sm")}>
-              تصفح الكورسات
-            </Link>
-          }
+          hint="الكارت اللي فوق بيقولك تعمل إيه دلوقتي — اشترك في أول كورس وهتلاقيه هنا."
         />
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">

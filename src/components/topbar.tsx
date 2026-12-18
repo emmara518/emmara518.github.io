@@ -95,6 +95,9 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
   }
 
   async function logout() {
+    // The logout control sits next to the theme and notification icons in the
+    // header, so a mis-tap used to end the session instantly. Ask first.
+    if (typeof window !== "undefined" && !window.confirm("تسجيل الخروج من حسابك؟")) return;
     await fetch("/api/v1/auth/logout", { method: "POST" });
     router.push("/");
     router.refresh();
@@ -126,6 +129,7 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
           separately (inside SidebarNav). */}
       <Link
         href={identityHref}
+        aria-label="حسابي"
         className={cn(
           "flex min-w-0 flex-1 items-center gap-2.5",
           mobileMenuOpen && "lg:flex hidden",
