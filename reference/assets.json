@@ -1,0 +1,775 @@
+{
+ "source": "https://mr-mohamed-saeed.com/ (asset-manifest.json + /static/media/*)",
+ "captured_at": "2026-12-18",
+ "count": 73,
+ "total_bytes": 11718919,
+ "used_count": 15,
+ "fonts": {
+  "almarai": "Google Fonts WOFF2 (400/700/800, arabic+latin) self-hosted at public/fonts",
+  "el_messiri": "Google Fonts WOFF2 (400/600/700, arabic+latin) self-hosted at public/fonts"
+ },
+ "note": "No JavaScript or server-side source is included — static assets only.",
+ "assets": [
+  {
+   "name": "retro-educational.svg",
+   "file": "/brand/retro-educational.svg",
+   "source": "static/media/retro-educational.svg",
+   "type": "svg",
+   "bytes": 2942378,
+   "dimensions": "450x606",
+   "status": "unused",
+   "reason": "رسمة تعليمية — مش مستخدمة في الشاشات الحالية"
+  },
+  {
+   "name": "year-sec1.jpg",
+   "file": "/brand/year-sec1.jpg",
+   "source": "static/media/year1.jpg",
+   "type": "jpg",
+   "bytes": 730682,
+   "dimensions": "2115x1406",
+   "status": "used",
+   "used_in": [
+    "home year card — الصف الأول الثانوي"
+   ]
+  },
+  {
+   "name": "year-prep3.jpg",
+   "file": "/brand/year-prep3.jpg",
+   "source": "static/media/year3.jpg",
+   "type": "jpg",
+   "bytes": 675179,
+   "dimensions": "2115x1406",
+   "status": "used",
+   "used_in": [
+    "home year card — الصف الثالث الإعدادي"
+   ]
+  },
+  {
+   "name": "teacher-yaser.png",
+   "file": "/brand/teacher-yaser.png",
+   "source": "static/media/yaser.png",
+   "type": "png",
+   "bytes": 638329,
+   "dimensions": "773x891",
+   "status": "unused",
+   "reason": "صورة مدرس تاني (ياسر) — مش جزء من محتوى المنصة"
+  },
+  {
+   "name": "year-sec3.jpg",
+   "file": "/brand/year-sec3.jpg",
+   "source": "static/media/year4.jpg",
+   "type": "jpg",
+   "bytes": 622658,
+   "dimensions": "2115x1406",
+   "status": "used",
+   "used_in": [
+    "home year card — الصف الثالث الثانوي"
+   ]
+  },
+  {
+   "name": "year-sec2.jpg",
+   "file": "/brand/year-sec2.jpg",
+   "source": "static/media/year2.jpg",
+   "type": "jpg",
+   "bytes": 571937,
+   "dimensions": "2115x1406",
+   "status": "used",
+   "used_in": [
+    "home year card — الصف الثاني الثانوي"
+   ]
+  },
+  {
+   "name": "auth-login.png",
+   "file": "/brand/auth-login.png",
+   "source": "static/media/Login.png",
+   "type": "png",
+   "bytes": 485396,
+   "dimensions": "600x886",
+   "status": "unused",
+   "reason": "صورة شاشة دخولهم — الدخول لسه في مرحلة تانية"
+  },
+  {
+   "name": "auth-register.png",
+   "file": "/brand/auth-register.png",
+   "source": "static/media/Register.png",
+   "type": "png",
+   "bytes": 485238,
+   "dimensions": "600x886",
+   "status": "unused",
+   "reason": "صورة شاشة تسجيلهم — التسجيل لسه في مرحلة تانية"
+  },
+  {
+   "name": "pattern-a.svg",
+   "file": "/brand/pattern-a.svg",
+   "source": "static/media/Pattern.svg",
+   "type": "svg",
+   "bytes": 479952,
+   "dimensions": "1439x910",
+   "status": "unused",
+   "reason": "باترن — مش مستخدم"
+  },
+  {
+   "name": "bg-free.png",
+   "file": "/brand/bg-free.png",
+   "source": "static/media/free-bg.png",
+   "type": "png",
+   "bytes": 390132,
+   "dimensions": "2048x576",
+   "status": "unused",
+   "reason": "خلفية قسم مجاني — مش مستخدمة"
+  },
+  {
+   "name": "year-alt-3.jpeg",
+   "file": "/brand/year-alt-3.jpeg",
+   "source": "static/media/year-3.jpeg",
+   "type": "jpeg",
+   "bytes": 295867,
+   "dimensions": "1000x563",
+   "status": "unused",
+   "reason": "بديل لصورة سنة، مش مستخدمة"
+  },
+  {
+   "name": "year-alt-1.jpeg",
+   "file": "/brand/year-alt-1.jpeg",
+   "source": "static/media/year-1.jpeg",
+   "type": "jpeg",
+   "bytes": 263973,
+   "dimensions": "1000x563",
+   "status": "unused",
+   "reason": "بديل لصورة سنة، مش مستخدمة (اخترنا النسخة الأعلى دقة)"
+  },
+  {
+   "name": "year-alt-2.jpeg",
+   "file": "/brand/year-alt-2.jpeg",
+   "source": "static/media/year-2.jpeg",
+   "type": "jpeg",
+   "bytes": 254099,
+   "dimensions": "1000x563",
+   "status": "unused",
+   "reason": "بديل لصورة سنة، مش مستخدمة"
+  },
+  {
+   "name": "graphik-arabic-medium.otf",
+   "file": "/fonts/ref/graphik-arabic-medium.otf",
+   "source": "static/media/GRAPHIK ARABIC MEDIUM.OTF",
+   "type": "otf",
+   "bytes": 218324,
+   "dimensions": "?",
+   "status": "unused",
+   "reason": "خط من أصولهم — استخدمنا Almarai/El Messiri بصيغة WOFF2 بدلًا منه (أخف)"
+  },
+  {
+   "name": "graphik-arabic-semibold.otf",
+   "file": "/fonts/ref/graphik-arabic-semibold.otf",
+   "source": "static/media/GRAPHIK ARABIC SEMIBOLD.OTF",
+   "type": "otf",
+   "bytes": 217836,
+   "dimensions": "?",
+   "status": "unused",
+   "reason": "خط من أصولهم — استخدمنا Almarai/El Messiri بصيغة WOFF2 بدلًا منه (أخف)"
+  },
+  {
+   "name": "auth-register-photo.jpeg",
+   "file": "/brand/auth-register-photo.jpeg",
+   "source": "static/media/register.jpeg",
+   "type": "jpeg",
+   "bytes": 217496,
+   "dimensions": "666x999",
+   "status": "unused",
+   "reason": "صورة تسجيل — مرحلة تانية"
+  },
+  {
+   "name": "graphik-arabic-regular.otf",
+   "file": "/fonts/ref/graphik-arabic-regular.otf",
+   "source": "static/media/GRAPHIK ARABIC.OTF",
+   "type": "otf",
+   "bytes": 205068,
+   "dimensions": "?",
+   "status": "unused",
+   "reason": "خط من أصولهم — استخدمنا Almarai/El Messiri بصيغة WOFF2 بدلًا منه (أخف)"
+  },
+  {
+   "name": "auth-admin.jpeg",
+   "file": "/brand/auth-admin.jpeg",
+   "source": "static/media/admin-login.jpeg",
+   "type": "jpeg",
+   "bytes": 180058,
+   "dimensions": "700x1000",
+   "status": "unused",
+   "reason": "صورة دخول الأدمن — مش جزء من شاشاتنا"
+  },
+  {
+   "name": "pattern-courses.svg",
+   "file": "/brand/pattern-courses.svg",
+   "source": "static/media/pattern4Courses.svg",
+   "type": "svg",
+   "bytes": 175822,
+   "dimensions": "1440x445",
+   "status": "unused",
+   "reason": "باترن كورسات — مش مستخدم"
+  },
+  {
+   "name": "bg-section.png",
+   "file": "/brand/bg-section.png",
+   "source": "static/media/bg.png",
+   "type": "png",
+   "bytes": 156822,
+   "dimensions": "1042x593",
+   "status": "unused",
+   "reason": "خلفية قسم — بديلها لون flat"
+  },
+  {
+   "name": "teacher.webp",
+   "file": "/brand/teacher.webp",
+   "source": "static/media/droosMathProfile1.webp",
+   "type": "webp",
+   "bytes": 130052,
+   "dimensions": "1920x2392",
+   "status": "used",
+   "used_in": [
+    "home hero"
+   ]
+  },
+  {
+   "name": "fs-albert-regular.ttf",
+   "file": "/fonts/ref/fs-albert-regular.ttf",
+   "source": "static/media/fs-albert.ttf",
+   "type": "ttf",
+   "bytes": 125180,
+   "dimensions": "?",
+   "status": "unused",
+   "reason": "خط من أصولهم — استخدمنا Almarai/El Messiri بصيغة WOFF2 بدلًا منه (أخف)"
+  },
+  {
+   "name": "fs-albert-bold.ttf",
+   "file": "/fonts/ref/fs-albert-bold.ttf",
+   "source": "static/media/fs-albert-700.ttf",
+   "type": "ttf",
+   "bytes": 123968,
+   "dimensions": "?",
+   "status": "unused",
+   "reason": "خط من أصولهم — استخدمنا Almarai/El Messiri بصيغة WOFF2 بدلًا منه (أخف)"
+  },
+  {
+   "name": "pattern-b.svg",
+   "file": "/brand/pattern-b.svg",
+   "source": "static/media/pattern.svg",
+   "type": "svg",
+   "bytes": 117308,
+   "dimensions": "1440x424",
+   "status": "unused",
+   "reason": "باترن — مش مستخدم"
+  },
+  {
+   "name": "cairo-regular.ttf",
+   "file": "/fonts/ref/cairo-regular.ttf",
+   "source": "static/media/Cairo-Regular.ttf",
+   "type": "ttf",
+   "bytes": 94484,
+   "dimensions": "?",
+   "status": "unused",
+   "reason": "خط من أصولهم — استخدمنا Almarai/El Messiri بصيغة WOFF2 بدلًا منه (أخف)"
+  },
+  {
+   "name": "el-messiri-semibold.ttf",
+   "file": "/fonts/ref/el-messiri-semibold.ttf",
+   "source": "static/media/ElMessiri-SemiBold.ttf",
+   "type": "ttf",
+   "bytes": 87116,
+   "dimensions": "?",
+   "status": "unused",
+   "reason": "خط من أصولهم — استخدمنا Almarai/El Messiri بصيغة WOFF2 بدلًا منه (أخف)"
+  },
+  {
+   "name": "el-messiri-bold.ttf",
+   "file": "/fonts/ref/el-messiri-bold.ttf",
+   "source": "static/media/ElMessiri-Bold.ttf",
+   "type": "ttf",
+   "bytes": 86764,
+   "dimensions": "?",
+   "status": "unused",
+   "reason": "خط من أصولهم — استخدمنا Almarai/El Messiri بصيغة WOFF2 بدلًا منه (أخف)"
+  },
+  {
+   "name": "el-messiri-regular.ttf",
+   "file": "/fonts/ref/el-messiri-regular.ttf",
+   "source": "static/media/ElMessiri-Regular.ttf",
+   "type": "ttf",
+   "bytes": 86460,
+   "dimensions": "?",
+   "status": "unused",
+   "reason": "خط من أصولهم — استخدمنا Almarai/El Messiri بصيغة WOFF2 بدلًا منه (أخف)"
+  },
+  {
+   "name": "logo.svg",
+   "file": "/brand/logo.svg",
+   "source": "static/media/Logo.svg",
+   "type": "svg",
+   "bytes": 6039,
+   "dimensions": "130x93",
+   "status": "used",
+   "used_in": [
+    "header",
+    "footer"
+   ]
+  },
+  {
+   "name": "blabeloo.ttf",
+   "file": "/fonts/ref/blabeloo.ttf",
+   "source": "static/media/Blabeloo-font-v.1.0.ttf",
+   "type": "ttf",
+   "bytes": 70264,
+   "dimensions": "?",
+   "status": "unused",
+   "reason": "خط من أصولهم — استخدمنا Almarai/El Messiri بصيغة WOFF2 بدلًا منه (أخف)"
+  },
+  {
+   "name": "yassin.ttf",
+   "file": "/fonts/ref/yassin.ttf",
+   "source": "static/media/alfont_com_خط-ياسين.ttf",
+   "type": "ttf",
+   "bytes": 67152,
+   "dimensions": "?",
+   "status": "unused",
+   "reason": "خط من أصولهم — استخدمنا Almarai/El Messiri بصيغة WOFF2 بدلًا منه (أخف)"
+  },
+  {
+   "name": "somar-semibold.otf",
+   "file": "/fonts/ref/somar-semibold.otf",
+   "source": "static/media/ArbFONTS-Somar-SemiBold.otf",
+   "type": "otf",
+   "bytes": 61688,
+   "dimensions": "?",
+   "status": "unused",
+   "reason": "خط من أصولهم — استخدمنا Almarai/El Messiri بصيغة WOFF2 بدلًا منه (أخف)"
+  },
+  {
+   "name": "somar-regular.otf",
+   "file": "/fonts/ref/somar-regular.otf",
+   "source": "static/media/ArbFONTS-Somar-Regular.otf",
+   "type": "otf",
+   "bytes": 60664,
+   "dimensions": "?",
+   "status": "unused",
+   "reason": "خط من أصولهم — استخدمنا Almarai/El Messiri بصيغة WOFF2 بدلًا منه (أخف)"
+  },
+  {
+   "name": "shamel-bold.ttf",
+   "file": "/fonts/ref/shamel-bold.ttf",
+   "source": "static/media/FF Shamel Family Sans One Bold.ttf",
+   "type": "ttf",
+   "bytes": 42060,
+   "dimensions": "?",
+   "status": "unused",
+   "reason": "خط من أصولهم — استخدمنا Almarai/El Messiri بصيغة WOFF2 بدلًا منه (أخف)"
+  },
+  {
+   "name": "shamel-book.ttf",
+   "file": "/fonts/ref/shamel-book.ttf",
+   "source": "static/media/FFShamelFamily-SansOneBook.ttf",
+   "type": "ttf",
+   "bytes": 39832,
+   "dimensions": "?",
+   "status": "unused",
+   "reason": "خط من أصولهم — استخدمنا Almarai/El Messiri بصيغة WOFF2 بدلًا منه (أخف)"
+  },
+  {
+   "name": "ms-logo.png",
+   "file": "/brand/ms-logo.png",
+   "source": "static/media/Ms-logo.png",
+   "type": "png",
+   "bytes": 36361,
+   "dimensions": "1059x647",
+   "status": "used",
+   "used_in": [
+    "home about panel"
+   ]
+  },
+  {
+   "name": "icon-plane.svg",
+   "file": "/brand/icon-plane.svg",
+   "source": "static/media/Plane.svg",
+   "type": "svg",
+   "bytes": 31637,
+   "dimensions": "0 0 500 253",
+   "status": "unused",
+   "reason": "أصل ديكوري/محتوى مش مستخدم في الشاشات العامة الحالية"
+  },
+  {
+   "name": "doodle-math.svg",
+   "file": "/brand/doodle-math.svg",
+   "source": "static/media/bii-math.svg",
+   "type": "svg",
+   "bytes": 30803,
+   "dimensions": "137x79",
+   "status": "used",
+   "used_in": [
+    "home hero accent"
+   ]
+  },
+  {
+   "name": "byroni-logo-text.svg",
+   "file": "/brand/byroni-logo-text.svg",
+   "source": "static/media/ByroniLogoText.svg",
+   "type": "svg",
+   "bytes": 29163,
+   "dimensions": "201x69",
+   "status": "unused",
+   "reason": "لوجو Byroni نصي — مش براندنا"
+  },
+  {
+   "name": "auth-teacher.jpeg",
+   "file": "/brand/auth-teacher.jpeg",
+   "source": "static/media/teacher-login.jpeg",
+   "type": "jpeg",
+   "bytes": 27231,
+   "dimensions": "800x1000",
+   "status": "unused",
+   "reason": "صورة مدرس لشاشة الدخول — مرحلة تانية"
+  },
+  {
+   "name": "about-illustration.png",
+   "file": "/brand/about-illustration.png",
+   "source": "static/media/AboutImg.png",
+   "type": "png",
+   "bytes": 24500,
+   "dimensions": "390x350",
+   "status": "unused",
+   "reason": "رسمة «عن المنصة» — استخدمنا لوجو MS بدلها"
+  },
+  {
+   "name": "logo-text.svg",
+   "file": "/brand/logo-text.svg",
+   "source": "static/media/logoText.svg",
+   "type": "svg",
+   "bytes": 16126,
+   "dimensions": "189x124",
+   "status": "unused",
+   "reason": "أصل ديكوري/محتوى مش مستخدم في الشاشات العامة الحالية"
+  },
+  {
+   "name": "icon-brain.svg",
+   "file": "/brand/icon-brain.svg",
+   "source": "static/media/Brain.svg",
+   "type": "svg",
+   "bytes": 10070,
+   "dimensions": "67x68",
+   "status": "used",
+   "used_in": [
+    "home why-us card 2"
+   ]
+  },
+  {
+   "name": "auth-login-icon.svg",
+   "file": "/brand/auth-login-icon.svg",
+   "source": "static/media/login.svg",
+   "type": "svg",
+   "bytes": 9891,
+   "dimensions": "0 0 64 64",
+   "status": "unused",
+   "reason": "أيقونة شاشة الدخول — مرحلة تانية"
+  },
+  {
+   "name": "shape-2.svg",
+   "file": "/brand/shape-2.svg",
+   "source": "static/media/shapeTwo.svg",
+   "type": "svg",
+   "bytes": 8973,
+   "dimensions": "169x103",
+   "status": "unused",
+   "reason": "شكل ديكوري — مش مستخدم"
+  },
+  {
+   "name": "social-instagram.svg",
+   "file": "/brand/social-instagram.svg",
+   "source": "static/media/instagram.svg",
+   "type": "svg",
+   "bytes": 8169,
+   "dimensions": "48x48",
+   "status": "used",
+   "used_in": [
+    "footer"
+   ]
+  },
+  {
+   "name": "doodle-header-arrows.svg",
+   "file": "/brand/doodle-header-arrows.svg",
+   "source": "static/media/HeaderArrows.svg",
+   "type": "svg",
+   "bytes": 8012,
+   "dimensions": "186x149",
+   "status": "unused",
+   "reason": "أسهم الهيدر — مش مستخدمة"
+  },
+  {
+   "name": "shape-3.svg",
+   "file": "/brand/shape-3.svg",
+   "source": "static/media/shapeThree.svg",
+   "type": "svg",
+   "bytes": 6836,
+   "dimensions": "114x116",
+   "status": "unused",
+   "reason": "شكل ديكوري — مش مستخدم"
+  },
+  {
+   "name": "icon-rocket.svg",
+   "file": "/brand/icon-rocket.svg",
+   "source": "static/media/rocket.svg",
+   "type": "svg",
+   "bytes": 6360,
+   "dimensions": "0 0 61 64",
+   "status": "unused",
+   "reason": "أصل ديكوري/محتوى مش مستخدم في الشاشات العامة الحالية"
+  },
+  {
+   "name": "icon-cup.svg",
+   "file": "/brand/icon-cup.svg",
+   "source": "static/media/Cup.svg",
+   "type": "svg",
+   "bytes": 5924,
+   "dimensions": "52x68",
+   "status": "used",
+   "used_in": [
+    "home why-us card 1"
+   ]
+  },
+  {
+   "name": "icon-books.svg",
+   "file": "/brand/icon-books.svg",
+   "source": "static/media/Books.svg",
+   "type": "svg",
+   "bytes": 4836,
+   "dimensions": "0 0 51 56",
+   "status": "used",
+   "used_in": [
+    "home why-us card 3"
+   ]
+  },
+  {
+   "name": "icon-manager.svg",
+   "file": "/brand/icon-manager.svg",
+   "source": "static/media/manager.svg",
+   "type": "svg",
+   "bytes": 4584,
+   "dimensions": "0 0 800 800",
+   "status": "unused",
+   "reason": "أصل ديكوري/محتوى مش مستخدم في الشاشات العامة الحالية"
+  },
+  {
+   "name": "icon-grad.svg",
+   "file": "/brand/icon-grad.svg",
+   "source": "static/media/Grad.svg",
+   "type": "svg",
+   "bytes": 4318,
+   "dimensions": "0 0 100 72",
+   "status": "unused",
+   "reason": "أصل ديكوري/محتوى مش مستخدم في الشاشات العامة الحالية"
+  },
+  {
+   "name": "icon-happy-face.svg",
+   "file": "/brand/icon-happy-face.svg",
+   "source": "static/media/happyFace.svg",
+   "type": "svg",
+   "bytes": 3674,
+   "dimensions": "24x24",
+   "status": "unused",
+   "reason": "أصل ديكوري/محتوى مش مستخدم في الشاشات العامة الحالية"
+  },
+  {
+   "name": "icon-integration.svg",
+   "file": "/brand/icon-integration.svg",
+   "source": "static/media/integreation.svg",
+   "type": "svg",
+   "bytes": 3612,
+   "dimensions": "168x83",
+   "status": "unused",
+   "reason": "أصل ديكوري/محتوى مش مستخدم في الشاشات العامة الحالية"
+  },
+  {
+   "name": "icon-gear.svg",
+   "file": "/brand/icon-gear.svg",
+   "source": "static/media/gear.svg",
+   "type": "svg",
+   "bytes": 3328,
+   "dimensions": "32x32",
+   "status": "unused",
+   "reason": "أصل ديكوري/محتوى مش مستخدم في الشاشات العامة الحالية"
+  },
+  {
+   "name": "auth-register-icon.svg",
+   "file": "/brand/auth-register-icon.svg",
+   "source": "static/media/register.svg",
+   "type": "svg",
+   "bytes": 3207,
+   "dimensions": "0 0 48 48",
+   "status": "unused",
+   "reason": "أيقونة شاشة التسجيل — مرحلة تانية"
+  },
+  {
+   "name": "byroni-logo.svg",
+   "file": "/brand/byroni-logo.svg",
+   "source": "static/media/byroniLogo.svg",
+   "type": "svg",
+   "bytes": 2983,
+   "dimensions": "81x95",
+   "status": "unused",
+   "reason": "لوجو Byroni — مش براندنا"
+  },
+  {
+   "name": "social-tiktok.svg",
+   "file": "/brand/social-tiktok.svg",
+   "source": "static/media/TikTok.svg",
+   "type": "svg",
+   "bytes": 2360,
+   "dimensions": "48x49",
+   "status": "used",
+   "used_in": [
+    "footer"
+   ]
+  },
+  {
+   "name": "doodle-arrows.svg",
+   "file": "/brand/doodle-arrows.svg",
+   "source": "static/media/Arrows.svg",
+   "type": "svg",
+   "bytes": 2251,
+   "dimensions": "48x40",
+   "status": "unused",
+   "reason": "أسهم دودل — مش مستخدمة"
+  },
+  {
+   "name": "auth-login-illustration.svg",
+   "file": "/brand/auth-login-illustration.svg",
+   "source": "static/media/Loginsvg.svg",
+   "type": "svg",
+   "bytes": 2208,
+   "dimensions": "24x25",
+   "status": "unused",
+   "reason": "رسمة شاشة الدخول — مرحلة تانية"
+  },
+  {
+   "name": "shape-x.svg",
+   "file": "/brand/shape-x.svg",
+   "source": "static/media/operation-x.svg",
+   "type": "svg",
+   "bytes": 2125,
+   "dimensions": "34x41",
+   "status": "unused",
+   "reason": "علامة × ديكورية — مش مستخدمة"
+  },
+  {
+   "name": "social-threads.svg",
+   "file": "/brand/social-threads.svg",
+   "source": "static/media/Threads.svg",
+   "type": "svg",
+   "bytes": 1745,
+   "dimensions": "40x46",
+   "status": "unused",
+   "reason": "ثريدز — الحساب مش موجود في الفوتر"
+  },
+  {
+   "name": "shape-1.svg",
+   "file": "/brand/shape-1.svg",
+   "source": "static/media/shapeOne.svg",
+   "type": "svg",
+   "bytes": 1713,
+   "dimensions": "94x136",
+   "status": "unused",
+   "reason": "شكل ديكوري — مش مستخدم"
+  },
+  {
+   "name": "icon-hash.svg",
+   "file": "/brand/icon-hash.svg",
+   "source": "static/media/Hash.svg",
+   "type": "svg",
+   "bytes": 1647,
+   "dimensions": "100x116",
+   "status": "unused",
+   "reason": "أصل ديكوري/محتوى مش مستخدم في الشاشات العامة الحالية"
+  },
+  {
+   "name": "icon-phone-incoming.svg",
+   "file": "/brand/icon-phone-incoming.svg",
+   "source": "static/media/PhoneIncoming.svg",
+   "type": "svg",
+   "bytes": 1583,
+   "dimensions": "20x20",
+   "status": "unused",
+   "reason": "أصل ديكوري/محتوى مش مستخدم في الشاشات العامة الحالية"
+  },
+  {
+   "name": "social-facebook.svg",
+   "file": "/brand/social-facebook.svg",
+   "source": "static/media/Facebook.svg",
+   "type": "svg",
+   "bytes": 1189,
+   "dimensions": "48x49",
+   "status": "used",
+   "used_in": [
+    "footer"
+   ]
+  },
+  {
+   "name": "social-youtube.svg",
+   "file": "/brand/social-youtube.svg",
+   "source": "static/media/Youtube.svg",
+   "type": "svg",
+   "bytes": 1177,
+   "dimensions": "48x49",
+   "status": "used",
+   "used_in": [
+    "footer"
+   ]
+  },
+  {
+   "name": "icon-profile.svg",
+   "file": "/brand/icon-profile.svg",
+   "source": "static/media/profile.svg",
+   "type": "svg",
+   "bytes": 1007,
+   "dimensions": "0 0 76 52",
+   "status": "unused",
+   "reason": "أصل ديكوري/محتوى مش مستخدم في الشاشات العامة الحالية"
+  },
+  {
+   "name": "icon-announcement.svg",
+   "file": "/brand/icon-announcement.svg",
+   "source": "static/media/Announcement.svg",
+   "type": "svg",
+   "bytes": 913,
+   "dimensions": "30x30",
+   "status": "unused",
+   "reason": "أصل ديكوري/محتوى مش مستخدم في الشاشات العامة الحالية"
+  },
+  {
+   "name": "auth-register-illustration.svg",
+   "file": "/brand/auth-register-illustration.svg",
+   "source": "static/media/RegSvg.svg",
+   "type": "svg",
+   "bytes": 740,
+   "dimensions": "24x18",
+   "status": "unused",
+   "reason": "رسمة شاشة التسجيل — مرحلة تانية"
+  },
+  {
+   "name": "icon-user.svg",
+   "file": "/brand/icon-user.svg",
+   "source": "static/media/user.svg",
+   "type": "svg",
+   "bytes": 700,
+   "dimensions": "0 0 32 32",
+   "status": "unused",
+   "reason": "أصل ديكوري/محتوى مش مستخدم في الشاشات العامة الحالية"
+  },
+  {
+   "name": "icon-join-us.svg",
+   "file": "/brand/icon-join-us.svg",
+   "source": "static/media/joinus.svg",
+   "type": "svg",
+   "bytes": 686,
+   "dimensions": "26x24",
+   "status": "unused",
+   "reason": "أصل ديكوري/محتوى مش مستخدم في الشاشات العامة الحالية"
+  }
+ ]
+}

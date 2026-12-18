@@ -10,27 +10,27 @@ export const revalidate = 60;
 
 /** The reference site's four year cards, keyed by our grade slug. */
 const GRADE_IMAGE: Record<string, string> = {
-  "prep-3": "/images/assets/ref/year-prep3.jpg",
-  "sec-1": "/images/assets/ref/year-sec1.jpg",
-  "sec-2": "/images/assets/ref/year-sec2.jpg",
-  "sec-3": "/images/assets/ref/year-sec3.jpg",
+  "prep-3": "/brand/year-prep3.jpg",
+  "sec-1": "/brand/year-sec1.jpg",
+  "sec-2": "/brand/year-sec2.jpg",
+  "sec-3": "/brand/year-sec3.jpg",
 };
 
 const FALLBACK_IMAGE = "/images/stages/prep.jpg";
 
 const WHY = [
   {
-    icon: "/images/assets/ref/cup.svg",
+    icon: "/brand/cup.svg",
     title: "روقنا عليك",
     body: "منصة متكاملة للطالب ولوحة تحكم يقدر يقيم بيها نفسه",
   },
   {
-    icon: "/images/assets/ref/brain.svg",
+    icon: "/brand/brain.svg",
     title: "هتحس بالفرق",
     body: "تدريبات وامتحانات عشان ندربك تحل المعادلات ببساطة وسرعة",
   },
   {
-    icon: "/images/assets/ref/books.svg",
+    icon: "/brand/books.svg",
     title: "متابعة دورية",
     body: "معاك دايما في رحلتك التعليمية هنتابع كل مشاكلك ونروقهالك",
   },
@@ -90,7 +90,7 @@ export default async function HomePage() {
               className="relative z-10 h-auto w-full drop-shadow-[0_18px_40px_rgba(0,0,0,0.18)]"
             />
             <Image
-              src="/images/assets/ref/doodle.svg"
+              src="/brand/doodle.svg"
               alt=""
               width={137}
               height={79}
@@ -195,7 +195,7 @@ export default async function HomePage() {
             </div>
 
             <Image
-              src="/images/assets/ref/ms-logo.png"
+              src="/brand/ms-logo.png"
               alt="Mr. Mohamed Saeed"
               width={1059}
               height={647}

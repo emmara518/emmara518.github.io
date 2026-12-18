@@ -74,7 +74,7 @@ export function SiteHeader({ user, pending = false }: { user: HeaderUser; pendin
         <div className="flex min-w-0 flex-row-reverse items-center gap-2 sm:gap-4">
           <Link href="/" aria-label="دروس ماث — الرئيسية" className="shrink-0">
             <Image
-              src="/images/assets/ref/logo.svg"
+              src="/brand/logo.svg"
               alt="دروس ماث"
               width={78}
               height={56}

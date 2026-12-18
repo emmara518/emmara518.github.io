@@ -2,12 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 
 const SOCIALS = [
-  { href: "https://www.youtube.com/@droosmath", icon: "/images/assets/ref/yt.svg", label: "يوتيوب" },
-  { href: "https://www.tiktok.com/@droosmath", icon: "/images/assets/ref/tt.svg", label: "تيك توك" },
-  { href: "https://www.instagram.com/droos_math", icon: "/images/assets/ref/ig.svg", label: "إنستجرام" },
+  { href: "https://www.youtube.com/@droosmath", icon: "/brand/yt.svg", label: "يوتيوب" },
+  { href: "https://www.tiktok.com/@droosmath", icon: "/brand/tt.svg", label: "تيك توك" },
+  { href: "https://www.instagram.com/droos_math", icon: "/brand/ig.svg", label: "إنستجرام" },
   {
     href: "https://www.facebook.com/profile.php?id=100064878153452",
-    icon: "/images/assets/ref/fb.svg",
+    icon: "/brand/fb.svg",
     label: "فيسبوك",
   },
 ];
@@ -18,7 +18,7 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-[1320px] flex-col items-center gap-5 px-4 py-14 text-center sm:px-8">
         <Link href="/" aria-label="دروس ماث — الرئيسية">
           <Image
-            src="/images/assets/ref/logo.svg"
+            src="/brand/logo.svg"
             alt="دروس ماث"
             width={130}
             height={93}
