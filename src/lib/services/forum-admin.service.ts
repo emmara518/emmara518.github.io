@@ -1,4 +1,5 @@
 import { and, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
 import {
   auditLogs,
@@ -105,34 +106,32 @@ export interface ForumCommentRow {
 
 /** Every published comment the admin team wrote, across all posts. */
 export async function listForumCommentsAdmin(limit = 100): Promise<ForumCommentRow[]> {
+  /* Two references to `users`: the post's author and the reply's author. The
+     screen lists comments written by the team, so the filter is on the reply
+     author — the post can belong to a student. */
+  const postAuthor = alias(users, "post_author");
+  const replyAuthor = alias(users, "reply_author");
+
   const rows = await db
     .select({
       id: communityReplies.id,
       postId: communityReplies.postId,
       postBody: communityPosts.body,
-      postAuthorName: users.name,
+      postAuthorName: postAuthor.name,
       body: communityReplies.body,
       mediaKind: communityReplies.mediaKind,
-      authorRole: users.role,
+      authorName: replyAuthor.name,
+      authorEmail: replyAuthor.email,
+      authorRole: replyAuthor.role,
       createdAt: communityReplies.createdAt,
     })
     .from(communityReplies)
     .innerJoin(communityPosts, eq(communityReplies.postId, communityPosts.id))
-    .innerJoin(users, eq(communityPosts.userId, users.id))
-    .where(and(inArray(users.role, [...TEAM_ROLES]), isNull(communityPosts.deletedAt)))
+    .innerJoin(postAuthor, eq(communityPosts.userId, postAuthor.id))
+    .innerJoin(replyAuthor, eq(communityReplies.userId, replyAuthor.id))
+    .where(and(inArray(replyAuthor.role, [...TEAM_ROLES]), isNull(communityPosts.deletedAt)))
     .orderBy(desc(communityReplies.createdAt))
     .limit(limit);
-
-  /* The reply author is a second reference to `users`; resolve names in one query. */
-  const ids = rows.map((r) => r.id);
-  const authors = ids.length
-    ? await db
-        .select({ replyId: communityReplies.id, name: users.name, email: users.email, role: users.role })
-        .from(communityReplies)
-        .innerJoin(users, eq(communityReplies.userId, users.id))
-        .where(inArray(communityReplies.id, ids))
-    : [];
-  const byReply = new Map(authors.map((a) => [a.replyId, a]));
 
   return rows.map((r) => ({
     id: r.id,
@@ -141,9 +140,9 @@ export async function listForumCommentsAdmin(limit = 100): Promise<ForumCommentR
     postAuthorName: r.postAuthorName,
     body: r.body,
     mediaKind: r.mediaKind,
-    authorName: byReply.get(r.id)?.name ?? "—",
-    authorEmail: byReply.get(r.id)?.email ?? "",
-    authorRole: byReply.get(r.id)?.role ?? "admin",
+    authorName: r.authorName,
+    authorEmail: r.authorEmail,
+    authorRole: r.authorRole,
     createdAt: r.createdAt.toISOString(),
   }));
 }
