@@ -37,6 +37,13 @@ await withPage(async (page) => {
       continue;
     }
 
+    // The shell mounts its top bar after hydration: wait for the container
+    // instead of calling it missing at 400ms (that produced a false red once).
+    for (let i = 0; i < 20; i++) {
+      const ready = await page.evaluate((sel) => Boolean(document.querySelector(sel)), navDef.selector || "nav");
+      if (ready) break;
+      await new Promise((r) => setTimeout(r, 250));
+    }
     const exclude = (navDef.exclude || []).map((x) => x.toLowerCase());
     const actual = await page.evaluate((selector, exclude) => {
       const roots = [...document.querySelectorAll(selector)];
