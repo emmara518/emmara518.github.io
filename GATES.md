@@ -47,3 +47,7 @@ OWNS: src/app/api/v1/courses/**, src/app/courses/**, src/lib/storage.ts, src/app
 - [ ] G10: No subscription content reaches a non-subscriber: the public course API and page carry no locked lesson text and no youtube id, the paid-content route answers 401 to a guest and 403 to a signed-in student without a subscription, a non-subscriber's learning-room payload carries no locked youtube id, the gated file route refuses them, and public/ holds no booklet.
   CHECK: node scripts/gates/paywall.mjs
   EXPECT: paywall verification passed
+
+- [ ] G11: Every text node on the home page, the catalog and the login screen renders in the brand face — getComputedStyle().fontFamily for the first 20 text-bearing elements per page contains no serif default, and the Cairo face reports loaded.
+  CHECK: node scripts/gates/typography.mjs
+  EXPECT: typography verification passed

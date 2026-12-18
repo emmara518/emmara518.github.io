@@ -114,13 +114,24 @@ export const viewport: Viewport = {
   interactiveWidget: "resizes-content",
 };
 
+/**
+ * The font variables sit on <html>, not <body>: the :root token stacks resolve
+ * against them, so anything that inherits from the root (the default body text)
+ * gets Cairo instead of the browser's serif default.
+ */
 export default function RootLayout({ children }: { children: ReactNode }) {
 
   return (
-    <html lang="ar" dir="rtl" data-theme="light" suppressHydrationWarning>
+    <html
+      lang="ar"
+      dir="rtl"
+      data-theme="light"
+      suppressHydrationWarning
+      className={`${graphikArabic.variable} ${cairo.variable} ${baloo.variable} ${plexMono.variable}`}
+    >
       <head>
       </head>
-      <body className={`${graphikArabic.variable} ${cairo.variable} ${baloo.variable} ${plexMono.variable} min-h-screen font-sans antialiased bg-bg text-ink`}>
+      <body className="min-h-screen font-sans antialiased bg-bg text-ink">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[100] focus:rounded-xl focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-extrabold focus:text-white focus:shadow-lift"

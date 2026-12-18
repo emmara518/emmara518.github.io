@@ -131,6 +131,15 @@ html:not(.dark) {
   --font-mono: var(--font-plex-mono), "IBM Plex Mono", "Courier New", monospace;
   --font-math: var(--font-plex-mono), "IBM Plex Mono", "Courier New", monospace;
 
+  /* The *-stack tokens are what the type classes and the base rules actually
+     ask for. They were never defined, so every `font-family: var(--font-ui-stack)`
+     was invalid at computed-value time and fell back to the inherited value —
+     the browser default, Times New Roman, on 224 of 225 text nodes. Every
+     loaded face (Cairo, Graphik Arabic, Baloo) sat unloaded. */
+  --font-ui-stack: var(--font-cairo), "Cairo", "Graphik Arabic", "Segoe UI", Tahoma, sans-serif;
+  --font-display-stack: var(--font-cairo), "Cairo", "Graphik Arabic", "Segoe UI", sans-serif;
+  --font-math-stack: var(--font-plex-mono), "IBM Plex Mono", "Courier New", monospace;
+
   --shadow-card: var(--shadow-card);
   --shadow-lift: var(--shadow-lift);
 }
