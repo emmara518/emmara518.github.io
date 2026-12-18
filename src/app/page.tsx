@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { LatestCourses } from "@/components/site/latest-courses";
 import { SectionTitle, WhatsAppFab, YearCard } from "@/components/site/ref-parts";
 import { listCourses, listGrades } from "@/lib/services/catalog.service";
 
@@ -38,8 +37,6 @@ const WHY = [
 
 export default async function HomePage() {
   const [courses, allGrades] = await Promise.all([listCourses(), listGrades()]);
-
-  const latest = courses.slice(0, 6);
 
   /* Only years that actually hold published courses get a card, in the
      reference site's order (Prep 3 → Sec 1 → Sec 2 → Sec 3 first). */
@@ -123,12 +120,6 @@ export default async function HomePage() {
           ))}
         </div>
       </div>
-
-      {/* ── Latest courses ─────────────────────────────────────── */}
-      <section className="mx-auto max-w-[1320px] px-4 py-12 sm:px-8">
-        <SectionTitle className="mb-10">أحدث الكورسات</SectionTitle>
-        <LatestCourses courses={latest} />
-      </section>
 
       {/* ── Why us ─────────────────────────────────────────────── */}
       <section className="mx-auto max-w-[1320px] px-4 py-10 sm:px-8">

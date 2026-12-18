@@ -154,9 +154,6 @@ export function SiteHeader({ user, pending = false }: { user: HeaderUser; pendin
             <Link href="/" className="rounded-xl px-4 py-3 text-sm font-semibold text-sr-ink hover:bg-sr-surface2">
               الرئيسية
             </Link>
-            <Link href="/courses" className="rounded-xl px-4 py-3 text-sm font-semibold text-sr-ink hover:bg-sr-surface2">
-              الكورسات
-            </Link>
             {user ? (
               <>
                 <Link
