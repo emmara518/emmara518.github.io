@@ -5,11 +5,8 @@
   "source": "فريق القياس — حساب طالب تجريبي على المرجع (meuser-1440-light، login_data-1440-light). مفيش أي endpoint: قياس DOM/computed styles بعد الدخول.",
   "navs": {
     "student-sidebar": {
-      "selector": "aside nav",
-      "exclude": [
-        "DROS MATH",
-        "DROSMATH"
-      ],
+      "selector": "nav[aria-label=\"تنقل مساحة الطالب\"]",
+      "exclude": [],
       "verified": true,
       "source": "reference /me/user/* — عمود رأسي يمين المحتوى، 10 بنود بالترتيب (a.py-2.px-3.rounded-md داخل div.px-4.py-4.flex)",
       "items": [
@@ -24,7 +21,7 @@
         "نتائج الامتحانات",
         "نتائج الواجب"
       ],
-      "note": "الـnav فيه لينكات السايدبار بس؛ «تسجيل الخروج» زرار في كارت الهوية تحت الـnav (نفس مكانه عند المرجع) فمش بند في القائمة"
+      "note": "الـnav معلّم بـaria-label، و«تسجيل الخروج» زرار بره الـnav (sidebar.tsx:158) — فالقياس على الـnav بس"
     }
   },
   "screens": [

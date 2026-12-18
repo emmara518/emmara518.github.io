@@ -96,7 +96,29 @@ const measure = () => {
       clippedCells,
     });
   }
-  return { client, scroll: doc.scrollWidth, outside, clipped, tables, height: doc.scrollHeight };
+  /** و«صفر overflow» مش كفاية كمان: جدول بيقعد في العرض بس خلاياه مضغوطة
+   *  لأقل من 64px برضه مش مقروء. القياس: خلية أضيق من 64px من غير حاوية سكرول. */
+  const narrowCells = [];
+  for (const table of document.querySelectorAll("table")) {
+    const r = table.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) continue;
+    let scrollable = false;
+    for (let node = table.parentElement; node && node !== document.body; node = node.parentElement) {
+      const cs = getComputedStyle(node);
+      if (cs.overflowX === "auto" || cs.overflowX === "scroll") { scrollable = true; break; }
+    }
+    if (scrollable) continue;
+    for (const cell of table.querySelectorAll("thead th, tbody td")) {
+      const cr = cell.getBoundingClientRect();
+      if (cr.width < 2) continue;
+      if (cr.width < 64) {
+        narrowCells.push({ text: (cell.innerText || "").replace(/\s+/g, " ").trim().slice(0, 24), width: Math.round(cr.width) });
+        if (narrowCells.length >= 6) break;
+      }
+    }
+    if (narrowCells.length >= 6) break;
+  }
+  return { client, scroll: doc.scrollWidth, outside, clipped, tables, narrowCells, height: doc.scrollHeight };
 };
 
 await withPage(async (page) => {
@@ -141,6 +163,15 @@ await withPage(async (page) => {
                     .slice(0, 4)
                     .map((t) => `${t.cols} عمود · عرض ${t.width}${t.scrollable ? "" : " · مفيش سكرول"}${t.clippedCells ? ` · ${t.clippedCells} خلية مقصوصة` : ""}`)
                     .join(" · ") + (bad.length > 4 ? ` … +${bad.length - 4}` : ""),
+        });
+      }
+      if (vp.width <= 390) {
+        P.check({
+          screen: label(screen),
+          element: "390 — كل خلية ≥ 64px أو الجدول جوه حاوية سكرول",
+          ok: m.narrowCells.length === 0,
+          expected: "مفيش خلية أضيق من 64px بره حاوية سكرول",
+          actual: m.narrowCells.length === 0 ? "مفيش خلية مضغوطة" : m.narrowCells.map((c) => `«${c.text}» ${c.width}px`).join(" · "),
         });
       }
       P.check({
