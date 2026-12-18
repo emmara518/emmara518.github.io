@@ -96,8 +96,10 @@ export function NextActionCard({
             </>
           ) : (
             <>
-              <h2 className="type-card-heading text-xl text-ink sm:text-2xl">ابدأ أول درس.</h2>
-              <p className="text-sm font-semibold text-muted">اشترك في كورس وابدأ التعلم.</p>
+              <h2 className="type-card-heading text-xl text-ink sm:text-2xl">اشترك في أول كورس.</h2>
+              <p className="text-sm font-semibold text-muted">
+                اختار كورس من المتاح، وأول درس هيستناك هنا.
+              </p>
             </>
           )}
         </div>
