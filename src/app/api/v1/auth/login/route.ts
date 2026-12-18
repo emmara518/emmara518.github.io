@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { EGYPT_PHONE_REGEX, loginSchema } from "@/lib/contracts";
-import { createSession, verifyPassword } from "@/lib/auth";
+import { createSession, rehashPasswordIfLegacy, verifyPassword } from "@/lib/auth";
 import { err, ok, parseJson } from "@/lib/http";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
 
@@ -38,6 +38,8 @@ export async function POST(request: Request) {
   }
 
   await createSession(user.id);
+  // Transparent upgrade: a bcrypt hash becomes scrypt on the first good login.
+  await rehashPasswordIfLegacy(user.id, parsed.data.password, user.passwordHash);
   return ok({
     user: { id: user.id, name: user.name, email: user.email, role: user.role },
   });

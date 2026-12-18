@@ -268,25 +268,39 @@ export async function listMyEnrollments(user: SessionUser) {
     .where(and(eq(subscriptions.userId, user.id), eq(subscriptions.status, "active")))
     .orderBy(desc(subscriptions.startsAt));
 
-  // progress per enrolled course (tiny N — fine)
+  // Progress per enrolled course in two grouped queries. The previous version
+  // ran two queries per course inside a loop (an N+1): a student with six
+  // courses paid twelve extra round trips on every dashboard load.
   const progressByCourse = new Map<string, { total: number; completed: number }>();
-  for (const e of enrollments) {
-    const total = await db
-      .select({ id: videos.id })
-      .from(videos)
-      .innerJoin(lessons, eq(videos.lessonId, lessons.id))
-      .where(eq(lessons.courseId, e.courseId));
-    const done = await db
-      .select({ id: studentProgress.id })
-      .from(studentProgress)
-      .where(
-        and(
-          eq(studentProgress.userId, user.id),
-          eq(studentProgress.courseId, e.courseId),
-          isNotNull(studentProgress.completedAt),
-        ),
-      );
-    progressByCourse.set(e.courseId, { total: total.length, completed: done.length });
+  const courseIds = enrollments.map((e) => e.courseId);
+  if (courseIds.length) {
+    const [totalRows, doneRows] = await Promise.all([
+      db
+        .select({ courseId: lessons.courseId, n: sql<number>`count(*)::int` })
+        .from(videos)
+        .innerJoin(lessons, eq(videos.lessonId, lessons.id))
+        .where(inArray(lessons.courseId, courseIds))
+        .groupBy(lessons.courseId),
+      db
+        .select({ courseId: studentProgress.courseId, n: sql<number>`count(*)::int` })
+        .from(studentProgress)
+        .where(
+          and(
+            eq(studentProgress.userId, user.id),
+            inArray(studentProgress.courseId, courseIds),
+            isNotNull(studentProgress.completedAt),
+          ),
+        )
+        .groupBy(studentProgress.courseId),
+    ]);
+    for (const row of totalRows) {
+      progressByCourse.set(row.courseId, { total: Number(row.n), completed: 0 });
+    }
+    for (const row of doneRows) {
+      const current = progressByCourse.get(row.courseId) ?? { total: 0, completed: 0 };
+      current.completed = Number(row.n);
+      progressByCourse.set(row.courseId, current);
+    }
   }
 
   return enrollments.map((e) => ({
@@ -310,7 +324,7 @@ export async function getStudentDashboard(user: SessionUser) {
   const progressByCourse = new Map<string, { total: number; completed: number }>();
   for (const e of enrollments) progressByCourse.set(e.courseId, e.progress);
 
-  const [wallet, invoiceRows, attempts, notifs] = await Promise.all([
+  const [wallet, invoiceRows, attempts, notifs, upcomingExams] = await Promise.all([
     getWalletSummary(user.id),
     listInvoices(user.id, 6),
     listMyAttempts(user.id),
@@ -320,69 +334,71 @@ export async function getStudentDashboard(user: SessionUser) {
       .where(eq(notifications.userId, user.id))
       .orderBy(desc(notifications.createdAt))
       .limit(6),
+    enrollments.length
+      ? db
+          .select({
+            id: exams.id,
+            title: exams.title,
+            durationMin: exams.durationMin,
+            courseTitle: courses.title,
+            courseSlug: courses.slug,
+          })
+          .from(exams)
+          .innerJoin(courses, eq(exams.courseId, courses.id))
+          .where(
+            and(
+              eq(exams.isPublished, true),
+              inArray(
+                exams.courseId,
+                enrollments.map((e) => e.courseId),
+              ),
+            ),
+          )
+          .orderBy(asc(exams.sortOrder), desc(exams.createdAt))
+          .limit(6)
+      : Promise.resolve([]),
   ]);
-
-  const upcomingExams = enrollments.length
-    ? await db
-        .select({
-          id: exams.id,
-          title: exams.title,
-          durationMin: exams.durationMin,
-          courseTitle: courses.title,
-          courseSlug: courses.slug,
-        })
-        .from(exams)
-        .innerJoin(courses, eq(exams.courseId, courses.id))
-        .where(
-          and(
-            eq(exams.isPublished, true),
-            inArray(exams.courseId, enrollments.map((e) => e.courseId)),
-          ),
-        )
-        .orderBy(asc(exams.sortOrder), desc(exams.createdAt))
-        .limit(6)
-    : [];
 
   // Real attempt status per listed exam (few rows per student — aggregate in JS).
   const examAttemptsByExam = new Map<string, { attemptsCount: number; bestScore: number; bestTotal: number }>();
-  if (upcomingExams.length) {
-    const attemptRows = await db
-      .select({
-        examId: examAttempts.examId,
-        score: examAttempts.score,
-        totalMarks: examAttempts.totalMarks,
-      })
-      .from(examAttempts)
-      .where(
-        and(
-          eq(examAttempts.userId, user.id),
-          inArray(
-            examAttempts.examId,
-            upcomingExams.map((x) => x.id),
-          ),
-        ),
-      );
-    for (const a of attemptRows) {
-      const cur = examAttemptsByExam.get(a.examId);
-      if (!cur) {
-        examAttemptsByExam.set(a.examId, { attemptsCount: 1, bestScore: a.score, bestTotal: a.totalMarks });
-      } else {
-        cur.attemptsCount += 1;
-        if (a.score > cur.bestScore) {
-          cur.bestScore = a.score;
-          cur.bestTotal = a.totalMarks;
-        }
-      }
-    }
-  }
-
-  const [nextAction, recentActivity] = await Promise.all([
+  const [attemptRows, nextAction, recentActivity] = await Promise.all([
+    upcomingExams.length
+      ? db
+          .select({
+            examId: examAttempts.examId,
+            score: examAttempts.score,
+            totalMarks: examAttempts.totalMarks,
+          })
+          .from(examAttempts)
+          .where(
+            and(
+              eq(examAttempts.userId, user.id),
+              inArray(
+                examAttempts.examId,
+                upcomingExams.map((x) => x.id),
+              ),
+            ),
+          )
+      : Promise.resolve([] as { examId: string; score: number; totalMarks: number }[]),
     getNextAction(user, enrollments.map((e) => ({ courseId: e.courseId, slug: e.slug, title: e.title }))),
     buildRecentActivity(
       user,
       enrollments.map((e) => ({ id: e.id, title: e.title, startsAt: e.startsAt })),
     ),
   ]);
+
+  for (const a of attemptRows) {
+    const cur = examAttemptsByExam.get(a.examId);
+    if (!cur) {
+      examAttemptsByExam.set(a.examId, { attemptsCount: 1, bestScore: a.score, bestTotal: a.totalMarks });
+    } else {
+      cur.attemptsCount += 1;
+      if (a.score > cur.bestScore) {
+        cur.bestScore = a.score;
+        cur.bestTotal = a.totalMarks;
+      }
+    }
+  }
 
   const totals = Array.from(progressByCourse.values()).reduce(
     (acc, p) => ({ total: acc.total + p.total, completed: acc.completed + p.completed }),
@@ -419,13 +435,16 @@ export async function getLearningRoom(user: SessionUser, slug: string) {
   if (!course || course.status !== "published") {
     throw new ServiceError(404, "COURSE_NOT_FOUND", "الكورس غير موجود");
   }
-  const enrolled = await hasActiveSubscription(user.id, course.id);
-  const curriculum = await getCourseCurriculum(course.id);
-
-  const progressRows = await db
-    .select()
-    .from(studentProgress)
-    .where(and(eq(studentProgress.userId, user.id), eq(studentProgress.courseId, course.id)));
+  // These three reads are independent — run them together instead of one
+  // round trip after another (the learning room was eight serial queries).
+  const [enrolled, curriculum, progressRows] = await Promise.all([
+    hasActiveSubscription(user.id, course.id),
+    getCourseCurriculum(course.id),
+    db
+      .select()
+      .from(studentProgress)
+      .where(and(eq(studentProgress.userId, user.id), eq(studentProgress.courseId, course.id))),
+  ]);
 
   const progressMap = new Map(progressRows.map((p) => [p.videoId, p]));
 
@@ -567,16 +586,16 @@ export async function recordVideoView(userId: string, videoId: string) {
   const video = videoRows[0];
   if (!video) throw new ServiceError(404, "VIDEO_NOT_FOUND", "الفيديو غير موجود");
 
-  if (!video.isFreePreview) {
-    const enrolled = await hasActiveSubscription(userId, video.courseId);
-    if (!enrolled) throw new ServiceError(403, "NOT_ENROLLED", "اشترك في الكورس لمتابعة هذا الدرس");
-  }
-
-  const existingRows = await db
-    .select()
-    .from(studentProgress)
-    .where(and(eq(studentProgress.userId, userId), eq(studentProgress.videoId, videoId)))
-    .limit(1);
+  // Enrolment check and the current progress row are independent — one round trip.
+  const [enrolled, existingRows] = await Promise.all([
+    video.isFreePreview ? Promise.resolve(true) : hasActiveSubscription(userId, video.courseId),
+    db
+      .select()
+      .from(studentProgress)
+      .where(and(eq(studentProgress.userId, userId), eq(studentProgress.videoId, videoId)))
+      .limit(1),
+  ]);
+  if (!enrolled) throw new ServiceError(403, "NOT_ENROLLED", "اشترك في الكورس لمتابعة هذا الدرس");
   const existing = existingRows[0];
 
   if (existing && video.maxViews != null && existing.viewCount >= video.maxViews) {

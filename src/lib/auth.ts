@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import type { ScryptOptions } from "node:crypto";
 import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
 import { and, eq, gt, lt } from "drizzle-orm";
@@ -27,12 +28,87 @@ export type SessionUser = {
   avatarUrl: string | null;
 };
 
+/* ── Password hashing ─────────────────────────────────────────────────────
+   scrypt from node:crypto is native C++ — bcryptjs is pure JavaScript and
+   burned ~400ms of CPU per login on a single vCPU, which capped the whole
+   platform at roughly five logins per second.
+
+   Stored format: scrypt$N$r$p$saltB64$keyB64 (self-describing, so the cost can
+   be raised later without a migration). Legacy bcrypt hashes ($2a$/$2b$) still
+   verify, and are re-hashed to scrypt on the next successful login. */
+const SCRYPT_N = 16384;
+const SCRYPT_R = 8;
+const SCRYPT_P = 1;
+const SCRYPT_KEYLEN = 64;
+const SCRYPT_MAXMEM = 64 * 1024 * 1024;
+
+function scryptAsync(
+  password: string,
+  salt: Buffer,
+  keylen: number,
+  options: ScryptOptions,
+): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    crypto.scrypt(password, salt, keylen, options, (error, derivedKey) => {
+      if (error) reject(error);
+      else resolve(derivedKey);
+    });
+  });
+}
+
+export function isLegacyPasswordHash(hash: string): boolean {
+  return !hash.startsWith("scrypt$");
+}
+
 export async function hashPassword(password: string): Promise<string> {
-  return bcrypt.hash(password, 12);
+  const salt = crypto.randomBytes(16);
+  const key = await scryptAsync(password, salt, SCRYPT_KEYLEN, {
+    N: SCRYPT_N,
+    r: SCRYPT_R,
+    p: SCRYPT_P,
+    maxmem: SCRYPT_MAXMEM,
+  });
+  return `scrypt$${SCRYPT_N}$${SCRYPT_R}$${SCRYPT_P}$${salt.toString("base64")}$${key.toString("base64")}`;
 }
 
 export async function verifyPassword(password: string, hash: string): Promise<boolean> {
-  return bcrypt.compare(password, hash);
+  // Legacy bcrypt hash — verified with bcryptjs until it is upgraded below.
+  if (isLegacyPasswordHash(hash)) return bcrypt.compare(password, hash);
+
+  const parts = hash.split("$");
+  if (parts.length !== 6 || parts[0] !== "scrypt") return false;
+  const [, n, r, p, saltB64, keyB64] = parts;
+  const expected = Buffer.from(keyB64, "base64");
+  try {
+    const key = await scryptAsync(password, Buffer.from(saltB64, "base64"), expected.length, {
+      N: Number(n),
+      r: Number(r),
+      p: Number(p),
+      maxmem: SCRYPT_MAXMEM,
+    });
+    return key.length === expected.length && crypto.timingSafeEqual(key, expected);
+  } catch (err) {
+    console.warn("[auth] scrypt verification failed:", err);
+    return false;
+  }
+}
+
+/**
+ * Upgrades a legacy bcrypt hash in place after a successful login, so no
+ * account is ever locked out and no password reset is needed.
+ */
+export async function rehashPasswordIfLegacy(
+  userId: string,
+  password: string,
+  storedHash: string,
+): Promise<void> {
+  if (!isLegacyPasswordHash(storedHash)) return;
+  try {
+    const hashed = await hashPassword(password);
+    await db.update(users).set({ passwordHash: hashed }).where(eq(users.id, userId));
+  } catch (err) {
+    console.warn("[auth] password rehash failed:", err);
+  }
 }
 
 export async function createSession(userId: string): Promise<void> {

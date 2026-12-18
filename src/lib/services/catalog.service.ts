@@ -163,11 +163,26 @@ export async function getCourseBySlug(slug: string) {
 }
 
 export async function getCourseCurriculum(courseId: string) {
-  const lessonRows = await db
-    .select()
-    .from(lessons)
-    .where(eq(lessons.courseId, courseId))
-    .orderBy(asc(lessons.sortOrder));
+  // Lessons, files and exams are independent reads: one round trip each in
+  // parallel instead of three in series. Videos need the lesson ids, so they
+  // stay a second (single) round trip.
+  const [lessonRows, fileRows, examRows] = await Promise.all([
+    db.select().from(lessons).where(eq(lessons.courseId, courseId)).orderBy(asc(lessons.sortOrder)),
+    db.select().from(courseFiles).where(eq(courseFiles.courseId, courseId)),
+    db
+      .select({
+        id: exams.id,
+        title: exams.title,
+        durationMin: exams.durationMin,
+        type: exams.type,
+        questionsCount: count(examQuestions.id),
+      })
+      .from(exams)
+      .leftJoin(examQuestions, eq(examQuestions.examId, exams.id))
+      .where(and(eq(exams.courseId, courseId), eq(exams.isPublished, true)))
+      .groupBy(exams.id)
+      .orderBy(asc(exams.sortOrder), desc(exams.createdAt)),
+  ]);
 
   const videoRows = lessonRows.length
     ? await db
@@ -181,25 +196,6 @@ export async function getCourseCurriculum(courseId: string) {
         )
         .orderBy(asc(videos.sortOrder))
     : [];
-
-  const fileRows = await db
-    .select()
-    .from(courseFiles)
-    .where(eq(courseFiles.courseId, courseId));
-
-  const examRows = await db
-    .select({
-      id: exams.id,
-      title: exams.title,
-      durationMin: exams.durationMin,
-      type: exams.type,
-      questionsCount: count(examQuestions.id),
-    })
-    .from(exams)
-    .leftJoin(examQuestions, eq(examQuestions.examId, exams.id))
-    .where(and(eq(exams.courseId, courseId), eq(exams.isPublished, true)))
-    .groupBy(exams.id)
-    .orderBy(asc(exams.sortOrder), desc(exams.createdAt));
 
   return {
     lessons: lessonRows.map((l) => ({

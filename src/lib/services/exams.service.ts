@@ -44,10 +44,42 @@ export async function getExamRoom(examId: string, userId: string) {
   if (!exam) throw new ServiceError(404, "EXAM_NOT_FOUND", "الامتحان غير موجود");
   if (!exam.isActive) throw new ServiceError(403, "EXAM_INACTIVE", "هذا الامتحان معطل حالياً");
 
-  const enrolled = await hasActiveSubscription(userId, exam.courseId);
+  // Four independent reads, one round trip: enrolment, this student's attempts,
+  // the questions, and the prerequisite attempts. The room used to run them one
+  // after another (six serial round trips before the first question rendered).
+  const now = new Date();
+  const [enrolled, attempts, links, prerequisiteRows] = await Promise.all([
+    hasActiveSubscription(userId, exam.courseId),
+    db
+      .select({ id: examAttempts.id, score: examAttempts.score, totalMarks: examAttempts.totalMarks })
+      .from(examAttempts)
+      .where(and(eq(examAttempts.examId, examId), eq(examAttempts.userId, userId))),
+    db
+      .select({
+        questionId: examQuestions.questionId,
+        prompt: questionBank.prompt,
+        options: questionBank.options,
+        marks: questionBank.marks,
+        kind: questionBank.kind,
+        topic: questionBank.topic,
+      })
+      .from(examQuestions)
+      .innerJoin(questionBank, eq(examQuestions.questionId, questionBank.id))
+      .where(eq(examQuestions.examId, examId))
+      .orderBy(asc(examQuestions.sortOrder)),
+    exam.prerequisiteExamId
+      ? db
+          .select({ id: examAttempts.id, score: examAttempts.score, totalMarks: examAttempts.totalMarks })
+          .from(examAttempts)
+          .where(and(
+            eq(examAttempts.examId, exam.prerequisiteExamId),
+            eq(examAttempts.userId, userId),
+          ))
+      : Promise.resolve([] as { id: string; score: number; totalMarks: number }[]),
+  ]);
+
   if (!enrolled) throw new ServiceError(403, "NOT_ENROLLED", "يجب الاشتراك في الكورس لدخول الامتحان");
 
-  const now = new Date();
   if (exam.availableFrom && exam.availableFrom > now) {
     throw new ServiceError(403, "EXAM_NOT_OPEN", `الامتحان سيفتح في ${exam.availableFrom.toLocaleString("ar-EG")}`);
   }
@@ -56,42 +88,16 @@ export async function getExamRoom(examId: string, userId: string) {
   }
 
   if (exam.prerequisiteExamId) {
-    const passedRows = await db
-      .select({ id: examAttempts.id, score: examAttempts.score, totalMarks: examAttempts.totalMarks })
-      .from(examAttempts)
-      .where(and(
-        eq(examAttempts.examId, exam.prerequisiteExamId),
-        eq(examAttempts.userId, userId),
-      ));
     const passingPercent = exam.passingScore;
-    const passed = passedRows.find((r) => r.totalMarks > 0 && (r.score / r.totalMarks) * 100 >= passingPercent);
+    const passed = prerequisiteRows.find((r) => r.totalMarks > 0 && (r.score / r.totalMarks) * 100 >= passingPercent);
     if (!passed) {
       throw new ServiceError(403, "PREREQ_NOT_MET", "يجب اجتياز الامتحان المسبق أولاً");
     }
   }
 
-  const attempts = await db
-    .select({ id: examAttempts.id, score: examAttempts.score, totalMarks: examAttempts.totalMarks })
-    .from(examAttempts)
-    .where(and(eq(examAttempts.examId, examId), eq(examAttempts.userId, userId)));
-
   if (exam.maxAttempts != null && attempts.length >= exam.maxAttempts) {
     throw new ServiceError(403, "ATTEMPTS_EXHAUSTED", `لقد استنفذت الحد الأقصى من المحاولات (${exam.maxAttempts})`);
   }
-
-  const links = await db
-    .select({
-      questionId: examQuestions.questionId,
-      prompt: questionBank.prompt,
-      options: questionBank.options,
-      marks: questionBank.marks,
-      kind: questionBank.kind,
-      topic: questionBank.topic,
-    })
-    .from(examQuestions)
-    .innerJoin(questionBank, eq(examQuestions.questionId, questionBank.id))
-    .where(eq(examQuestions.examId, examId))
-    .orderBy(asc(examQuestions.sortOrder));
 
   let questions = links.map((q) => ({
     id: q.questionId,
