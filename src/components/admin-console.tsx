@@ -627,6 +627,8 @@ export function AdminConsole({
 
   /* Code generator */
   const [codePrefix, setCodePrefix] = useState("MATH");
+  const [codeCenterId, setCodeCenterId] = useState("");
+  const [codeCenterGroupId, setCodeCenterGroupId] = useState("");
   const [codeCount, setCodeCount] = useState("10");
   const [codePercent, setCodePercent] = useState("100");
   const [codeMaxUses, setCodeMaxUses] = useState("1");
@@ -1053,6 +1055,11 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
         kind: codeKind,
         amountEgp: codeKind === "wallet_balance" ? Number(codeAmount) || undefined : undefined,
         courseId: codeKind === "course_access" ? codeCourseId || undefined : undefined,
+        centerId: codeKind === "course_access" && codeCenterId ? codeCenterId : undefined,
+        centerGroupId: codeKind === "course_access" && codeCenterGroupId ? codeCenterGroupId : undefined,
+        batchLabel: codeKind === "course_access" && codeCenterId
+          ? `كروت ${localCenters.find((c) => c.id === codeCenterId)?.name ?? ""}`
+          : undefined,
       }),
     });
     if (data) {
@@ -4549,6 +4556,22 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                     ))}
                   </Select>
                 </Field>
+              )}
+              {codeKind === "course_access" && (
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="السنتر (اختياري)">
+                    <Select value={codeCenterId} onChange={(e) => { setCodeCenterId(e.target.value); setCodeCenterGroupId(""); }} className="h-10 text-xs">
+                      <option value="">بدون سنتر</option>
+                      {localCenters.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    </Select>
+                  </Field>
+                  <Field label="مجموعة السنتر (اختياري)">
+                    <Select value={codeCenterGroupId} onChange={(e) => setCodeCenterGroupId(e.target.value)} className="h-10 text-xs">
+                      <option value="">بدون مجموعة</option>
+                      {localCenterGroups.filter((g) => g.centerId === codeCenterId).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+                    </Select>
+                  </Field>
+                </div>
               )}
               {codeKind === "wallet_balance" && (
                 <Field label="قيمة الشحن (ج.م)">

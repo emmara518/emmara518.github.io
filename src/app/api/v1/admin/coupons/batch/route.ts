@@ -18,6 +18,10 @@ const batchCouponSchema = z.object({
   amountEgp: z.number().min(5).max(100000).optional(),
   /** Required when kind = course_access — the course this code unlocks. */
   courseId: z.string().uuid().optional(),
+  /** Study center the cards are printed for (kind = course_access). */
+  centerId: z.string().uuid().optional(),
+  centerGroupId: z.string().uuid().optional(),
+  batchLabel: z.string().trim().max(60).optional(),
 });
 
 export async function POST(request: Request) {
@@ -29,7 +33,7 @@ export async function POST(request: Request) {
   if ("response" in parsed) return parsed.response;
 
   try {
-    const { prefix, count, percentOff, maxUses, daysValid, kind, amountEgp, courseId } = parsed.data;
+    const { prefix, count, percentOff, maxUses, daysValid, kind, amountEgp, courseId, centerId, centerGroupId, batchLabel } = parsed.data;
 
     if (kind === "wallet_balance" && !amountEgp) {
       return err(422, "AMOUNT_REQUIRED", "كود المحفظة يحتاج قيمة مبلغ بالجنيه");
@@ -50,6 +54,9 @@ export async function POST(request: Request) {
       kind: "course_percent" | "wallet_balance" | "course_access";
       amountCents: number | null;
       courseId: string | null;
+      centerId: string | null;
+      centerGroupId: string | null;
+      batchLabel: string | null;
     }[] = [];
     const generatedCodes: string[] = [];
 
@@ -68,6 +75,9 @@ export async function POST(request: Request) {
         kind,
         amountCents: kind === "wallet_balance" ? Math.round((amountEgp ?? 0) * 100) : null,
         courseId: kind === "course_access" ? (courseId ?? null) : null,
+        centerId: kind === "course_access" ? (centerId ?? null) : null,
+        centerGroupId: kind === "course_access" ? (centerGroupId ?? null) : null,
+        batchLabel: batchLabel?.trim() || null,
       });
     }
 
@@ -78,7 +88,7 @@ export async function POST(request: Request) {
       action: "coupons.batch",
       entity: "coupons",
       entityId: null,
-      meta: { count, kind, prefix: cleanPrefix },
+      meta: { count, kind, prefix: cleanPrefix, centerId: centerId ?? null, centerGroupId: centerGroupId ?? null },
     });
 
     return ok({ codes: generatedCodes, kind, count });
