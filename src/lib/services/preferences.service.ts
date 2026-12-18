@@ -1,16 +1,14 @@
 import "server-only";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { eq } from "drizzle-orm";
+import { db } from "@/db";
+import { users } from "@/db/schema";
 
 /**
  * Per-user notification + appearance preferences.
  *
- * NOTE: this v1 implementation persists to a JSON file under `data/prefs/{userId}.json`.
- * The user table has no dedicated `preferences` column, so a filesystem blob is the
- * cheapest viable stub. The long-term plan is a real DB column (or kv) — at which
- * point only the read/write functions below need to change.
+ * Stored as jsonb on the user row: durable on every host (a file on disk is lost
+ * on a serverless deploy) and read in the same query as the rest of the account.
  *
- * The directory is configurable via `PREFS_DIR` (defaults to `./data/prefs`).
  * `getPreferences` always returns a fully-populated object: missing keys fall back
  * to `DEFAULT_PREFERENCES`. `setPreferences` shallow-merges the partial input.
  */
@@ -35,26 +33,22 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   density: "comfortable",
 };
 
-const PREFS_DIR = process.env.PREFS_DIR || path.join(process.cwd(), "data", "prefs");
-
-function pathFor(userId: string): string {
-  // Sanitize — userId should be a uuid, but defend against path traversal.
-  const safe = userId.replace(/[^a-zA-Z0-9-_]/g, "");
-  return path.join(PREFS_DIR, `${safe}.json`);
-}
-
-async function ensureDir(): Promise<void> {
-  await mkdir(PREFS_DIR, { recursive: true });
+function defaults(): UserPreferences {
+  return { ...DEFAULT_PREFERENCES, notifications: { ...DEFAULT_PREFERENCES.notifications } };
 }
 
 export async function getPreferences(userId: string): Promise<UserPreferences> {
   try {
-    const raw = await readFile(pathFor(userId), "utf8");
-    const parsed = JSON.parse(raw) as Partial<UserPreferences>;
-    return mergePreferences(parsed);
+    const rows = await db
+      .select({ preferences: users.preferences })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+    const raw = rows[0]?.preferences as Partial<UserPreferences> | null | undefined;
+    return mergePreferences(raw ?? undefined);
   } catch {
-    // File missing or unreadable — return defaults. Never throw on read.
-    return { ...DEFAULT_PREFERENCES, notifications: { ...DEFAULT_PREFERENCES.notifications } };
+    // Never throw on read — the UI falls back to defaults.
+    return defaults();
   }
 }
 
@@ -72,8 +66,7 @@ export async function setPreferences(
     notifications: { ...current.notifications, ...(partial.notifications ?? {}) },
     density: partial.density ?? current.density,
   });
-  await ensureDir();
-  await writeFile(pathFor(userId), JSON.stringify(next, null, 2), "utf8");
+  await db.update(users).set({ preferences: next }).where(eq(users.id, userId));
   return next;
 }
 

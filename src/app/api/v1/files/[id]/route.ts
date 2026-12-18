@@ -1,5 +1,3 @@
-import path from "node:path";
-import { promises as fsp } from "node:fs";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { courseFiles } from "@/db/schema";
@@ -7,6 +5,7 @@ import { requireApiUser } from "@/lib/auth";
 import { isAdminRole } from "@/lib/rbac";
 import { err } from "@/lib/http";
 import { hasActiveSubscription } from "@/lib/services/billing.service";
+import { getObject } from "@/lib/storage";
 
 /**
  * Gated file delivery — the storage contract in action.
@@ -28,25 +27,18 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     if (!enrolled) return err(403, "NOT_ENROLLED", "هذا الملف متاح لمشتركي الكورس");
   }
 
-  // path traversal guard: keys must live under /uploads/
   if (!file.storageKey.startsWith("/uploads/")) {
     return err(400, "BAD_STORAGE_KEY", "مفتاح تخزين غير صالح");
   }
-  const root = path.join(process.cwd(), "public");
-  const abs = path.normalize(path.join(root, file.storageKey));
-  if (!abs.startsWith(root)) return err(400, "BAD_STORAGE_KEY", "مفتاح تخزين غير صالح");
-
-  let buf: Buffer;
-  try {
-    buf = await fsp.readFile(abs);
-  } catch {
+  const stored = await getObject(file.storageKey);
+  if (!stored) {
     return err(404, "FILE_NOT_UPLOADED", "عقد الملف جاهز — تُرفع النسخة الفعلية ضمن استيراد المحتوى");
   }
 
-  const filename = encodeURIComponent(`${file.title}.pdf`);
-  return new Response(new Uint8Array(buf), {
+  const filename = encodeURIComponent(file.title);
+  return new Response(new Uint8Array(stored.bytes), {
     headers: {
-      "Content-Type": "application/pdf",
+      "Content-Type": stored.mime,
       "Content-Disposition": `attachment; filename*=UTF-8''${filename}`,
       "Cache-Control": "private, no-store",
     },

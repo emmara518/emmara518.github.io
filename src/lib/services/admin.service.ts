@@ -186,6 +186,12 @@ export async function listCoursesAdmin() {
 export async function createCourse(actor: SessionUser, input: AdminCourseInput) {
   const existing = await db.select({ id: courses.id }).from(courses).where(eq(courses.slug, input.slug)).limit(1);
   if (existing[0]) throw new ServiceError(409, "SLUG_TAKEN", "الرابط اللاتيني مستخدم بالفعل");
+
+  // Validate the two foreign keys up front: a bad id used to surface as a 500.
+  const grade = await db.select({ id: grades.id }).from(grades).where(eq(grades.id, input.gradeId)).limit(1);
+  if (!grade[0]) throw new ServiceError(422, "INVALID_GRADE", "الصف الدراسي غير موجود");
+  const subject = await db.select({ id: subjects.id }).from(subjects).where(eq(subjects.id, input.subjectId)).limit(1);
+  if (!subject[0]) throw new ServiceError(422, "INVALID_SUBJECT", "المادة غير موجودة");
   const [created] = await db
     .insert(courses)
     .values({

@@ -1,9 +1,8 @@
-import path from "node:path";
-import { promises as fsp } from "node:fs";
 import { requireApiUser } from "@/lib/auth";
 import { ADMIN_ROLES } from "@/lib/rbac";
 import { err } from "@/lib/http";
 import { getPaymentRequestScreenshot } from "@/lib/services/payment-requests.service";
+import { getObject } from "@/lib/storage";
 
 /** Serves a payment-proof screenshot to authenticated staff only. */
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -16,18 +15,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
   const key = row.screenshotKey;
   if (!key.startsWith("/uploads/proofs/")) return err(400, "BAD_STORAGE_KEY", "مفتاح تخزين غير صالح");
-  const root = path.join(process.cwd(), "public");
-  const abs = path.normalize(path.join(root, key));
-  if (!abs.startsWith(root)) return err(400, "BAD_STORAGE_KEY", "مفتاح تخزين غير صالح");
 
-  try {
-    const buf = await fsp.readFile(abs);
-    const ext = path.extname(abs).toLowerCase();
-    const mime = ext === ".png" ? "image/png" : ext === ".webp" ? "image/webp" : "image/jpeg";
-    return new Response(new Uint8Array(buf), {
-      headers: { "Content-Type": mime, "Cache-Control": "private, no-store" },
-    });
-  } catch {
-    return err(404, "SCREENSHOT_MISSING", "الصورة غير موجودة على الخادم");
-  }
+  const stored = await getObject(key);
+  if (!stored) return err(404, "SCREENSHOT_MISSING", "الصورة غير موجودة");
+  return new Response(new Uint8Array(stored.bytes), {
+    headers: { "Content-Type": stored.mime, "Cache-Control": "private, no-store" },
+  });
 }

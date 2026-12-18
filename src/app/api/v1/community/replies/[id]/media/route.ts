@@ -1,5 +1,3 @@
-import path from "node:path";
-import fsp from "node:fs/promises";
 import { getSessionUser } from "@/lib/auth";
 import { isAdminRole } from "@/lib/rbac";
 import { err } from "@/lib/http";
@@ -8,6 +6,7 @@ import { communityReplies, communityPosts } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { hasActiveSubscription } from "@/lib/services/billing.service";
 import { toEnvelope } from "@/lib/errors";
+import { getObject } from "@/lib/storage";
 
 const MIME_BY_EXT: Record<string, string> = {
   png: "image/png",
@@ -50,14 +49,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     if (!reply.mediaKey.startsWith("/uploads/replies/")) {
       return err(400, "BAD_KEY", "مسار ملف غير صالح");
     }
-    const root = path.join(process.cwd(), "public");
-    const abs = path.join(root, path.normalize(reply.mediaKey));
-    if (!abs.startsWith(root)) return err(400, "BAD_KEY", "مسار ملف غير صالح");
-
-    const buf = await fsp.readFile(abs);
-    const ext = path.extname(abs).slice(1).toLowerCase();
-    const mime = MIME_BY_EXT[ext] ?? (reply.mediaKind === "video" ? "video/mp4" : "application/octet-stream");
-    return new Response(new Uint8Array(buf), {
+    const stored = await getObject(reply.mediaKey);
+    if (!stored) return err(404, "NOT_FOUND", "المرفق غير موجود");
+    const ext = reply.mediaKey.split(".").pop()?.toLowerCase() ?? "";
+    const mime = MIME_BY_EXT[ext] ?? (reply.mediaKind === "video" ? "video/mp4" : stored.mime);
+    return new Response(new Uint8Array(stored.bytes), {
       headers: {
         "Content-Type": mime,
         "Cache-Control": "private, max-age=3600",

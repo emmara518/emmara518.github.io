@@ -1,12 +1,11 @@
 import crypto from "node:crypto";
-import path from "node:path";
-import { promises as fsp } from "node:fs";
 import { requireApiUser } from "@/lib/auth";
 import { can } from "@/lib/rbac";
 import { err, ok } from "@/lib/http";
 import { getValidPaymentMethodIds } from "@/lib/platform-payments";
 import { createPaymentRequest, listMyPaymentRequests } from "@/lib/services/payment-requests.service";
 import { toEnvelope } from "@/lib/errors";
+import { putObject } from "@/lib/storage";
 
 const ALLOWED_MIME = new Set(["image/png", "image/jpeg", "image/webp"]);
 const MAX_SCREENSHOT_BYTES = 5 * 1024 * 1024;
@@ -56,10 +55,8 @@ export async function POST(request: Request) {
 
   const ext = screenshot.type === "image/png" ? "png" : screenshot.type === "image/webp" ? "webp" : "jpg";
   const key = `/uploads/proofs/${crypto.randomUUID()}.${ext}`;
-  const abs = path.join(process.cwd(), "public", key);
   try {
-    await fsp.mkdir(path.dirname(abs), { recursive: true });
-    await fsp.writeFile(abs, Buffer.from(await screenshot.arrayBuffer()));
+    await putObject(key, Buffer.from(await screenshot.arrayBuffer()), screenshot.type);
   } catch {
     return err(500, "UPLOAD_FAILED", "تعذر حفظ الصورة، حاول مرة أخرى");
   }

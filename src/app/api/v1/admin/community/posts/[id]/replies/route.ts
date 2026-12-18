@@ -1,10 +1,9 @@
-import path from "node:path";
-import fsp from "node:fs/promises";
 import { requireApiUser } from "@/lib/auth";
 import { ADMIN_ROLES, can } from "@/lib/rbac";
 import { err, ok } from "@/lib/http";
 import { createPostReplyAdmin, listPostRepliesAdmin } from "@/lib/services/admin.service";
 import { toEnvelope } from "@/lib/errors";
+import { putObject } from "@/lib/storage";
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
@@ -70,9 +69,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       }
       const ext = FILE_EXT[media.type] ?? "bin";
       mediaKey = `/uploads/replies/${crypto.randomUUID()}.${ext}`;
-      const abs = path.join(process.cwd(), "public", mediaKey);
-      await fsp.mkdir(path.dirname(abs), { recursive: true });
-      await fsp.writeFile(abs, Buffer.from(await media.arrayBuffer()));
+      await putObject(mediaKey, Buffer.from(await media.arrayBuffer()), media.type);
       mediaKind = kind;
     }
 

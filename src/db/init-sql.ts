@@ -486,4 +486,15 @@ CREATE TABLE IF NOT EXISTS "payment_channels" (
 );
 CREATE INDEX IF NOT EXISTS "payment_channels_type_idx" ON "payment_channels" ("type");
 
+/* -- v6 durable storage + user preferences -- */
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "preferences" jsonb;
+CREATE TABLE IF NOT EXISTS "stored_files" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"key" text NOT NULL UNIQUE,
+	"mime" text NOT NULL,
+	"size_bytes" integer DEFAULT 0 NOT NULL,
+	"data" bytea NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
 `;

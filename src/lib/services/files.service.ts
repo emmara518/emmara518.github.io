@@ -1,11 +1,10 @@
 import crypto from "node:crypto";
 import path from "node:path";
-import { promises as fsp } from "node:fs";
 import { db } from "@/db";
 import { courseFiles } from "@/db/schema";
 import { ServiceError } from "../errors";
+import { putObject } from "../storage";
 import type { SessionUser } from "../auth";
-import { eq } from "drizzle-orm";
 
 const ALLOWED_MIME = new Set([
   "application/pdf",
@@ -43,13 +42,11 @@ export async function uploadCourseFile(
   const safeTitle = input.title.replace(/[^\w\u0600-\u06FF\- ]+/g, "").slice(0, 80);
   const baseName = safeTitle.replace(/\s+/g, "-") || "file";
   const storageKey = `/uploads/course-files/${crypto.randomUUID()}-${baseName}${ext}`;
-  const abs = path.join(process.cwd(), "public", storageKey);
 
   try {
-    await fsp.mkdir(path.dirname(abs), { recursive: true });
-    await fsp.writeFile(abs, Buffer.from(await input.file.arrayBuffer()));
-  } catch (e) {
-    throw new ServiceError(500, "UPLOAD_FAILED", "فشل حفظ الملف على القرص");
+    await putObject(storageKey, Buffer.from(await input.file.arrayBuffer()), input.file.type);
+  } catch {
+    throw new ServiceError(500, "UPLOAD_FAILED", "فشل حفظ الملف");
   }
 
   const [created] = await db
@@ -63,11 +60,6 @@ export async function uploadCourseFile(
       isFreePreview: input.isFreePreview ?? false,
     })
     .returning();
-
-  await db
-    .update(courseFiles)
-    .set({}) // touch
-    .where(eq(courseFiles.id, created.id));
 
   return created;
 }

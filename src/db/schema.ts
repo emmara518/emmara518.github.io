@@ -1,3 +1,4 @@
+import { customType } from "drizzle-orm/pg-core";
 import {
   pgTable,
   pgEnum,
@@ -73,6 +74,8 @@ export const users = pgTable(
     gradeId: uuid("grade_id").references(() => grades.id, { onDelete: "set null" }),
     avatarUrl: text("avatar_url"),
     isActive: boolean("is_active").notNull().default(true),
+    /** Notification + appearance preferences (see preferences.service). */
+    preferences: jsonb("preferences"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("users_role_idx").on(t.role), index("users_guardian_phone_idx").on(t.guardianPhone)],
@@ -696,3 +699,22 @@ export type Coupon = typeof coupons.$inferSelect;
 export type WalletAccount = typeof walletAccounts.$inferSelect;
 export type Notification = typeof notifications.$inferSelect;
 export type PaymentChannel = typeof paymentChannels.$inferSelect;
+
+/* ── uploaded objects (booklets, payment proofs, community media) ── */
+/**
+ * Bytes for user uploads. The `key` keeps the `/uploads/...` shape the rest of the
+ * code already uses; storing here instead of on disk keeps uploads alive on hosts
+ * whose filesystem is read-only or ephemeral.
+ */
+export const storedFiles = pgTable("stored_files", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  key: text("key").notNull().unique(),
+  mime: text("mime").notNull(),
+  sizeBytes: integer("size_bytes").notNull().default(0),
+  data: customType<{ data: Buffer; driverData: Buffer }>({
+    dataType() {
+      return "bytea";
+    },
+  })("data").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
