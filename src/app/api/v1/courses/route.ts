@@ -10,5 +10,9 @@ export async function GET(request: Request) {
     subjectSlug: query.subject || undefined,
     q: query.q || undefined,
   });
-  return ok({ courses });
+  const res = ok({ courses });
+  // Public, non-personal read: let the CDN answer the next burst for a few
+  // seconds while it revalidates in the background.
+  res.headers.set("cache-control", "public, s-maxage=30, stale-while-revalidate=120");
+  return res;
 }

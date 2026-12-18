@@ -48,9 +48,20 @@ if (globalForDb.__drosMathDbInstance) {
 } else if (databaseUrl && !isPlaceholderUrl(databaseUrl)) {
   try {
     const isLocal = databaseUrl.includes("localhost") || databaseUrl.includes("127.0.0.1");
+    // Concurrency: every serverless instance keeps its own small pool, so a
+    // large `max` only multiplies connections against the database's limit and
+    // makes the pooler refuse new clients. Five is enough to overlap the
+    // queries of one instance; the pooler (transaction mode, port 6543) does
+    // the real multiplexing.
+    const max = Number(process.env.PG_POOL_MAX || 5);
     pool = new Pool({
       connectionString: databaseUrl,
-      connectionTimeoutMillis: 5000,
+      max,
+      idleTimeoutMillis: 10_000,
+      connectionTimeoutMillis: 5_000,
+      // A hung query must not hold a connection for the whole request budget.
+      statement_timeout: Number(process.env.PG_STATEMENT_TIMEOUT_MS || 15_000),
+      allowExitOnIdle: true,
       ssl: isLocal ? undefined : { rejectUnauthorized: false },
     });
     dbInstance = drizzleNodePg(pool, { schema });

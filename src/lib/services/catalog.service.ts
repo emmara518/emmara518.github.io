@@ -1,5 +1,6 @@
 import { and, asc, count, desc, eq, ilike, inArray, sql } from "drizzle-orm";
 import { db, ensureDbReady } from "@/db";
+import { cached } from "@/lib/cache";
 import {
   academicStages,
   grades,
@@ -31,6 +32,10 @@ export type CourseCardModel = {
 };
 
 export async function listStagesWithGrades() {
+  return cached("stages:with-grades", Number(process.env.CATALOG_CACHE_MS || 5000), listStagesWithGradesUncached);
+}
+
+async function listStagesWithGradesUncached() {
   await ensureDbReady();
   const stages = await db.select().from(academicStages).orderBy(asc(academicStages.sortOrder));
   const gradeRows = await db.select().from(grades).orderBy(asc(grades.sortOrder));
@@ -48,6 +53,20 @@ export async function listSubjects() {
 }
 
 export async function listCourses(filters?: {
+  gradeSlug?: string;
+  subjectSlug?: string;
+  q?: string;
+}): Promise<CourseCardModel[]> {
+  // The catalog is the hottest read on the platform (every visitor, every
+  // page view). One short-lived cache entry per filter combination turns a
+  // burst of identical reads into a single query.
+  const key = `catalog:${filters?.gradeSlug ?? ""}|${filters?.subjectSlug ?? ""}|${filters?.q ?? ""}`;
+  const ttl = Number(process.env.CATALOG_CACHE_MS || 5000);
+  if (ttl > 0) return cached(key, ttl, () => listCoursesUncached(filters));
+  return listCoursesUncached(filters);
+}
+
+async function listCoursesUncached(filters?: {
   gradeSlug?: string;
   subjectSlug?: string;
   q?: string;
