@@ -2,12 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 
 const SOCIALS = [
-  { href: "https://www.youtube.com/@droosmath", icon: "/brand/yt.svg", label: "يوتيوب" },
-  { href: "https://www.tiktok.com/@droosmath", icon: "/brand/tt.svg", label: "تيك توك" },
-  { href: "https://www.instagram.com/droos_math", icon: "/brand/ig.svg", label: "إنستجرام" },
+  { href: "https://www.youtube.com/@droosmath", icon: "/brand/social-youtube.svg", label: "يوتيوب" },
+  { href: "https://www.tiktok.com/@droosmath", icon: "/brand/social-tiktok.svg", label: "تيك توك" },
+  { href: "https://www.instagram.com/droos_math", icon: "/brand/social-instagram.svg", label: "إنستجرام" },
   {
     href: "https://www.facebook.com/profile.php?id=100064878153452",
-    icon: "/brand/fb.svg",
+    icon: "/brand/social-facebook.svg",
     label: "فيسبوك",
   },
 ];

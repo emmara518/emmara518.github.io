@@ -20,17 +20,17 @@ const FALLBACK_IMAGE = "/images/stages/prep.jpg";
 
 const WHY = [
   {
-    icon: "/brand/cup.svg",
+    icon: "/brand/icon-cup.svg",
     title: "روقنا عليك",
     body: "منصة متكاملة للطالب ولوحة تحكم يقدر يقيم بيها نفسه",
   },
   {
-    icon: "/brand/brain.svg",
+    icon: "/brand/icon-brain.svg",
     title: "هتحس بالفرق",
     body: "تدريبات وامتحانات عشان ندربك تحل المعادلات ببساطة وسرعة",
   },
   {
-    icon: "/brand/books.svg",
+    icon: "/brand/icon-books.svg",
     title: "متابعة دورية",
     body: "معاك دايما في رحلتك التعليمية هنتابع كل مشاكلك ونروقهالك",
   },

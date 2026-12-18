@@ -98,6 +98,7 @@ export function CourseCard({
   title,
   summary,
   priceCents,
+  priceBeforeDiscountCents,
   coverImageUrl,
   gradeName,
   subjectName,
@@ -106,6 +107,7 @@ export function CourseCard({
   title: string;
   summary: string;
   priceCents: number;
+  priceBeforeDiscountCents?: number | null;
   coverImageUrl: string | null;
   gradeName?: string;
   subjectName?: string;
@@ -136,8 +138,15 @@ export function CourseCard({
         <p className="mt-2 line-clamp-2 text-xs leading-6 text-sr-muted">{summary}</p>
 
         <div className="mt-3 flex items-center justify-between gap-2 border-t border-sr-line pt-3">
-          <span className="rounded-full bg-sr-teal px-3 py-1 text-xs font-bold text-white">
-            {formatEGP(priceCents)}
+          <span className="flex items-center gap-1.5">
+            {priceBeforeDiscountCents && priceBeforeDiscountCents > priceCents ? (
+              <span className="text-[11px] text-sr-muted line-through">
+                {formatEGP(priceBeforeDiscountCents)}
+              </span>
+            ) : null}
+            <span className="rounded-full bg-sr-teal px-3 py-1 text-xs font-bold text-white">
+              {formatEGP(priceCents)}
+            </span>
           </span>
           <div className="flex items-center gap-1.5">
             <Link
