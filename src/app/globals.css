@@ -1420,8 +1420,3 @@ html.dark {
 .sr-marquee-track {
   animation: sr-marquee 22s linear infinite;
 }
-
-/* Next dev-tools bubble is dev-only chrome; keep it out of review screenshots. */
-nextjs-portal {
-  display: none !important;
-}

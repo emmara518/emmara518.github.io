@@ -138,6 +138,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               "try{var t=localStorage.getItem('dros-theme');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.setAttribute('data-theme','dark');document.documentElement.style.colorScheme='dark';}}catch(e){}",
           }}
         />
+              {/* Next dev-tools bubble is dev-only chrome; keep it out of review screenshots. */}
+        <style>{`nextjs-portal{display:none !important}`}</style>
       </head>
       <body className="min-h-screen font-sans antialiased bg-bg text-ink">
         <a
