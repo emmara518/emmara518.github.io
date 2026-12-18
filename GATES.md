@@ -51,3 +51,7 @@ OWNS: src/app/api/v1/courses/**, src/app/courses/**, src/lib/storage.ts, src/app
 - [ ] G11: Every text node on the home page, the catalog and the login screen renders in the brand face — getComputedStyle().fontFamily for the first 20 text-bearing elements per page contains no serif default, and the Cairo face reports loaded.
   CHECK: node scripts/gates/typography.mjs
   EXPECT: typography verification passed
+
+- [ ] G12: Both self-moving home banners have a visible pause control that stops every track, reports aria-pressed, resumes on a second click, and is at least 44x44 at 390px (WCAG 2.2.2).
+  CHECK: node scripts/gates/motion.mjs
+  EXPECT: motion verification passed

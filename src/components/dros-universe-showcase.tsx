@@ -17,6 +17,7 @@ import {
   Award,
   BarChart2,
 } from "lucide-react";
+import { MarqueePauseButton } from "./marquee-pause";
 import { LogoWordmark } from "./logo";
 import { MATH_SYMBOLS_3D, MathSymbolData } from "@/lib/data/math-symbols";
 import { ThemeToggle } from "./theme";
@@ -672,9 +673,12 @@ export function DrosUniverseShowcase() {
               </span>
               <h3 className="font-brand font-semibold text-lg sm:text-xl leading-[1.4] text-ink">مسار التعلم</h3>
             </div>
-            <span className="text-xs font-ui font-medium text-muted bg-surface2 px-3 py-1.5 rounded-full border border-line self-start sm:self-auto">
-              تتحرك تلقائياً · مرر الماوس للتوقف
-            </span>
+            <div className="flex items-center gap-2 self-start sm:self-auto">
+              <span className="text-xs font-ui font-medium text-muted bg-surface2 px-3 py-1.5 rounded-full border border-line">
+                تتحرك تلقائياً
+              </span>
+              <MarqueePauseButton />
+            </div>
           </div>
 
           {/* Smooth Continuous Marquee Track from Right to Left */}

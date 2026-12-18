@@ -747,6 +747,20 @@ h1, h2, h3 {
   animation-play-state: paused;
 }
 
+/* The visible pause control sets data-motion on <html>; these two rules are
+   what it actually stops. */
+html[data-motion="paused"] .marquee-track,
+html[data-motion="paused"] .pipeline-marquee-track {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .pipeline-marquee-track {
+    animation-play-state: paused !important;
+  }
+}
+
 .pipeline-marquee-track {
   display: flex !important;
   width: max-content !important;

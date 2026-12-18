@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Award, CirclePlay as PlayCircle, Layers, Wallet, CheckCircle2, Zap } from "lucide-react";
+import { MarqueePauseButton } from "./marquee-pause";
 
 const FEATURES = [
   {
@@ -70,6 +71,7 @@ export function CompactFeaturesSection() {
               <span className="size-1.5 rounded-full bg-neon-lime animate-ping" />
               عرض تفاعلي متحرك
             </span>
+            <MarqueePauseButton />
           </div>
         </div>
 
