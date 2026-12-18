@@ -4,7 +4,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Award, BookOpen, ChevronDown, ClipboardList, Clock, FileText, Lock, PlayCircle, User } from "lucide-react";
 import { EnrollPanel } from "@/components/enroll-panel";
-import { WhatsAppFab } from "@/components/site/ref-parts";
 import { getSessionUser } from "@/lib/auth";
 import { courseStats, getCourseBySlug, getCourseCurriculum } from "@/lib/services/catalog.service";
 import { hasActiveSubscription } from "@/lib/services/billing.service";
@@ -49,7 +48,7 @@ function Pill({
       className={`inline-flex items-center gap-2 rounded-full ${tones[tone]} px-3 py-1.5 text-xs font-bold text-[#0F172A] sm:text-sm`}
     >
       {icon}
-      <span className="tabular-nums">{value}</span>
+      <bdi dir="ltr" className="tabular-nums">{value}</bdi>
       {label}
     </span>
   );
@@ -316,7 +315,6 @@ export default async function CourseDetailPage({
         </aside>
       </div>
 
-      <WhatsAppFab />
     </main>
   );
 }
