@@ -3315,7 +3315,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             hint="يمكنك تغيير حالة الكورس أو حذفه مباشرة من الجدول"
             actions={
               <>
-                <Select value={courseStatusFilter} onChange={(e) => setCourseStatusFilter(e.target.value)} className="h-9 w-32 text-xs">
+                <Select value={courseStatusFilter} onChange={(e) => setCourseStatusFilter(e.target.value)} aria-label="فلتر حالة الكورس" className="h-9 w-32 text-xs">
                   <option value="all">كل الحالات</option>
                   <option value="published">المنشورة فقط</option>
                   <option value="draft">المسودات</option>
@@ -3719,7 +3719,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             }}
             className="grid gap-2 rounded-xl border border-line bg-surface2/30 p-3 sm:grid-cols-[1fr_auto]"
           >
-            <Input id="newGroupName" placeholder="اسم المجموعة (مثلاً: تدريبي، تشخيصي، نهائي)" className="h-9 text-sm" />
+            <Input id="newGroupName" aria-label="اسم مجموعة الامتحانات" placeholder="اسم المجموعة (مثلاً: تدريبي، تشخيصي، نهائي)" className="h-9 text-sm" />
             <Button type="submit" variant="primary" size="sm">
               <Plus size={13} /> إضافة مجموعة
             </Button>
@@ -3736,7 +3736,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             hint="يمكنك نشر أو إخفاء أو حذف الامتحانات فوراً"
             actions={
               <>
-                <Select value={examModeFilter} onChange={(e) => setExamModeFilter(e.target.value)} className="h-9 w-32 text-xs">
+                <Select value={examModeFilter} onChange={(e) => setExamModeFilter(e.target.value)} aria-label="فلتر نوع الامتحان" className="h-9 w-32 text-xs">
                   <option value="all">كل الأنواع</option>
                   <option value="graded">امتحانات مقيمة</option>
                   <option value="practice">تدريبية</option>
@@ -3894,7 +3894,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                     <option key={c.id} value={c.id}>{c.title}</option>
                   ))}
                 </Select>
-                <Select value={questionTopicFilter} onChange={(e) => setQuestionTopicFilter(e.target.value)} className="h-9 w-32 text-xs">
+                <Select value={questionTopicFilter} onChange={(e) => setQuestionTopicFilter(e.target.value)} aria-label="فلتر موضوع السؤال" className="h-9 w-32 text-xs">
                   <option value="all">كل المواضيع</option>
                   {questionTopics.map((t) => (
                     <option key={t} value={t}>{t}</option>
@@ -4526,14 +4526,14 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             hint="تعديل الرتب، تجميد/تفعيل الحسابات، وشحن وتعديل رصيد المحفظة"
             actions={
               <>
-                <Select value={userRoleFilter} onChange={(e) => setUserRoleFilter(e.target.value)} className="h-9 w-28 text-xs">
+                <Select value={userRoleFilter} onChange={(e) => setUserRoleFilter(e.target.value)} aria-label="فلتر رتبة المستخدم" className="h-9 w-28 text-xs">
                   <option value="all">كل الرتب</option>
                   <option value="student">طلاب</option>
                   <option value="teacher">معلمون</option>
                   <option value="admin">مديرون</option>
                   <option value="assistant">مشرفون</option>
                 </Select>
-                <Select value={userStatusFilter} onChange={(e) => setUserStatusFilter(e.target.value)} className="h-9 w-28 text-xs">
+                <Select value={userStatusFilter} onChange={(e) => setUserStatusFilter(e.target.value)} aria-label="فلتر حالة المستخدم" className="h-9 w-28 text-xs">
                   <option value="all">كل الحالات</option>
                   <option value="active">نشط فقط</option>
                   <option value="inactive">مجمد فقط</option>

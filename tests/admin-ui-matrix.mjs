@@ -99,8 +99,8 @@ async function main() {
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       const nav = document.querySelector("aside nav") || document.querySelector("nav");
       if (!nav) return false;
-      const norm = (s) => s.replace(/\d+$/, "").trim();
-      const btn = [...nav.querySelectorAll("button")].find((b) => (b.textContent || "").trim() === text || norm((b.textContent || "").trim()) === text);
+      const norm = (s) => s.replace(/[\d\s()\[\]٠-٩·.،-]/g, "");
+      const btn = [...nav.querySelectorAll("button")].find((b) => norm((b.textContent || "").trim()) === norm(text));
       if (!btn) return false;
       btn.click();
       await sleep(150);
