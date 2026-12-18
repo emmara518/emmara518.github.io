@@ -134,7 +134,7 @@ export default async function CourseDetailPage({
       </section>
 
       {/* ── Body ───────────────────────────────────────────────── */}
-      <div className="mx-auto grid max-w-[1425px] gap-8 px-2 py-10 lg:grid-cols-[440px_1fr]">
+      <div className="mx-auto grid max-w-[1425px] gap-8 px-2 pb-10 pt-[80px] lg:grid-cols-[440px_1fr]">
         <div className="space-y-8">
           <section className="rounded-[1rem] bg-sr-card p-6 shadow-[var(--sr-shadow)]">
             <h2 className="font-sr-display text-xl font-bold text-sr-ink">عن هذا الكورس</h2>
@@ -160,12 +160,12 @@ export default async function CourseDetailPage({
               </span>
             </div>
 
-            <div className="mt-4 divide-y divide-sr-line overflow-hidden rounded-[.4rem] border border-sr-line">
+            <div className="mt-4 divide-y divide-sr-line overflow-hidden rounded-[6px] border border-[#cbd5e1]">
               {curriculum.lessons.map((lesson, i) => {
                 const unlocked = owned || lesson.isFreePreview;
                 return (
                   <details key={lesson.id} className="group bg-sr-surface" open={i === 0 && unlocked}>
-                    <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 text-sm">
+                    <summary className="flex min-h-[107.5px] cursor-pointer list-none items-center gap-3 px-5 py-4 text-sm">
                       <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-sr-surface2 text-xs font-bold text-sr-muted">
                         {String(i + 1).padStart(2, "0")}
                       </span>
