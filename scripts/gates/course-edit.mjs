@@ -37,10 +37,11 @@ await withPage(
       page.click('button[type="submit"]'),
     ]);
 
-    await page.goto(BASE + "/admin", { waitUntil: "domcontentloaded", timeout: 60000 });
-    await page.waitForFunction(() => document.body.innerText.includes("الكورسات"), { timeout: 40000 }).catch(() => {});
-    await clickText(page, "الكورسات");
-    await sleep(2500);
+    // The console keeps its screen in the query string and its row actions live
+    // on the table screen; the sidebar click only expands a group.
+    await page.goto(BASE + "/admin?s=courses_table", { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.waitForFunction(() => document.querySelectorAll("tbody tr").length > 0, { timeout: 40000 }).catch(() => {});
+    await sleep(2000);
 
     const opened = await page.evaluate(() => {
       const btn = [...document.querySelectorAll("button")].find((b) => b.getAttribute("title") === "تعديل الكورس");
@@ -103,7 +104,8 @@ await withPage(
 
     await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
     await page.waitForFunction(() => document.body.innerText.includes("الكورسات"), { timeout: 40000 }).catch(() => {});
-    await clickText(page, "الكورسات");
+    await page.goto(BASE + "/admin?s=courses_table", { waitUntil: "domcontentloaded", timeout: 60000 });
+    await sleep(2000);
     await sleep(2500);
     await page.evaluate(() => {
       const btn = [...document.querySelectorAll("button")].find((b) => b.getAttribute("title") === "تعديل الكورس");

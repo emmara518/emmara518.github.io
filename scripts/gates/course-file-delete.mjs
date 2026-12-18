@@ -27,14 +27,12 @@ await withPage(
       page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 60000 }).catch(() => {}),
       page.click('button[type="submit"]'),
     ]);
-    await page.goto(BASE + "/admin", { waitUntil: "domcontentloaded", timeout: 60000 });
-    await page.waitForFunction(() => document.body.innerText.includes("المذكرات والملازم"), { timeout: 40000 }).catch(() => {});
-    await sleep(2500);
-    await page.evaluate(() => {
-      const b = [...document.querySelectorAll("button")].find((n) => n.textContent.includes("المذكرات والملازم"));
-      b?.click();
-    });
-    await sleep(2500);
+    await page.goto(BASE + "/admin?s=booklets_manage", { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.waitForFunction(() => document.querySelectorAll('button[title="حذف الملف"]').length > 0, { timeout: 40000 }).catch(() => {});
+    await sleep(2000);
+    // Already on the memos screen: the sidebar entry only expands a group, and
+    // clicking it here would navigate away from the rows we just waited for.
+    await sleep(1500);
 
     const buttons = await page.evaluate(() =>
       [...document.querySelectorAll("button")].filter((b) => b.getAttribute("title") === "حذف الملف").length,

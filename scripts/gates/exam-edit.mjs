@@ -42,20 +42,24 @@ await withPage(
       page.click('button[type="submit"]'),
     ]);
 
-    await page.goto(BASE + "/admin", { waitUntil: "domcontentloaded", timeout: 60000 });
-    await page.waitForFunction(() => document.body.innerText.includes("الامتحانات"), { timeout: 40000 }).catch(() => {});
-    await clickText(page, "الامتحانات");
-    await sleep(900);
-    await clickText(page, "جدول الامتحانات");
-    await sleep(1200);
+    await page.goto(BASE + "/admin?s=exams_table", { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.waitForFunction(() => document.querySelectorAll("tbody tr").length > 0, { timeout: 40000 }).catch(() => {});
+    await sleep(2000);
 
     const table = await page.evaluate(() => document.body.innerText.includes("حد المحاولات"));
     check("the exams table shows the attempt limit column", table);
 
-    const opened = await clickText(page, "تعديل");
+    // The sidebar groups are labelled «اضافة وتعديل …», so a text search for
+    // «تعديل» hits them first and the row's own button never opens the form.
+    // Address the row action by its title, and prove the dialog by role.
+    const opened = await page.evaluate(() => {
+      const btn = document.querySelector('tbody button[title="تعديل"]');
+      btn?.click();
+      return Boolean(btn);
+    });
     check("the row offers an edit action", opened);
-    await page.waitForFunction(() => /تعديل الامتحان/.test(document.body.innerText), { timeout: 20000 }).catch(() => {});
-    const modal = await page.evaluate(() => /تعديل الامتحان/.test(document.body.innerText));
+    await page.waitForSelector('[role="dialog"]', { timeout: 20000 }).catch(() => {});
+    const modal = await page.evaluate(() => Boolean(document.querySelector('[role="dialog"]')));
     check("the edit form opens", modal);
 
     if (!modal) {
@@ -102,24 +106,23 @@ await withPage(
       `calls=${JSON.stringify(calls).slice(0, 240)}`,
     );
     check("saving reports success", saved);
-    const stillOpen = await page.evaluate(() => /تعديل الامتحان/.test(document.body.innerText));
+    // The sidebar group is «اضافة وتعديل الامتحانات», so the heading text is
+    // always present — the dialog element is what has to go away.
+    const stillOpen = await page.evaluate(() => Boolean(document.querySelector('[role="dialog"]')));
     check("the form closes after saving", !stillOpen);
 
-    await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
-    await page.waitForFunction(() => document.body.innerText.includes("الامتحانات"), { timeout: 40000 }).catch(() => {});
-    await clickText(page, "الامتحانات");
-    await sleep(900);
-    await clickText(page, "جدول الامتحانات");
-    await sleep(1200);
+    await page.goto(BASE + "/admin?s=exams_table", { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.waitForFunction(() => document.querySelectorAll("tbody tr").length > 0, { timeout: 40000 }).catch(() => {});
+    await sleep(1500);
     const row = await page.evaluate((examTitle) => {
       const tr = [...document.querySelectorAll("tr")].find((r) => (r.innerText || "").includes(examTitle));
       if (!tr) return null;
-      const btn = tr.querySelector('button[title="تعديل الامتحان"], button[aria-label*="تعديل"]');
+      const btn = tr.querySelector('button[title="تعديل"]');
       btn?.click();
       return tr.innerText.replace(/\s+/g, " ").trim();
     }, examTitle);
     check("the edited exam is still listed", Boolean(row), row ?? "row not found");
-    await page.waitForFunction(() => /تعديل الامتحان/.test(document.body.innerText), { timeout: 20000 }).catch(() => {});
+    await page.waitForSelector('[role="dialog"]', { timeout: 20000 }).catch(() => {});
     const keptMax = await readFieldByLabel(page, "أقصى محاولات");
     const keptPass = await readFieldByLabel(page, "نسبة النجاح");
     check("reopening the form shows the saved attempt limit", keptMax === "3", String(keptMax));

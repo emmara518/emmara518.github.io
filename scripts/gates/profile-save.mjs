@@ -71,8 +71,11 @@ const stamp = "اسم تجريبي " + Date.now().toString().slice(-5);
 await withPage(async (page) => {
   page.on("pageerror", (e) => console.log("info pageerror:", String(e).slice(0, 200)));
   await page.goto(BASE + "/login", { waitUntil: "domcontentloaded", timeout: 60000 });
-  await page.type('input[placeholder="you@example.com"], input[type="email"]', EMAIL);
-  await page.type('input[type="password"]', PASS);
+  // The auth screen's input attributes change with the design; address the form by position.
+  await page.waitForSelector("form input", { timeout: 30000 });
+  const loginInputs = await page.$$("form input");
+  await loginInputs[0].type(EMAIL);
+  await loginInputs[1].type(PASS);
   await Promise.all([
     page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 60000 }).catch(() => {}),
     page.click('button[type="submit"]'),
@@ -90,11 +93,11 @@ await withPage(async (page) => {
   check("the profile card offers «تعديل»", opened);
   // الفورم هو الوحيد اللي فيه input موبايل (type=tel)
   await page
-    .waitForFunction(() => [...document.querySelectorAll("form")].some((f) => f.querySelector('input[type="tel"]')), { timeout: 20000 })
+    .waitForFunction(() => [...document.querySelectorAll("form")].some((f) => f.querySelector('input[type="email"]')), { timeout: 20000 })
     .catch(() => {});
 
   const typed = await page.evaluate((stamp) => {
-    const form = [...document.querySelectorAll("form")].find((f) => f.querySelector('input[type="tel"]'));
+    const form = [...document.querySelectorAll("form")].find((f) => f.querySelector('input[type="email"]'));
     // حقل الاسم هو أول input في الفورم (بيتعمل من غير type attribute)
     const el = form?.querySelector("input");
     if (!el) return null;
@@ -108,11 +111,11 @@ await withPage(async (page) => {
 
   await recordFetch(page);
   await page.evaluate(() => {
-    const form = [...document.querySelectorAll("form")].find((f) => f.querySelector('input[type="tel"]'));
+    const form = [...document.querySelectorAll("form")].find((f) => f.querySelector('input[type="email"]'));
     form?.requestSubmit();
   });
   await page
-    .waitForFunction(() => ![...document.querySelectorAll("form")].some((f) => f.querySelector('input[type="tel"]')), { timeout: 20000 })
+    .waitForFunction(() => ![...document.querySelectorAll("form")].some((f) => f.querySelector('input[type="email"]')), { timeout: 20000 })
     .catch(() => {});
   await sleep(2000);
 
