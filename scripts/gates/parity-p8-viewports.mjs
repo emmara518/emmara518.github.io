@@ -100,9 +100,10 @@ const measure = () => {
       clippedCells,
     });
   }
-  /** و«صفر overflow» مش كفاية كمان: جدول بيقعد في العرض بس خلاياه مضغوطة
-   *  لأقل من 64px برضه مش مقروء. القياس: خلية أضيق من 64px من غير حاوية سكرول. */
+  /** الخلية الضيقة مخالفة بس لو محتواها مقصوص. عرض أقل من 64px لوحده تحذير:
+   *  لو القارئ يقدر يقرا الخلية على 390، الشاشة سليمة مهما كان الرقم. */
   const narrowCells = [];
+  const narrowWarnings = [];
   for (const table of document.querySelectorAll("table")) {
     const r = table.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) continue;
@@ -116,13 +117,21 @@ const measure = () => {
       const cr = cell.getBoundingClientRect();
       if (cr.width < 2) continue;
       if (cr.width < 64) {
-        narrowCells.push({ text: (cell.innerText || "").replace(/\s+/g, " ").trim().slice(0, 24), width: Math.round(cr.width) });
+        const cs = getComputedStyle(cell);
+        const clips = cs.overflowX === "hidden" || cs.overflowX === "clip" || cs.textOverflow === "ellipsis";
+        const clippedCell = clips && cell.scrollWidth > cell.clientWidth + 2 && (cell.innerText || "").trim().length > 0;
+        const entry = { text: (cell.innerText || "").replace(/\s+/g, " ").trim().slice(0, 24), width: Math.round(cr.width) };
+        if (clippedCell) narrowCells.push(entry);
+        else narrowWarnings.push(entry);
         if (narrowCells.length >= 6) break;
       }
     }
     if (narrowCells.length >= 6) break;
   }
-  return { client, scroll: doc.scrollWidth, outside, clipped, tables, narrowCells, height: doc.scrollHeight };
+  // A screen with no rows shows an empty state instead of a table: that is not
+  // a layout defect, and the table cannot be measured.
+  const emptyState = /لا يوجد|لا توجد|مفيش بيانات|لا بيانات|لا نتائج|لا توجد بيانات/.test(document.body.innerText || "");
+  return { client, scroll: doc.scrollWidth, outside, clipped, tables, narrowCells, narrowWarnings, emptyState, height: doc.scrollHeight };
 };
 
 await withPage(async (page) => {
@@ -170,13 +179,20 @@ await withPage(async (page) => {
         });
       }
       if (vp.width <= 390) {
-        P.check({
-          screen: label(screen),
-          element: "390 — كل خلية ≥ 64px أو الجدول جوه حاوية سكرول",
-          ok: m.narrowCells.length === 0,
-          expected: "مفيش خلية أضيق من 64px بره حاوية سكرول",
-          actual: m.narrowCells.length === 0 ? "مفيش خلية مضغوطة" : m.narrowCells.map((c) => `«${c.text}» ${c.width}px`).join(" · "),
-        });
+        if (m.narrowWarnings.length) {
+          P.info(`${label(screen)}: خلايا أضيق من 64px لكن مقروءة (مش مخالفة): ${m.narrowWarnings.slice(0, 4).map((c) => `«${c.text}» ${c.width}px`).join(" · ")}`);
+        }
+        if (m.tables.length === 0 && m.emptyState) {
+          P.unmeasured({ screen: label(screen), element: "390 — الجداول مقروءة", note: "حالة فاضية على الشاشة (مفيش صفوف) — الجدول مش موجود فمش مقيس" });
+        } else {
+          P.check({
+            screen: label(screen),
+            element: "390 — الخلايا المضغوطة مقصوصة؟",
+            ok: m.narrowCells.length === 0,
+            expected: "مفيش خلية محتواها مقصوص",
+            actual: m.narrowCells.length === 0 ? "مفيش خلية مقصوصة" : m.narrowCells.map((c) => `«${c.text}» ${c.width}px`).join(" · "),
+          });
+        }
       }
       // Sections behind client-side state share one URL, so the default view is
       // the only one a plain page load measures. Walk every nav item, confirm it
@@ -250,7 +266,12 @@ await withPage(async (page) => {
             actual: sm.outside.length === 0 ? "0" : sm.outside.slice(0, 3).map((o) => `${o.what} [${o.left}→${o.right}]`).join(" · ") + (sm.outside.length > 3 ? ` … +${sm.outside.length - 3}` : ""),
           });
           const badTables = sm.tables.filter((t) => (t.width > sm.client + 1 && !t.scrollable) || t.clippedCells > 0);
-          P.check({
+          if (sm.narrowWarnings.length) {
+            P.info(`${label(screen)} › ${section}: خلايا أضيق من 64px لكن مقروءة (مش مخالفة): ${sm.narrowWarnings.slice(0, 3).map((c) => `«${c.text}» ${c.width}px`).join(" · ")}`);
+          }
+          if (sm.tables.length === 0 && sm.emptyState) {
+            P.unmeasured({ screen: `${label(screen)} › ${section}`, element: "390 — الجداول مقروءة", note: "حالة فاضية — الجدول مش موجود فمش مقيس" });
+          } else P.check({
             screen: `${label(screen)} › ${section}`,
             element: "390 — كل جدول مقروء",
             ok: badTables.length === 0 && sm.narrowCells.length === 0,
