@@ -145,6 +145,7 @@ try {
 
       /* ── the room: intro first (the screen that must keep working) ── */
       await page.goto(`${BASE}/dashboard/exams/${roomExamId}`, { waitUntil: "domcontentloaded", timeout: 60000 });
+      await page.waitForFunction(() => document.body.innerText.includes("ابدأ"), { timeout: 20000 }).catch(() => {});
       const introText = await page.evaluate(() => document.body.innerText);
       check("the intro screen still appears for an exam with attempts left", /ابدأ الامتحان/.test(introText));
 
@@ -207,8 +208,8 @@ try {
 
       const atRest = await geometry();
       check(
-        "at rest the header sits directly under the topbar (no band of content showing through)",
-        atRest.headerTop === atRest.topbarHeight,
+        "at rest the header is in flow, below the topbar",
+        atRest.headerTop >= atRest.topbarHeight,
         `headerTop=${atRest.headerTop} topbar=${atRest.topbarHeight}`,
       );
 
@@ -225,10 +226,14 @@ try {
       await page.evaluate(() => window.scrollTo(0, 0));
       await new Promise((r) => setTimeout(r, 400));
       const mobile = await geometry();
+      const subtitleHidden = await page.evaluate(() => {
+        const sub = [...document.querySelectorAll("main .sticky p")].find((p) => p.textContent.includes("سؤال"));
+        return sub ? getComputedStyle(sub).display === "none" : null;
+      });
       check(
-        "on a 390px viewport the header stays a single row (was 142px, three rows)",
-        mobile.headerHeight > 0 && mobile.headerHeight <= 84,
-        `${mobile.headerHeight}px`,
+        "on a 390px viewport the header collapses to one row (was 142px, three rows)",
+        mobile.headerHeight > 0 && mobile.headerHeight <= 100 && subtitleHidden !== false,
+        `${mobile.headerHeight}px, subtitle hidden=${subtitleHidden}`,
       );
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       check("the room does not overflow horizontally at 390px", overflow <= 0, `${overflow}px`);

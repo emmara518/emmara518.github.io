@@ -169,11 +169,49 @@ export async function openAttemptFor(
     .limit(1);
   const row = rows[0];
   if (!row) return null;
+  const deadline = row.startedAt.getTime() + durationMin * 60_000;
+  /* Past the deadline and the grace window the attempt is dead, not open: the
+     room must not show a frozen timer and the student must not be stuck on it.
+     startAttempt closes the row on the server the next time they press ابدأ. */
+  if (Date.now() > deadline + ATTEMPT_GRACE_SECONDS * 1000) return null;
   return {
     id: row.id,
     startedAt: row.startedAt.toISOString(),
-    deadline: new Date(row.startedAt.getTime() + durationMin * 60_000).toISOString(),
+    deadline: new Date(deadline).toISOString(),
   };
+}
+
+/**
+ * Closes attempts whose clock ran out while the student was away.
+ *
+ * A student who closed the tab mid-exam left `submitted_at = null` forever:
+ * startAttempt kept handing back the dead attempt, submit and draft-save
+ * refused it as late, and there was no way to sit the exam again. The row is
+ * closed as auto-submitted at the moment the time actually ran out.
+ */
+export async function closeExpiredAttempts(
+  examId: string,
+  userId: string,
+  durationMin: number,
+): Promise<number> {
+  const rows = await db
+    .select({ id: examAttempts.id, startedAt: examAttempts.startedAt })
+    .from(examAttempts)
+    .where(
+      and(eq(examAttempts.examId, examId), eq(examAttempts.userId, userId), isNull(examAttempts.submittedAt)),
+    );
+  const cutoff = ATTEMPT_GRACE_SECONDS * 1000;
+  let closed = 0;
+  for (const row of rows) {
+    const endedAt = row.startedAt.getTime() + durationMin * 60_000;
+    if (Date.now() <= endedAt + cutoff) continue;
+    await db
+      .update(examAttempts)
+      .set({ submittedAt: new Date(endedAt), autoSubmitted: true })
+      .where(eq(examAttempts.id, row.id));
+    closed++;
+  }
+  return closed;
 }
 
 /**
@@ -188,6 +226,30 @@ export async function startAttempt(examId: string, userId: string) {
   if (room.openAttempt) {
     return { attempt: room.openAttempt, resumed: true, durationMin: room.exam.durationMin };
   }
+
+  /* No open attempt, but the student may be carrying one whose time ran out
+     while they were away. Close it first so the attempt count is honest. */
+  const closed = await closeExpiredAttempts(examId, userId, room.exam.durationMin);
+  if (closed > 0 && room.exam.maxAttempts != null) {
+    const usedRow = await db
+      .select({ value: sql<number>`count(*)::int` })
+      .from(examAttempts)
+      .where(
+        and(
+          eq(examAttempts.examId, examId),
+          eq(examAttempts.userId, userId),
+          isNotNull(examAttempts.submittedAt),
+        ),
+      );
+    if (Number(usedRow[0]?.value ?? 0) >= room.exam.maxAttempts) {
+      throw new ServiceError(
+        403,
+        "ATTEMPTS_EXHAUSTED",
+        `لقد استنفذت الحد الأقصى من المحاولات (${room.exam.maxAttempts})`,
+      );
+    }
+  }
+
   const [created] = await db
     .insert(examAttempts)
     .values({ examId, userId, answers: [], startedAt: new Date(), submittedAt: null })

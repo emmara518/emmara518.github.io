@@ -79,3 +79,11 @@ OWNS: src/app/api/v1/courses/**, src/app/courses/**, src/lib/storage.ts, src/app
 - [ ] G18: The exam room keeps the clock and the answers across a reload: the room opens on a start screen when nothing is in progress, the clock counts down from the server deadline, and a reload neither resets the clock nor loses the answer.
   CHECK: node scripts/gates/exam-room.mjs
   EXPECT: exam room verification passed
+
+- [ ] G19: The exam room reads right: a Latin equation inside an Arabic prompt is isolated (direction ltr, unicode-bidi isolate) and renders in source order; the sticky header pins flush under the 52px topbar and collapses to one row at 390px with no horizontal overflow; an exam whose attempts are used up shows the score, the answer review, a way back to the exams and a way to the teacher instead of «الاختبار غير متاح».
+  CHECK: node scripts/gates/exam-room-polish.mjs
+  EXPECT: exam room polish verification passed
+
+- [ ] G20: An attempt whose clock ran out while the student was away is closed by the server, not left open forever: an attempt inside its time is resumed with the same id, a backdated attempt is closed as autoSubmitted at exactly startedAt + durationMin, pressing ابدأ then opens a new attempt that can save a draft and be submitted and graded, and a capped exam answers 403 ATTEMPTS_EXHAUSTED once the dead attempt is closed. Runs against the real embedded database (backdates started_at, then reads the row back).
+  CHECK: node scripts/gates/exam-dead-attempt.mjs
+  EXPECT: dead attempt verification passed
