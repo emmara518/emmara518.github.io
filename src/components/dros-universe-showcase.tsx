@@ -369,7 +369,7 @@ export function DrosUniverseShowcase() {
                   alt="π Symbol 3D"
                   width={128}
                   height={128}
-                  className="object-contain transition-all pointer-events-none transform-gpu group-hover:scale-105"
+                  className="object-contain transition-all pointer-events-none transform-gpu group-hover:scale-105 [filter:hue-rotate(150deg)_saturate(0.55)_brightness(0.85)]"
                 />
               </div>
             </div>
@@ -403,7 +403,7 @@ export function DrosUniverseShowcase() {
                   alt="Sigma Symbol 3D"
                   width={144}
                   height={144}
-                  className="object-contain transition-all pointer-events-none transform-gpu group-hover:scale-105"
+                  className="object-contain transition-all pointer-events-none transform-gpu group-hover:scale-105 [filter:hue-rotate(150deg)_saturate(0.55)_brightness(0.85)]"
                 />
               </div>
             </div>
@@ -437,7 +437,7 @@ export function DrosUniverseShowcase() {
                   alt="f(x) Symbol 3D"
                   width={96}
                   height={96}
-                  className="object-contain transition-all pointer-events-none transform-gpu group-hover:scale-105"
+                  className="object-contain transition-all pointer-events-none transform-gpu group-hover:scale-105 [filter:hue-rotate(150deg)_saturate(0.55)_brightness(0.85)]"
                 />
               </div>
             </div>
@@ -493,7 +493,7 @@ export function DrosUniverseShowcase() {
                   alt="Integral Symbol 3D"
                   width={128}
                   height={128}
-                  className="object-contain transition-all pointer-events-none transform-gpu group-hover:scale-105"
+                  className="object-contain transition-all pointer-events-none transform-gpu group-hover:scale-105 [filter:hue-rotate(150deg)_saturate(0.55)_brightness(0.85)]"
                 />
               </div>
             </div>
@@ -527,7 +527,7 @@ export function DrosUniverseShowcase() {
                   alt="Square Root Symbol 3D"
                   width={104}
                   height={104}
-                  className="object-contain transition-all pointer-events-none transform-gpu group-hover:scale-105"
+                  className="object-contain transition-all pointer-events-none transform-gpu group-hover:scale-105 [filter:hue-rotate(150deg)_saturate(0.55)_brightness(0.85)]"
                 />
               </div>
             </div>
@@ -558,7 +558,7 @@ export function DrosUniverseShowcase() {
                   alt="x² Symbol 3D"
                   width={104}
                   height={104}
-                  className="object-contain transition-all pointer-events-none transform-gpu group-hover:scale-105"
+                  className="object-contain transition-all pointer-events-none transform-gpu group-hover:scale-105 [filter:hue-rotate(150deg)_saturate(0.55)_brightness(0.85)]"
                 />
               </div>
             </div>
@@ -589,7 +589,7 @@ export function DrosUniverseShowcase() {
                   alt="Delta Symbol 3D"
                   width={120}
                   height={120}
-                  className="object-contain transition-all pointer-events-none transform-gpu group-hover:scale-105"
+                  className="object-contain transition-all pointer-events-none transform-gpu group-hover:scale-105 [filter:hue-rotate(150deg)_saturate(0.55)_brightness(0.85)]"
                 />
               </div>
             </div>

@@ -153,28 +153,12 @@ export type CourseCardData = {
   totalSeconds: number;
 };
 
-function getCourseCoverImage(course: CourseCardData): string {
-  // Admin-assigned cover wins over the keyword heuristic.
-  if (course.coverImageUrl) return course.coverImageUrl;
-
-  const s = (course.slug || "").toLowerCase();
-  const sub = (course.subjectName || "").toLowerCase();
-  const t = (course.title || "").toLowerCase();
-
-  if (s.includes("calculus") || sub.includes("تفاضل") || t.includes("تفاضل") || s.includes("diff") || sub.includes("calculus")) {
-    return "/images/courses/calculus.jpg";
-  }
-  if (s.includes("trig") || sub.includes("مثلثات") || t.includes("مثلثات")) {
-    return "/images/courses/trigonometry.jpg";
-  }
-  if (s.includes("geom") || sub.includes("هندسة") || t.includes("هندسة") || s.includes("solid")) {
-    return "/images/courses/geometry.jpg";
-  }
-  if (s.includes("revision") || s.includes("final") || t.includes("مراجعة") || t.includes("شاملة")) {
-    return "/images/courses/algebra.jpg";
-  }
-  // Default for algebra and general secondary mathematics
-  return "/images/courses/algebra.jpg";
+function getCourseCoverImage(course: CourseCardData) {
+  // Flat palette covers only: a solid brand or copper block with one glyph.
+  // No green/gold renders, no gradients, no glow.
+  const seed = (course.slug || course.id || "").split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+  const covers = ["/images/assets/cover-brand.svg", "/images/assets/cover-copper.svg", "/images/assets/cover-paper.svg"];
+  return covers[seed % covers.length];
 }
 
 export function CourseCard({ course, owned = false }: { course: CourseCardData; owned?: boolean }) {
