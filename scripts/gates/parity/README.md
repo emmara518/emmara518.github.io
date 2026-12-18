@@ -49,6 +49,12 @@ node scripts/gates/run-all.mjs --only parity,access,paywall
 node scripts/gates/run-all.mjs --build          # يمسح .next ويبني قبل التشغيل
 ```
 
+## قاعدة البيانات
+
+كل تشغيل بيبدأ من **قاعدة فاضية** (`PGLITE_DATA_DIR` بيتشال ويتعمل من جديد)، لأن
+إعادة استخدام قاعدة موجودة بتخفي عيوب الـschema — `ALTER TABLE` قبل
+`CREATE TABLE` بيفشل على قاعدة جديدة بس. `--keep-db` بيخلي القاعدة زي ما هي.
+
 ## Exit codes
 
 - `0` — كل بند **مقيس** طابق.

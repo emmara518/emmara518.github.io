@@ -72,7 +72,10 @@ async function boot() {
     process.exit(2);
   }
   BASE = `http://localhost:${PORT}`;
+  // A fresh database every run: reusing one hides schema defects (an ALTER
+  // before CREATE only fails on an empty database). `--keep-db` opts out.
   const dbDir = join(process.env.TMPDIR || "/tmp", `parity-db-${PORT}`);
+  if (!args.includes("--keep-db")) rmSync(dbDir, { recursive: true, force: true });
   mkdirSync(dbDir, { recursive: true });
   console.log(`info تشغيل build إنتاجي على ${BASE} (قاعدة ${dbDir})`);
   server = spawn(join(ROOT, "node_modules", ".bin", "next"), ["start", "-p", String(PORT), "-H", "127.0.0.1"], {
