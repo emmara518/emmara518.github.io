@@ -1699,29 +1699,59 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
     }
   }
 
-  async function handleSendBroadcast(e: FormEvent) {
+  /* A broadcast reaches every student in the audience and cannot be taken back,
+     so the send waits for an explicit confirmation that names the audience. */
+  function handleSendBroadcast(e: FormEvent) {
     e.preventDefault();
+    if (!smsTitle.trim() || !smsText.trim()) {
+      pushToast("err", "اكتب عنوان ونص التنبيه أولاً.");
+      return;
+    }
     const body: Record<string, unknown> = { target: smsTarget, title: smsTitle, body: smsText };
+    const audienceLabel =
+      smsTarget === "all"
+        ? "جميع المستخدمين المسجلين"
+        : smsTarget === "students"
+          ? "الطلاب فقط"
+          : smsTarget === "parents"
+            ? "أولياء الأمور"
+            : smsTarget === "centers"
+              ? "السناتر"
+              : smsTarget === "course_students"
+                ? `طلاب كورس «${localCourses.find((c) => c.id === smsCourseId)?.title ?? "—"}»`
+                : "طلاب محددون";
     if (smsTarget === "specific_students") {
       if (smsStudentIds.trim()) body.studentIds = smsStudentIds.split(",").map((s) => s.trim()).filter(Boolean);
       if (smsStudentEmails.trim()) body.studentEmails = smsStudentEmails.split(",").map((s) => s.trim()).filter(Boolean);
+      if (!body.studentIds && !body.studentEmails) {
+        pushToast("err", "أضف معرف أو إيميل طالب واحد على الأقل.");
+        return;
+      }
     }
     if (smsTarget === "course_students") {
       if (!smsCourseId) { pushToast("err", "اختر الكورس أولاً"); return; }
       body.courseId = smsCourseId;
     }
-    const data = await api("/api/v1/admin/communications/broadcast", {
-      method: "POST",
-      body: JSON.stringify(body),
+    setConfirmReq({
+      title: "إرسال تنبيه جماعي",
+      description: `هيتبعت «${smsTitle.trim()}» إلى ${audienceLabel}. الإرسال لا يمكن التراجع عنه.`,
+      confirmLabel: "أرسل التنبيه",
+      tone: "danger",
+      onConfirm: async () => {
+        const data = await api("/api/v1/admin/communications/broadcast", {
+          method: "POST",
+          body: JSON.stringify(body),
+        });
+        if (data) {
+          pushToast("ok", data.message ?? "تم إرسال التنبيه بنجاح.");
+          setSmsTitle("");
+          setSmsText("");
+          setSmsStudentIds("");
+          setSmsStudentEmails("");
+          setSmsCourseId("");
+        }
+      },
     });
-    if (data) {
-      pushToast("ok", data.message ?? "تم إرسال التنبيه بنجاح.");
-      setSmsTitle("");
-      setSmsText("");
-      setSmsStudentIds("");
-      setSmsStudentEmails("");
-      setSmsCourseId("");
-    }
   }
 
   async function handleBulkImport() {
