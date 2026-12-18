@@ -497,4 +497,26 @@ CREATE TABLE IF NOT EXISTS "stored_files" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 
+-- ── Foreign-key indexes ────────────────────────────────────────────────
+-- Postgres indexes primary keys and uniques only; a foreign key without an
+-- index turns every parent lookup into a sequential scan that gets slower as
+-- the class grows. These are the joins the app actually runs.
+CREATE INDEX IF NOT EXISTS "courses_status_idx" ON "courses" ("status");
+CREATE INDEX IF NOT EXISTS "courses_grade_idx" ON "courses" ("grade_id");
+CREATE INDEX IF NOT EXISTS "courses_subject_idx" ON "courses" ("subject_id");
+CREATE INDEX IF NOT EXISTS "lessons_course_idx" ON "lessons" ("course_id");
+CREATE INDEX IF NOT EXISTS "course_files_course_idx" ON "course_files" ("course_id");
+CREATE INDEX IF NOT EXISTS "subscriptions_user_idx" ON "subscriptions" ("user_id");
+CREATE INDEX IF NOT EXISTS "orders_user_idx" ON "orders" ("user_id");
+CREATE INDEX IF NOT EXISTS "notifications_user_idx" ON "notifications" ("user_id", "read_at");
+CREATE INDEX IF NOT EXISTS "exam_attempts_user_idx" ON "exam_attempts" ("user_id");
+CREATE INDEX IF NOT EXISTS "exam_attempts_exam_idx" ON "exam_attempts" ("exam_id");
+CREATE INDEX IF NOT EXISTS "exam_questions_exam_idx" ON "exam_questions" ("exam_id");
+CREATE INDEX IF NOT EXISTS "student_progress_user_idx" ON "student_progress" ("user_id");
+CREATE INDEX IF NOT EXISTS "student_progress_course_idx" ON "student_progress" ("course_id");
+CREATE INDEX IF NOT EXISTS "wallet_accounts_user_idx" ON "wallet_accounts" ("user_id");
+CREATE INDEX IF NOT EXISTS "wallet_tx_wallet_idx" ON "wallet_transactions" ("wallet_id");
+CREATE INDEX IF NOT EXISTS "sessions_user_idx" ON "sessions" ("user_id");
+CREATE INDEX IF NOT EXISTS "sessions_expires_idx" ON "sessions" ("expires_at");
+
 `;
