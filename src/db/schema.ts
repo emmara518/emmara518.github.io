@@ -125,6 +125,26 @@ export const courseCategories = pgTable("course_categories", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** Groups inside one course (المجموعات) — the unit students are arranged by. */
+export const courseSections = pgTable(
+  "course_sections",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    description: text("description").notNull().default(""),
+    sortOrder: integer("sort_order").notNull().default(0),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("course_sections_course_name_unique").on(t.courseId, t.name),
+    index("course_sections_course_idx").on(t.courseId, t.sortOrder),
+  ],
+);
 export const courses = pgTable(
   "courses",
   {

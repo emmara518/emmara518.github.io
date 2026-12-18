@@ -106,6 +106,7 @@ import type {
   UserRow,
   VideoRow,
 } from "./admin/types";
+import { CourseCategoriesScreen, CourseSectionsScreen } from "@/components/admin/course-structure";
 import { ForumCommentsScreen, ForumNotificationsScreen, ForumPostsScreen } from "@/components/admin/forum-admin";
 import type {
   CenterRow,
@@ -5397,6 +5398,22 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             </Button>
           </form>
         </Card>
+      )}
+
+      {activeCategory === "academic" && activeSubFeature === "course_categories_manage" && (
+        <CourseCategoriesScreen />
+      )}
+
+      {activeCategory === "academic" && activeSubFeature === "course_sections_manage" && (
+        <CourseSectionsScreen mode="manage" />
+      )}
+
+      {activeCategory === "academic" && activeSubFeature === "course_sections_edit" && (
+        <CourseSectionsScreen mode="edit" />
+      )}
+
+      {activeCategory === "academic" && activeSubFeature === "course_sections_move" && (
+        <CourseSectionsScreen mode="move" />
       )}
 
       {activeCategory === "communications" && activeSubFeature === "forum_admin_published" && (
