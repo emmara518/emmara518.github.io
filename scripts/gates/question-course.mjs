@@ -51,6 +51,7 @@ const clickText = async (page, text) => {
 await withPage(
   async (page) => {
     await page.goto(BASE + "/login", { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.waitForSelector('input[autocomplete="username"], input[type="email"]', { timeout: 40000 });
     await page.type('input[type="email"], input[autocomplete="username"]', ADMIN);
     await page.type('input[type="password"]', PASS);
     await Promise.all([
@@ -61,9 +62,16 @@ await withPage(
     await sleep(2000);
     await page.waitForFunction(() => document.body.innerText.includes("بنك الأسئلة"), { timeout: 40000 }).catch(() => {});
     await sleep(2000);
-    await clickText(page, "الامتحانات وبنك الأسئلة");
-    await sleep(1200);
-    await clickText(page, "إضافة أكثر من سؤال");
+    const navOk = await clickText(page, "الامتحانات وبنك الأسئلة");
+    check("the exams section opens", navOk);
+    await sleep(2000);
+    /* the console keeps its screen in the query string, so open the
+       single-question form directly instead of hunting for toolbar buttons */
+    await page.goto(BASE + "/admin?c=exams&s=questions_manage", { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.waitForFunction(() => document.body.innerText.includes("حفظ السؤال في البنك"), { timeout: 40000 }).catch(() => {});
+    await sleep(1500);
+    const addOk = await evalSafe(page, () => document.body.innerText.includes("حفظ السؤال في البنك"));
+    check("the single-question form opens", addOk);
     await page.waitForFunction(() => document.body.innerText.includes("حفظ السؤال في البنك"), { timeout: 30000 }).catch(() => {});
     await sleep(2500);
 
@@ -89,10 +97,16 @@ await withPage(
 
     const picked = real[1];
     const prompt = "سؤال بوابة الكورس الصريح 1218: 2 + 2 = ?";
-    await page.evaluate(
+    await evalSafe(
+      page,
       ({ pickedValue, prompt }) => {
         const setVal = (el, v) => {
-          const proto = el instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+          const proto =
+            el instanceof HTMLSelectElement
+              ? HTMLSelectElement.prototype
+              : el instanceof HTMLTextAreaElement
+                ? HTMLTextAreaElement.prototype
+                : HTMLInputElement.prototype;
           const setter = Object.getOwnPropertyDescriptor(proto, "value").set;
           setter.call(el, v);
           el.dispatchEvent(new Event("input", { bubbles: true }));

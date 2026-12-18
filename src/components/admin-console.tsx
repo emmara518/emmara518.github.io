@@ -602,7 +602,7 @@ export function AdminConsole({
 
   /* Question creator */
   const [qSubjectId, setQSubjectId] = useState(subjects[0]?.id || "");
-const [qCourseId, setQCourseId] = useState(courses[0]?.id || "");
+const [qCourseId, setQCourseId] = useState("");
 const [qCourseFilter, setQCourseFilter] = useState("all");
   const [qTopic, setQTopic] = useState("الهندسة والتحليل");
   const [qPrompt, setQPrompt] = useState("");
@@ -616,6 +616,7 @@ const [qCourseFilter, setQCourseFilter] = useState("all");
   /* Bulk questions */
   const [bulkText, setBulkText] = useState("");
   const [bulkSubjectId, setBulkSubjectId] = useState(subjects[0]?.id || "");
+  const [bulkCourseId, setBulkCourseId] = useState("");
   const [bulkTopic, setBulkTopic] = useState("عام");
   const [bulkResult, setBulkResult] = useState<{ added: number; total: number; errors: string[] } | null>(null);
   const [bulkBusy, setBulkBusy] = useState(false);
@@ -1724,6 +1725,10 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
   }
 
   async function handleBulkImport() {
+    if (!bulkCourseId) {
+      pushToast("err", "اختر الكورس الذي تنتمي إليه الأسئلة.");
+      return;
+    }
     const { questions: parsed, errors } = parseBulkQuestions(bulkText);
     if (parsed.length === 0) {
       setBulkResult({ added: 0, total: 0, errors });
@@ -1742,7 +1747,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           method: "POST",
           body: JSON.stringify({
             subjectId: bulkSubjectId,
-            courseId: bulkSubjectId ? "" : "", // bulk uses subject only
+            courseId: bulkCourseId,
             topic: bulkTopic || "عام",
             prompt: q.prompt,
             options: q.options,
@@ -4279,6 +4284,26 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               </Button>
             }
           />
+          <Field label="الكورس">
+            {/* The bulk path sent courseId: "" while the API requires a course,
+                so every bulk import was rejected one question at a time. */}
+            <Select
+              value={bulkCourseId}
+              onChange={(e) => {
+                const next = e.target.value;
+                setBulkCourseId(next);
+                const picked = courses.find((c) => c.id === next);
+                if (picked?.subjectId) setBulkSubjectId(picked.subjectId);
+              }}
+            >
+              <option value="">اختر الكورس</option>
+              {courses.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.title}
+                </option>
+              ))}
+            </Select>
+          </Field>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="الفرع">
               <Select value={bulkSubjectId} onChange={(e) => setBulkSubjectId(e.target.value)}>
