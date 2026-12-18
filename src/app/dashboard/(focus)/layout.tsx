@@ -17,6 +17,10 @@ export default async function FocusLayout({ children }: { children: ReactNode })
   if (!user) redirect("/login?next=/dashboard");
   if (isAdminRole(user.role)) redirect("/admin");
   if (user.role === "parent") redirect("/parent");
+  /* A temporary password unlocks nothing but the screen that replaces it.
+     Kept here as well as in the parent dashboard layout: the guard there did
+     not fire in the production build (page 200 while the API answered 428). */
+  if (user.mustChangePassword) redirect("/reset-password");
 
   const { unreadCount, notifications } = await getShellNotifications(user.id);
   const sessionUser = { name: user.name, role: user.role, avatarUrl: user.avatarUrl };
