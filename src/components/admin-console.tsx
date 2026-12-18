@@ -61,7 +61,7 @@ import { Badge, Button, Card, Input, Select, Textarea } from "./ui";
 import { Field } from "./ui-field";
 import { CATEGORIES, findSubFeature, type CategoryId } from "./admin/nav-config";
 import { useAdminNav } from "./admin/admin-nav-context";
-import { ROLE_LABELS, type Role } from "@/lib/rbac";
+import { ROLE_LABELS, isAdminRole, type Role } from "@/lib/rbac";
 import { formatDate, formatEGP } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { AdminTable, TablePrefsProvider, type Column, type Density } from "./admin/data-table";
@@ -4603,11 +4603,13 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
         <Card className="space-y-4 p-6">
           <SectionHeader icon={ShieldCheck} title="المسؤولون والمشرفون" hint="الفريق الذي يملك صلاحيات الدخول إلى لوحة الإدارة" />
           <div className="divide-y divide-line">
-            {localUsers.filter((u) => u.role !== "student").length === 0 ? (
+            {localUsers.filter((u) => isAdminRole(u.role)).length === 0 ? (
               <p className="py-6 text-center text-base text-muted">لا يوجد حسابات إدارية بعد.</p>
             ) : (
               localUsers
-                .filter((u) => u.role !== "student")
+                // Only roles that actually reach the admin console. Parents and
+                // students were listed here as if they were staff.
+                .filter((u) => isAdminRole(u.role))
                 .map((admin) => (
                   <div key={admin.id} className="flex items-center justify-between py-3 text-xs">
                     <div>
