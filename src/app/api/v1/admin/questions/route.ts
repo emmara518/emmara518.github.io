@@ -31,6 +31,8 @@ export async function GET() {
         topic: questionBank.topic,
         difficulty: questionBank.difficulty,
         marks: questionBank.marks,
+        subjectId: questionBank.subjectId,
+        courseId: questionBank.courseId,
         subjectName: subjects.name,
       })
       .from(questionBank)

@@ -359,6 +359,13 @@ html:not(.dark) {
    Unlayered author CSS beats Tailwind's layered utilities in the cascade, so
    a bare `.type-corner-mark{position:relative}` silently cancels `absolute`
    (e.g. the dashboard bell dialog) and breaks dropdown anchoring. */
+/* A Latin/mathematical run inside Arabic text keeps its own LTR order, so an
+   equation is not mirrored by the paragraph's RTL direction. */
+.math-run {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
 .type-corner-mark:not(.absolute):not(.fixed):not(.sticky) {
   position: relative;
 }

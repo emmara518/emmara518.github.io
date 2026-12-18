@@ -3,9 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Lock } from "lucide-react";
 import { getSessionUser } from "@/lib/auth";
-import { getExamRoom } from "@/lib/services/exams.service";
+import { getExamResultForStudent, getExamRoom } from "@/lib/services/exams.service";
 import { ServiceError } from "@/lib/errors";
 import { ExamRoom } from "@/components/exam-room";
+import { ExamResultView } from "@/components/exam-result";
 import { Card, buttonStyles } from "@/components/ui";
 
 export const metadata: Metadata = { title: "قاعة الاختبار" };
@@ -46,6 +47,40 @@ export default async function ExamPage({ params }: { params: Promise<{ id: strin
   }
 
   if (error) {
+    /* Attempts used up is not an error for the student: it is their result.
+       Before this, the page showed "الاختبار غير متاح" with a single way out. */
+    if (error.code === "ATTEMPTS_EXHAUSTED") {
+      const result = await getExamResultForStudent(id, user.id);
+      if (result?.latest) {
+        return (
+          <ExamResultView
+            title={result.examTitle}
+            score={result.latest.score}
+            totalMarks={result.latest.totalMarks}
+            results={result.latest.results}
+            autoSubmitted={result.latest.autoSubmitted}
+            note={
+              <p className="mt-2 text-sm text-muted">
+                دي آخر محاولة من {result.attemptsCount}
+                {result.attemptsCount === 1 ? " محاولة" : " محاولات"}، وأفضل نتيجة ليك{" "}
+                <b className="font-mono text-ink">{result.bestScore}</b> من{" "}
+                <b className="font-mono text-ink">{result.bestTotal}</b>.
+              </p>
+            }
+            actions={
+              <>
+                <Link href="/dashboard/exams" className={buttonStyles("primary", "md")}>
+                  العودة للاختبارات
+                </Link>
+                <Link href="/dashboard/community" className={buttonStyles("outline", "md")}>
+                  كلّم المستر
+                </Link>
+              </>
+            }
+          />
+        );
+      }
+    }
     return <ExamError code={error.code} message={error.message} />;
   }
 

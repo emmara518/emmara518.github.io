@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   exams,
@@ -403,4 +403,120 @@ export async function listMyAttempts(userId: string) {
     .where(and(eq(examAttempts.userId, userId), eq(exams.isPublished, true)))
     .orderBy(sql`${examAttempts.submittedAt} DESC`)
     .limit(8);
+}
+
+export type ExamResultForStudent = {
+  examTitle: string;
+  attemptsCount: number;
+  bestScore: number;
+  bestTotal: number;
+  latest: {
+    attemptId: string;
+    score: number;
+    totalMarks: number;
+    submittedAt: Date;
+    autoSubmitted: boolean;
+    results: {
+      questionId: string;
+      prompt: string;
+      options: string[];
+      chosen: number | null;
+      correctIndex: number;
+      correct: boolean;
+      explanation: string;
+      marks: number;
+    }[];
+  } | null;
+};
+
+/**
+ * The result screen for a student who has no attempts left.
+ *
+ * `getExamRoom` refuses an exhausted exam (the room is closed, correctly), which
+ * left the student on a dead end with only "back to the exams". This returns the
+ * graded snapshot they already earned so the page can show it instead.
+ */
+export async function getExamResultForStudent(
+  examId: string,
+  userId: string,
+): Promise<ExamResultForStudent | null> {
+  const examRows = await db
+    .select({ id: exams.id, title: exams.title })
+    .from(exams)
+    .where(and(eq(exams.id, examId), eq(exams.isPublished, true)))
+    .limit(1);
+  const exam = examRows[0];
+  if (!exam) return null;
+
+  const attempts = await db
+    .select({
+      id: examAttempts.id,
+      score: examAttempts.score,
+      totalMarks: examAttempts.totalMarks,
+      submittedAt: examAttempts.submittedAt,
+      autoSubmitted: examAttempts.autoSubmitted,
+      answers: examAttempts.answers,
+    })
+    .from(examAttempts)
+    .where(
+      and(eq(examAttempts.examId, examId), eq(examAttempts.userId, userId), isNotNull(examAttempts.submittedAt)),
+    )
+    .orderBy(desc(examAttempts.submittedAt));
+  if (attempts.length === 0) return null;
+
+  const latest = attempts[0];
+  const links = await db
+    .select({ questionId: examQuestions.questionId })
+    .from(examQuestions)
+    .where(eq(examQuestions.examId, examId))
+    .orderBy(asc(examQuestions.sortOrder));
+  const ids = links.map((l) => l.questionId);
+  const bank = ids.length
+    ? await db
+        .select({
+          id: questionBank.id,
+          prompt: questionBank.prompt,
+          options: questionBank.options,
+          correctIndex: questionBank.correctIndex,
+          explanation: questionBank.explanation,
+          marks: questionBank.marks,
+        })
+        .from(questionBank)
+        .where(inArray(questionBank.id, ids))
+    : [];
+  const byId = new Map(bank.map((q) => [q.id, q]));
+  const chosenBy = new Map((latest.answers ?? []).map((a) => [a.questionId, a.choiceIndex]));
+
+  const results = ids.flatMap((id) => {
+    const q = byId.get(id);
+    if (!q) return [];
+    const chosen = chosenBy.get(id) ?? null;
+    return [
+      {
+        questionId: q.id,
+        prompt: q.prompt,
+        options: q.options,
+        chosen,
+        correctIndex: q.correctIndex,
+        correct: chosen !== null && chosen === q.correctIndex,
+        explanation: q.explanation,
+        marks: q.marks,
+      },
+    ];
+  });
+
+  return {
+    examTitle: exam.title,
+    attemptsCount: attempts.length,
+    bestScore: Math.max(...attempts.map((a) => a.score)),
+    bestTotal: Math.max(...attempts.map((a) => a.totalMarks)),
+    latest: {
+      attemptId: latest.id,
+      score: latest.score,
+      totalMarks: latest.totalMarks,
+      submittedAt: latest.submittedAt as Date,
+      autoSubmitted: latest.autoSubmitted,
+      results,
+    },
+  };
 }

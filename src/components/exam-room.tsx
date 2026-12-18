@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Award, CircleCheckBig, CircleX, Clock, LoaderCircle as Loader2, RotateCcw, ShieldCheck } from "lucide-react";
+import { Award, Clock, LoaderCircle as Loader2, RotateCcw, ShieldCheck } from "lucide-react";
 import { Badge, Button, Card, buttonStyles } from "./ui";
+import { MathText } from "./math-text";
+import { ExamResultView, type ExamResultRow } from "./exam-result";
 import { cn } from "@/lib/utils";
 
 export type ExamRoomData = {
@@ -205,91 +207,24 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
 
   /* ── result view ── */
   if (phase === "result" && result) {
-    const C = 2 * Math.PI * 44;
     return (
-      <div className="space-y-8">
-        {autoSubmitted ? (
-          <p
-            role="status"
-            className="rounded-xl bg-[var(--gold-soft)] px-4 py-3 text-sm font-bold text-[var(--gold-ink)]"
-          >
-            انتهى الوقت واتسلّم الامتحان تلقائيًا.
-          </p>
-        ) : null}
-        <Card className="flex flex-col items-center gap-5 p-10 text-center">
-          <div className="relative grid size-36 place-items-center">
-            <svg className="absolute inset-0 -rotate-90" viewBox="0 0 100 100">
-              <circle cx="50" cy="50" r="44" fill="none" stroke="var(--surface-2)" strokeWidth="8" />
-              <circle
-                cx="50"
-                cy="50"
-                r="44"
-                fill="none"
-                stroke={pct >= 60 ? "var(--success)" : "var(--danger)"}
-                strokeWidth="8"
-                strokeLinecap="round"
-                strokeDasharray={C}
-                strokeDashoffset={C - (C * pct) / 100}
-                className="transition-all duration-1000"
-              />
-            </svg>
-            <span className="type-stat-display text-3xl">{pct}%</span>
-          </div>
-          <div>
-            <h1 className="type-headline-display">
-              {pct >= 85 ? "ممتاز — أداء يليق بمتفوق" : pct >= 60 ? "جيد — وراجع أخطاءك بالأسفل" : "لا بأس — المحاولة تُبنى عليها"}
-            </h1>
-            <p className="mt-2 text-muted">
-              حصلت على <b className="font-mono text-ink">{result.score}</b> من{" "}
-              <b className="font-mono text-ink">{result.totalMarks}</b> درجة في «{room.exam.title}»
-            </p>
-          </div>
-          <div className="flex flex-wrap justify-center gap-3">
+      <ExamResultView
+        title={room.exam.title}
+        score={result.score}
+        totalMarks={result.totalMarks}
+        results={result.results as ExamResultRow[]}
+        autoSubmitted={autoSubmitted}
+        actions={
+          <>
             <Link href="/dashboard/exams" className={buttonStyles("primary", "md")}>
               <Award size={16} /> العودة للاختبارات
             </Link>
             <Link href="/dashboard" className={buttonStyles("outline", "md")}>
               لوحة الطالب
             </Link>
-          </div>
-        </Card>
-
-        <div className="space-y-4">
-          <h2 className="type-section-heading">مراجعة الإجابات</h2>
-          {result.results.map((r, i) => (
-            <Card key={r.questionId} className="space-y-4 p-6">
-              <div className="flex items-start gap-3">
-                {r.correct ? (
-                  <CircleCheckBig size={19} className="mt-0.5 shrink-0 text-success" />
-                ) : (
-                  <CircleX size={19} className="mt-0.5 shrink-0 text-danger" />
-                )}
-                <p className="font-bold leading-7">
-                  {i + 1}. {r.prompt}
-                </p>
-              </div>
-              <ul className="grid gap-2 ps-9 sm:grid-cols-2">
-                {r.options.map((opt, oi) => (
-                  <li
-                    key={oi}
-                    className={cn(
-                      "rounded-xl border px-3.5 py-2.5 text-sm",
-                      oi === r.correctIndex
-                        ? "border-success/50 bg-success/10 font-bold text-success"
-                        : oi === r.chosen
-                          ? "border-danger/50 bg-danger/10 text-danger"
-                          : "border-line text-muted",
-                    )}
-                  >
-                    {opt}
-                  </li>
-                ))}
-              </ul>
-              {r.explanation ? <p className="ps-9 text-xs leading-6 text-muted">{r.explanation}</p> : null}
-            </Card>
-          ))}
-        </div>
-      </div>
+          </>
+        }
+      />
     );
   }
 
@@ -339,14 +274,14 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
   /* ── running view ── */
   return (
     <div className="space-y-6">
-      <Card className="sticky top-20 z-20 flex flex-wrap items-center justify-between gap-3 p-4">
-        <div className="space-y-0.5">
-          <h1 className="type-headline-display">{room.exam.title}</h1>
-          <p className="font-mono text-xs text-muted">
+      <Card className="sticky top-13 z-30 flex items-center justify-between gap-2 p-3 sm:gap-3 sm:p-4">
+        <div className="min-w-0 space-y-0.5">
+          <h1 className="truncate text-sm font-black text-ink sm:type-headline-display">{room.exam.title}</h1>
+          <p className="hidden truncate font-mono text-xs text-muted sm:block">
             {room.exam.courseTitle} · {room.questions.length} سؤال · {room.exam.totalMarks} درجة
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <Badge tone={urgent ? "danger" : "brand"} className="font-mono text-sm" aria-label="الوقت المتبقي">
             <Clock size={13} aria-hidden />
             {String(mm).padStart(2, "0")}:{String(ss).padStart(2, "0")}
@@ -381,7 +316,7 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
           <div className="flex items-start justify-between gap-3">
             <p className="font-bold leading-7">
               <span className="font-mono text-brand">{String(i + 1).padStart(2, "0")} · </span>
-              {q.prompt}
+              <MathText>{q.prompt}</MathText>
             </p>
             <Badge tone="outline" className="shrink-0 font-mono">
               {q.marks} درجة
@@ -403,7 +338,7 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
                       : "border-line text-ink hover:border-brand/40 hover:bg-surface2/50",
                   )}
                 >
-                  {opt}
+                  <MathText>{opt}</MathText>
                 </button>
               );
             })}
