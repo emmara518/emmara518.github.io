@@ -35,11 +35,24 @@ const isPlaceholderUrl = (url?: string) => {
 let pool: Pool | null = null;
 
 /**
- * Bumped whenever SCHEMA_SQL changes. A database whose marker matches skips the
- * DDL and the seed on cold start; a mismatch (or a missing marker) replays both
- * once and rewrites the marker.
+ * Fingerprint of the DDL itself.
+ *
+ * The schema script carries idempotent migrations ("ALTER TABLE ... ADD COLUMN
+ * IF NOT EXISTS") that the project relies on running on every boot. Skipping it
+ * with a hand-bumped version constant silently dropped a new column and broke a
+ * page, so the marker now follows the script: any edit to init-sql.ts changes
+ * the fingerprint and replays SCHEMA_SQL exactly once, and a boot with an
+ * unchanged script skips it.
  */
-const SCHEMA_VERSION = "2026-12-18.2";
+function schemaFingerprint(): string {
+  let hash = 5381;
+  for (let i = 0; i < SCHEMA_SQL.length; i += 1) {
+    hash = ((hash << 5) + hash + SCHEMA_SQL.charCodeAt(i)) | 0;
+  }
+  return `${SCHEMA_SQL.length}:${(hash >>> 0).toString(36)}`;
+}
+
+const SCHEMA_VERSION = schemaFingerprint();
 
 async function isSchemaCurrent(targetPool: Pool): Promise<boolean> {
   try {
