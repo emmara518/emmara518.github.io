@@ -127,6 +127,11 @@ if (exam) {
     body: JSON.stringify({ answers: [{ questionId, choiceIndex: 1 }] }),
   });
   check("a submitted attempt refuses further draft saves", savedAfter.status === 409, String(savedAfter.status));
+
+  // The dashboard reads the attempt rows; a student WITH attempts is the case
+  // that broke on production, so it is asserted here, not only the empty one.
+  const dash = await asUser("/api/v1/me/dashboard");
+  check("the dashboard answers 200 for a student who has sat an exam", dash.status === 200, String(dash.status));
 }
 
 console.log(fail === 0 ? "attempt lifecycle verification passed" : `attempt lifecycle verification failed (${fail})`);
