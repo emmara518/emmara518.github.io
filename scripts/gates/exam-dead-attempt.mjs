@@ -145,7 +145,7 @@ const createExam = async (title, extra) => {
   const body = await (
     await post(
       "/api/v1/admin/exams",
-      { courseId: course.id, title, durationMin: DURATION_MIN, isPublished: true, showResultsImmediately: true, ...extra },
+      { courseId: course.id, title, durationMin: DURATION_MIN, isPublished: false, showResultsImmediately: true, ...extra },
       admin,
     )
   )
@@ -153,6 +153,9 @@ const createExam = async (title, extra) => {
     .catch(() => ({}));
   const id = body?.data?.exam?.id ?? body?.data?.id;
   if (id) await post(`/api/v1/admin/exams/${id}/questions`, { questionIds: [questionId] }, admin);
+  /* The API refuses to publish an empty exam (422 EXAM_HAS_NO_QUESTIONS), so the
+     draft is published only after the question is attached. */
+  if (id) await post(`/api/v1/admin/exams/${id}`, { isPublished: true }, admin, "PATCH");
   return id;
 };
 const openExamId = await createExam(`GATE-DEAD-OPEN-${stamp}`, {});
