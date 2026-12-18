@@ -2951,6 +2951,33 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
         <Badge tone={f.isFreePreview ? "success" : "muted"}>{f.isFreePreview ? "نعم" : "للمشتركين"}</Badge>
       ),
     },
+    {
+      /* deleteCourseFile existed but nothing called it: a memo could be
+         uploaded and never removed from the console. */
+      key: "actions",
+      header: "إجراءات",
+      className: "text-center",
+      hideOnMobile: true,
+      render: (f) => (
+        <button
+          type="button"
+          onClick={() =>
+            setConfirmReq({
+              title: "حذف الملف",
+              description: `سيتم حذف «${f.title}» من ${f.courseTitle} نهائياً.`,
+              confirmLabel: "احذف الملف",
+              tone: "danger",
+              onConfirm: () => deleteCourseFile(f.id),
+            })
+          }
+          aria-label={`حذف ${f.title}`}
+          title="حذف الملف"
+          className="inline-flex cursor-pointer items-center rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:border-danger/50 hover:text-danger"
+        >
+          <Trash2 size={14} />
+        </button>
+      ),
+    },
   ];
 
   const advancedUserColumns: Column<UserRow>[] = [
