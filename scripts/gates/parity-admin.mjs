@@ -313,14 +313,23 @@ await withPage(async (page) => {
     await page.setViewport({ width, height: width === 390 ? 844 : 900, deviceScaleFactor: 1 });
     const over = [];
     for (const id of SCREENS) {
-      await page.goto(`${BASE}/admin?s=${id}`, { waitUntil: "domcontentloaded" });
+      await page.goto(`${BASE}/admin?s=${id}`, { waitUntil: "networkidle2" });
       await page.waitForSelector("main", { timeout: 20000 }).catch(() => {});
-      const m = await page.evaluate(() => ({
-        scroll: document.documentElement.scrollWidth,
-        client: document.documentElement.clientWidth,
-        outside: [...document.querySelectorAll("main *")].filter((el) => el.getBoundingClientRect().right > window.innerWidth + 2).length,
-      }));
-      if (m.scroll > m.client + 1) over.push(`${id} scroll ${m.scroll}>${m.client}`);
+      await new Promise((r) => setTimeout(r, 250));
+      const m = await page.evaluate(() => {
+        const vw = document.documentElement.clientWidth;
+        const bad = [...document.querySelectorAll("main *")]
+          .filter((el) => {
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && r.height > 0 && (r.right > vw + 1 || r.left < -1);
+          })
+          .slice(0, 3)
+          .map((el) => `${el.tagName.toLowerCase()}.${(el.className || "").toString().trim().split(/\s+/).slice(0, 2).join(".")}`);
+        return { scroll: document.documentElement.scrollWidth, client: vw, bad };
+      });
+      if (m.scroll > m.client + 1 || m.bad.length > 0) {
+        over.push(`${id} scroll ${m.scroll}>${m.client}${m.bad.length ? " · " + m.bad.join(" | ") : ""}`);
+      }
     }
     check(`P8@${width}`, "no horizontal overflow", over.length === 0, over.length ? over.slice(0, 5).join(" | ") : `${SCREENS.length} screens`);
   }

@@ -3486,7 +3486,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           )}
         </div>
 
-        <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
+        <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center sm:shrink-0">
           {activeCategory === "users" && (
             <Button
               onClick={() =>
@@ -3500,7 +3500,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               }
               variant="outline"
               size="sm"
-              className="flex-1 text-xs sm:flex-initial"
+              className="w-full justify-center text-xs sm:w-auto"
             >
               <Download size={14} className="text-brand" />
               تصدير الطلاب
@@ -3531,7 +3531,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               }
               variant="outline"
               size="sm"
-              className="flex-1 text-xs sm:flex-initial"
+              className="w-full justify-center text-xs sm:w-auto"
             >
               <Download size={14} className="text-brand" />
               تصدير الأكواد
@@ -3560,7 +3560,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               }
               variant="outline"
               size="sm"
-              className="flex-1 text-xs sm:flex-initial"
+              className="w-full justify-center text-xs sm:w-auto"
             >
               <Download size={14} className="text-brand" />
               تصدير الكورسات
@@ -3593,7 +3593,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               }
               variant="outline"
               size="sm"
-              className="flex-1 text-xs sm:flex-initial"
+              className="w-full justify-center text-xs sm:w-auto"
             >
               <Download size={14} className="text-brand" />
               تصدير النتائج
