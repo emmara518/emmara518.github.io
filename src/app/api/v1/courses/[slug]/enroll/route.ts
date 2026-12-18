@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { courses } from "@/db/schema";
-import { requireApiUser } from "@/lib/auth";
+import { getSessionUser, requireApiUser } from "@/lib/auth";
 import { can } from "@/lib/rbac";
 import { err, ok, parseJson, applyRateLimit } from "@/lib/http";
 import { purchaseSchema } from "@/lib/contracts";
@@ -9,7 +9,10 @@ import { purchaseCourse } from "@/lib/services/billing.service";
 import { toEnvelope } from "@/lib/errors";
 
 export async function POST(request: Request, { params }: { params: Promise<{ slug: string }> }) {
-  const rateLimitResponse = await applyRateLimit(request, "enroll", `enroll:${(await params).slug}`);
+  // Keyed by the signed-in user, not the course slug: a slug key let one account
+  // exhaust the budget and lock the enrol button for every other student.
+  const authUser = await getSessionUser();
+  const rateLimitResponse = await applyRateLimit(request, "enroll", `enroll:${authUser?.id ?? "anon"}`);
   if (rateLimitResponse) return rateLimitResponse;
 
   const auth = await requireApiUser();

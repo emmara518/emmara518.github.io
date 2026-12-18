@@ -1,4 +1,4 @@
-﻿import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, gte, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   courses,
@@ -107,10 +107,21 @@ export async function purchaseCourse(userId: string, courseId: string, couponCod
       );
     }
 
-    await tx
+    // Atomic debit: the balance check and the subtraction are one statement, so
+    // two concurrent enrollments cannot both pass the read above and both spend
+    // the same money (that produced a negative balance on production).
+    const debited = await tx
       .update(walletAccounts)
       .set({ balanceCents: sql`${walletAccounts.balanceCents} - ${totalCents}` })
-      .where(eq(walletAccounts.id, wallet.id));
+      .where(and(eq(walletAccounts.id, wallet.id), gte(walletAccounts.balanceCents, totalCents)))
+      .returning({ id: walletAccounts.id });
+    if (debited.length === 0) {
+      throw new ServiceError(
+        402,
+        "INSUFFICIENT_FUNDS",
+        "رصيد المحفظة غير كافٍ لإتمام الاشتراك — جرّب شحن المحفظة",
+      );
+    }
 
     await tx.insert(walletTransactions).values({
       walletId: wallet.id,
