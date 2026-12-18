@@ -66,7 +66,7 @@ export function YearCard({
             className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
         </div>
-        <div className="relative -mt-10 mx-4 flex h-[192px] flex-col justify-center rounded-t-[1rem] rounded-b-[.4rem] bg-sr-card px-4 shadow-[var(--sr-shadow)]">
+        <div className="relative -mt-[98px] mx-4 flex h-[192px] flex-col justify-center rounded-t-[1rem] rounded-b-[.4rem] bg-sr-card px-4 shadow-[var(--sr-shadow)] lg:-mt-10">
           <h3 className="text-center text-base font-bold leading-6 text-sr-ink sm:text-lg">{title}</h3>
           <div className="mx-auto mt-3 h-px w-4/5 bg-sr-primary/70" />
           <p className="mt-3 text-center text-sm leading-6 text-sr-muted">{subtitle}</p>

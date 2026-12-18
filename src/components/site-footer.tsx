@@ -15,7 +15,7 @@ const SOCIALS = [
 export function SiteFooter() {
   return (
     <footer className="font-sr-body bg-sr-footer text-white">
-      <div className="mx-auto flex max-w-[1320px] flex-col items-center gap-5 px-4 py-[101px] text-center sm:px-8">
+      <div className="mx-auto flex max-w-[1320px] flex-col items-center gap-5 px-4 py-[130px] text-center lg:py-[101px] sm:px-8">
         <Link href="/" aria-label="دروس ماث — الرئيسية">
           <Image
             src="/brand/logo.svg"
