@@ -36,6 +36,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       updateData.status = "active";
     }
 
+    if (Object.keys(updateData).length === 0) {
+      return err(400, "NO_FIELDS", "لا توجد حقول للتحديث");
+    }
+
     await db.update(subscriptions).set(updateData).where(eq(subscriptions.id, id));
 
     await db.insert(auditLogs).values({

@@ -40,7 +40,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { id } = await params;
 
   try {
-    const form = await request.formData();
+    let form: FormData;
+    try {
+      form = await request.formData();
+    } catch {
+      return err(400, "BAD_REQUEST", "الصيغة غير صالحة — يُرسل الرد كـ multipart/form-data");
+    }
     const body = String(form.get("body") ?? "").trim();
     const mediaKindRaw = String(form.get("mediaKind") ?? "none");
     const media = form.get("media");

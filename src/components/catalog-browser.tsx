@@ -100,7 +100,7 @@ export function CatalogBrowser({
 
       <div className="flex items-center justify-between font-mono text-xs text-muted">
         <span>
-          {courses.length} كورس {loading ? "· جارٍ التحديث…" : ""}
+          {courses.length === 1 ? "كورس واحد" : `${courses.length} كورسات`} {loading ? "· جارٍ التحديث…" : ""}
         </span>
         <span>{grade || subject || q ? "نتائج مفلترة" : "كل الكورسات المنشورة"}</span>
       </div>

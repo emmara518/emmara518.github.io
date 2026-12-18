@@ -1,4 +1,5 @@
 import { requireApiUser } from "@/lib/auth";
+import { ADMIN_ROLES } from "@/lib/rbac";
 import { err, ok, parseJson } from "@/lib/http";
 import { z } from "zod";
 import { db } from "@/db";
@@ -18,6 +19,10 @@ const patchSchema = z.object({
 });
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireApiUser(ADMIN_ROLES);
+  if (!("user" in auth)) {
+    return err(auth.status, auth.status === 401 ? "UNAUTHENTICATED" : "FORBIDDEN", "منطقة إدارية");
+  }
   const { id } = await params;
   try {
     const rows = await db

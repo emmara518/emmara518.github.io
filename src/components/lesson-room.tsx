@@ -206,7 +206,7 @@ export function LessonRoom({ room, initialVideoId }: { room: LearningRoomData; i
                   <div>
                     <p className="font-bold">{current.title}</p>
                     <p className="mt-0.5 font-mono text-xs text-muted">
-                      {formatDuration(current.durationSec)} · بث خارجي عبر YouTube
+                      {formatDuration(current.durationSec)} · فيديو من يوتيوب
                     </p>
                     {room.course.requireSequentialProgress && (
                       <p className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-brand/10 px-2 py-1 text-xs font-bold text-brand">
@@ -217,7 +217,7 @@ export function LessonRoom({ room, initialVideoId }: { room: LearningRoomData; i
                   <div className="flex items-center gap-2">
                     {completedIds.has(current.id) ? (
                       <span className="inline-flex items-center gap-1.5 text-sm font-bold text-success">
-                        <CircleOkIcon size={16} /> مكتمل
+                        <CircleOkIcon size={16} /> تم إكمال الدرس
                       </span>
                     ) : null}
                     <button

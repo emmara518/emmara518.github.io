@@ -23,6 +23,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   try {
     const updateData: Record<string, unknown> = {};
     if (parsed.data.isActive !== undefined) updateData.isActive = parsed.data.isActive;
+    if (Object.keys(updateData).length === 0) {
+      return err(400, "NO_FIELDS", "لا توجد حقول للتحديث");
+    }
 
     await db.update(coupons).set(updateData).where(eq(coupons.id, id));
 

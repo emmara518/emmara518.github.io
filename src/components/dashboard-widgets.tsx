@@ -41,7 +41,7 @@ export function NextBestActionChip({ action }: { action: NextAction | null }) {
   }
   const label =
     action.kind === "lesson"
-      ? `الدرس التالي: ${action.courseTitle} — ${action.lessonTitle}`
+      ? `الدرس التالي: ${action.lessonTitle}`
       : `اختبار متاح: ${action.examTitle}`;
   return (
     <Link

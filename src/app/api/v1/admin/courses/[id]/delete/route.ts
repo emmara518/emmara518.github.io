@@ -28,6 +28,14 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
     return ok({ id, deleted: true });
   } catch (e) {
+    const message = `${(e as { message?: string })?.message ?? ""} ${(e as { cause?: { message?: string } })?.cause?.message ?? ""}`;
+    if (message.includes("violates foreign key constraint")) {
+      return err(
+        409,
+        "COURSE_IN_USE",
+        "الكورس عليه طلبات أو اشتراكات أو امتحانات، فمش هينفع يتحذف. أرشِفه بدل الحذف.",
+      );
+    }
     const envelope = toEnvelope(e);
     return err(envelope.status, envelope.code, envelope.message);
   }
