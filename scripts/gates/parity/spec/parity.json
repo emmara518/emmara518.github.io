@@ -15,7 +15,7 @@
       ]
     },
     "student-sidebar": {
-      "selector": "aside",
+      "selector": "aside nav",
       "exclude": [
         "DROS MATH",
         "DROSMATH"

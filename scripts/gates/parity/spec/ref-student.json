@@ -5,8 +5,11 @@
   "source": "فريق القياس — حساب طالب تجريبي على المرجع (meuser-1440-light، login_data-1440-light). مفيش أي endpoint: قياس DOM/computed styles بعد الدخول.",
   "navs": {
     "student-sidebar": {
-      "selector": "aside",
-      "exclude": ["DROS MATH", "DROSMATH"],
+      "selector": "aside nav",
+      "exclude": [
+        "DROS MATH",
+        "DROSMATH"
+      ],
       "verified": true,
       "source": "reference /me/user/* — عمود رأسي يمين المحتوى، 10 بنود بالترتيب (a.py-2.px-3.rounded-md داخل div.px-4.py-4.flex)",
       "items": [
@@ -20,21 +23,29 @@
         "الاشتراكات",
         "نتائج الامتحانات",
         "نتائج الواجب"
-      ]
+      ],
+      "note": "الـnav فيه لينكات السايدبار بس؛ «تسجيل الخروج» زرار في كارت الهوية تحت الـnav (نفس مكانه عند المرجع) فمش بند في القائمة"
     }
   },
   "screens": [
     {
       "id": "login-data",
-      "path": "/dashboard/settings",
+      "path": "/dashboard/security",
       "role": "student",
       "tables": [
         {
           "id": "login-data",
           "caption": "",
-          "columns": ["نوع الجهاز", "اسم الجهاز", "نظام التشغيل", "المتصفح", "اخر نشاط", "تاريخ تسجيل الدخول"],
+          "columns": [
+            "نوع الجهاز",
+            "اسم الجهاز",
+            "نظام التشغيل",
+            "المتصفح",
+            "اخر نشاط",
+            "تاريخ تسجيل الدخول"
+          ],
           "verified": true,
-          "source": "reference /me/user/login_data — رؤوس rdt_TableCol بالترتيب (2026-12-18)"
+          "source": "reference /me/user/login_data — رؤوس rdt_TableCol بالترتيب (2026-12-18) · الشاشة انتقلت لـ/dashboard/security (2026-12-18)"
         }
       ]
     },
