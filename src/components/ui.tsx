@@ -16,10 +16,22 @@ import type {
 type ButtonVariant = "primary" | "gold" | "outline" | "ghost" | "surface" | "danger";
 type ButtonSize = "sm" | "md" | "lg";
 
+/**
+ * One button system for the whole platform.
+ *
+ * - Every size keeps a 44px touch target on small screens; `sm` only shrinks to
+ *   its compact height from `sm:` up, where a pointer is doing the clicking.
+ * - Radius, focus ring and press feedback are defined once here, so a button
+ *   never looks like a different component depending on the screen.
+ * - `loading` keeps the label in place (no layout jump) and blocks the click.
+ */
 export function buttonStyles(variant: ButtonVariant = "primary", size: ButtonSize = "md") {
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-200 select-none",
-    "disabled:opacity-50 disabled:pointer-events-none",
+    "inline-flex items-center justify-center gap-2 rounded-xl font-semibold select-none",
+    "transition-[background-color,color,box-shadow,transform] duration-150",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
+    "active:translate-y-px active:brightness-95",
+    "disabled:opacity-50 disabled:pointer-events-none disabled:active:translate-y-0",
     variant === "primary" &&
       "bg-brand text-white hover:bg-brand-strong shadow-[0_4px_12px_-4px_var(--brand)]",
     variant === "gold" &&
@@ -29,9 +41,9 @@ export function buttonStyles(variant: ButtonVariant = "primary", size: ButtonSiz
     variant === "ghost" && "bg-transparent text-ink hover:bg-surface2",
     variant === "surface" && "bg-surface2 text-ink hover:bg-line",
     variant === "danger" && "bg-danger text-white hover:brightness-110",
-    size === "sm" && "h-9 px-3.5 text-sm",
+    size === "sm" && "h-11 px-3.5 text-sm sm:h-9",
     size === "md" && "h-11 px-5 text-sm",
-    size === "lg" && "h-13 px-7 text-base",
+    size === "lg" && "h-12 px-7 text-base sm:h-13",
   );
 }
 
@@ -49,15 +61,19 @@ export function Card({
   className,
   children,
   hover = false,
+  pad = "md",
 }: {
   className?: string;
   children: ReactNode;
   hover?: boolean;
+  pad?: "none" | "sm" | "md";
 }) {
   return (
     <div
       className={cn(
         "rounded-xl border border-line bg-surface shadow-card",
+        // One padding scale for every card: compact on phones, roomier above.
+        pad === "none" ? "" : pad === "sm" ? "p-3.5 sm:p-4" : "p-4 sm:p-5",
         hover && "transition-all duration-200 hover:shadow-lift hover:border-brand/40",
         className,
       )}
@@ -82,9 +98,9 @@ export function Badge({
     <span
       className={cn(
         "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium leading-normal",
-        tone === "brand" && "bg-[var(--brand-soft)] text-brand",
+        tone === "brand" && "bg-[var(--brand-soft)] text-[var(--brand-ink)]",
         tone === "gold" && "bg-[var(--gold-soft)] text-[var(--gold-ink)]",
-        tone === "success" && "bg-success/10 text-success",
+        tone === "success" && "bg-success/10 text-[var(--success)]",
         tone === "danger" && "bg-danger/10 text-danger",
         tone === "muted" && "bg-surface2 text-muted",
         tone === "outline" && "border border-line text-muted",
@@ -98,7 +114,7 @@ export function Badge({
 
 /* ── form controls ── */
 export const inputStyles = cn(
-  "h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink",
+  "h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm text-ink sm:h-10",
   "placeholder:text-muted/70 transition-colors focus:border-brand outline-none",
   "aria-[invalid=true]:border-danger aria-[invalid=true]:focus:border-danger",
 );

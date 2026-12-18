@@ -25,7 +25,7 @@ export function WalletCard({
         <h2 className="type-card-heading">
           <Wallet size={16} className="text-brand" /> محفظتي
         </h2>
-        <span className="rounded-full bg-neon-lime-soft px-3 py-1 font-mono text-xs font-bold text-brand">
+        <span className="rounded-full bg-neon-lime-soft px-3 py-1 font-mono text-xs font-bold text-[var(--brand-ink)]">
           WALLET
         </span>
       </div>

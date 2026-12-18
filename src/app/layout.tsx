@@ -99,33 +99,11 @@ export const viewport: Viewport = {
   interactiveWidget: "resizes-content",
 };
 
-/** Runs before paint: prevents theme flash. Default = blackboard dark. */
-const themeScript = `
-(function(){
-  try {
-    var t = localStorage.getItem('dros-theme');
-    if (t === 'light') {
-      document.documentElement.classList.remove('dark');
-      document.documentElement.setAttribute('data-theme', 'light');
-      document.documentElement.style.colorScheme = 'light';
-    } else {
-      document.documentElement.classList.add('dark');
-      document.documentElement.setAttribute('data-theme', 'dark');
-      document.documentElement.style.colorScheme = 'dark';
-    }
-  } catch(e) {
-    document.documentElement.classList.add('dark');
-    document.documentElement.setAttribute('data-theme', 'dark');
-  }
-})();
-`;
-
 export default function RootLayout({ children }: { children: ReactNode }) {
 
   return (
-    <html lang="ar" dir="rtl" suppressHydrationWarning>
+    <html lang="ar" dir="rtl" data-theme="light" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className={`${graphikArabic.variable} ${cairo.variable} ${baloo.variable} ${plexMono.variable} min-h-screen font-sans antialiased bg-bg text-ink`}>
         <a

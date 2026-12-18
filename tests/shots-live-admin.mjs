@@ -1,0 +1,14 @@
+import puppeteer from "puppeteer-core";
+const BASE = process.env.U;
+const r = await fetch(BASE + "/api/v1/auth/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: "admin", password: "admin" }) });
+const cookie = (r.headers.getSetCookie?.() || []).find((x) => x.startsWith("dros_session="))?.split(";")[0];
+const b = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"] });
+const p = await b.newPage();
+await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+await p.evaluateOnNewDocument(() => { try { window.localStorage.setItem("dros.pwa.install.dismissed", "1"); } catch {} });
+await b.setCookie({ name: "dros_session", value: cookie.split("=")[1], domain: "emmara518-github-io.vercel.app", path: "/" });
+await p.goto(BASE + "/admin", { waitUntil: "networkidle2" });
+await new Promise((x) => setTimeout(x, 1200));
+await p.screenshot({ path: "/downloads/ui-before-stat-cards.png" });
+console.log("live before shot saved");
+await b.close();

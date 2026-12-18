@@ -54,17 +54,18 @@ html:not(.dark) {
   --neon-lime-soft: #FCEFC7;
 
   --brand: #0F8378;
+  --brand-ink: #0B6A61;  /* small text on tinted surfaces */
   --brand-strong: #0C5B56;
   --brand-soft: #E0F0EE;
   --gold: #FFC400;
   --gold-soft: #FCEFC7;
-  --gold-ink: #92600A;
+  --gold-ink: #7A4F06;   /* AA on --gold-soft */
 
   --chrome: #0B1F22;
   --gunmetal: #3D4D4A;
   --graphite: #858F8D;
 
-  --success: #1E7F5C;
+  --success: #15724F;    /* AA on success/10 chips */
   --danger: #E74C3C;
   --warning: #C2410C;
   --info: #2A7CC7;
@@ -87,69 +88,6 @@ html:not(.dark) {
   --font-math-stack: var(--font-plex-mono), "IBM Plex Mono", "Courier New", monospace;
 }
 
-.dark,
-[data-theme="dark"],
-html.dark {
-  /* ─── DARK TEAL-BASED MASTER REFERENCE ─── */
-  --bg: #0F1413;
-  --background: #0F1413;
-  --surface: #1A2422;
-  --surface-elevated: #1A2422;
-  --surface-secondary: #131D1B;
-  --surface-2: #131D1B;
-  --surface-3: #222E2B;
-
-  --text-primary: #E6ECEA;
-  --text-secondary: #A9B3B0;
-  --text-muted: #6F7A78;
-  --ink: #E6ECEA;
-  --ink-secondary: #A9B3B0;
-  --muted: #6F7A78;
-
-  --border: #2D3A38;
-  --border-strong: #3D4D4A;
-  --line: #2D3A38;
-  --line-strong: #3D4D4A;
-  --line-soft: rgba(230, 236, 234, 0.08);
-
-  /* Brand = TEAL (primary brand, structural highlights, links, nav, secondary buttons) */
-  --accent: #3FA4A7;
-  --accent-strong: #287F83;
-  --accent-soft: rgba(63, 164, 167, 0.18);
-
-  /* Yellow token family = CTA / emphasis / highlights */
-  --neon-lime: #FFC400;
-  --neon-lime-bright: #FFD64D;
-  --neon-lime-glow: rgba(255, 196, 0, 0.32);
-  --neon-lime-soft: rgba(255, 231, 163, 0.14);
-
-  --brand: #3FA4A7;
-  --brand-strong: #287F83;
-  --brand-soft: rgba(63, 164, 167, 0.18);
-  --gold: #FFC400;
-  --gold-soft: rgba(255, 231, 163, 0.14);
-  --gold-ink: #FFC400;
-
-  --chrome: #E6ECEA;
-  --gunmetal: #A9B3B0;
-  --graphite: #222E2B;
-
-  --success: #2E9E7E;
-  --danger: #E74C3C;
-  --warning: #F5A623;
-  --info: #2A7CC7;
-
-  --grid-line: rgba(63, 164, 167, 0.08);
-  --glass-bg: rgba(26, 36, 34, 0.9);
-  --glass-border: #2D3A38;
-  --glass-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.85);
-
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.18);              /* was 0 2px 10px ..., 0 15px 30px -10px ... */
-  --shadow-lift: 0 2px 6px -1px rgba(0, 0, 0, 0.25), 0 6px 14px -4px rgba(0, 0, 0, 0.18);
-
-  --hero-glow-1: rgba(40, 127, 131, 0.30);
-  --hero-glow-2: rgba(255, 196, 0, 0.18);
-}
 
 @theme inline {
   --color-bg: var(--bg);
