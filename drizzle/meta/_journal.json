@@ -36,6 +36,13 @@
       "when": 1787686565014,
       "tag": "0006_course_categories",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1787686566014,
+      "tag": "0010_session_metadata",
+      "breakpoints": true
     }
   ]
 }

@@ -99,6 +99,11 @@ export const sessions = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Raw browser user-agent captured when the session was created. Parsed at
+     *  render time, never pre-digested — the row keeps what the browser said. */
+    userAgent: text("user_agent"),
+    /** Set when the session is signed out on purpose; null while it lives. */
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
   },
   (t) => [index("sessions_token_idx").on(t.token)],
 );

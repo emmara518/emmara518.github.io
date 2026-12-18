@@ -26,7 +26,12 @@ export default async function SecurityPage() {
 
   const now = Date.now();
   const rows = await db
-    .select({ id: sessions.id, createdAt: sessions.createdAt, expiresAt: sessions.expiresAt })
+    .select({
+      id: sessions.id,
+      createdAt: sessions.createdAt,
+      expiresAt: sessions.expiresAt,
+      userAgent: sessions.userAgent,
+    })
     .from(sessions)
     .where(and(eq(sessions.userId, user.id), gte(sessions.expiresAt, new Date(now))))
     .orderBy(desc(sessions.createdAt));
@@ -35,6 +40,36 @@ export default async function SecurityPage() {
   const week = rows.filter((r) => now - new Date(r.createdAt).getTime() < 7 * DAY).length;
 
   const dateFmt = new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium", timeStyle: "short" });
+
+  /* The raw user-agent is stored as the browser sent it; the split into
+     device / OS / browser happens here so the row keeps the original. */
+  function describe(ua: string | null) {
+    if (!ua) return { device: "—", name: "—", os: "—", browser: "—" };
+    const mobile = /Mobile|Android|iPhone|iPad/i.test(ua);
+    const os = /Windows NT/i.test(ua)
+      ? "Windows"
+      : /Android/i.test(ua)
+        ? "Android"
+        : /iPhone|iPad|iOS/i.test(ua)
+          ? "iOS"
+          : /Mac OS X/i.test(ua)
+            ? "macOS"
+            : /Linux/i.test(ua)
+              ? "Linux"
+              : "—";
+    const browser = /Edg\//i.test(ua)
+      ? "Edge"
+      : /OPR\//i.test(ua)
+        ? "Opera"
+        : /Chrome\//i.test(ua)
+          ? "Chrome"
+          : /Safari\//i.test(ua)
+            ? "Safari"
+            : /Firefox\//i.test(ua)
+              ? "Firefox"
+              : "—";
+    return { device: mobile ? "موبايل" : "كمبيوتر", name: mobile ? "جهاز محمول" : "كمبيوتر", os, browser };
+  }
 
   return (
     <div className="space-y-5 pb-12">
@@ -75,16 +110,19 @@ export default async function SecurityPage() {
                   </td>
                 </tr>
               ) : (
-                rows.map((r) => (
+                rows.map((r) => {
+                  const d = describe(r.userAgent);
+                  return (
                   <tr key={r.id} className="text-sr-ink">
-                    <td className="px-4 py-3">—</td>
-                    <td className="px-4 py-3">—</td>
-                    <td className="px-4 py-3">—</td>
-                    <td className="px-4 py-3">—</td>
+                    <td className="px-4 py-3">{d.device}</td>
+                    <td className="px-4 py-3">{d.name}</td>
+                    <td className="px-4 py-3">{d.os}</td>
+                    <td className="px-4 py-3">{d.browser}</td>
                     <td className="px-4 py-3">{dateFmt.format(new Date(r.createdAt))}</td>
                     <td className="px-4 py-3">{dateFmt.format(new Date(r.createdAt))}</td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -98,7 +136,7 @@ export default async function SecurityPage() {
       </div>
 
       <p className="text-xs text-sr-muted">
-        نوع الجهاز ونظام التشغيل والمتصفح مش متخزّنين عندنا حاليًا — الخانات بتظهر «—» بدل تخمين.
+        الجلسات القديمة اتسجلت قبل ما نخزّن بيانات المتصفح، فخاناتها «—»؛ الجلسات الجديدة بتتسجّل كاملة.
       </p>
     </div>
   );

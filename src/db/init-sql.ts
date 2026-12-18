@@ -136,6 +136,8 @@ CREATE TABLE IF NOT EXISTS "sessions" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "sessions_token_unique" UNIQUE("token")
 );
+ALTER TABLE "sessions" ADD COLUMN IF NOT EXISTS "user_agent" text;
+ALTER TABLE "sessions" ADD COLUMN IF NOT EXISTS "revoked_at" timestamp with time zone;
 
 CREATE TABLE IF NOT EXISTS "courses" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,

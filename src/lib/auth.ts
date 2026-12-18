@@ -114,7 +114,7 @@ export async function rehashPasswordIfLegacy(
   }
 }
 
-export async function createSession(userId: string): Promise<void> {
+export async function createSession(userId: string, userAgent?: string | null): Promise<void> {
   // Multiple sessions are allowed on purpose. The old single-active-session
   // rule deleted every other session on each login, so signing in on a phone
   // (or a second admin tab) silently killed the desktop session: every later
@@ -129,7 +129,7 @@ export async function createSession(userId: string): Promise<void> {
   }
   const token = crypto.randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_TTL_DAYS * 24 * 60 * 60 * 1000);
-  await db.insert(sessions).values({ token, userId, expiresAt });
+  await db.insert(sessions).values({ token, userId, expiresAt, userAgent: userAgent ?? null });
   const store = await cookies();
   store.set(SESSION_COOKIE, token, {
     httpOnly: true,

@@ -65,6 +65,6 @@ export async function POST(request: Request) {
     }
   }
 
-  await createSession(user.id);
+  await createSession(user.id, request.headers.get("user-agent"));
   return ok({ user }, { status: 201 });
 }

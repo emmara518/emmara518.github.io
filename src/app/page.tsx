@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { RefHero } from "@/components/site/ref-hero";
+import { MarqueePauseButton } from "@/components/marquee-pause";
 import { SectionTitle, WhatsAppFab, YearCard } from "@/components/site/ref-parts";
 import { listCourses, listGrades } from "@/lib/services/catalog.service";
 
@@ -75,7 +76,7 @@ export default async function HomePage() {
       </section>
 
       {/* ── Slanted ticker ─────────────────────────────────────── */}
-      <div className="pb-[173px] pt-[174px] lg:pb-[188px] lg:pt-[187px]">
+      <div className="relative pb-[173px] pt-[174px] lg:pb-[188px] lg:pt-[187px]">
       <div className="relative -rotate-2 overflow-hidden bg-sr-primary py-[72px]">
         <div className="sr-marquee-track flex h-[56px] w-max items-center gap-10 whitespace-nowrap font-sr-display text-2xl font-bold text-white">
           {Array.from({ length: 16 }).map((_, i) => (
@@ -88,6 +89,7 @@ export default async function HomePage() {
           ))}
         </div>
       </div>
+      <MarqueePauseButton className="absolute end-4 top-4 z-10" />
       </div>
 
       {/* ── Why us + About ──────────────────────────────────────────

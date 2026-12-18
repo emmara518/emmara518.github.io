@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     return err(401, "BAD_CREDENTIALS", "بيانات الدخول غير صحيحة");
   }
 
-  await createSession(user.id);
+  await createSession(user.id, request.headers.get("user-agent"));
   // Transparent upgrade: a bcrypt hash becomes scrypt on the first good login.
   await rehashPasswordIfLegacy(user.id, parsed.data.password, user.passwordHash);
   return ok({
