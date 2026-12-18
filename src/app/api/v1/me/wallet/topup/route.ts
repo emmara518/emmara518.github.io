@@ -4,11 +4,25 @@ import { err, ok, parseJson } from "@/lib/http";
 import { topUpSchema } from "@/lib/contracts";
 import { topUpWallet } from "@/lib/services/billing.service";
 
-/** Demo top-up (manual provider). A real PSP adapter plugs in behind this boundary. */
+/**
+ * Demo top-up (no payment taken).
+ *
+ * This credits a wallet out of thin air, so it is OFF by default and only runs
+ * when DEMO_TOPUP_ENABLED=true on a demo/staging install. Production credit comes
+ * from the reviewed transfer-request flow: POST /api/v1/me/payment-requests
+ * (student uploads the transfer receipt, admin approves and issues the code).
+ */
 export async function POST(request: Request) {
   const auth = await requireApiUser();
   if (!("user" in auth)) return err(auth.status, "UNAUTHENTICATED", "يجب تسجيل الدخول");
   if (!can(auth.user.role, "wallet:use")) return err(403, "FORBIDDEN", "لا تملك استخدام المحفظة");
+  if (process.env.DEMO_TOPUP_ENABLED !== "true") {
+    return err(
+      403,
+      "TOPUP_DISABLED",
+      "الشحن المباشر غير متاح. حوّل المبلغ ثم ارفع صورة الإيصال من صفحة المحفظة، وسيراجعه الأدمن.",
+    );
+  }
 
   const parsed = await parseJson(request, topUpSchema);
   if ("response" in parsed) return parsed.response;

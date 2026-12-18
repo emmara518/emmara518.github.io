@@ -1,4 +1,5 @@
 import { drizzle as drizzleNodePg } from "drizzle-orm/node-postgres";
+import fs from "node:fs";
 import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
 import { PGlite } from "@electric-sql/pglite";
 import { Pool } from "pg";
@@ -7,6 +8,14 @@ import { seedDatabase } from "./seed";
 import * as schema from "./schema";
 
 const databaseUrl = process.env.DATABASE_URL;
+
+/**
+ * `next build` prerenders pages, which used to run the bootstrap and the seed:
+ * the admin password was generated during the build (printed only in the build
+ * log) and a CI build could seed a production database. Schema only at build
+ * time; seeding waits for the first runtime boot with the real environment.
+ */
+const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
 
 const isPlaceholderUrl = (url?: string) => {
   if (!url || !url.trim()) return true;
@@ -53,8 +62,12 @@ if (globalForDb.__drosMathDbInstance) {
         try {
           if (pool) {
             await pool.query(SCHEMA_SQL);
-            await seedDatabase(dbInstance);
-            console.log("[db] External PostgreSQL initialized & seeded successfully");
+            if (isBuildPhase) {
+              console.log("[db] schema ready (build phase - seed skipped)");
+            } else {
+              await seedDatabase(dbInstance);
+              console.log("[db] External PostgreSQL initialized & seeded successfully");
+            }
           }
         } catch (err: any) {
           console.warn("[db] External database migration/seed check:", err?.message || err);
@@ -67,7 +80,19 @@ if (globalForDb.__drosMathDbInstance) {
 }
 
 if (!dbInstance) {
-  const pglite = globalForDb.__drosMathPglite ?? new PGlite();
+  // Embedded Postgres (PGlite). It writes to disk so a restart keeps the data;
+  // point PGLITE_DATA_DIR somewhere writable, or leave it unset on hosts with a
+  // read-only filesystem (serverless) where it falls back to memory.
+  const dataDir = process.env.PGLITE_DATA_DIR ?? "data/pglite";
+  let pglite: PGlite;
+  try {
+    fs.mkdirSync(dataDir, { recursive: true });
+    pglite = globalForDb.__drosMathPglite ?? new PGlite(dataDir);
+    console.log(`[db] embedded database at ${dataDir}`);
+  } catch (err) {
+    console.warn("[db] cannot open the on-disk embedded database, using memory (data will NOT persist):", err);
+    pglite = new PGlite();
+  }
   globalForDb.__drosMathPglite = pglite;
   dbInstance = drizzlePglite(pglite, { schema });
   globalForDb.__drosMathDbInstance = dbInstance;
@@ -76,8 +101,12 @@ if (!dbInstance) {
     globalForDb.__drosMathInitPromise = (async () => {
       try {
         await pglite.exec(SCHEMA_SQL);
-        await seedDatabase(dbInstance);
-        console.log("[db] Embedded database initialized & seeded successfully");
+        if (isBuildPhase) {
+          console.log("[db] embedded schema ready (build phase - seed skipped)");
+        } else {
+          await seedDatabase(dbInstance);
+          console.log("[db] Embedded database initialized & seeded successfully");
+        }
       } catch (err: any) {
         if (!err.message?.includes("already exists")) {
           console.error("[db] Error initializing embedded database:", err);

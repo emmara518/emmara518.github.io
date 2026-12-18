@@ -1,6 +1,7 @@
 import "dotenv/config";
+import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import {
   academicStages,
   grades,
@@ -28,6 +29,7 @@ import {
   notifications,
   communityPosts,
   parentLinks,
+  paymentChannels,
   auditLogs,
 } from "./schema";
 
@@ -38,61 +40,132 @@ import {
  * All copy is original demo content.
  */
 
-const DEMO_PASSWORD = "12345678";
-/** The single master admin account — username «admin» / password «admin». */
-const MASTER_ADMIN_EMAIL = "admin";
-const MASTER_ADMIN_PASSWORD = "admin";
 const YT_PLACEHOLDER = "M7lc1UVf-VE";
 const YT_PLAYLIST = "PL_DROSMATH_DEMO";
 
+/**
+ * Seed strategy
+ * 1. Academic structure (stages, grades, subjects) - configuration, always seeded.
+ * 2. The single master admin - from ADMIN_EMAIL / ADMIN_PASSWORD, or a generated
+ *    password printed once to the server log. A shipped default password is a break-in.
+ * 3. Demo users and demo catalog - only in demo mode (SEED_DEMO=true, or any
+ *    non-production environment unless SEED_DEMO=false).
+ */
+export function demoModeEnabled(): boolean {
+  const flag = process.env.SEED_DEMO?.trim().toLowerCase();
+  if (flag === "true") return true;
+  if (flag === "false") return false;
+  return process.env.NODE_ENV !== "production";
+}
+
 export async function seedDatabase(targetDb: any) {
-  // Check if data is already seeded
-  try {
-    const existingStages = await targetDb.select().from(academicStages).limit(1);
-    if (existingStages.length > 0) {
-      return;
-    }
-  } catch {
-    // Table might not exist yet or empty, continue
+  const { gradeBySlug, subjectBySlug } = await seedAcademicStructure(targetDb);
+  const admin = await ensureMasterAdmin(targetDb);
+  await ensurePaymentChannels(targetDb);
+
+  if (!demoModeEnabled()) {
+    console.log("✔ base seed complete (demo data off - set SEED_DEMO=true to load the demo catalog)");
+    return;
+  }
+  const existingCourses = await targetDb.select().from(courses).limit(1);
+  if (existingCourses.length > 0) return;
+  await seedDemoData(targetDb, gradeBySlug, subjectBySlug, admin);
+}
+
+/** Stages, grades, subjects. Idempotent; re-read from the DB on every boot. */
+async function seedAcademicStructure(targetDb: any) {
+  const existingStages = await targetDb.select().from(academicStages).limit(1);
+  if (existingStages.length === 0) {
+    const [prep, secondary] = await targetDb
+      .insert(academicStages)
+      .values([
+        { name: "المرحلة الإعدادية", slug: "prep", sortOrder: 1 },
+        { name: "المرحلة الثانوية", slug: "secondary", sortOrder: 2 },
+      ])
+      .returning();
+
+    await targetDb
+      .insert(grades)
+      .values([
+        { stageId: prep.id, name: "الصف الأول الإعدادي", slug: "prep-1", sortOrder: 1 },
+        { stageId: prep.id, name: "الصف الثاني الإعدادي", slug: "prep-2", sortOrder: 2 },
+        { stageId: prep.id, name: "الصف الثالث الإعدادي", slug: "prep-3", sortOrder: 3 },
+        { stageId: secondary.id, name: "الصف الأول الثانوي", slug: "sec-1", sortOrder: 4 },
+        { stageId: secondary.id, name: "الصف الثاني الثانوي", slug: "sec-2", sortOrder: 5 },
+        { stageId: secondary.id, name: "الصف الثالث الثانوي", slug: "sec-3", sortOrder: 6 },
+      ])
+      .returning();
+
+    await targetDb
+      .insert(subjects)
+      .values([
+        { name: "الجبر", slug: "algebra" },
+        { name: "الهندسة", slug: "geometry" },
+        { name: "التفاضل والتكامل", slug: "calculus" },
+        { name: "حساب المثلثات", slug: "trigonometry" },
+        { name: "الهندسة التحليلية", slug: "analytic-geometry" },
+        { name: "الإحصاء والاحتمالات", slug: "statistics" },
+      ])
+      .returning();
   }
 
-  const passwordHash = bcrypt.hashSync(DEMO_PASSWORD, 10);
-  const masterAdminHash = bcrypt.hashSync(MASTER_ADMIN_PASSWORD, 10);
+  const gradeRows = await targetDb.select().from(grades);
+  const subjectRows = await targetDb.select().from(subjects);
+  return {
+    gradeBySlug: new Map<string, any>(gradeRows.map((g: any) => [g.slug, g])),
+    subjectBySlug: new Map<string, any>(subjectRows.map((s: any) => [s.slug, s])),
+  };
+}
 
-  /* ── academic structure ── */
-  const [prep, secondary] = await targetDb
-    .insert(academicStages)
-    .values([
-      { name: "المرحلة الإعدادية", slug: "prep", sortOrder: 1 },
-      { name: "المرحلة الثانوية", slug: "secondary", sortOrder: 2 },
-    ])
+/** The master admin account. Created once; credentials never default to a fixed value. */
+async function ensureMasterAdmin(targetDb: any) {
+  const existing = await targetDb.select().from(users).where(eq(users.role, "admin")).limit(1);
+  if (existing.length > 0) return existing[0];
+
+  const email = (process.env.ADMIN_EMAIL || "admin").trim().toLowerCase();
+  const envPassword = process.env.ADMIN_PASSWORD;
+  const password =
+    envPassword && envPassword.length >= 8 ? envPassword : crypto.randomBytes(12).toString("base64url");
+
+  const [admin] = await targetDb
+    .insert(users)
+    .values({ email, passwordHash: bcrypt.hashSync(password, 12), name: "مدير المنصة", role: "admin" })
     .returning();
 
-  const gradeRows = await targetDb
-    .insert(grades)
-    .values([
-      { stageId: prep.id, name: "الصف الأول الإعدادي", slug: "prep-1", sortOrder: 1 },
-      { stageId: prep.id, name: "الصف الثاني الإعدادي", slug: "prep-2", sortOrder: 2 },
-      { stageId: prep.id, name: "الصف الثالث الإعدادي", slug: "prep-3", sortOrder: 3 },
-      { stageId: secondary.id, name: "الصف الأول الثانوي", slug: "sec-1", sortOrder: 4 },
-      { stageId: secondary.id, name: "الصف الثاني الثانوي", slug: "sec-2", sortOrder: 5 },
-      { stageId: secondary.id, name: "الصف الثالث الثانوي", slug: "sec-3", sortOrder: 6 },
-    ])
-    .returning();
-  const gradeBySlug = new Map(gradeRows.map((g: any) => [g.slug, g]));
+  if (!envPassword) {
+    console.log("[seed] master admin created - username: " + email + "   password: " + password);
+    console.log("[seed] save it now. Set ADMIN_EMAIL / ADMIN_PASSWORD to control it on future installs.");
+  }
+  return admin;
+}
 
-  const subjectRows = await targetDb
-    .insert(subjects)
-    .values([
-      { name: "الجبر", slug: "algebra" },
-      { name: "الهندسة", slug: "geometry" },
-      { name: "التفاضل والتكامل", slug: "calculus" },
-      { name: "حساب المثلثات", slug: "trigonometry" },
-      { name: "الهندسة التحليلية", slug: "analytic-geometry" },
-      { name: "الإحصاء والاحتمالات", slug: "statistics" },
-    ])
-    .returning();
-  const subjectBySlug = new Map(subjectRows.map((s: any) => [s.slug, s]));
+/**
+ * Payment destinations for wallet top-ups (InstaPay / wallets / bank).
+ * Seeded INACTIVE with no account number: money must never point at a placeholder.
+ * The teacher fills the real account in the admin console and switches it on.
+ */
+async function ensurePaymentChannels(targetDb: any) {
+  const existing = await targetDb.select().from(paymentChannels).limit(1);
+  if (existing.length > 0) return;
+  await targetDb.insert(paymentChannels).values([
+    { id: "instapay", type: "instapay", label: "إنستاباي", account: "", owner: "", isActive: false, sortOrder: 1 },
+    { id: "vodafone_cash", type: "vodafone_cash", label: "فودافون كاش", account: "", owner: "", isActive: false, sortOrder: 2 },
+    { id: "etisalat_cash", type: "etisalat_cash", label: "اتصالات كاش", account: "", owner: "", isActive: false, sortOrder: 3 },
+    { id: "orange_cash", type: "orange_cash", label: "أورنج كاش", account: "", owner: "", isActive: false, sortOrder: 4 },
+    { id: "bank_transfer", type: "bank_transfer", label: "تحويل بنكي", account: "", owner: "", isActive: false, sortOrder: 5 },
+  ]);
+  console.log("[seed] payment channels created inactive - set the real account in the admin console");
+}
+
+async function seedDemoData(
+  targetDb: any,
+  gradeBySlug: Map<string, any>,
+  subjectBySlug: Map<string, any>,
+  admin: any,
+) {
+  const demoPassword = process.env.DEMO_USER_PASSWORD || crypto.randomBytes(9).toString("base64url");
+  const passwordHash = bcrypt.hashSync(demoPassword, 10);
+  console.log("[seed] demo accounts (teacher/student/parent @dros-math.com) password: " + demoPassword);
 
   /* ── people ── */
   const [teacher] = await targetDb
@@ -102,16 +175,6 @@ export async function seedDatabase(targetDb: any) {
       passwordHash,
       name: "أ/ محمد سعيد",
       role: "teacher",
-    })
-    .returning();
-
-  const [admin] = await targetDb
-    .insert(users)
-    .values({
-      email: MASTER_ADMIN_EMAIL,
-      passwordHash: masterAdminHash,
-      name: "مدير المنصة",
-      role: "admin",
     })
     .returning();
 
