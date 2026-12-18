@@ -656,9 +656,8 @@ h1, h2, h3 {
 
 /* ── Technical Mathematical Grid & Precision Surfaces ── */
 .math-grid-pattern {
-  background-image:
-    var(--brand) 1px, transparent 1px),
-    var(--brand) 1px, transparent 1px);
+  /* Flat design: the old coordinate grid was a gradient and is gone. */
+  background-image: none;
   background-size: 32px 32px;
 }
 
@@ -828,9 +827,8 @@ h1, h2, h3 {
    Mirrors the spacing of the in-component `math-grid-pattern` but at
    a larger cell size for the auth split-screen. */
 .grid-paper-lg {
-  background-image:
-    var(--brand) 1px, transparent 1px),
-    var(--brand) 1px, transparent 1px);
+  /* Flat design: the old coordinate grid was a gradient and is gone. */
+  background-image: none;
   background-size: 64px 64px;
   opacity: 0.18;
 }
