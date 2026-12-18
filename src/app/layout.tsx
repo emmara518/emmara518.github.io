@@ -61,6 +61,21 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://emmara518-github-io.vercel.app"),
+  openGraph: {
+    type: "website",
+    siteName: "دروس ماث",
+    locale: "ar_EG",
+    title: "دروس ماث | منصة أ/ محمد سعيد للرياضيات",
+    description: "كورسات رياضيات بالفيديو، اختبارات بتصحيح فوري، ومتابعة تقدم — للمرحلتين الإعدادية والثانوية.",
+    images: ["/images/assets/cover-brand.svg"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "دروس ماث | منصة أ/ محمد سعيد للرياضيات",
+    description: "كورسات رياضيات بالفيديو واختبارات بتصحيح فوري.",
+    images: ["/images/assets/cover-brand.svg"],
+  },
   title: {
     default: "دروس ماث | منصة أ/ محمد سعيد للرياضيات",
     template: "%s | دروس ماث",

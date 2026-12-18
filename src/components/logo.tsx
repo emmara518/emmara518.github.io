@@ -86,7 +86,7 @@ export function LogoWordmark({
       <LogoMark size={compact ? 30 : 36} />
       {!compact && (
         <div className="flex flex-col text-start">
-          <div className="flex items-center gap-1.5 leading-none">
+          <div dir="ltr" className="flex items-center gap-1.5 leading-none">
             <span className="inline-block border-b-2 border-brand pb-0.5 text-2xl font-black tracking-tight text-ink font-mono">
               DROS
             </span>
