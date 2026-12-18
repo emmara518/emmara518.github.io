@@ -9,7 +9,9 @@ import { NextResponse, type NextRequest } from "next/server";
  * revalidates. Signed-in visitors and anything with a session cookie are never
  * cached. Content edits appear within a minute.
  */
-const CACHEABLE = [/^\/$/, /^\/courses(\/.*)?$/];
+// Only the landing pages. Course detail pages can 404 or change per course,
+// so caching them at the edge served a stale 200 for a missing course.
+const CACHEABLE = [/^\/$/, /^\/courses$/];
 
 export function proxy(request: NextRequest) {
   const response = NextResponse.next();
