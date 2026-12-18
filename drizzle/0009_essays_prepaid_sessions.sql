@@ -1,4 +1,7 @@
--- Essay questions and their review log, prepaid lectures, session revocation.
+-- Essay questions and their review log, prepaid lectures.
+--
+-- sessions.revoked_at is owned by the parity branch (its 0010); this migration
+-- deliberately does not add it.
 --
 -- Hand-written like 0002–0004, idempotent, safe defaults, no backfill:
 -- every column added here defaults to "not set", so existing rows keep the
@@ -60,6 +63,3 @@ CREATE INDEX IF NOT EXISTS "essay_reviews_student_idx" ON "essay_reviews" ("stud
 
 ALTER TABLE "lessons" ADD COLUMN IF NOT EXISTS "is_prepaid" boolean DEFAULT false NOT NULL;--> statement-breakpoint
 ALTER TABLE "lessons" ADD COLUMN IF NOT EXISTS "prepaid_price_cents" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
-
-ALTER TABLE "sessions" ADD COLUMN IF NOT EXISTS "revoked_at" timestamp with time zone;--> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "sessions_revoked_idx" ON "sessions" ("revoked_at");
