@@ -178,6 +178,7 @@ const ENTITY_LABELS: Record<string, string> = {
   community_replies: "رد مجتمع",
   payment_channels: "وسيلة دفع",
   assignments: "واجب",
+  system: "النظام",
 };
 
 /** Verb part of an audit code → Arabic verb, used to compose a label for
@@ -217,6 +218,9 @@ const VERB_LABELS: Record<string, string> = {
 export function actionLabel(action: string): string {
   const exact = ACTION_LABELS[action];
   if (exact) return exact;
+  /* Automated platform actions (seeds, migrations, cron) are not admin
+     operations — naming them "إجراء آلي" keeps the log honest. */
+  if (action.split(".")[0] === "system") return "إجراء آلي";
   const [entity, ...rest] = action.split(".");
   const verb = rest.join(".");
   const noun = ENTITY_LABELS[entity];

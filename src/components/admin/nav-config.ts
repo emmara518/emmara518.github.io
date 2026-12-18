@@ -50,6 +50,8 @@ export interface SubFeatureDef {
   id: string;
   label: string;
   icon: LucideIcon;
+  /** Screens reachable from a table action, not worth a sidebar entry. */
+  hidden?: boolean;
 }
 
 export interface CategoryDef {
@@ -83,7 +85,7 @@ export const CATEGORIES: CategoryDef[] = [
     requires: ["admin:write"],
     subFeatures: [
       { id: "courses_table", label: "جدول الكورسات", icon: ListVideo },
-      { id: "courses_manage", label: "إضافة مقرر جديد", icon: FilePlus2 },
+      { id: "courses_manage", label: "إضافة مقرر جديد", icon: FilePlus2, hidden: true },
       { id: "videos_manage", label: "الفيديوهات والمحاضرات", icon: MonitorPlay },
       { id: "booklets_manage", label: "المذكرات والملازم", icon: Notebook },
       { id: "sections_manage", label: "المراحل الدراسية", icon: Layers },
@@ -100,7 +102,7 @@ export const CATEGORIES: CategoryDef[] = [
       { id: "exam_groups_table", label: "مجموعات الامتحانات", icon: Layers },
       { id: "exams_manage", label: "إنشاء امتحان جديد", icon: FilePlus2 },
       { id: "questions_table", label: "بنك الأسئلة", icon: Database },
-      { id: "questions_manage", label: "إضافة سؤال فردي", icon: HelpCircle },
+      { id: "questions_manage", label: "إضافة سؤال فردي", icon: HelpCircle, hidden: true },
       { id: "bulk_questions_add", label: "إضافة أكثر من سؤال", icon: ListPlus },
       { id: "exam_results_table", label: "نتائج الامتحانات", icon: Trophy },
     ],

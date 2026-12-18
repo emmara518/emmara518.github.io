@@ -191,14 +191,15 @@ export function AdminSidebar({
             // Falls back to the static sub-feature count when there are no
             // pending items, so the number is never wrong (it always
             // represents something meaningful).
-            const hubPending = cat.subFeatures.reduce(
+            const visibleSubs = cat.subFeatures.filter((sub) => !sub.hidden);
+            const hubPending = visibleSubs.reduce(
               (sum, sub) => sum + (badges[sub.id] ?? 0),
               0
             );
             const hubBadgeLabel =
               hubPending > 0
                 ? `${hubPending} بند بانتظار المراجعة في ${cat.label}`
-                : `${cat.subFeatures.length} ميزة في ${cat.label}`;
+                : `${visibleSubs.length} ميزة في ${cat.label}`;
             return (
               <li key={cat.id}>
                 {/* Hub header */}
@@ -256,7 +257,7 @@ export function AdminSidebar({
                   )}
                 >
                   <ul className="ms-6 me-1 space-y-0.5 overflow-hidden border-s border-line ps-2 pt-0.5">
-                    {cat.subFeatures.map((sub) => {
+                    {visibleSubs.map((sub) => {
                       const SubIcon = sub.icon;
                       const isActiveSub = isActiveCat && sub.id === activeSubFeature;
                       const badgeCount = badges[sub.id] ?? 0;

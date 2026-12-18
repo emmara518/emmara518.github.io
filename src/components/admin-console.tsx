@@ -3081,7 +3081,12 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       </div>
 
       {/* ── GLOBAL SEARCH & DATA EXPORT BAR ── */}
-      <div className="flex flex-col items-center gap-3 rounded-2xl border border-line bg-surface p-3 shadow-xs sm:flex-row">
+      <div
+        className={cn(
+          "flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 shadow-xs",
+          activeSubFeature === "home" ? "flex-col sm:flex-row" : "flex-row"
+        )}
+      >
         <div className="relative w-full flex-1">
           <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted" />
           <Input
