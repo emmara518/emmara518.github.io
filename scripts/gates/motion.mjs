@@ -15,7 +15,9 @@ const check = (name, ok, detail) => {
 };
 
 const state = () => {
-  const tracks = [...document.querySelectorAll(".marquee-track, .pipeline-marquee-track")];
+  /* .sr-marquee-track is the parity home page's ticker; it pauses through the
+     same html[data-motion="paused"] rule. Without it the gate counted 0 tracks. */
+  const tracks = [...document.querySelectorAll(".marquee-track, .pipeline-marquee-track, .sr-marquee-track")];
   const buttons = [...document.querySelectorAll('button[aria-label*="حركة الشريط"]')];
   return {
     tracks: tracks.map((t) => getComputedStyle(t).animationPlayState),

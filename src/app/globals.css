@@ -2050,3 +2050,53 @@ html[data-theme="dark"] .student-skin .skin-option[aria-checked="true"] {
     grid-area: total;
   }
 }
+
+/* Subscriptions: the table's 700px min-width put «دخول الكورس» at -290 on a
+   390px screen (off the viewport until you scrolled sideways). Below 640px
+   each subscription becomes a stacked block, as the invoices table does. */
+@media (max-width: 639px) {
+  .student-skin .skin-subs .overflow-x-auto {
+    overflow-x: visible;
+  }
+  .student-skin .skin-subs table {
+    display: block;
+    min-width: 0;
+  }
+  .student-skin .skin-subs thead {
+    display: none;
+  }
+  .student-skin .skin-subs tbody {
+    display: block;
+  }
+  .student-skin .skin-subs tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "course course"
+      "progress date"
+      "link link";
+    gap: 0.45rem 0.6rem;
+    padding: 0.9rem 0.95rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .student-skin .skin-subs tr:last-child {
+    border-bottom: 0;
+  }
+  .student-skin .skin-subs td {
+    padding: 0;
+    border: 0;
+  }
+  .student-skin .skin-subs td:nth-child(1) {
+    grid-area: course;
+  }
+  .student-skin .skin-subs td:nth-child(2) {
+    grid-area: progress;
+  }
+  .student-skin .skin-subs td:nth-child(3) {
+    grid-area: date;
+    justify-self: end;
+  }
+  .student-skin .skin-subs td:nth-child(4) {
+    grid-area: link;
+  }
+}

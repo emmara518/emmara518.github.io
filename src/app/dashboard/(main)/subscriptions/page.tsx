@@ -24,7 +24,7 @@ export default async function SubscriptionsPage() {
     <div className="space-y-5 pb-12">
       <PageHeader title="الاشتراكات" subtitle={`${enrollments.length} اشتراك`} overline="الاشتراكات" />
 
-      <div className="overflow-hidden rounded-[6px] border border-[#cbd5e1]">
+      <div className="skin-subs overflow-hidden rounded-[6px] border border-[#cbd5e1]">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[700px] text-sm">
             <thead className="bg-sr-panel text-sr-muted">
