@@ -60,10 +60,13 @@ export function EnrollPanel({
       });
       const json = await res.json();
       if (!json.ok) {
-        setError(json.error?.message ?? "تعذر إتمام الاشتراك");
-        if (json.error?.code === "INSUFFICIENT_FUNDS") {
-          router.push("/dashboard");
-        }
+        // Never bounce the student away without telling them why: an empty
+        // wallet used to redirect to the dashboard and look like a dead button.
+        setError(
+          json.error?.code === "INSUFFICIENT_FUNDS"
+            ? "رصيد المحفظة مش كفاية. اشحن المحفظة الأول وبعدين ارجع اشترك."
+            : json.error?.message ?? "تعذر إتمام الاشتراك — حاول مرة أخرى",
+        );
         return;
       }
       router.push(`/dashboard/courses/${slug}?welcome=1`);
@@ -91,6 +94,11 @@ export function EnrollPanel({
         {loading ? <Loader2 size={17} className="animate-spin" /> : <CreditCard size={17} />}
         {loading ? "جارٍ تفعيل الاشتراك…" : `اشترك الآن · ${formatEGP(priceCents)}`}
       </Button>
+      {error ? (
+        <Link href="/dashboard/wallet" className={cn(buttonStyles("outline", "md"), "w-full")}>
+          اشحن المحفظة
+        </Link>
+      ) : null}
       {error ? (
         <p className="rounded-xl bg-danger/10 px-4 py-3 text-center text-xs font-semibold leading-6 text-danger">
           {error}

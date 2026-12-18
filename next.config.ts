@@ -12,6 +12,7 @@ const cspHeader = `
   worker-src 'self' blob:;
   manifest-src 'self';
   object-src 'none';
+  frame-ancestors 'none';
   base-uri 'self';
   form-action 'self';
 `.replace(/\s{2,}/g, " ").trim();
@@ -35,6 +36,8 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "Content-Security-Policy", value: cspHeader },
           { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
           { key: "X-XSS-Protection", value: "1; mode=block" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
@@ -43,7 +46,8 @@ const nextConfig: NextConfig = {
       {
         source: "/api/:path*",
         headers: [
-          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "Access-Control-Allow-Origin", value: process.env.NEXT_PUBLIC_APP_URL || "https://emmara518-github-io.vercel.app" },
+          { key: "Vary", value: "Origin" },
           { key: "Access-Control-Allow-Methods", value: "GET, POST, PATCH, DELETE, OPTIONS" },
           { key: "Access-Control-Allow-Headers", value: "Content-Type, Authorization" },
           { key: "Access-Control-Max-Age", value: "86400" },

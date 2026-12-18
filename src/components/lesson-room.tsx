@@ -17,6 +17,9 @@ import {
   Lock,
 } from "lucide-react";
 import { Badge, Card, Progress, buttonStyles } from "./ui";
+
+/** The seed ships YouTube's public demo clip; a lesson still pointing at it has no real video. */
+const PLACEHOLDER_VIDEO_ID = "M7lc1UVf-VE";
 import { formatDuration } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -197,6 +200,14 @@ export function LessonRoom({ room, initialVideoId }: { room: LearningRoomData; i
             </div>
             {current?.youtubeVideoId ? (
               <>
+                {current.youtubeVideoId === PLACEHOLDER_VIDEO_ID ? (
+                  <div className="grid place-items-center rounded-2xl border border-line bg-surface2 px-6 py-16 text-center">
+                    <p className="type-card-heading text-ink">الدرس هيتضاف قريبًا</p>
+                    <p className="mt-2 max-w-sm text-sm text-muted">
+                      الفيديو لسه مش مرفوع. أول ما المستر يرفعه هيظهر هنا تلقائيًا.
+                    </p>
+                  </div>
+                ) : (
                 <div className="video-frame">
                   <iframe
                     key={current.id}
@@ -206,6 +217,7 @@ export function LessonRoom({ room, initialVideoId }: { room: LearningRoomData; i
                     allowFullScreen
                   />
                 </div>
+                )}
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <p className="font-bold">{current.title}</p>
