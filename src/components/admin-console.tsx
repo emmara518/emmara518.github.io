@@ -638,7 +638,12 @@ const [qCourseFilter, setQCourseFilter] = useState("all");
     let cancelled = false;
     fetch("/api/v1/admin/community-groups", { headers: { cookie: "dros_session=" + cookie } })
       .then((r) => r.json())
-      .then((j) => { if (!cancelled && j.ok) setCgList(j.data || []); })
+      .then((j) => {
+        if (cancelled || !j.ok) return;
+        // The API answers { groups: [...] }; a bare array is also accepted.
+        const list = Array.isArray(j.data) ? j.data : (j.data?.groups ?? []);
+        setCgList(Array.isArray(list) ? list : []);
+      })
       .catch(() => {});
     return () => { cancelled = true; };
   }, [activeCategory, activeSubFeature]);
@@ -724,7 +729,12 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
     let cancelled = false;
     fetch("/api/v1/admin/exam-groups", { headers })
       .then((r) => r.json())
-      .then((j) => { if (!cancelled && j.ok) setExamGroups(j.data || []); })
+      .then((j) => {
+        if (cancelled || !j.ok) return;
+        // The API answers { groups: [...] }; a bare array is also accepted.
+        const list = Array.isArray(j.data) ? j.data : (j.data?.groups ?? []);
+        setExamGroups(Array.isArray(list) ? list : []);
+      })
       .catch(() => {});
     fetch("/api/v1/admin/exams", { headers })
       .then((r) => r.json())
@@ -5952,7 +5962,7 @@ function CgMembersManager() {
       .then((r) => r.json())
       .then((j) => {
         if (j.ok) {
-          const list = j.data || [];
+          const list = Array.isArray(j.data) ? j.data : (j.data?.groups ?? []);
           setGroups(list.map((g: any) => ({ id: g.id, name: g.name, scope: g.scope })));
           setSelected((prev) => prev || (list[0]?.id ?? ""));
         }

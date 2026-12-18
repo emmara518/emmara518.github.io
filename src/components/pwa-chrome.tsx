@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Download, WifiOff, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -13,17 +13,41 @@ import { cn } from "@/lib/utils";
  *
  * Both are progressive enhancement: if the browser doesn't fire the
  * respective events, the component simply renders nothing.
+ *
+ * The install card is a fixed overlay, so on a phone it sits on top of whatever
+ * is at the bottom of the screen. It hides itself after a few seconds and a
+ * dismissal is remembered, so it never covers the same content twice.
  */
+
+const DISMISS_KEY = "dros.pwa.install.dismissed";
+const AUTO_HIDE_MS = 9000;
+
 export function PwaChrome() {
   const [offline, setOffline] = useState(false);
   const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [dismissed, setDismissed] = useState(false);
   const [installed, setInstalled] = useState(false);
 
+  const dismiss = useCallback(() => {
+    setDismissed(true);
+    try {
+      window.localStorage.setItem(DISMISS_KEY, "1");
+    } catch {
+      /* private mode */
+    }
+  }, []);
+
   useEffect(() => {
     if (typeof window === "undefined") return;
     // Defer the initial setState to avoid `react-hooks/set-state-in-effect`.
-    const t = window.setTimeout(() => setOffline(!navigator.onLine), 0);
+    const t = window.setTimeout(() => {
+      setOffline(!navigator.onLine);
+      try {
+        if (window.localStorage.getItem(DISMISS_KEY) === "1") setDismissed(true);
+      } catch {
+        /* private mode */
+      }
+    }, 0);
     const onOnline = () => setOffline(false);
     const onOffline = () => setOffline(true);
     window.addEventListener("online", onOnline);
@@ -50,6 +74,16 @@ export function PwaChrome() {
     };
   }, []);
 
+  const installVisible = !dismissed && !installed && installEvent !== null;
+
+  // Get out of the way on its own. Declared before any early return so the hook
+  // order stays stable across renders.
+  useEffect(() => {
+    if (!installVisible) return;
+    const t = window.setTimeout(dismiss, AUTO_HIDE_MS);
+    return () => window.clearTimeout(t);
+  }, [installVisible, dismiss]);
+
   async function triggerInstall() {
     if (!installEvent) return;
     await installEvent.prompt();
@@ -63,7 +97,7 @@ export function PwaChrome() {
 
   if (typeof window === "undefined") return null;
 
-  const showInstall = !dismissed && !installed && installEvent !== null;
+  const showInstall = installVisible;
   const showOffline = offline;
 
   if (!showInstall && !showOffline) return null;
@@ -75,9 +109,7 @@ export function PwaChrome() {
       className="pointer-events-none fixed inset-x-0 bottom-3 z-[60] flex flex-col items-center gap-2 px-3 sm:bottom-4 sm:px-4"
     >
       {showOffline ? (
-        <div
-          className="pointer-events-auto flex w-full max-w-sm items-center gap-2.5 rounded-2xl border border-warning/40 bg-warning/10 px-3.5 py-2.5 text-sm font-bold text-ink shadow-lift backdrop-blur"
-        >
+        <div className="pointer-events-auto flex w-full max-w-sm items-center gap-2.5 rounded-2xl border border-warning/40 bg-warning/10 px-3.5 py-2.5 text-sm font-bold text-ink shadow-lift backdrop-blur">
           <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-warning/20 text-warning">
             <WifiOff size={15} />
           </span>
@@ -113,7 +145,7 @@ export function PwaChrome() {
           </button>
           <button
             type="button"
-            onClick={() => setDismissed(true)}
+            onClick={dismiss}
             aria-label="إغلاق"
             className="grid size-7 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"
           >
