@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "reference": "https://mr-mohamed-saeed.com/",
+  "measured_at": "2026-12-18T23:25+02:00",
+  "source": "فريق القياس — حساب طالب تجريبي على المرجع (meuser-1440-light، login_data-1440-light). مفيش أي endpoint: قياس DOM/computed styles بعد الدخول.",
+  "navs": {
+    "student-sidebar": {
+      "selector": "nav[aria-label=\"تنقل مساحة الطالب\"]",
+      "exclude": [],
+      "verified": true,
+      "source": "reference /me/user/* — عمود رأسي يمين المحتوى، 10 بنود بالترتيب (a.py-2.px-3.rounded-md داخل div.px-4.py-4.flex)",
+      "items": [
+        "ملف المستخدم",
+        "شحن كود",
+        "محاضرات و اكواد السنتر",
+        "كورساتي",
+        "الآمان و تاريخ تسجيل الدخول",
+        "تفاصيل المشاهدات",
+        "الفواتير",
+        "الاشتراكات",
+        "نتائج الامتحانات",
+        "نتائج الواجب"
+      ],
+      "note": "الـnav معلّم بـaria-label، و«تسجيل الخروج» زرار بره الـnav (sidebar.tsx:158) — فالقياس على الـnav بس"
+    }
+  },
+  "screens": [
+    {
+      "id": "login-data",
+      "path": "/dashboard/security",
+      "role": "student",
+      "tables": [
+        {
+          "id": "login-data",
+          "caption": "",
+          "columns": [
+            "نوع الجهاز",
+            "اسم الجهاز",
+            "نظام التشغيل",
+            "المتصفح",
+            "اخر نشاط",
+            "تاريخ تسجيل الدخول"
+          ],
+          "verified": true,
+          "source": "reference /me/user/login_data — رؤوس rdt_TableCol بالترتيب (2026-12-18) · الشاشة انتقلت لـ/dashboard/security (2026-12-18)"
+        }
+      ]
+    },
+    {
+      "id": "dashboard-invoices",
+      "path": "/dashboard/invoices",
+      "role": "student",
+      "tables": [
+        {
+          "id": "invoices",
+          "caption": "فواتيري",
+          "columns": [],
+          "verified": false,
+          "source": "المرجع /me/user/invoices طلعت حالة فارغة («لا توجد بيانات») — الأعمدة مش قابلة للقياس، وممنوع التخمين"
+        }
+      ]
+    }
+  ]
+}
