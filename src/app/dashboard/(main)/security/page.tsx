@@ -74,7 +74,7 @@ export default async function SecurityPage() {
   return (
     <div className="space-y-5 pb-12">
       <PageHeader
-        title="الآمان وتاريخ تسجيل الدخول"
+        title="الآمان و تاريخ تسجيل الدخول"
         subtitle="كل جلسة مفتوحة على حسابك وتاريخها."
         overline="الآمان"
       />

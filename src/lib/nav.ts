@@ -26,9 +26,9 @@ export type NavItem = {
 export const STUDENT_NAV: NavItem[] = [
   { href: "/dashboard/account", label: "ملف المستخدم", icon: UserRound },
   { href: "/dashboard/wallet", label: "شحن كود", icon: Ticket },
-  { href: "/dashboard/center-codes", label: "محاضرات واكواد السنتر", icon: BookOpen },
+  { href: "/dashboard/center-codes", label: "محاضرات و اكواد السنتر", icon: BookOpen },
   { href: "/dashboard/courses", label: "كورساتي", icon: BookOpen },
-  { href: "/dashboard/security", label: "الآمان وتاريخ تسجيل الدخول", icon: ShieldCheck },
+  { href: "/dashboard/security", label: "الآمان و تاريخ تسجيل الدخول", icon: ShieldCheck },
   { href: "/dashboard/activity", label: "تفاصيل المشاهدات", icon: Eye },
   { href: "/dashboard/invoices", label: "الفواتير", icon: ReceiptText },
   { href: "/dashboard/subscriptions", label: "الاشتراكات", icon: CreditCard },
