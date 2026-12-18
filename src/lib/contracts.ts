@@ -34,6 +34,8 @@ export const parentRegisterSchema = z.object({
   name: z.string().trim().min(2, "الاسم قصير جدًا").max(80),
   phone: guardianPhoneSchema,
   password: z.string().min(8, "كلمة المرور 8 أحرف على الأقل").max(72),
+  /** Six-digit invite code the student sees in their settings. */
+  inviteCode: z.string().trim().regex(/^[0-9]{6}$/, "كود الدعوة ٦ أرقام"),
 });
 
 export const loginSchema = z.object({

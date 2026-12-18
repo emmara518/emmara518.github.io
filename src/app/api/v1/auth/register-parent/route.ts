@@ -4,19 +4,34 @@ import { notifications, parentLinks, users } from "@/db/schema";
 import { parentRegisterSchema } from "@/lib/contracts";
 import { createSession, hashPassword } from "@/lib/auth";
 import { err, ok, parseJson, applyRateLimit } from "@/lib/http";
-import { linkParentByGuardianPhone } from "@/lib/services/parent.service";
+import { studentsMatchingInvite } from "@/lib/services/parent-invite.service";
 
 /**
- * Parent self-registration — the ONLY credential is the guardian mobile number
- * the student entered at signup. No email needed: we synthesize an internal one.
+ * Parent self-registration.
+ *
+ * Two things must match before an account exists: the student's guardian mobile
+ * AND the six-digit invite code that student can see (and regenerate) in their
+ * settings. The number alone used to be enough, which meant anyone who knew a
+ * student's number could open a parent account and read their grades.
+ *
+ * Every failure — unknown number, wrong code, no student on that number — comes
+ * back as the same 403 INVALID_INVITE, so the endpoint cannot be used to find
+ * out whether a number belongs to a student. Five attempts an hour per IP.
  */
 export async function POST(request: Request) {
-  const rateLimitResponse = await applyRateLimit(request, "auth");
+  const rateLimitResponse = await applyRateLimit(request, "parentInvite");
   if (rateLimitResponse) return rateLimitResponse;
 
   const parsed = await parseJson(request, parentRegisterSchema);
   if ("response" in parsed) return parsed.response;
   const phone = parsed.data.phone.trim();
+  const inviteCode = parsed.data.inviteCode.trim();
+
+  const invalid = () =>
+    err(403, "INVALID_INVITE", "الرقم أو كود الدعوة غير صحيح. اطلب من ابنك الكود من إعدادات حسابه.");
+
+  const students = await studentsMatchingInvite(phone, inviteCode);
+  if (!students.length) return invalid();
 
   // One parent account per guardian mobile.
   const existing = await db
@@ -25,19 +40,6 @@ export async function POST(request: Request) {
     .where(and(eq(users.phone, phone), eq(users.role, "parent")))
     .limit(1);
   if (existing[0]) return err(409, "PHONE_TAKEN", "هذا الرقم مسجل بالفعل لحساب ولي أمر — جرّب تسجيل الدخول");
-
-  // The number must match at least one subscribed student's guardian mobile.
-  const students = await db
-    .select({ id: users.id, name: users.name })
-    .from(users)
-    .where(and(eq(users.guardianPhone, phone), eq(users.role, "student")));
-  if (!students.length) {
-    return err(
-      404,
-      "NO_LINKED_STUDENT",
-      "لا يوجد طالب مسجل بهذا الرقم كولي أمر — تأكد من رقم الموبايل الذي أدخله ابنك وقت إنشاء حسابه",
-    );
-  }
 
   const email = `${phone}@parents.dros-math.com`;
   const emailTaken = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
@@ -55,7 +57,12 @@ export async function POST(request: Request) {
     })
     .returning({ id: users.id, name: users.name, email: users.email, role: users.role });
 
-  await linkParentByGuardianPhone(user.id, phone);
+  // Only the students whose code was actually presented — not every student on
+  // that number.
+  await db
+    .insert(parentLinks)
+    .values(students.map((s) => ({ parentId: user.id, studentId: s.id })))
+    .onConflictDoNothing();
 
   await db.insert(notifications).values([
     {

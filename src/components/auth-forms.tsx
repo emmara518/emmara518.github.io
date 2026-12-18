@@ -261,6 +261,7 @@ export function ParentRegisterForm() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
+  const [inviteCode, setInviteCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -272,7 +273,7 @@ export function ParentRegisterForm() {
       const res = await fetch("/api/v1/auth/register-parent", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, phone, password }),
+        body: JSON.stringify({ name, phone, password, inviteCode }),
       });
       const json = await res.json();
       if (!json.ok) {
@@ -291,7 +292,7 @@ export function ParentRegisterForm() {
   return (
     <form onSubmit={submit} className="space-y-4">
       <div className="rounded-xl bg-[var(--gold-soft)] px-4 py-3 text-sm font-bold leading-relaxed text-[var(--gold-ink)]">
-        أدخل رقم الموبايل الذي أدخله ابنك في خانة «رقم موبايل ولي الأمر» وقت إنشاء حسابه — سنربط حسابك بكل أبنائه المشتركين تلقائيًا.
+        محتاج رقم الموبايل اللي سجّله ابنك وكود الدعوة اللي بيظهر له في «الإعدادات ← كود ربط ولي الأمر». الرقم لوحده مش كفاية.
       </div>
       <Field label="اسم ولي الأمر">
         <Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="الاسم بالكامل" autoComplete="name" />
@@ -307,6 +308,20 @@ export function ParentRegisterForm() {
           onChange={(e) => setPhone(e.target.value)}
           placeholder="01xxxxxxxxx"
           autoComplete="tel"
+        />
+      </Field>
+      <Field label="كود الدعوة" hint="٦ أرقام من إعدادات حساب ابنك — يقدر يجدده في أي وقت">
+        <Input
+          dir="ltr"
+          inputMode="numeric"
+          required
+          pattern="[0-9]{6}"
+          maxLength={6}
+          title="6 أرقام"
+          value={inviteCode}
+          onChange={(e) => setInviteCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+          placeholder="123456"
+          autoComplete="one-time-code"
         />
       </Field>
       <Field label="كلمة المرور" hint="8 أحرف على الأقل — ستدخل بها لاحقًا برقم موبايلك">

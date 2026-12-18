@@ -55,3 +55,7 @@ OWNS: src/app/api/v1/courses/**, src/app/courses/**, src/lib/storage.ts, src/app
 - [ ] G12: Both self-moving home banners have a visible pause control that stops every track, reports aria-pressed, resumes on a second click, and is at least 44x44 at 390px (WCAG 2.2.2).
   CHECK: node scripts/gates/motion.mjs
   EXPECT: motion verification passed
+
+- [ ] G13: A parent account cannot be opened from a guardian mobile number alone: right number + wrong code and wrong number + right code both answer 403 INVALID_INVITE, the correct pair links exactly that student, a regenerated code kills the old one, an unlinked child id is refused, and repeated attempts hit 429.
+  CHECK: node scripts/gates/parent-invite.mjs
+  EXPECT: parent invite verification passed

@@ -8,6 +8,7 @@ import { SettingsProfileForm, type ProfileShape } from "@/components/settings-pr
 import { SettingsSessionsList, type SessionRow } from "@/components/settings-sessions-list";
 import { SettingsNotificationsForm } from "@/components/settings-notifications-form";
 import { SettingsAppearanceForm } from "@/components/settings-appearance-form";
+import { ParentInviteCard } from "@/components/parent-invite-card";
 import Link from "next/link";
 import { buttonStyles, Card, EmptyState } from "@/components/ui";
 import { formatDate } from "@/lib/format";
@@ -59,6 +60,7 @@ export function SettingsTabs({
   subscriptions,
   invoices,
   preferences,
+  parentInviteCode,
 }: {
   initialTab: TabKey;
   profile: ProfileShape;
@@ -66,6 +68,8 @@ export function SettingsTabs({
   subscriptions: SubscriptionRow[];
   invoices: InvoiceRow[];
   preferences: UserPreferences;
+  /** Present only for student accounts: the code a parent needs to link. */
+  parentInviteCode?: string | null;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -127,7 +131,12 @@ export function SettingsTabs({
         className="space-y-4"
       >
         {active === "profile" ? <ProfileTab profile={profile} /> : null}
-        {active === "security" ? <SecurityTab sessions={sessions} /> : null}
+        {active === "security" ? (
+          <div className="space-y-8">
+            <SecurityTab sessions={sessions} />
+            {parentInviteCode ? <ParentInviteCard initialCode={parentInviteCode} /> : null}
+          </div>
+        ) : null}
         {active === "subscriptions" ? (
           <SubscriptionsTab subscriptions={subscriptions} invoices={invoices} />
         ) : null}

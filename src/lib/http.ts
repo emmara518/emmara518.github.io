@@ -43,6 +43,11 @@ export const RATE_LIMITS = {
     max: Number(process.env.RATE_LIMIT_ENROLL_MAX ?? "10"),
     windowMs: Number(process.env.RATE_LIMIT_ENROLL_WINDOW_MS ?? "3600000"),
   },
+  /** Parent-link registration: five attempts an hour per IP, then 429. */
+  parentInvite: {
+    max: Number(process.env.RATE_LIMIT_PARENT_INVITE_MAX ?? "5"),
+    windowMs: Number(process.env.RATE_LIMIT_PARENT_INVITE_WINDOW_MS ?? "3600000"),
+  },
 } as const;
 
 /** Apply rate limit and return 429 response if exceeded, or null if allowed. */

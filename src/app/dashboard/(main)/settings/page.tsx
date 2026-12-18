@@ -6,6 +6,7 @@ import { getAccountOverview } from "@/lib/services/account.service";
 import { listInvoices } from "@/lib/services/billing.service";
 import { getPreferences, DEFAULT_PREFERENCES } from "@/lib/services/preferences.service";
 import { SettingsTabs } from "@/components/settings-tabs";
+import { getStudentInvite } from "@/lib/services/parent-invite.service";
 import { TABS, type TabKey } from "@/lib/settings-tabs";
 import type { InvoiceRow } from "@/components/invoice-table";
 
@@ -29,10 +30,11 @@ export default async function SettingsPage({
 
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value ?? null;
-  const [data, invoiceRows, preferences] = await Promise.all([
+  const [data, invoiceRows, preferences, parentInvite] = await Promise.all([
     getAccountOverview(user.id, token),
     listInvoices(user.id, 24),
     getPreferences(user.id).catch(() => DEFAULT_PREFERENCES),
+    user.role === "student" ? getStudentInvite(user.id).catch(() => null) : Promise.resolve(null),
   ]);
 
   if (!data.profile) redirect("/login");
@@ -58,6 +60,7 @@ export default async function SettingsPage({
     >
       <SettingsTabs
         initialTab={tab}
+        parentInviteCode={parentInvite?.code ?? null}
         profile={{
           name: data.profile.name,
           email: data.profile.email,
