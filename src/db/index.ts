@@ -39,7 +39,7 @@ let pool: Pool | null = null;
  * DDL and the seed on cold start; a mismatch (or a missing marker) replays both
  * once and rewrites the marker.
  */
-const SCHEMA_VERSION = "2026-12-18.1";
+const SCHEMA_VERSION = "2026-12-18.2";
 
 async function isSchemaCurrent(targetPool: Pool): Promise<boolean> {
   try {
