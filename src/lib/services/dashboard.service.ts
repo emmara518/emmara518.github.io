@@ -432,8 +432,11 @@ export async function getStudentDashboard(user: SessionUser) {
 
 export async function getLearningRoom(user: SessionUser, slug: string) {
   const course = await getCourseBySlug(slug);
-  if (!course || course.status !== "published") {
-    throw new ServiceError(404, "COURSE_NOT_FOUND", "الكورس غير موجود");
+  if (!course) throw new ServiceError(404, "COURSE_NOT_FOUND", "الكورس غير موجود");
+  // A course that exists but is not published is NOT a 404: the student may
+  // already be subscribed to it, and the page must say so in words.
+  if (course.status !== "published") {
+    throw new ServiceError(409, "COURSE_NOT_PUBLISHED", "الكورس لسه مش منشور");
   }
   // These three reads are independent — run them together instead of one
   // round trip after another (the learning room was eight serial queries).

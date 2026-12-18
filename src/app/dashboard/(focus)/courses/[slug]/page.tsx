@@ -22,7 +22,22 @@ export default async function LearningRoomPage({
   try {
     room = await getLearningRoom(user, slug);
   } catch (e) {
-    if (e instanceof ServiceError) notFound();
+    if (e instanceof ServiceError) {
+      if (e.code === "COURSE_NOT_PUBLISHED") {
+        return (
+          <div className="mx-auto max-w-lg space-y-4 py-16 text-center">
+            <h1 className="type-page-title text-ink">الكورس لسه مش منشور</h1>
+            <p className="text-sm leading-7 text-muted">
+              اشتراكك محفوظ، والكورس هيفتح تلقائيًا أول ما المستر ينشره. لو محتاج حاجة دلوقتي كلّم الإدارة.
+            </p>
+            <a href="/dashboard/courses" className="inline-flex h-11 items-center rounded-xl border border-line px-5 text-sm font-bold text-ink">
+              رجوع لكورساتي
+            </a>
+          </div>
+        );
+      }
+      if (e.code === "COURSE_NOT_FOUND") notFound();
+    }
     throw e;
   }
 
