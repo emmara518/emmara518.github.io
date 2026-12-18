@@ -450,14 +450,13 @@ export function DrosUniverseShowcase() {
               {/* Secondary Concentrated Core Backlight Beam */}
               
               {/* Rotating Luminous Coordinate Geometry Ring */}
-              <div className="absolute size-[320px] sm:size-[380px] lg:size-[440px] rounded-full border border-[#FFC400]/30 shadow-[0_0_60px_rgba(255,196,0,0.25)] animate-teacher-halo pointer-events-none -z-10" />
 
               <Image
                 src="/images/assets/teacher.webp"
                 alt="مستر محمد سعيد — خبير تدريس الرياضيات لمدارس اللغات والثانوية العامة"
                 fill
                 priority
-                className="object-contain object-bottom filter contrast-[1.05] brightness-[1.02] select-none pointer-events-none drop-shadow-[0_25px_50px_rgba(0,0,0,0.95)]"
+                className="object-contain object-bottom select-none pointer-events-none"
                 sizes="(max-width: 640px) 288px, (max-width: 1024px) 352px, 432px"
               />
               {/* Natural Base Seamless Fade to Floor */}

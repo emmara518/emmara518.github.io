@@ -182,7 +182,7 @@ export function CourseCard({ course, owned = false }: { course: CourseCardData; 
 
   return (
     <Link href={`/courses/${course.slug}`} className="group block">
-      <div className="overflow-hidden rounded-2xl border border-line bg-surface hover:border-neon-lime transition-all duration-300 shadow-card hover:shadow-[0_0_30px_rgba(255,196,0,0.12)] flex flex-col justify-between h-full">
+      <div className="overflow-hidden rounded-2xl border border-line bg-surface hover:border-neon-lime transition-all duration-300 shadow-card hover:shadow-lift flex flex-col justify-between h-full">
         {/* Visual Course AI Cover: Mr. Mohamed Saeed & Mathematical Topic */}
         <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-surface2 border-b border-line">
           <Image
@@ -193,8 +193,6 @@ export function CourseCard({ course, owned = false }: { course: CourseCardData; 
             className="object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
             referrerPolicy="no-referrer"
           />
-          {/* Vignette Overlay for Crisp Contrast */}
-          <div className="absolute inset-0 bg-surface2 pointer-events-none" />
 
           {/* Top Badges */}
           <div className="absolute start-3.5 top-3.5 flex gap-1.5 z-10">

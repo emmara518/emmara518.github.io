@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { CatalogBrowser } from "@/components/catalog-browser";
-import { MathCanvas } from "@/components/marketing";
 import { listCourses, listGrades, listSubjects } from "@/lib/services/catalog.service";
 
 // Static with background revalidation: the catalog changes when the teacher
@@ -24,7 +23,6 @@ export default async function CoursesPage({
   return (
     <main className="relative">
       <div className="relative overflow-hidden border-b border-line">
-        <MathCanvas className="opacity-60" />
         <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16">
           <div className="type-eyebrow-display">CATALOG</div>
           <h1 className="mt-3 type-headline-display">كورسات دروس ماث</h1>
