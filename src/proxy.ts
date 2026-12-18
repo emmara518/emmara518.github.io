@@ -13,6 +13,13 @@ import { NextResponse, type NextRequest } from "next/server";
 // so caching them at the edge served a stale 200 for a missing course.
 const CACHEABLE = [/^\/$/, /^\/courses$/];
 
+/* Private areas. The server layouts still decide everything — role, temporary
+   passwords, enrollment — but their `redirect()` runs after streaming starts, so
+   an anonymous request for /dashboard answered 200 with the login page and a
+   one-second meta refresh instead of a redirect. Guarding the prefix here makes
+   it a real 307 before any page code runs. */
+const PRIVATE = [/^\/dashboard(\/|$)/, /^\/welcome(\/|$)/, /^\/notifications(\/|$)/, /^\/parent(\/|$)/, /^\/admin(\/|$)/];
+
 export function proxy(request: NextRequest) {
   const response = NextResponse.next();
   const { pathname } = request.nextUrl;
@@ -20,6 +27,13 @@ export function proxy(request: NextRequest) {
   if (request.method !== "GET") return response;
 
   const signedIn = request.cookies.has("dros_session") || request.cookies.has("session");
+
+  if (!signedIn && PRIVATE.some((re) => re.test(pathname))) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    url.search = `?next=${encodeURIComponent(pathname)}`;
+    return NextResponse.redirect(url, 307);
+  }
   const isCacheable = CACHEABLE.some((re) => re.test(pathname));
 
   if (isCacheable && !signedIn) {
@@ -38,5 +52,14 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/courses", "/courses/:path*"],
+  matcher: [
+    "/",
+    "/courses",
+    "/courses/:path*",
+    "/dashboard/:path*",
+    "/welcome/:path*",
+    "/notifications/:path*",
+    "/parent/:path*",
+    "/admin/:path*",
+  ],
 };

@@ -2,7 +2,18 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Award, BookOpen, ChevronDown, ClipboardList, Clock, FileText, Lock, PlayCircle, User } from "lucide-react";
+import {
+  Award,
+  BookOpen,
+  ChevronDown,
+  ClipboardList,
+  Clock,
+  Download,
+  FileText,
+  Lock,
+  PlayCircle,
+  User,
+} from "lucide-react";
 import { EnrollPanel } from "@/components/enroll-panel";
 import { getSessionUser } from "@/lib/auth";
 import { courseStats, getCourseBySlug, getCourseCurriculum } from "@/lib/services/catalog.service";
@@ -22,7 +33,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const course = await getCourseBySlug(slug);
-  return { title: course ? course.title : "كورس غير موجود" };
+  /* notFound() from the page body runs after the response has started
+     streaming, so a missing course answered 200 with the not-found screen.
+     Metadata is resolved before the body, so the status is settled here. */
+  if (!course || course.status !== "published") notFound();
+  return { title: course.title };
 }
 
 /** Stat pill from the reference course header: icon + count + label. */
@@ -236,18 +251,37 @@ export default async function CourseDetailPage({
               <h2 className="inline-flex items-center gap-2 font-sr-display text-lg font-bold text-sr-ink">
                 <FileText size={18} className="text-sr-primary" /> ملفات الكورس
               </h2>
-              <ul className="mt-4 space-y-2 text-sm">
+              <ul className="mt-4 space-y-2.5 text-sm">
                 {curriculum.files.length === 0 ? (
                   <li className="text-sr-muted">لا توجد ملفات بعد.</li>
                 ) : (
                   curriculum.files.map((f) => {
                     const visible = owned || f.isFreePreview;
+                    /* The list used to be text only: the memo was named on the page
+                       and could not be opened. Delivery stays gated by
+                       /api/v1/files/:id (free preview, subscription or staff). */
                     return (
-                      <li key={f.id} className="flex items-center justify-between gap-3 rounded-xl bg-sr-surface2 px-4 py-3">
-                        <span className="text-sr-ink">{f.title}</span>
-                        <span className="text-xs text-sr-muted">
-                          {visible ? `${(f.sizeBytes / 1_000_000).toFixed(1)}MB` : "للمشتركين"}
-                        </span>
+                      <li key={f.id} className="rounded-xl bg-sr-surface2">
+                        {visible ? (
+                          <a
+                            href={`/api/v1/files/${f.id}`}
+                            download
+                            className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:text-sr-primary"
+                          >
+                            <span className="inline-flex items-center gap-2 text-sr-ink">
+                              <Download size={15} className="shrink-0 text-sr-primary" />
+                              {f.title}
+                            </span>
+                            <span className="font-mono text-xs text-sr-muted">
+                              {(f.sizeBytes / 1_000_000).toFixed(1)}MB PDF
+                            </span>
+                          </a>
+                        ) : (
+                          <div className="flex items-center justify-between gap-3 px-4 py-3">
+                            <span className="text-sr-ink">{f.title}</span>
+                            <span className="font-mono text-xs text-sr-muted">للمشتركين</span>
+                          </div>
+                        )}
                       </li>
                     );
                   })

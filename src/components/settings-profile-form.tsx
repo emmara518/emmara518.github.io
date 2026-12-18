@@ -20,10 +20,10 @@ export type ProfileShape = {
 /**
  * Profile card with an inline "edit" toggle.
  *
- * In v1 the server doesn't expose a profile PATCH route, so saving
- * surfaces an inline "coming soon" message and leaves the form intact.
- * The shape and validation mirror what a real route would accept so
- * swapping it in later is a one-line change.
+ * Saving PUTs the typed values to /api/v1/me/profile. It used to call
+ * /me/preferences with an empty body: the request returned 200, the screen said
+ * «تم الحفظ», and the row never changed. A save that did not land must never
+ * look like one — an error keeps the form open with the server's message.
  */
 export function SettingsProfileForm({ profile }: { profile: ProfileShape }) {
   const router = useRouter();
@@ -40,19 +40,21 @@ export function SettingsProfileForm({ profile }: { profile: ProfileShape }) {
     setError(null);
     setInfo(null);
     try {
-      const res = await fetch("/api/v1/me/preferences", {
+      const res = await fetch("/api/v1/me/profile", {
         method: "PUT",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({}),
+        body: JSON.stringify({ name, email, phone }),
       });
-      if (res.status === 404) {
-        setInfo("تحديث البيانات قيد التجهيز — حاول لاحقًا.");
-        return;
-      }
+      const json = await res.json().catch(() => null);
       if (!res.ok) {
-        const json = await res.json().catch(() => null);
         setError(json?.error?.message ?? "تعذر الحفظ");
         return;
+      }
+      const saved = json?.data?.profile as ProfileShape | undefined;
+      if (saved) {
+        setName(saved.name);
+        setEmail(saved.email);
+        setPhone(saved.phone ?? "");
       }
       setInfo("تم الحفظ");
       setEditing(false);

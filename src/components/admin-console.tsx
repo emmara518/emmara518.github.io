@@ -747,7 +747,7 @@ export function AdminConsole({
 
   /* Question creator */
   const [qSubjectId, setQSubjectId] = useState(subjects[0]?.id || "");
-const [qCourseId, setQCourseId] = useState(courses[0]?.id || "");
+const [qCourseId, setQCourseId] = useState("");
 const [qCourseFilter, setQCourseFilter] = useState("all");
   const [qTopic, setQTopic] = useState("الهندسة والتحليل");
   const [qPrompt, setQPrompt] = useState("");
@@ -761,6 +761,7 @@ const [qCourseFilter, setQCourseFilter] = useState("all");
   /* Bulk questions */
   const [bulkText, setBulkText] = useState("");
   const [bulkSubjectId, setBulkSubjectId] = useState(subjects[0]?.id || "");
+  const [bulkCourseId, setBulkCourseId] = useState("");
   const [bulkTopic, setBulkTopic] = useState("عام");
   const [bulkResult, setBulkResult] = useState<{ added: number; total: number; errors: string[] } | null>(null);
   const [bulkBusy, setBulkBusy] = useState(false);
@@ -1799,6 +1800,10 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
 
   async function handleCreateQuestion(e: FormEvent) {
     e.preventDefault();
+    if (!qCourseId) {
+      pushToast("err", "اختر الكورس الذي ينتمي إليه السؤال.");
+      return;
+    }
     const options = [qOpt1, qOpt2, qOpt3, qOpt4].map((o) => o.trim()).filter(Boolean);
     if (options.length < 2) {
       pushToast("err", "يجب إدخال خيارين على الأقل للسؤال.");
@@ -1848,32 +1853,66 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
     }
   }
 
-  async function handleSendBroadcast(e: FormEvent) {
+  /* A broadcast reaches every student in the audience and cannot be taken back,
+     so the send waits for an explicit confirmation that names the audience. */
+  function handleSendBroadcast(e: FormEvent) {
     e.preventDefault();
+    if (!smsTitle.trim() || !smsText.trim()) {
+      pushToast("err", "اكتب عنوان ونص التنبيه أولاً.");
+      return;
+    }
     const body: Record<string, unknown> = { target: smsTarget, title: smsTitle, body: smsText };
+    const audienceLabel =
+      smsTarget === "all"
+        ? "جميع المستخدمين المسجلين"
+        : smsTarget === "students"
+          ? "الطلاب فقط"
+          : smsTarget === "parents"
+            ? "أولياء الأمور"
+            : smsTarget === "centers"
+              ? "السناتر"
+              : smsTarget === "course_students"
+                ? `طلاب كورس «${localCourses.find((c) => c.id === smsCourseId)?.title ?? "—"}»`
+                : "طلاب محددون";
     if (smsTarget === "specific_students") {
       if (smsStudentIds.trim()) body.studentIds = smsStudentIds.split(",").map((s) => s.trim()).filter(Boolean);
       if (smsStudentEmails.trim()) body.studentEmails = smsStudentEmails.split(",").map((s) => s.trim()).filter(Boolean);
+      if (!body.studentIds && !body.studentEmails) {
+        pushToast("err", "أضف معرف أو إيميل طالب واحد على الأقل.");
+        return;
+      }
     }
     if (smsTarget === "course_students") {
       if (!smsCourseId) { pushToast("err", "اختر الكورس أولاً"); return; }
       body.courseId = smsCourseId;
     }
-    const data = await api("/api/v1/admin/communications/broadcast", {
-      method: "POST",
-      body: JSON.stringify(body),
+    setConfirmReq({
+      title: "إرسال تنبيه جماعي",
+      description: `هيتبعت «${smsTitle.trim()}» إلى ${audienceLabel}. الإرسال لا يمكن التراجع عنه.`,
+      confirmLabel: "أرسل التنبيه",
+      tone: "danger",
+      onConfirm: async () => {
+        const data = await api("/api/v1/admin/communications/broadcast", {
+          method: "POST",
+          body: JSON.stringify(body),
+        });
+        if (data) {
+          pushToast("ok", data.message ?? "تم إرسال التنبيه بنجاح.");
+          setSmsTitle("");
+          setSmsText("");
+          setSmsStudentIds("");
+          setSmsStudentEmails("");
+          setSmsCourseId("");
+        }
+      },
     });
-    if (data) {
-      pushToast("ok", data.message ?? "تم إرسال التنبيه بنجاح.");
-      setSmsTitle("");
-      setSmsText("");
-      setSmsStudentIds("");
-      setSmsStudentEmails("");
-      setSmsCourseId("");
-    }
   }
 
   async function handleBulkImport() {
+    if (!bulkCourseId) {
+      pushToast("err", "اختر الكورس الذي تنتمي إليه الأسئلة.");
+      return;
+    }
     const { questions: parsed, errors } = parseBulkQuestions(bulkText);
     if (parsed.length === 0) {
       setBulkResult({ added: 0, total: 0, errors });
@@ -1892,7 +1931,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           method: "POST",
           body: JSON.stringify({
             subjectId: bulkSubjectId,
-            courseId: bulkSubjectId ? "" : "", // bulk uses subject only
+            courseId: bulkCourseId,
             topic: bulkTopic || "عام",
             prompt: q.prompt,
             options: q.options,
@@ -4562,6 +4601,26 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             }
           />
           <form onSubmit={handleCreateQuestion} className="space-y-4">
+            <Field label="الكورس">
+              {/* The course was never asked for: every question from this form was
+                  filed under courses[0], whatever the admin meant. */}
+              <Select
+                value={qCourseId}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setQCourseId(next);
+                  const picked = courses.find((c) => c.id === next);
+                  if (picked?.subjectId) setQSubjectId(picked.subjectId);
+                }}
+              >
+                <option value="">اختر الكورس</option>
+                {courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.title}
+                  </option>
+                ))}
+              </Select>
+            </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="الفرع">
                 <Select value={qSubjectId} onChange={(e) => setQSubjectId(e.target.value)}>
@@ -4634,6 +4693,26 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               </Button>
             }
           />
+          <Field label="الكورس">
+            {/* The bulk path sent courseId: "" while the API requires a course,
+                so every bulk import was rejected one question at a time. */}
+            <Select
+              value={bulkCourseId}
+              onChange={(e) => {
+                const next = e.target.value;
+                setBulkCourseId(next);
+                const picked = courses.find((c) => c.id === next);
+                if (picked?.subjectId) setBulkSubjectId(picked.subjectId);
+              }}
+            >
+              <option value="">اختر الكورس</option>
+              {courses.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.title}
+                </option>
+              ))}
+            </Select>
+          </Field>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="الفرع">
               <Select value={bulkSubjectId} onChange={(e) => setBulkSubjectId(e.target.value)}>

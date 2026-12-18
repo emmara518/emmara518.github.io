@@ -51,6 +51,7 @@ export function EnrollPanel({
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [quoteError, setQuoteError] = useState<string | null>(null);
 
   // The mount request and the first coupon request can land out of order; only
   // the newest one may set the price, or a slow empty-coupon response overwrites
@@ -63,10 +64,19 @@ export function EnrollPanel({
       try {
         const qs = code ? `?coupon=${encodeURIComponent(code)}` : "";
         const res = await fetch(`/api/v1/courses/${slug}/quote${qs}`, { cache: "no-store" });
-        const json = await res.json();
-        if (mine === seq.current && json.ok) setQuote(json.data as Quote);
+        const json = await res.json().catch(() => null);
+        if (mine !== seq.current) return;
+        if (json?.ok) {
+          setQuote(json.data as Quote);
+          setQuoteError(null);
+        } else {
+          /* The last quote stays on screen, so say it may be out of date instead
+             of showing a price the student cannot trust without any hint. */
+          setQuoteError("تعذر تحديث السعر — تحقق من الاتصال وأعد المحاولة");
+        }
       } catch {
         /* keep the last known quote; the confirm step re-checks server side */
+        if (mine === seq.current) setQuoteError("تعذر تحديث السعر — تحقق من الاتصال وأعد المحاولة");
       }
     },
     [loggedIn, slug],
@@ -147,7 +157,7 @@ export function EnrollPanel({
         />
       </div>
       <p id="coupon-note" className="min-h-5 text-xs font-semibold text-muted" aria-live="polite">
-        {quote?.couponError ?? (quote?.couponCode ? `الكوبون ${quote.couponCode} اتطبق` : "")}
+        {quoteError ?? quote?.couponError ?? (quote?.couponCode ? `الكوبون ${quote.couponCode} اتطبق` : "")}
       </p>
 
       <Button onClick={() => setOpen(true)} disabled={loading} size="lg" className="w-full">

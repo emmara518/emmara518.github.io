@@ -34,6 +34,25 @@ export const registerSchema = z.object({
   address: z.string().trim().max(300).optional().or(z.literal("")),
 });
 
+/**
+ * تعديل بيانات الحساب من إعدادات الطالب.
+ * جسم فاضي مرفوض: الفورم القديم كان يبعت `{}` فيرد 200 ويكتب «تم الحفظ» من غير ما يحفظ.
+ */
+export const profileUpdateSchema = z
+  .object({
+    name: z.string().trim().min(2, "الاسم قصير جدًا").max(80).optional(),
+    email: z.email("البريد الإلكتروني غير صالح").max(190).optional(),
+    /** فاضي يعني «شيل الرقم» */
+    phone: z
+      .string()
+      .trim()
+      .regex(EGYPT_PHONE_REGEX, "رقم الموبايل المصري غير صالح")
+      .optional()
+      .or(z.literal("")),
+  })
+  .strict()
+  .refine((v) => Object.keys(v).length > 0, { message: "مفيش أي بيانات للتحديث" });
+
 /** تسجيل ولي أمر برقم الموبايل الذي أدخله ابنه وقت إنشاء حسابه */
 export const parentRegisterSchema = z.object({
   name: z.string().trim().min(2, "الاسم قصير جدًا").max(80),

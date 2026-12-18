@@ -4,6 +4,11 @@ import { listCourses, listGrades, listSubjects } from "@/lib/services/catalog.se
 
 // Static with background revalidation: the catalog changes when the teacher
 // edits it, not per visitor, so the CDN serves one cached copy for a minute.
+/* Deliberate: the catalogue is cached for a minute (here and at the edge in
+   proxy.ts), so a lesson added a moment ago can still show the old count on a
+   course card. The admin table and the course page are immediate. Do not drop
+   this cache to make the card tick instantly — it would put a database query on
+   every catalogue visit. */
 export const revalidate = 60;
 
 export const metadata: Metadata = { title: "الكورسات" };
