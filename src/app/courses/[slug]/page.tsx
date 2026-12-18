@@ -2,25 +2,19 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  BookOpen,
-  CircleCheckBig as CheckCircle2,
-  CirclePlay as PlayCircle,
-  ClipboardList,
-  Clock,
-  FileText,
-  Lock,
-  User,
-} from "lucide-react";
-import { Badge, Card } from "@/components/ui";
+import { Award, BookOpen, ChevronDown, ClipboardList, Clock, FileText, Lock, PlayCircle, User } from "lucide-react";
 import { EnrollPanel } from "@/components/enroll-panel";
+import { WhatsAppFab } from "@/components/site/ref-parts";
 import { getSessionUser } from "@/lib/auth";
-import { getCourseBySlug, getCourseCurriculum } from "@/lib/services/catalog.service";
+import { courseStats, getCourseBySlug, getCourseCurriculum } from "@/lib/services/catalog.service";
 import { hasActiveSubscription } from "@/lib/services/billing.service";
+import { courseCover } from "@/lib/cover";
 import { formatDuration, formatEGP } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
+
+const AR_DATE = new Intl.DateTimeFormat("ar-EG", { dateStyle: "long" });
 
 export async function generateMetadata({
   params,
@@ -32,6 +26,35 @@ export async function generateMetadata({
   return { title: course ? course.title : "كورس غير موجود" };
 }
 
+/** Stat pill from the reference course header: icon + count + label. */
+function Pill({
+  icon,
+  value,
+  label,
+  tone,
+}: {
+  icon: React.ReactNode;
+  value: number | string;
+  label: string;
+  tone: "cyan" | "yellow" | "blue" | "pink";
+}) {
+  const tones = {
+    cyan: "bg-[#22D3EE]",
+    yellow: "bg-[#FDE047]",
+    blue: "bg-[#60A5FA]",
+    pink: "bg-sr-blush",
+  } as const;
+  return (
+    <span
+      className={`inline-flex items-center gap-2 rounded-full ${tones[tone]} px-3 py-1.5 text-xs font-bold text-[#0F172A] sm:text-sm`}
+    >
+      {icon}
+      <span className="tabular-nums">{value}</span>
+      {label}
+    </span>
+  );
+}
+
 export default async function CourseDetailPage({
   params,
 }: {
@@ -41,247 +64,272 @@ export default async function CourseDetailPage({
   const course = await getCourseBySlug(slug);
   if (!course || course.status !== "published") notFound();
 
-  const [curriculum, user] = await Promise.all([getCourseCurriculum(course.id), getSessionUser()]);
+  const [curriculum, user, stats] = await Promise.all([
+    getCourseCurriculum(course.id),
+    getSessionUser(),
+    courseStats(course.id),
+  ]);
   const owned = user ? await hasActiveSubscription(user.id, course.id) : false;
 
   const totalSeconds = curriculum.lessons.reduce(
     (s, l) => s + l.videos.reduce((x, v) => x + v.durationSec, 0),
     0,
   );
-
-  const getCoverImage = () => {
-    const s = (course.slug || "").toLowerCase();
-    const sub = (course.subjectName || "").toLowerCase();
-    const t = (course.title || "").toLowerCase();
-
-    if (s.includes("calculus") || sub.includes("تفاضل") || t.includes("تفاضل") || s.includes("diff")) {
-      return "/images/courses/calculus.jpg";
-    }
-    if (s.includes("trig") || sub.includes("مثلثات") || t.includes("مثلثات")) {
-      return "/images/courses/trigonometry.jpg";
-    }
-    if (s.includes("geom") || sub.includes("هندسة") || t.includes("هندسة") || s.includes("solid")) {
-      return "/images/courses/geometry.jpg";
-    }
-    if (s.includes("revision") || s.includes("final") || t.includes("مراجعة")) {
-      return "/images/courses/final_revision.jpg";
-    }
-    return "/images/courses/algebra.jpg";
-  };
-
-  const coverImage = getCoverImage();
-
-  const features = [
-    `${curriculum.lessons.length} درسًا مرئيًا مرتبًا`,
-    `${formatDuration(totalSeconds)} من الشرح عبر YouTube`,
-    `${curriculum.exams.length} اختبارًا إلكترونيًا بتصحيح فوري`,
-    `${curriculum.files.length} ملف PDF (مذكرة + تدريبات)`,
-    "شهادة إتمام ومتابعة تقدم لحظية",
-  ];
+  const videosCount = curriculum.lessons.reduce((s, l) => s + l.videos.length, 0);
+  const coverImage = courseCover(course);
+  const gradeSlug = slugifyGrade(course.gradeName);
+  const discounted =
+    course.priceBeforeDiscountCents && course.priceBeforeDiscountCents > course.priceCents
+      ? course.priceBeforeDiscountCents
+      : null;
 
   return (
-    <main>
-      {/* header with AI Teacher Visual Canvas */}
-      <section className="relative overflow-hidden border-b border-[#2D3A38] bg-[#131D1B]">
-        {/* Ambient AI Teacher Background Artwork */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <Image
-            src={coverImage}
-            alt={`${course.title} - مستر محمد سعيد`}
-            fill
-            sizes="100vw"
-            priority
-            className="object-cover object-center opacity-25 filter blur-[1px]"
-            referrerPolicy="no-referrer"
-          />
-          <div className="absolute inset-0 bg-surface2" />
-          <div className="absolute inset-0 bg-transparent" />
-        </div>
-
-        <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6">
-          <nav className="mb-6 flex flex-wrap items-center gap-2 text-sm text-muted" aria-label="مسار">
-            <Link href="/courses" className="hover:text-brand">الكورسات</Link>
-            <span>/</span>
-            <span>{course.gradeName}</span>
-            <span>/</span>
-            <span className="text-ink">{course.subjectName}</span>
+    <main className="site-ref min-h-screen pt-20">
+      {/* ── Course header banner ───────────────────────────────── */}
+      <section className="mx-auto max-w-[1320px] px-4 pt-6 sm:px-8">
+        <div className="relative overflow-hidden rounded-[1.3rem] bg-gradient-to-l from-sr-primary to-[#F43F5E] px-5 py-8 text-white sm:px-10 sm:py-10">
+          <nav className="mb-5 flex flex-wrap items-center gap-2 text-xs text-white/85 sm:text-sm" aria-label="مسار">
+            <Link href="/" className="hover:underline">
+              الرئيسية
+            </Link>
+            <span aria-hidden>/</span>
+            <Link href={gradeSlug ? `/years/${gradeSlug}` : "/courses"} className="hover:underline">
+              {course.gradeName}
+            </Link>
+            <span aria-hidden>/</span>
+            <span className="font-bold">{course.subjectName}</span>
           </nav>
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="brand">{course.subjectName}</Badge>
-            <Badge tone="gold">{course.gradeName}</Badge>
-            <Badge tone="outline">{course.stageName}</Badge>
+
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+            <Pill icon={<PlayCircle size={14} />} value={`+${videosCount}`} label="فيديوهات" tone="cyan" />
+            <Pill icon={<ClipboardList size={14} />} value={`+${stats.examsCount}`} label="امتحانات" tone="yellow" />
+            <Pill icon={<BookOpen size={14} />} value={`+${stats.assignmentsCount}`} label="واجبات" tone="blue" />
+            <Pill icon={<FileText size={14} />} value={`+${stats.filesCount}`} label="ملفات" tone="pink" />
           </div>
-          <h1 className="type-headline-display mt-4 max-w-3xl text-white">
+
+          <h1 className="mt-6 text-center font-sr-display text-2xl font-bold leading-snug sm:text-start sm:text-4xl">
             {course.title}
           </h1>
-          <div className="type-flourish mt-4" aria-hidden />
-          <p className="mt-3 max-w-2xl leading-8 text-[#9DA8B6]">{course.summary}</p>
-          <div className="mt-5 flex flex-wrap items-center gap-5 text-sm text-[#D0D5DD]">
-            <span className="inline-flex items-center gap-1.5 font-bold text-[#FFC400] bg-[#1A2422] px-3 py-1 rounded-full border border-[#FFC400]/30">
-              <User size={15} /> {course.teacherName}
+          <p className="mt-2 text-center text-sm text-white/90 sm:text-start">{course.summary}</p>
+
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs sm:justify-start sm:text-sm">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="text-white/80">تاريخ إنشاء الكورس</span>
+              <span className="rounded-full bg-[#60A5FA] px-3 py-1 font-bold text-[#1E293B]">
+                {AR_DATE.format(course.createdAt)}
+              </span>
             </span>
-            <span className="inline-flex items-center gap-1.5 font-mono">
-              <BookOpen size={15} /> {curriculum.lessons.length} درسًا
+            <span className="inline-flex items-center gap-1.5">
+              <span className="text-white/80">آخر تحديث للكورس</span>
+              <span className="rounded-full bg-[#FACC15] px-3 py-1 font-bold text-[#1E293B]">
+                {AR_DATE.format(course.updatedAt)}
+              </span>
             </span>
-            <span className="inline-flex items-center gap-1.5 font-mono">
-              <Clock size={15} /> {formatDuration(totalSeconds)}
-            </span>
+            {course.haveCertificate ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 font-bold">
+                <Award size={14} /> شهادة إتمام
+              </span>
+            ) : null}
           </div>
         </div>
       </section>
 
-      {/* body */}
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_360px]">
-        <div className="space-y-10">
-          {/* description */}
-          <section className="space-y-4">
-            <h2 className="type-section-heading">عن هذا الكورس</h2>
-            <p className="leading-8 text-muted">{course.description}</p>
-          </section>
-
-          {/* curriculum */}
-          <section className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="type-section-heading">محتوى الكورس</h2>
-              <span className="font-mono text-xs text-muted">
-                {curriculum.lessons.filter((l) => l.isFreePreview).length} درسًا مجانيًا للمعاينة
+      {/* ── Body ───────────────────────────────────────────────── */}
+      <div className="mx-auto grid max-w-[1320px] gap-8 px-4 py-10 sm:px-8 lg:grid-cols-[1fr_360px]">
+        <div className="space-y-8">
+          <section className="rounded-[1rem] bg-sr-card p-6 shadow-[var(--sr-shadow)]">
+            <h2 className="font-sr-display text-xl font-bold text-sr-ink">عن هذا الكورس</h2>
+            <p className="mt-3 text-sm leading-8 text-sr-muted">{course.description}</p>
+            <div className="mt-5 flex flex-wrap gap-4 border-t border-sr-line pt-4 text-xs text-sr-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <User size={14} className="text-sr-primary" /> {course.teacherName}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Clock size={14} className="text-sr-primary" /> {formatDuration(totalSeconds)} إجمالي المحتوى
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <ClipboardList size={14} className="text-sr-primary" /> {stats.questionsCount} سؤال في بنك الأسئلة
               </span>
             </div>
-            <Card className="divide-y divide-line overflow-hidden">
+          </section>
+
+          <section className="rounded-[1rem] bg-sr-card p-6 shadow-[var(--sr-shadow)]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-sr-display text-xl font-bold text-sr-ink">المحتوى</h2>
+              <span className="text-xs text-sr-muted">
+                {curriculum.lessons.length} درسًا · {formatDuration(totalSeconds)}
+              </span>
+            </div>
+
+            <div className="mt-4 divide-y divide-sr-line overflow-hidden rounded-[.4rem] border border-sr-line">
               {curriculum.lessons.map((lesson, i) => {
                 const unlocked = owned || lesson.isFreePreview;
                 return (
-                  <div key={lesson.id} className="p-5">
-                    <div className="flex items-center gap-4">
-                      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface2 font-mono text-base font-bold text-muted">
+                  <details key={lesson.id} className="group bg-sr-surface" open={i === 0 && unlocked}>
+                    <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 text-sm">
+                      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-sr-surface2 text-xs font-bold text-sr-muted">
                         {String(i + 1).padStart(2, "0")}
                       </span>
-                      <div className="flex-1">
-                        <p className="font-bold">{lesson.title}</p>
-                        {unlocked ? (
-                          <p className="mt-0.5 text-sm leading-relaxed text-muted">{lesson.description}</p>
-                        ) : (
-                          <p className="mt-0.5 text-sm leading-relaxed text-muted">
-                            محتوى الدرس متاح لمشتركي الكورس.
-                          </p>
-                        )}
-                      </div>
-                      {lesson.isFreePreview && !owned ? <Badge tone="success">معاينة مجانية</Badge> : null}
-                      {!unlocked ? <Lock size={15} className="text-muted" /> : null}
-                      {unlocked ? (
-                        <Link
-                          href={`/dashboard/courses/${course.slug}?lesson=${i + 1}`}
-                          className="text-xs font-bold text-brand hover:underline"
-                        >
-                          {owned ? "افتح الدرس" : "شاهد مجانًا"} ←
-                        </Link>
+                      <span className="flex-1 font-bold text-sr-ink">{lesson.title}</span>
+                      {lesson.isFreePreview && !owned ? (
+                        <span className="rounded-full bg-sr-teal/15 px-2 py-0.5 text-[11px] font-bold text-sr-teal">
+                          معاينة مجانية
+                        </span>
                       ) : null}
-                    </div>
-                    <div className="mt-3 grid gap-1.5 ps-13">
+                      {unlocked ? (
+                        <ChevronDown size={16} className="text-sr-muted transition-transform group-open:rotate-180" />
+                      ) : (
+                        <Lock size={15} className="text-sr-muted" />
+                      )}
+                    </summary>
+                    <div className="space-y-1.5 px-4 pb-4 ps-15">
                       {lesson.videos.map((v) => (
                         <div
                           key={v.id}
-                          className="flex items-center justify-between rounded-lg bg-surface2/60 px-3 py-2 text-xs text-muted"
+                          className="flex items-center justify-between rounded-lg bg-sr-surface2 px-3 py-2 text-xs text-sr-muted"
                         >
                           <span className="inline-flex items-center gap-2">
-                            <PlayCircle size={13} className={unlocked ? "text-brand" : "text-muted"} />
+                            <PlayCircle size={13} className={unlocked ? "text-sr-teal" : "text-sr-muted"} />
                             {v.title}
                           </span>
-                          <span className="font-mono">{formatDuration(v.durationSec)}</span>
+                          <span className="tabular-nums">{formatDuration(v.durationSec)}</span>
                         </div>
                       ))}
+                      {unlocked ? (
+                        <Link
+                          href={`/dashboard/courses/${course.slug}?lesson=${i + 1}`}
+                          className="mt-2 inline-block text-xs font-bold text-sr-primary hover:underline"
+                        >
+                          {owned ? "افتح الدرس" : "شاهد مجانًا"} ←
+                        </Link>
+                      ) : (
+                        <p className="text-xs text-sr-muted">محتوى الدرس متاح لمشتركي الكورس.</p>
+                      )}
                     </div>
-                  </div>
+                  </details>
                 );
               })}
-            </Card>
+            </div>
           </section>
 
-          {/* exams + files */}
           <section className="grid gap-5 md:grid-cols-2">
-            <Card className="space-y-4 p-6">
-              <h2 className="inline-flex items-center gap-2 type-section-heading">
-                <ClipboardList size={18} className="text-[var(--gold-ink)]" /> الاختبارات الإلكترونية
+            <div className="rounded-[1rem] bg-sr-card p-6 shadow-[var(--sr-shadow)]">
+              <h2 className="inline-flex items-center gap-2 font-sr-display text-lg font-bold text-sr-ink">
+                <ClipboardList size={18} className="text-sr-primary" /> الاختبارات
               </h2>
-              <ul className="space-y-2.5 text-sm">
+              <ul className="mt-4 space-y-2 text-sm">
                 {curriculum.exams.length === 0 ? (
-                  <li className="text-muted">تُضاف الاختبارات قريبًا.</li>
+                  <li className="text-sr-muted">تُضاف الاختبارات قريبًا.</li>
                 ) : (
                   curriculum.exams.map((e) => (
-                    <li key={e.id} className="flex items-center justify-between gap-3 rounded-xl bg-surface2/60 px-4 py-3">
-                      <span className="text-ink">{e.title}</span>
-                      <span className="font-mono text-xs text-muted">
+                    <li key={e.id} className="flex items-center justify-between gap-3 rounded-xl bg-sr-surface2 px-4 py-3">
+                      <span className="text-sr-ink">{e.title}</span>
+                      <span className="text-xs tabular-nums text-sr-muted">
                         {e.questionsCount} سؤال · {e.durationMin} د
                       </span>
                     </li>
                   ))
                 )}
               </ul>
-              {!owned ? <p className="text-xs text-muted">الاختبارات متاحة للمشتركين فقط.</p> : null}
-            </Card>
+            </div>
 
-            <Card className="space-y-4 p-6">
-              <h2 className="inline-flex items-center gap-2 type-section-heading">
-                <FileText size={18} className="text-brand" /> ملفات الكورس
+            <div className="rounded-[1rem] bg-sr-card p-6 shadow-[var(--sr-shadow)]">
+              <h2 className="inline-flex items-center gap-2 font-sr-display text-lg font-bold text-sr-ink">
+                <FileText size={18} className="text-sr-primary" /> ملفات الكورس
               </h2>
-              <ul className="space-y-2.5 text-sm">
-                {curriculum.files.map((f) => {
-                  const visible = owned || f.isFreePreview;
-                  return (
-                    <li
-                      key={f.id}
-                      className="flex items-center justify-between gap-3 rounded-xl bg-surface2/60 px-4 py-3"
-                    >
-                      <span className="text-ink">{f.title}</span>
-                      <span className="font-mono text-xs text-muted">
-                        {visible ? `${(f.sizeBytes / 1_000_000).toFixed(1)}MB PDF` : "للمشتركين"}
-                      </span>
-                    </li>
-                  );
-                })}
+              <ul className="mt-4 space-y-2 text-sm">
+                {curriculum.files.length === 0 ? (
+                  <li className="text-sr-muted">لا توجد ملفات بعد.</li>
+                ) : (
+                  curriculum.files.map((f) => {
+                    const visible = owned || f.isFreePreview;
+                    return (
+                      <li key={f.id} className="flex items-center justify-between gap-3 rounded-xl bg-sr-surface2 px-4 py-3">
+                        <span className="text-sr-ink">{f.title}</span>
+                        <span className="text-xs text-sr-muted">
+                          {visible ? `${(f.sizeBytes / 1_000_000).toFixed(1)}MB` : "للمشتركين"}
+                        </span>
+                      </li>
+                    );
+                  })
+                )}
               </ul>
-            </Card>
+            </div>
           </section>
         </div>
 
-        {/* sidebar */}
-        <aside className="lg:sticky lg:top-24 h-fit space-y-5">
-          <Card className="space-y-5 p-6">
-            <div className="flex items-end justify-between">
-              <div>
-                <p className="text-xs text-muted">سعر الاشتراك الكامل</p>
-                <p className="mt-1 type-stat-display">{formatEGP(course.priceCents)}</p>
-              </div>
-              <Badge tone="gold">وصول كامل</Badge>
+        {/* ── Purchase card ─────────────────────────────────────── */}
+        <aside id="enroll" className="h-fit space-y-5 lg:sticky lg:top-24">
+          <div className="overflow-hidden rounded-[1rem] bg-sr-card shadow-[var(--sr-shadow)]">
+            <div className="relative aspect-[16/10]">
+              <Image src={coverImage} alt={course.title} fill sizes="360px" className="object-cover" />
             </div>
-            <EnrollPanel
-              slug={course.slug}
-              courseTitle={course.title}
-              priceCents={course.priceCents}
-              owned={owned}
-              loggedIn={Boolean(user)}
-            />
-            <ul className="space-y-2.5 border-t border-line pt-4 text-sm text-muted">
-              {features.map((f) => (
-                <li key={f} className="flex items-center gap-2">
-                  <CheckCircle2 size={15} className="shrink-0 text-success" />
-                  {f}
-                </li>
-              ))}
-            </ul>
-          </Card>
+            <div className="space-y-4 p-5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2">
+                  {discounted ? (
+                    <span className="text-xs text-sr-muted line-through">{formatEGP(discounted)}</span>
+                  ) : null}
+                  <span className="rounded-full bg-[#3B82F6] px-3 py-1 text-sm font-bold text-white">
+                    {formatEGP(course.priceCents)}
+                  </span>
+                </span>
+                {owned ? (
+                  <span className="rounded-full bg-sr-teal px-3 py-1 text-xs font-bold text-white">مشترك</span>
+                ) : null}
+              </div>
 
-          <Card className="flex items-center gap-4 p-5">
-            <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand text-lg font-extrabold text-white">
-              م∫
+              <EnrollPanel
+                slug={course.slug}
+                courseTitle={course.title}
+                priceCents={course.priceCents}
+                owned={owned}
+                loggedIn={Boolean(user)}
+              />
+
+              <ul className="space-y-2 border-t border-sr-line pt-4 text-xs text-sr-muted">
+                <li className="flex items-center gap-2">
+                  <PlayCircle size={14} className="text-sr-teal" /> {videosCount} فيديو · {formatDuration(totalSeconds)}
+                </li>
+                <li className="flex items-center gap-2">
+                  <ClipboardList size={14} className="text-sr-teal" /> {stats.examsCount} امتحان إلكتروني
+                </li>
+                <li className="flex items-center gap-2">
+                  <FileText size={14} className="text-sr-teal" /> {stats.filesCount} ملف مرفق
+                </li>
+                <li className="flex items-center gap-2">
+                  <BookOpen size={14} className="text-sr-teal" /> {stats.assignmentsCount} واجب
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4 rounded-[1rem] bg-sr-card p-5 shadow-[var(--sr-shadow)]">
+            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-sr-primary text-lg font-extrabold text-white">
+              م
             </span>
             <div>
-<p className="text-base font-extrabold">{course.teacherName}</p>
-            <p className="text-sm text-muted">معلم الرياضيات — الإعدادية والثانوية</p>
+              <p className="text-sm font-bold text-sr-ink">{course.teacherName}</p>
+              <p className="text-xs text-sr-muted">معلم الرياضيات — الإعدادية والثانوية</p>
             </div>
-          </Card>
+          </div>
         </aside>
       </div>
+
+      <WhatsAppFab />
     </main>
   );
+}
+
+/** Grade display name → slug used by /years/[grade]. */
+function slugifyGrade(name: string): string {
+  const map: Record<string, string> = {
+    "الصف الأول الإعدادي": "prep-1",
+    "الصف الثاني الإعدادي": "prep-2",
+    "الصف الثالث الإعدادي": "prep-3",
+    "الصف الأول الثانوي": "sec-1",
+    "الصف الثاني الثانوي": "sec-2",
+    "الصف الثالث الثانوي": "sec-3",
+  };
+  return map[name] ?? "";
 }
