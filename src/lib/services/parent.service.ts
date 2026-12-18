@@ -174,7 +174,7 @@ export async function getChildProgress(parentId: string, childId: string) {
       totalMarks: examAttempts.totalMarks,
       // Open attempts have no submission time; the parent report lists handed-in
       // papers only, so the column stays a Date for the UI.
-      submittedAt: sql<Date>`COALESCE(${examAttempts.submittedAt}, ${examAttempts.startedAt})`,
+      submittedAt: sql<Date>`COALESCE(${examAttempts.submittedAt}, ${examAttempts.startedAt})::timestamptz`,
     })
     .from(examAttempts)
     .innerJoin(exams, eq(examAttempts.examId, exams.id))

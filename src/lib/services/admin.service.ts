@@ -561,7 +561,7 @@ export async function listExamAttemptsAdmin() {
       totalMarks: examAttempts.totalMarks,
       // An open attempt has no submission time yet; the admin table lists
       // submitted papers only, so the column stays a Date for the UI.
-      submittedAt: sql<Date>`COALESCE(${examAttempts.submittedAt}, ${examAttempts.startedAt})`,
+      submittedAt: sql<Date>`COALESCE(${examAttempts.submittedAt}, ${examAttempts.startedAt})::timestamptz`,
     })
     .from(examAttempts)
     .innerJoin(exams, eq(examAttempts.examId, exams.id))

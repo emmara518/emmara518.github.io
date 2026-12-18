@@ -183,7 +183,7 @@ async function buildRecentActivity(
     db
       .select({
         id: examAttempts.id,
-        at: sql<Date>`COALESCE(${examAttempts.submittedAt}, ${examAttempts.startedAt})`,
+        at: sql<Date>`COALESCE(${examAttempts.submittedAt}, ${examAttempts.startedAt})::timestamptz`,
         score: examAttempts.score,
         totalMarks: examAttempts.totalMarks,
         examTitle: exams.title,
@@ -253,7 +253,12 @@ async function buildRecentActivity(
       .map((n) => ({ id: n.id, kind: "notification" as const, title: n.title, meta: n.body || null, at: n.at })),
   ];
 
-  return items.sort((a, b) => b.at.getTime() - a.at.getTime()).slice(0, limit);
+  // `at` can come back as a string from the COALESCE in the attempts query, so
+  // sort on a real Date rather than assuming a Date instance.
+  return items
+    .slice()
+    .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())
+    .slice(0, limit);
 }
 
 /** Active enrollments with per-course video progress — shared by dashboard + sub-pages. */
