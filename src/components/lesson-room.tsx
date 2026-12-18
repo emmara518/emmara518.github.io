@@ -142,7 +142,8 @@ export function LessonRoom({ room, initialVideoId }: { room: LearningRoomData; i
   }
 
   return (
-    <div className="space-y-6">
+    // Long study session: the room sits on warm cream, not the cool app chrome.
+    <div className="-mx-4 -mt-4 space-y-6 bg-[var(--reading-bg)] px-4 py-4 sm:mx-0 sm:mt-0 sm:rounded-2xl sm:px-5 sm:py-5">
       {/* header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">

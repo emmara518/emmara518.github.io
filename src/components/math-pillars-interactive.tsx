@@ -131,14 +131,14 @@ function PillarCard({
           type="button"
           onClick={triggerSpin}
           title="تدوير 360°"
-          className="rounded-lg bg-slate-900/80 p-1.5 text-muted hover:text-neon-lime hover:bg-slate-800 transition-colors cursor-pointer"
+          className="rounded-lg bg-slate-900/80 p-1.5 text-muted hover:text-[var(--gold-ink)] hover:bg-slate-800 transition-colors cursor-pointer"
         >
           <RotateCcw className={cn("size-3.5", isSpinning && "animate-spin")} />
         </button>
       </div>
 
       {/* 3D Symbol Stage - Fills Card Top Half */}
-      <div className="relative w-full aspect-square rounded-xl bg-gradient-to-b from-slate-900/60 via-slate-900/30 to-transparent border border-slate-800/40 p-2 flex items-center justify-center overflow-hidden mb-2">
+      <div className="relative w-full aspect-square rounded-xl bg-surface2 border border-slate-800/40 p-2 flex items-center justify-center overflow-hidden mb-2">
         {/* 3D Interactive Rotating Symbol Container with floating animation when not hovered */}
         <div
           className={cn(
@@ -178,7 +178,7 @@ function PillarCard({
 
       {/* Pillar Info */}
       <div className="space-y-1">
-        <h3 className="text-sm sm:text-base font-black text-ink group-hover:text-neon-lime transition-colors">
+        <h3 className="text-sm sm:text-base font-black text-ink group-hover:text-[var(--gold-ink)] transition-colors">
           {item.label.split("—")[0].trim()}
         </h3>
         <span className="block text-xs font-bold text-muted truncate">
@@ -192,9 +192,9 @@ function PillarCard({
             e.stopPropagation();
             onSelect(item);
           }}
-          className="mt-1.5 flex items-center justify-center gap-1 w-full rounded-lg bg-slate-900/70 border border-slate-700/60 px-2 py-1.5 text-xs font-mono font-semibold text-slate-200 hover:text-neon-lime hover:border-yellow-400/80 transition-colors cursor-pointer"
+          className="mt-1.5 flex items-center justify-center gap-1 w-full rounded-lg bg-slate-900/70 border border-slate-700/60 px-2 py-1.5 text-xs font-mono font-semibold text-slate-200 hover:text-[var(--gold-ink)] hover:border-yellow-400/80 transition-colors cursor-pointer"
         >
-          <Sparkles className="size-2.5 text-neon-lime shrink-0" />
+          <Sparkles className="size-2.5 text-[var(--gold-ink)] shrink-0" />
           <span className="truncate">{item.formula.split("·")[0]}</span>
         </button>
       </div>
@@ -216,7 +216,7 @@ export function MathPillarsInteractive() {
         <div>
           <div className="flex items-center gap-2">
             <span className="type-eyebrow-display">3D MATHEMATICAL PILLARS</span>
-            <span className="inline-flex items-center rounded-full bg-yellow-500/15 border border-yellow-400/40 px-2.5 py-0.5 text-xs font-black text-neon-lime">
+            <span className="inline-flex items-center rounded-full bg-yellow-500/15 border border-yellow-400/40 px-2.5 py-0.5 text-xs font-black text-[var(--gold-ink)]">
               تفاعلي 3D حر
             </span>
           </div>
@@ -258,7 +258,7 @@ export function MathPillarsInteractive() {
 
             {/* Modal Header */}
             <div className="flex items-center gap-3">
-              <span className="font-mono text-xs font-bold text-neon-lime uppercase">
+              <span className="font-mono text-xs font-bold text-[var(--gold-ink)] uppercase">
                 {selectedSymbol.branch}
               </span>
             </div>
@@ -290,14 +290,14 @@ export function MathPillarsInteractive() {
             </div>
 
             <div className="text-center text-xs text-slate-300 mb-4 flex items-center justify-center gap-1.5 font-semibold">
-              <Info className="size-3.5 text-neon-lime" />
+              <Info className="size-3.5 text-[var(--gold-ink)]" />
               <span>اضغط واسحب بالماوس للتدوير الحر في جميع الاتجاهات</span>
             </div>
 
             {/* Formula Block */}
             <div className="rounded-2xl border border-line bg-surface/80 p-4 font-mono text-center mb-4">
               <span className="block text-xs text-muted font-bold mb-1">الصيغة الرياضية والقانون الأساسي</span>
-              <span className="text-base sm:text-lg font-black text-neon-lime tracking-wide dir-ltr inline-block">
+              <span className="text-base sm:text-lg font-black text-[var(--gold-ink)] tracking-wide dir-ltr inline-block">
                 {selectedSymbol.formula}
               </span>
             </div>

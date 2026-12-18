@@ -159,7 +159,7 @@ export function HeroMath3DUniverse() {
           <button
             type="button"
             onClick={() => setSpeedMultiplier((prev) => (prev === 1 ? 2 : prev === 2 ? 0.5 : 1))}
-            className="px-2 py-1 rounded-xl font-mono text-xs font-bold text-neon-lime hover:bg-slate-800 transition-colors"
+            className="px-2 py-1 rounded-xl font-mono text-xs font-bold text-[var(--gold-ink)] hover:bg-slate-800 transition-colors"
             title="تغيير السرعة"
           >
             {speedMultiplier}x
@@ -183,7 +183,7 @@ export function HeroMath3DUniverse() {
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-        className="relative aspect-square w-full rounded-[2.5rem] bg-gradient-to-b from-slate-900/95 via-slate-950 to-slate-950 p-4 border border-slate-800/80 shadow-2xl glow-lime overflow-hidden cursor-grab active:cursor-grabbing"
+        className="relative aspect-square w-full rounded-[2.5rem] bg-surface2 p-4 border border-slate-800/80 shadow-2xl glow-lime overflow-hidden cursor-grab active:cursor-grabbing"
         style={{
           perspective: 1200,
         }}
@@ -256,10 +256,10 @@ export function HeroMath3DUniverse() {
             }}
           >
             {/* Holographic Glowing Base Pedestal */}
-            <div className="absolute -bottom-6 w-56 h-12 rounded-full bg-gradient-to-r from-yellow-500/30 via-yellow-400/50 to-yellow-500/30 blur-md pointer-events-none" />
+            <div className="absolute -bottom-6 w-56 h-12 rounded-full bg-surface2 blur-md pointer-events-none" />
 
             {/* Teacher Image Container */}
-            <div className="relative size-56 sm:size-64 rounded-3xl border-2 border-yellow-400/40 bg-gradient-to-b from-slate-800/80 via-slate-900 to-slate-950 p-1.5 shadow-[0_20px_50px_rgba(255,196,0,0.3)] overflow-hidden group">
+            <div className="relative size-56 sm:size-64 rounded-3xl border-2 border-yellow-400/40 bg-surface2 p-1.5 shadow-[0_20px_50px_rgba(255,196,0,0.3)] overflow-hidden group">
               <div className="relative size-full rounded-2xl overflow-hidden">
                 <Image
                   src="/images/assets/teacher.webp"
@@ -269,13 +269,13 @@ export function HeroMath3DUniverse() {
                   className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
                 />
                 {/* Dark Vignette at bottom */}
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent" />
+                <div className="absolute inset-0 bg-surface2" />
               </div>
 
               {/* Floating Verified Badge */}
               <div className="absolute top-3 right-3 flex items-center gap-1 rounded-full bg-slate-950/90 border border-yellow-400/50 px-2 py-0.5 shadow-lg backdrop-blur-md">
-                <CheckCircle2 size={12} className="text-neon-lime" />
-                <span className="text-xs font-black text-neon-lime">معتمد</span>
+                <CheckCircle2 size={12} className="text-[var(--gold-ink)]" />
+                <span className="text-xs font-black text-[var(--gold-ink)]">معتمد</span>
               </div>
             </div>
 
@@ -285,7 +285,7 @@ export function HeroMath3DUniverse() {
               style={{ transform: "translateZ(30px)" }}
             >
               <div className="flex items-center justify-center gap-1.5">
-                <GraduationCap size={14} className="text-neon-lime" />
+                <GraduationCap size={14} className="text-[var(--gold-ink)]" />
                 <h3 className="text-sm sm:text-base font-black text-white">أ/ محمد سعيد</h3>
               </div>
               <p className="text-xs font-bold text-slate-300 mt-0.5">
@@ -331,7 +331,7 @@ export function HeroMath3DUniverse() {
 
         {/* Drag Hint on Bottom */}
         <div className="absolute bottom-2 inset-x-0 text-center text-xs text-slate-400 font-medium pointer-events-none flex items-center justify-center gap-1">
-          <Sparkles size={11} className="text-neon-lime animate-spin-slow" />
+          <Sparkles size={11} className="text-[var(--gold-ink)] animate-spin-slow" />
           <span>اسحب بالماوس للتدوير الحر ثلاثي الأبعاد</span>
         </div>
       </div>
@@ -352,20 +352,20 @@ export function HeroMath3DUniverse() {
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-black text-neon-lime">{hoveredSymbol.glyph}</span>
+                  <span className="font-mono text-xs font-black text-[var(--gold-ink)]">{hoveredSymbol.glyph}</span>
                   <span className="text-sm font-bold text-ink">{hoveredSymbol.label}</span>
                 </div>
                 <span className="text-xs font-semibold text-muted">{hoveredSymbol.branch}</span>
               </div>
             </div>
-            <div className="text-left font-mono text-xs font-black text-neon-lime bg-slate-900/80 px-2.5 py-1 rounded-lg border border-slate-700">
+            <div className="text-left font-mono text-xs font-black text-[var(--gold-ink)] bg-slate-900/80 px-2.5 py-1 rounded-lg border border-slate-700">
               {hoveredSymbol.formula.split("·")[0]}
             </div>
           </div>
         ) : (
           <div className="flex items-center justify-between font-mono text-xs text-muted">
             <div className="flex items-center gap-2">
-              <span className="text-neon-lime font-bold">DEMO ACCESS</span>
+              <span className="text-[var(--gold-ink)] font-bold">DEMO ACCESS</span>
               <span className="text-slate-300">student@dros-math.com / 12345678</span>
             </div>
             <span className="text-emerald-400 font-bold text-xs">متاح للتجربة فوراً</span>

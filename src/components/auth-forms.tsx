@@ -131,7 +131,7 @@ export function LoginForm({ authDisabled = false }: { authDisabled?: boolean }) 
                 type="button"
                 disabled={loading}
                 onClick={quickLogin(who)}
-                className="rounded-lg border border-line bg-surface2 px-2 py-2 text-sm font-extrabold text-ink transition-colors hover:border-neon-lime hover:text-neon-lime cursor-pointer disabled:opacity-50"
+                className="rounded-lg border border-line bg-surface2 px-2 py-2 text-sm font-extrabold text-ink transition-colors hover:border-neon-lime hover:text-[var(--gold-ink)] cursor-pointer disabled:opacity-50"
               >
                 {label}
               </button>

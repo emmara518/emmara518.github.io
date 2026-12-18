@@ -98,7 +98,7 @@ export function OnboardingStepper({ firstName }: { firstName: string }) {
           </span>
           <span>{current.title}</span>
         </div>
-        <Progress value={progress} variant="gradient" />
+        <Progress value={progress} />
       </div>
 
       <Card className="space-y-5 p-6">

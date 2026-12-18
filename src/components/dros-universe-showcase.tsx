@@ -168,7 +168,7 @@ export function DrosUniverseShowcase() {
               stage cards carry navigation (same as the existing mobile
               pattern); 1024px+ rendering is unchanged. */}
           <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-muted font-ui">
-            <Link href="/" className="text-neon-lime font-semibold transition-colors">
+            <Link href="/" className="text-[var(--gold-ink)] font-semibold transition-colors">
               الرئيسية
             </Link>
             <Link href="/courses" className="hover:text-ink transition-colors">
@@ -191,7 +191,7 @@ export function DrosUniverseShowcase() {
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}
-              className="size-9 shrink-0 rounded-xl bg-surface border border-line text-muted hover:text-neon-lime hover:border-neon-lime/40 flex items-center justify-center transition-all cursor-pointer shadow-sm"
+              className="size-9 shrink-0 rounded-xl bg-surface border border-line text-muted hover:text-[var(--gold-ink)] hover:border-neon-lime/40 flex items-center justify-center transition-all cursor-pointer shadow-sm"
               title="بحث في المنصة"
               aria-label="بحث في المنصة"
             >
@@ -202,7 +202,7 @@ export function DrosUniverseShowcase() {
 
             <Link
               href="/login"
-              className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold font-ui text-ink hover:border-neon-lime hover:text-neon-lime transition-all shadow-sm sm:px-4"
+              className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold font-ui text-ink hover:border-neon-lime hover:text-[var(--gold-ink)] transition-all shadow-sm sm:px-4"
             >
               <User size={13} />
               <span>دخول الطالب</span>
@@ -216,13 +216,14 @@ export function DrosUniverseShowcase() {
              Art Direction: Priority 1 (Mr. Mohamed Saeed) + Priority 2 (DROS MATH Editorial Headline) +
              Real Depth Layers (Background Grid/Orbits → Midground behind teacher → Teacher Focal Point → Foreground)
          ───────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden pt-8 sm:pt-14 pb-16 sm:pb-24 px-4 sm:px-8 border-b border-line">
+      <section className="relative overflow-hidden bg-bg pt-8 sm:pt-14 pb-16 sm:pb-24 px-4 sm:px-8 border-b border-line">
         
         {/* Background Coordinate Grid with Subtle Matrix */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,var(--line)_1px,transparent_1px),linear-gradient(to_bottom,var(--line)_1px,transparent_1px)] bg-[size:48px_48px] opacity-[0.4] dark:opacity-[0.14] pointer-events-none" />
+        {/* Flat surface only — no tint, overlay or blur over the artwork. */}
+        <div className="absolute inset-0 bg-bg pointer-events-none" />
 
         {/* Technical Coordinate Scale & Axis Crossings */}
-        <div className="absolute inset-0 pointer-events-none opacity-30 dark:opacity-20">
+        <div className="absolute inset-0 pointer-events-none opacity-[0.12]">
           <svg className="size-full" preserveAspectRatio="none" viewBox="0 0 1200 600">
             <line x1="0" y1="300" x2="1200" y2="300" stroke="var(--line-strong)" strokeWidth="0.8" strokeDasharray="6 6" />
             <line x1="600" y1="0" x2="600" y2="600" stroke="var(--line-strong)" strokeWidth="0.8" strokeDasharray="6 6" />
@@ -233,7 +234,6 @@ export function DrosUniverseShowcase() {
         </div>
 
         {/* Controlled Restrained Lime Ambient Particle Accents */}
-        <div className="absolute top-1/4 end-1/4 size-72 rounded-full bg-neon-lime/[0.04] dark:bg-neon-lime/[0.03] blur-[80px] pointer-events-none" />
 
         <div className="mx-auto max-w-7xl relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           
@@ -253,13 +253,13 @@ export function DrosUniverseShowcase() {
               <h1 className="type-hero text-ink text-start">
                 <span className="block">افهم الـ<bdi className="bidi-term font-brand text-ink">Math</bdi></span>
                 <span className="block text-ink">بعمق.</span>
-                <span className="block text-neon-lime mt-1.5">وتعلمه بذكاء.</span>
+                <span className="block text-[var(--gold-ink)] mt-1.5">وتعلمه بذكاء.</span>
               </h1>
               <div className="type-flourish mt-4" aria-hidden />
               
               <div className="relative p-5 sm:p-6 rounded-2xl bg-surface border-r-2 border-r-neon-lime border-y border-l border-line shadow-card max-w-xl">
                 <p className="type-body font-ui text-ink-secondary font-normal">
-                  منصة <span className="text-ink font-semibold bg-surface2 px-2 py-0.5 rounded-md border border-line"><bdi className="bidi-term">English Math</bdi></span> مع <span className="text-neon-lime font-semibold">مستر محمد سعيد</span>.
+                  منصة <span className="text-ink font-semibold bg-surface2 px-2 py-0.5 rounded-md border border-line"><bdi className="bidi-term">English Math</bdi></span> مع <span className="text-[var(--gold-ink)] font-semibold">مستر محمد سعيد</span>.
                 </p>
               </div>
             </div>
@@ -357,7 +357,7 @@ export function DrosUniverseShowcase() {
               }}
               className={cn(
                 "math-entity-node absolute top-3 left-1 sm:left-4 lg:left-6 z-[5] cursor-pointer group transition-transform duration-300 hover:scale-115 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC400] rounded-3xl",
-                !reducedMotion && "animate-math-pi"
+                !reducedMotion && "animate-math-pi motion-reduce:animate-none"
               )}
               title="π — النسبة التقريبية وحساب المثلثات"
             >
@@ -369,7 +369,7 @@ export function DrosUniverseShowcase() {
                   alt="π Symbol 3D"
                   width={128}
                   height={128}
-                  className="object-contain filter drop-shadow-[0_0_22px_rgba(255,196,0,0.32)] group-hover:drop-shadow-[0_0_32px_rgba(255,196,0,0.65)] transition-all pointer-events-none transform-gpu group-hover:scale-105"
+                  className="object-contain transition-all pointer-events-none transform-gpu group-hover:scale-105"
                 />
               </div>
             </div>
@@ -391,7 +391,7 @@ export function DrosUniverseShowcase() {
               }}
               className={cn(
                 "math-entity-node absolute top-1 right-0 sm:right-2 lg:right-4 z-[5] cursor-pointer group transition-transform duration-300 hover:scale-115 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC400] rounded-3xl",
-                !reducedMotion && "animate-math-sigma"
+                !reducedMotion && "animate-math-sigma motion-reduce:animate-none"
               )}
               title="Σ — رمز المجموع والمتسلسلات"
             >
@@ -403,7 +403,7 @@ export function DrosUniverseShowcase() {
                   alt="Sigma Symbol 3D"
                   width={144}
                   height={144}
-                  className="object-contain filter drop-shadow-[0_0_28px_rgba(255,196,0,0.42)] group-hover:drop-shadow-[0_0_38px_rgba(255,196,0,0.7)] transition-all pointer-events-none transform-gpu group-hover:scale-105"
+                  className="object-contain transition-all pointer-events-none transform-gpu group-hover:scale-105"
                 />
               </div>
             </div>
@@ -425,7 +425,7 @@ export function DrosUniverseShowcase() {
               }}
               className={cn(
                 "math-entity-node absolute top-[34%] -left-3 sm:left-0 lg:left-2 z-[6] cursor-pointer group transition-transform duration-300 hover:scale-115 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC400] rounded-3xl",
-                !reducedMotion && "animate-math-fx"
+                !reducedMotion && "animate-math-fx motion-reduce:animate-none"
               )}
               title="f(x) — الدوال والنهايات والتحليل"
             >
@@ -437,7 +437,7 @@ export function DrosUniverseShowcase() {
                   alt="f(x) Symbol 3D"
                   width={96}
                   height={96}
-                  className="object-contain filter drop-shadow-[0_0_16px_rgba(255,196,0,0.28)] group-hover:drop-shadow-[0_0_26px_rgba(255,196,0,0.6)] transition-all pointer-events-none transform-gpu group-hover:scale-105"
+                  className="object-contain transition-all pointer-events-none transform-gpu group-hover:scale-105"
                 />
               </div>
             </div>
@@ -446,10 +446,8 @@ export function DrosUniverseShowcase() {
             <div className="relative z-[10] w-72 sm:w-88 lg:w-[27rem] h-88 sm:h-[28rem] lg:h-[34rem] flex items-end justify-center">
               
               {/* Volumetric Radiant Backlight Halo System (Illuminating from Behind the Teacher) */}
-              <div className="absolute -inset-6 sm:-inset-12 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,196,0,0.42)_0%,rgba(255,196,0,0.18)_42%,transparent_72%)] animate-teacher-glow pointer-events-none -z-10" />
               
               {/* Secondary Concentrated Core Backlight Beam */}
-              <div className="absolute inset-x-6 top-8 bottom-6 rounded-full bg-[radial-gradient(circle_at_50%_35%,rgba(255,196,0,0.65)_0%,rgba(255,196,0,0.25)_40%,transparent_70%)] filter blur-2xl pointer-events-none -z-10" />
               
               {/* Rotating Luminous Coordinate Geometry Ring */}
               <div className="absolute size-[320px] sm:size-[380px] lg:size-[440px] rounded-full border border-[#FFC400]/30 shadow-[0_0_60px_rgba(255,196,0,0.25)] animate-teacher-halo pointer-events-none -z-10" />
@@ -463,7 +461,6 @@ export function DrosUniverseShowcase() {
                 sizes="(max-width: 640px) 288px, (max-width: 1024px) 352px, 432px"
               />
               {/* Natural Base Seamless Fade to Floor */}
-              <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-bg to-transparent pointer-events-none" />
             </div>
 
             {/* ── BACKGROUND ORBITAL SYMBOLS (Z-5 / Z-6): Mathematical Entities Orbiting Behind Teacher ── */}
@@ -497,7 +494,7 @@ export function DrosUniverseShowcase() {
                   alt="Integral Symbol 3D"
                   width={128}
                   height={128}
-                  className="object-contain filter drop-shadow-[0_0_24px_rgba(255,196,0,0.4)] group-hover:drop-shadow-[0_0_34px_rgba(255,196,0,0.7)] transition-all pointer-events-none transform-gpu group-hover:scale-105"
+                  className="object-contain transition-all pointer-events-none transform-gpu group-hover:scale-105"
                 />
               </div>
             </div>
@@ -531,7 +528,7 @@ export function DrosUniverseShowcase() {
                   alt="Square Root Symbol 3D"
                   width={104}
                   height={104}
-                  className="object-contain filter drop-shadow-[0_0_20px_rgba(255,196,0,0.32)] group-hover:drop-shadow-[0_0_30px_rgba(255,196,0,0.65)] transition-all pointer-events-none transform-gpu group-hover:scale-105"
+                  className="object-contain transition-all pointer-events-none transform-gpu group-hover:scale-105"
                 />
               </div>
             </div>
@@ -562,7 +559,7 @@ export function DrosUniverseShowcase() {
                   alt="x² Symbol 3D"
                   width={104}
                   height={104}
-                  className="object-contain filter drop-shadow-[0_0_20px_rgba(255,196,0,0.35)] group-hover:drop-shadow-[0_0_30px_rgba(255,196,0,0.68)] transition-all pointer-events-none transform-gpu group-hover:scale-105"
+                  className="object-contain transition-all pointer-events-none transform-gpu group-hover:scale-105"
                 />
               </div>
             </div>
@@ -593,7 +590,7 @@ export function DrosUniverseShowcase() {
                   alt="Delta Symbol 3D"
                   width={120}
                   height={120}
-                  className="object-contain filter drop-shadow-[0_0_24px_rgba(255,196,0,0.38)] group-hover:drop-shadow-[0_0_34px_rgba(255,196,0,0.7)] transition-all pointer-events-none transform-gpu group-hover:scale-105"
+                  className="object-contain transition-all pointer-events-none transform-gpu group-hover:scale-105"
                 />
               </div>
             </div>
@@ -611,7 +608,7 @@ export function DrosUniverseShowcase() {
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-7 border-b border-line">
           <div className="space-y-2.5">
-            <span className="type-eyebrow text-neon-lime">ACADEMIC STAGES &amp; CURRICULUM</span>
+            <span className="type-eyebrow text-[var(--gold-ink)]">ACADEMIC STAGES &amp; CURRICULUM</span>
             <h2 className="type-h2 text-ink">المراحل الدراسية</h2>
           </div>
           <p className="type-small font-ui text-muted max-w-md">
@@ -641,9 +638,9 @@ export function DrosUniverseShowcase() {
                 />
 
                 {/* Bottom Gradient for Text Readability */}
-                <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 h-2/3 bg-black/35" />
                 {/* Subtle Top Vignette */}
-                <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/30 to-transparent" />
+                <div className="absolute inset-x-0 top-0 h-16 bg-black/30" />
                 {/* Hover Lime Edge Glow */}
                 <div className="absolute inset-x-0 bottom-0 h-[3px] scale-x-0 group-hover:scale-x-100 origin-right bg-neon-lime transition-transform duration-500 ease-out" />
 
@@ -669,7 +666,7 @@ export function DrosUniverseShowcase() {
           {/* Banner Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="space-y-1.5">
-              <span className="type-eyebrow text-neon-lime flex items-center gap-2">
+              <span className="type-eyebrow text-[var(--gold-ink)] flex items-center gap-2">
                 <span className="size-2 rounded-full bg-neon-lime animate-pulse" />
                 THE LEARNING PIPELINE
                 <span className="font-ui tracking-normal text-xs font-semibold normal-case">· افهم، حل، اتدرب، واختبر.</span>
@@ -684,8 +681,8 @@ export function DrosUniverseShowcase() {
           {/* Smooth Continuous Marquee Track from Right to Left */}
           <div className="relative overflow-hidden pt-2" dir="ltr">
             {/* Side Fade Mask Overlays */}
-            <div className="pointer-events-none absolute inset-y-0 start-0 w-12 sm:w-20 bg-gradient-to-r from-surface to-transparent z-10" />
-            <div className="pointer-events-none absolute inset-y-0 end-0 w-12 sm:w-20 bg-gradient-to-l from-surface to-transparent z-10" />
+            <div className="pointer-events-none absolute inset-y-0 start-0 w-12 sm:w-20  z-10" />
+            <div className="pointer-events-none absolute inset-y-0 end-0 w-12 sm:w-20  z-10" />
 
             <div className="pipeline-marquee-track items-stretch gap-4">
               {[
@@ -706,7 +703,7 @@ export function DrosUniverseShowcase() {
                   dir="rtl"
                 >
                   <div className="flex items-center justify-between font-mono text-xs font-semibold">
-                    <span className="num-anchor text-neon-lime bg-surface px-2.5 py-1 rounded-lg border border-neon-lime/30 shadow-sm text-sm">
+                    <span className="num-anchor text-[var(--gold-ink)] bg-surface px-2.5 py-1 rounded-lg border border-neon-lime/30 shadow-sm text-sm">
                       {pillar.num}
                     </span>
                     <span className="type-eyebrow text-muted">{pillar.eng}</span>
@@ -758,7 +755,7 @@ export function DrosUniverseShowcase() {
               </button>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-surface2 border border-line math-medium text-center font-semibold text-neon-lime tracking-wider">
+            <div className="p-3.5 rounded-xl bg-surface2 border border-line math-medium text-center font-semibold text-[var(--gold-ink)] tracking-wider">
               {selectedSymbol.formula}
             </div>
 
@@ -807,7 +804,7 @@ export function DrosUniverseShowcase() {
                 className="object-cover object-center"
                 referrerPolicy="no-referrer"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/50 to-black/60" />
+              <div className="absolute inset-0 bg-surface2" />
 
               {/* Close Button */}
               <button
@@ -820,7 +817,7 @@ export function DrosUniverseShowcase() {
 
               {/* Top Meta Badges */}
               <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
-                <span className="type-eyebrow text-neon-lime bg-surface/90 dark:bg-black/90 backdrop-blur-md px-3 py-1.5 rounded-full border border-neon-lime/40 shadow-md">
+                <span className="type-eyebrow text-[var(--gold-ink)] bg-surface/90 dark:bg-black/90 backdrop-blur-md px-3 py-1.5 rounded-full border border-neon-lime/40 shadow-md">
                   {selectedStage.id === "prep" ? "STAGE 01" : selectedStage.id === "sec1_2" ? "STAGE 02" : "STAGE 03"}
                 </span>
                 <span className="text-xs font-semibold font-ui text-ink bg-surface/90 dark:bg-surface2/90 backdrop-blur-md px-3 py-1.5 rounded-full border border-line">
@@ -833,7 +830,7 @@ export function DrosUniverseShowcase() {
                 <h3 className="font-brand font-bold text-xl sm:text-2xl leading-[1.35] text-ink [text-wrap:balance]">
                   {selectedStage.title}
                 </h3>
-                <p className="font-mono text-xs font-medium text-neon-lime tracking-wide">
+                <p className="font-mono text-xs font-medium text-[var(--gold-ink)] tracking-wide">
                   {selectedStage.engTitle}
                 </p>
               </div>
@@ -846,7 +843,7 @@ export function DrosUniverseShowcase() {
               <div className="grid grid-cols-3 gap-3 p-3.5 rounded-2xl bg-surface2 border border-line">
                 <div className="text-center space-y-1">
                   <span className="block text-xs font-medium text-muted">المحاضرات</span>
-                  <span className="num-anchor text-xs sm:text-sm text-neon-lime">{selectedStage.stats.lectures}</span>
+                  <span className="num-anchor text-xs sm:text-sm text-[var(--gold-ink)]">{selectedStage.stats.lectures}</span>
                 </div>
                 <div className="text-center space-y-1 border-x border-line">
                   <span className="block text-xs font-medium text-muted">الشيتات والمراجعات</span>
@@ -854,7 +851,7 @@ export function DrosUniverseShowcase() {
                 </div>
                 <div className="text-center space-y-1">
                   <span className="block text-xs font-medium text-muted">الاختبارات</span>
-                  <span className="num-anchor text-xs sm:text-sm text-neon-lime">{selectedStage.stats.exams}</span>
+                  <span className="num-anchor text-xs sm:text-sm text-[var(--gold-ink)]">{selectedStage.stats.exams}</span>
                 </div>
               </div>
 
@@ -889,7 +886,7 @@ export function DrosUniverseShowcase() {
                   {selectedStage.branches.map((branch, bIdx) => (
                     <span 
                       key={bIdx}
-                      className="px-2.5 py-1 rounded-lg bg-surface border border-line font-mono text-xs font-medium text-neon-lime"
+                      className="px-2.5 py-1 rounded-lg bg-surface border border-line font-mono text-xs font-medium text-[var(--gold-ink)]"
                     >
                       {branch}
                     </span>
@@ -903,7 +900,7 @@ export function DrosUniverseShowcase() {
                 <div className="space-y-2">
                   {selectedStage.features.map((feature, fIdx) => (
                     <div key={fIdx} className="flex items-start gap-2.5 p-2.5 rounded-xl bg-surface2/70 border border-line">
-                      <span className="size-5 rounded-md bg-neon-lime/10 border border-neon-lime/30 text-neon-lime text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5">
+                      <span className="size-5 rounded-md bg-neon-lime/10 border border-neon-lime/30 text-[var(--gold-ink)] text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5">
                         ✓
                       </span>
                       <p className="text-sm font-ui text-ink leading-[1.75]">
@@ -957,7 +954,7 @@ export function DrosUniverseShowcase() {
           <div className="relative w-full max-w-xl rounded-2xl bg-surface border border-line p-5 shadow-2xl space-y-4">
             
             <div className="flex items-center justify-between pb-2 border-b border-line">
-              <div className="flex items-center gap-2 text-neon-lime">
+              <div className="flex items-center gap-2 text-[var(--gold-ink)]">
                 <Search size={16} />
                 <span className="text-sm font-bold text-ink">بحث في محتوى Dros Math</span>
               </div>
@@ -988,7 +985,7 @@ export function DrosUniverseShowcase() {
                     className="flex items-center justify-between p-3 rounded-lg bg-surface2 border border-line hover:border-neon-lime transition-colors"
                   >
                     <span className="text-sm font-bold text-ink">{item.title}</span>
-                    <span className="text-xs font-mono text-neon-lime bg-neon-lime/10 px-2 py-0.5 rounded font-bold">
+                    <span className="text-xs font-mono text-[var(--gold-ink)] bg-neon-lime/10 px-2 py-0.5 rounded font-bold">
                       {item.type}
                     </span>
                   </Link>

@@ -94,8 +94,8 @@ export default async function CourseDetailPage({
             className="object-cover object-center opacity-25 filter blur-[1px]"
             referrerPolicy="no-referrer"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#131D1B] via-[#131D1B]/85 to-[#131D1B]/60" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(40,127,131,0.18),transparent_70%)]" />
+          <div className="absolute inset-0 bg-surface2" />
+          <div className="absolute inset-0 bg-transparent" />
         </div>
 
         <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6">
@@ -260,7 +260,7 @@ export default async function CourseDetailPage({
           </Card>
 
           <Card className="flex items-center gap-4 p-5">
-            <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[linear-gradient(135deg,var(--brand),var(--brand-strong))] text-lg font-extrabold text-white">
+            <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand text-lg font-extrabold text-white">
               م∫
             </span>
             <div>

@@ -69,13 +69,13 @@ export function InteractiveCourses3DSection({ courses }: { courses: CourseCardDa
   return (
     <section className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 overflow-hidden">
       {/* 3D Coordinate Ambient Glow */}
-      <div className="pointer-events-none absolute -top-20 start-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-[radial-gradient(ellipse_at_top,rgba(255,196,0,0.08),transparent_70%)] blur-2xl -z-10" />
+      <div className="pointer-events-none absolute -top-20 start-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-transparent blur-2xl -z-10" />
       
       {/* Section Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-line">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-surface border border-line text-xs font-mono tracking-tag text-neon-lime shadow-sm">
-            <Zap size={13} className="text-neon-lime animate-pulse" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-surface border border-line text-xs font-mono tracking-tag text-[var(--gold-ink)] shadow-sm">
+            <Zap size={13} className="text-[var(--gold-ink)] animate-pulse" />
             <span>3D INTERACTIVE CURRICULUM</span>
           </div>
           <h2 className="type-section-heading text-ink">الكورسات</h2>
@@ -153,7 +153,7 @@ export function InteractiveCourses3DSection({ courses }: { courses: CourseCardDa
                   >
                     {/* Top 3D Hero Flare Accent Line */}
                     <div
-                      className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-neon-lime to-transparent transition-opacity duration-500 z-30 ${
+                      className={`absolute inset-x-0 top-0 h-1  transition-opacity duration-500 z-30 ${
                         isHero ? "opacity-100" : "opacity-0"
                       }`}
                     />
@@ -171,11 +171,11 @@ export function InteractiveCourses3DSection({ courses }: { courses: CourseCardDa
                         referrerPolicy="no-referrer"
                       />
                       {/* Vignette Overlay for Crisp Contrast */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/40 pointer-events-none" />
+                      <div className="absolute inset-0 bg-black/40 pointer-events-none" />
 
                       {/* Top Floating Badges */}
                       <div className="absolute start-3.5 top-3.5 flex items-center gap-1.5 z-10 font-ui">
-                        <span className="rounded-full bg-black/90 backdrop-blur-md border border-neon-lime/40 px-3 py-1 text-xs font-bold text-neon-lime shadow-md">
+                        <span className="rounded-full bg-black/90 backdrop-blur-md border border-neon-lime/40 px-3 py-1 text-xs font-bold text-[var(--gold-ink)] shadow-md">
                           {course.subjectName}
                         </span>
                         <span className="rounded-full bg-surface/90 dark:bg-black/90 backdrop-blur-md border border-line px-2.5 py-1 text-xs font-semibold text-ink dark:text-white">
@@ -201,7 +201,7 @@ export function InteractiveCourses3DSection({ courses }: { courses: CourseCardDa
                         <div className="flex items-center justify-between">
                           <h3
                             className={`type-h3 transition-colors ${
-                              isHero ? "text-neon-lime" : "text-ink group-hover:text-neon-lime"
+                              isHero ? "text-[var(--gold-ink)]" : "text-ink group-hover:text-[var(--gold-ink)]"
                             }`}
                           >
                             {course.title}
@@ -216,7 +216,7 @@ export function InteractiveCourses3DSection({ courses }: { courses: CourseCardDa
                         {/* Course Metadata Strip */}
                         <div className="flex items-center gap-3.5 font-mono text-xs text-muted pt-1 border-t border-line">
                           <span className="inline-flex items-center gap-1 font-semibold text-ink">
-                            <BookOpen size={13} className="text-neon-lime" /> {course.lessonsCount} درس
+                            <BookOpen size={13} className="text-[var(--gold-ink)]" /> {course.lessonsCount} درس
                           </span>
                           <span className="inline-flex items-center gap-1">
                             <Clock size={13} /> {formatDuration(course.totalSeconds)}
@@ -259,12 +259,12 @@ export function InteractiveCourses3DSection({ courses }: { courses: CourseCardDa
       {/* Explore Full Catalog Link Bar */}
       <div className="mt-12 pt-6 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-4 font-ui">
         <div className="flex items-center gap-2 text-sm text-muted">
-          <CheckCircle2 size={15} className="text-neon-lime" />
+          <CheckCircle2 size={15} className="text-[var(--gold-ink)]" />
           <span>كل كورس يشمل شيتات وامتحانات تدريبية.</span>
         </div>
         <Link
           href="/courses"
-          className="inline-flex items-center gap-2 text-sm font-bold text-neon-lime hover:text-ink bg-surface hover:bg-surface2 px-5 py-2.5 rounded-xl border border-line hover:border-neon-lime transition-all duration-300 shadow-sm"
+          className="inline-flex items-center gap-2 text-sm font-bold text-[var(--gold-ink)] hover:text-ink bg-surface hover:bg-surface2 px-5 py-2.5 rounded-xl border border-line hover:border-neon-lime transition-all duration-300 shadow-sm"
         >
           <span>جميع الكورسات</span>
           <ArrowLeft size={15} />

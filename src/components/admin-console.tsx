@@ -291,7 +291,7 @@ function RevenueChart({ data }: { data: { month: string; total: number }[] }) {
           </span>
           <div className="h-7 flex-1 overflow-hidden rounded-lg bg-surface2">
             <div
-              className="h-full rounded-lg bg-[linear-gradient(270deg,var(--brand),var(--brand-strong))]"
+              className="h-full rounded-lg bg-brand"
               style={{ width: `${Math.max(4, (d.total / max) * 100)}%` }}
               role="meter"
               aria-valuenow={d.total}
@@ -3153,7 +3153,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">
-            <Card className="space-y-3 border-brand/20 bg-gradient-to-br from-surface to-surface2 p-5">
+            <Card className="space-y-3 border-brand/20 bg-surface p-5">
               <div className="flex items-center gap-2 text-base font-semibold text-brand">
                 <Sparkles size={18} /> تفعيل فوري سريع
               </div>

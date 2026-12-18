@@ -31,7 +31,7 @@ export function AuthShell({
           <div className="space-y-4">
             <div className="type-eyebrow-display">EQUALS · 2026</div>
             <p className="type-headline-display text-ink leading-relaxed">
-              «المسألة الصعبة ما هي إلا <span className="text-gradient font-extrabold">خطوات صغيرة</span> مرتبة صح.»
+              «المسألة الصعبة ما هي إلا <span className="text-brand font-extrabold">خطوات صغيرة</span> مرتبة صح.»
             </p>
             <div className="type-flourish" aria-hidden />
             <p className="text-base text-muted">— فلسفة دروس ماث في التعليم</p>

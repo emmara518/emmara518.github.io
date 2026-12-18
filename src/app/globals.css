@@ -19,73 +19,58 @@
 :root,
 [data-theme="light"],
 html:not(.dark) {
-  /* ─── LIGHT MODE DESIGN TOKENS (Academic Premium — warm paper, deep teal) ─── */
-  --bg: #FAF9F6;
-  --background: #FAF9F6;
+  /* ─── ACADEMIC BLUE — flat light palette (chosen 2026-12-18) ───
+     Chrome and navigation sit on pure white; long-reading surfaces (course room,
+     lesson pages, documents) sit on warm cream. Every value is a flat colour:
+     no gradients anywhere in the platform. */
+  --bg: #F7F8FA;
+  --background: #F7F8FA;
   --surface: #FFFFFF;
   --surface-elevated: #FFFFFF;
-  --surface-secondary: #EEF3F1;
-  --surface-2: #EEF3F1;
-  --surface-3: #EDF3F0;
+  --surface-secondary: #EEF1F6;
+  --surface-2: #EEF1F6;
+  --surface-3: #E7ECF4;
+  /* reading surfaces — warm cream, easier for long study sessions */
+  --reading-bg: #FAF7EF;
+  --reading-surface: #FFFDF8;
 
-  --text-primary: #0B1F22;
-  --text-secondary: #3D4D4A;
-  --text-muted: #556061;
-  --ink: #0B1F22;
-  --ink-secondary: #3D4D4A;
-  --muted: #556061;
+  --text-primary: #0F1B2D;
+  --text-secondary: #33445C;
+  --text-muted: #4E5F76;
+  --ink: #0F1B2D;
+  --ink-secondary: #33445C;
+  --muted: #4E5F76;
 
-  --border: #DFE2DC;
-  --border-strong: #C9CFC8;
-  --line: #DFE2DC;
-  --line-strong: #C9CFC8;
-  --line-soft: rgba(11, 31, 34, 0.06);
+  --border: #DCE3EC;
+  --border-strong: #C6D1E0;
+  --line: #DCE3EC;
+  --line-strong: #C6D1E0;
+  --line-soft: rgba(15, 27, 45, 0.06);
 
-  /* Brand = TEAL (primary brand, structural highlights, links, nav, secondary buttons) */
-  --accent: #0F8378;
-  --accent-strong: #0C5B56;
-  --accent-soft: #E0F0EE;
+  --accent: #1E4F91;
+  --accent-strong: #163B6D;
+  --accent-soft: #E4EDF9;
 
-  /* Yellow token family = CTA fills / emphasis backgrounds only.
-     Never use --gold/--neon-lime as text: use --gold-ink instead. */
-  --neon-lime: #FFC400;
-  --neon-lime-bright: #FFD64D;
-  --neon-lime-glow: rgba(255, 196, 0, 0.28);
-  --neon-lime-soft: #FCEFC7;
+  --neon-lime: #A0561F;
+  --neon-lime-bright: #C97A3F;
+  --neon-lime-glow: rgba(180, 99, 42, 0.20);
+  --neon-lime-soft: #F4E7DC;
 
-  --brand: #0F8378;
-  --brand-ink: #0B6A61;  /* small text on tinted surfaces */
-  --brand-strong: #0C5B56;
-  --brand-soft: #E0F0EE;
-  --gold: #FFC400;
-  --gold-soft: #FCEFC7;
-  --gold-ink: #7A4F06;   /* AA on --gold-soft */
+  --brand: #1E4F91;
+  --brand-ink: #1A457F;
+  --brand-strong: #163B6D;
+  --brand-soft: #E4EDF9;
+  --gold: #A0561F;
+  --gold-soft: #F4E7DC;
+  --gold-ink: #7A3F16;
 
-  --chrome: #0B1F22;
-  --gunmetal: #3D4D4A;
-  --graphite: #858F8D;
+  --chrome: #0F1B2D;
+  --gunmetal: #33445C;
+  --graphite: #6B7A90;
 
-  --success: #15724F;    /* AA on success/10 chips */
-  --danger: #E74C3C;
-  --warning: #C2410C;
-  --info: #2A7CC7;
-
-  --grid-line: rgba(15, 131, 120, 0.07);
-  --glass-bg: rgba(255, 255, 255, 0.9);
-  --glass-border: #DFE2DC;
-  --glass-shadow: 0 8px 30px rgba(11, 31, 34, 0.06);
-
-  --shadow-card: 0 1px 2px rgba(11, 31, 34, 0.05), 0 4px 12px -4px rgba(11, 31, 34, 0.06);
-  --shadow-lift: 0 2px 4px rgba(11, 31, 34, 0.06), 0 12px 24px -8px rgba(11, 31, 34, 0.10);
-
-  --hero-glow-1: rgba(40, 127, 131, 0.18);    /* teal glow */
-  --hero-glow-2: rgba(255, 196, 0, 0.14);     /* yellow glow */
-
-  /* Typography Font Stacks (Graphik Arabic is registered by next/font — real weights: 400/500/600) */
-  --font-brand-stack: var(--font-graphik-arabic), "Graphik Arabic", "Segoe UI", sans-serif;
-  --font-ui-stack: var(--font-cairo), "Cairo", "Segoe UI", Tahoma, sans-serif;
-  --font-display-stack: var(--font-baloo), "Baloo Bhaijaan 2", var(--font-cairo), "Cairo", "Segoe UI", sans-serif;
-  --font-math-stack: var(--font-plex-mono), "IBM Plex Mono", "Courier New", monospace;
+  --success: #146B4A;
+  --danger: #B3261E;
+  --warning: #8A5A00;
 }
 
 
@@ -280,15 +265,7 @@ html:not(.dark) {
   letter-spacing: 0;                /* was 0.01em */
 }
 
-/* Editorial gradient text — used for the auth marketing tagline only.
-   No new colors, no glow — just a brand→gold gradient clip. */
-.text-gradient {
-  background: linear-gradient(135deg, var(--brand) 0%, var(--gold) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-}
+
 
 /* Small brand-tinted rule used as a decorative prefix on section heads */
 .type-rule {
@@ -680,8 +657,8 @@ h1, h2, h3 {
 /* ── Technical Mathematical Grid & Precision Surfaces ── */
 .math-grid-pattern {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    var(--brand) 1px, transparent 1px),
+    var(--brand) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
@@ -852,8 +829,8 @@ h1, h2, h3 {
    a larger cell size for the auth split-screen. */
 .grid-paper-lg {
   background-image:
-    linear-gradient(to right, var(--line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+    var(--brand) 1px, transparent 1px),
+    var(--brand) 1px, transparent 1px);
   background-size: 64px 64px;
   opacity: 0.18;
 }
@@ -1129,14 +1106,14 @@ h1, h2, h3 {
   right: 15%;
   height: 20%;
   border-radius: 9999px;
-  background: radial-gradient(ellipse at center, rgba(40, 127, 131, 0.2) 0%, rgba(0, 0, 0, 0.8) 60%, transparent 80%);
+  background: transparent 0%, rgba(0, 0, 0, 0.8) 60%, transparent 80%);
   filter: blur(8px);
   transform: rotateX(75deg) translateZ(-25px);
   pointer-events: none;
 }
 
 .group:hover .math-3d-floor-depth {
-  background: radial-gradient(ellipse at center, rgba(40, 127, 131, 0.35) 0%, rgba(0, 0, 0, 0.9) 60%, transparent 80%);
+  background: transparent 0%, rgba(0, 0, 0, 0.9) 60%, transparent 80%);
   filter: blur(10px);
 }
 

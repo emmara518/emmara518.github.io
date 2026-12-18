@@ -49,7 +49,7 @@ export function TeacherGeometricOrbitals() {
       name: "المكعب الفراغي المتداخل (4D Tesseract)",
       category: "الهندسة الفراغية 3D",
       formula: "V = a³ | x² + y² + z² = r²",
-      colorClass: "text-neon-lime",
+      colorClass: "text-[var(--gold-ink)]",
       glowColor: "rgba(252,211,77,0.95)",
       glowDropShadow: "drop-shadow-[0_0_12px_rgba(252,211,77,0.95)] drop-shadow-[0_0_28px_rgba(252,211,77,0.6)]",
       positionClass: "top-6 left-4 sm:left-12 lg:left-8",
@@ -406,7 +406,7 @@ export function TeacherGeometricOrbitals() {
       id: "op-equal",
       char: "=",
       meaning: "علامة التساوي الرياضي",
-      color: "text-neon-lime",
+      color: "text-[var(--gold-ink)]",
       glowColor: "rgba(252,211,77,0.95)",
       bgAuraColor: "bg-yellow-400/25",
       positionClass: "top-14 right-1/3",
@@ -567,7 +567,7 @@ export function TeacherGeometricOrbitals() {
               <div 
                 className="absolute size-20 sm:size-24 rounded-full blur-xl pointer-events-none animate-corona-pulse transition-all duration-300 group-hover:opacity-100 group-hover:scale-135"
                 style={{
-                  background: `radial-gradient(circle, ${solid.glowColor} 0%, rgba(0,0,0,0) 70%)`,
+                  background: `transparent 70%)`,
                   opacity: 0.5,
                 }}
               />
@@ -589,7 +589,7 @@ export function TeacherGeometricOrbitals() {
                     <span>{solid.category}</span>
                   </div>
                   <div className="text-sm font-black text-white mt-1">{solid.name}</div>
-                  <div className="mt-1.5 px-2 py-0.5 rounded-md bg-[#0a101d] border border-[#1b2a42] font-mono text-xs font-black text-neon-lime truncate shadow-[0_0_10px_rgba(252,211,77,0.2)]">
+                  <div className="mt-1.5 px-2 py-0.5 rounded-md bg-[#0a101d] border border-[#1b2a42] font-mono text-xs font-black text-[var(--gold-ink)] truncate shadow-[0_0_10px_rgba(252,211,77,0.2)]">
                     {solid.formula}
                   </div>
                 </div>

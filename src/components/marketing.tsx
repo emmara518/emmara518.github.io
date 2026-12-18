@@ -109,8 +109,8 @@ export function EquationMarquee() {
           </span>
         ))}
       </div>
-      <div className="pointer-events-none absolute inset-y-0 start-0 w-24 bg-gradient-to-r from-surface to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 end-0 w-24 bg-gradient-to-l from-surface to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 start-0 w-24 " />
+      <div className="pointer-events-none absolute inset-y-0 end-0 w-24 " />
     </div>
   );
 }
@@ -194,11 +194,11 @@ export function CourseCard({ course, owned = false }: { course: CourseCardData; 
             referrerPolicy="no-referrer"
           />
           {/* Vignette Overlay for Crisp Contrast */}
-          <div className="absolute inset-0 bg-gradient-to-t from-surface via-black/20 to-black/50 pointer-events-none" />
+          <div className="absolute inset-0 bg-surface2 pointer-events-none" />
 
           {/* Top Badges */}
           <div className="absolute start-3.5 top-3.5 flex gap-1.5 z-10">
-            <span className="rounded-full bg-surface/90 dark:bg-black/90 backdrop-blur-md border border-neon-lime/40 px-3 py-1 text-xs font-extrabold text-neon-lime shadow-md">
+            <span className="rounded-full bg-surface/90 dark:bg-black/90 backdrop-blur-md border border-neon-lime/40 px-3 py-1 text-xs font-extrabold text-[var(--gold-ink)] shadow-md">
               {course.subjectName}
             </span>
             <span className="rounded-full bg-surface2/90 backdrop-blur-md border border-line px-2.5 py-1 text-xs font-semibold text-ink">
@@ -219,7 +219,7 @@ export function CourseCard({ course, owned = false }: { course: CourseCardData; 
 
         <div className="space-y-3 p-5 flex-1 flex flex-col justify-between">
           <div className="space-y-2">
-            <h3 className="line-clamp-1 type-card-heading text-ink transition-colors group-hover:text-neon-lime">
+            <h3 className="line-clamp-1 type-card-heading text-ink transition-colors group-hover:text-[var(--gold-ink)]">
               {course.title}
             </h3>
             <p className="line-clamp-2 min-h-10 text-xs leading-relaxed text-muted">{course.summary}</p>
@@ -228,7 +228,7 @@ export function CourseCard({ course, owned = false }: { course: CourseCardData; 
           <div className="space-y-3 mt-auto">
             <div className="flex items-center gap-4 font-mono text-xs text-muted pt-1">
               <span className="inline-flex items-center gap-1">
-                <BookOpen size={13} className="text-neon-lime" /> {course.lessonsCount} درس
+                <BookOpen size={13} className="text-[var(--gold-ink)]" /> {course.lessonsCount} درس
               </span>
               <span className="inline-flex items-center gap-1">
                 <Clock size={13} /> {formatDuration(course.totalSeconds)}

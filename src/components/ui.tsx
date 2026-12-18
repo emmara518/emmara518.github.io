@@ -35,7 +35,7 @@ export function buttonStyles(variant: ButtonVariant = "primary", size: ButtonSiz
     variant === "primary" &&
       "bg-brand text-white hover:bg-brand-strong shadow-[0_4px_12px_-4px_var(--brand)]",
     variant === "gold" &&
-      "bg-gold text-[#1a1405] hover:brightness-110 shadow-[0_4px_12px_-4px_var(--gold)]",
+      "bg-gold text-white hover:brightness-110 shadow-[0_4px_12px_-4px_var(--gold)]",
     variant === "outline" &&
       "border border-line bg-transparent text-ink hover:border-brand hover:text-brand",
     variant === "ghost" && "bg-transparent text-ink hover:bg-surface2",
@@ -219,7 +219,7 @@ export function Progress({
   className,
 }: {
   value: number;
-  variant?: "solid" | "gradient";
+  variant?: "solid";
   className?: string;
 }) {
   return (
@@ -227,8 +227,8 @@ export function Progress({
       <div
         className={cn(
           "h-full rounded-full transition-all duration-700",
-          variant === "gradient"
-            ? "bg-[linear-gradient(90deg,var(--brand),var(--gold))]"
+          false
+            ? "bg-brand"
             : "bg-brand",
         )}
         style={{ width: `${Math.min(100, Math.max(0, value))}%` }}
