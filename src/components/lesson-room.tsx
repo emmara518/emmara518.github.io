@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ChevronDown,
+  ChevronLeft,
   CircleCheckBig as CircleOkIcon,
   CirclePlay,
   ClipboardList,
@@ -68,6 +69,8 @@ export function LessonRoom({ room, initialVideoId }: { room: LearningRoomData; i
   const flat: RoomVideo[] = room.lessons.flatMap((l) => l.videos);
   const current = flat.find((v) => v.id === currentId) ?? null;
   const unlockedFlat = flat.filter((v) => v.youtubeVideoId);
+  const currentIdx = unlockedFlat.findIndex((v) => v.id === currentId);
+  const nextLesson = currentIdx >= 0 ? unlockedFlat[currentIdx + 1] ?? null : null;
   const currentLessonId = current
     ? (room.lessons.find((l) => l.videos.some((v) => v.id === current.id))?.id ?? null)
     : null;
@@ -161,7 +164,7 @@ export function LessonRoom({ room, initialVideoId }: { room: LearningRoomData; i
         <span className="font-mono text-base font-bold text-brand">{pct}%</span>
         <Progress value={pct} className="min-w-40 flex-1" />
         <span className="font-mono text-sm text-muted">
-          {doneCount} / {total} فيديو
+          أكملت <span className="tabular-nums">{doneCount}</span> من <span className="tabular-nums">{total}</span> درس
         </span>
       </Card>
 
@@ -216,18 +219,19 @@ export function LessonRoom({ room, initialVideoId }: { room: LearningRoomData; i
                   </div>
                   <div className="flex items-center gap-2">
                     {completedIds.has(current.id) ? (
-                      <span className="inline-flex items-center gap-1.5 text-sm font-bold text-success">
+                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-success/10 px-2.5 py-1.5 text-sm font-bold text-success">
                         <CircleOkIcon size={16} /> تم إكمال الدرس
                       </span>
-                    ) : null}
-                    <button
-                      onClick={markComplete}
-                      disabled={busy || completedIds.has(current.id)}
-                      className={cn(buttonStyles("gold", "sm"), "hidden lg:inline-flex")}
-                    >
-                      {busy ? <Loader2 size={14} className="animate-spin" /> : <CircleOkIcon size={14} />}
-                      {completedIds.has(current.id) ? "تم الإكمال" : "إكمال والتالي"}
-                    </button>
+                    ) : (
+                      <button
+                        onClick={markComplete}
+                        disabled={busy}
+                        className={cn(buttonStyles("gold", "sm"), "hidden lg:inline-flex")}
+                      >
+                        {busy ? <Loader2 size={14} className="animate-spin" /> : <CircleOkIcon size={14} />}
+                        إكمال والتالي
+                      </button>
+                    )}
                   </div>
                 </div>
                 {viewNotice && (
@@ -374,14 +378,25 @@ export function LessonRoom({ room, initialVideoId }: { room: LearningRoomData; i
                 {formatDuration(current.durationSec)}
               </p>
             </div>
-            <button
-              onClick={markComplete}
-              disabled={busy || completedIds.has(current.id)}
-              className={cn(buttonStyles("gold", "sm"), "shrink-0")}
-            >
-              {busy ? <Loader2 size={14} className="animate-spin" /> : <CircleOkIcon size={14} />}
-              {completedIds.has(current.id) ? "تم الإكمال" : "إكمال والتالي"}
-            </button>
+            {completedIds.has(current.id) ? (
+              <button
+                onClick={() => { if (nextLesson) setCurrentId(nextLesson.id); }}
+                disabled={!nextLesson}
+                className={cn(buttonStyles("gold", "sm"), "min-h-11 shrink-0 px-4")}
+              >
+                <ChevronLeft size={14} />
+                {nextLesson ? "الدرس التالي" : "آخر درس"}
+              </button>
+            ) : (
+              <button
+                onClick={markComplete}
+                disabled={busy}
+                className={cn(buttonStyles("gold", "sm"), "min-h-11 shrink-0 px-4")}
+              >
+                {busy ? <Loader2 size={14} className="animate-spin" /> : <CircleOkIcon size={14} />}
+                إكمال والتالي
+              </button>
+            )}
           </div>
         </div>
       ) : null}
