@@ -45,7 +45,7 @@ export function SiteHeader({
   }
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-line/80 bg-bg/85 dark:bg-[#0F1413]/90 backdrop-blur-xl transition-colors duration-300">
+    <header className="fixed inset-x-0 top-0 z-40 border-b border-line/80 bg-bg/85 dark:bg-[#0F1413]/90 backdrop-blur-xl transition-colors duration-300">
       <div className="mx-auto flex h-14 min-w-0 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
         {/* Brand — compact mark below sm so the full wordmark + actions
             fit a 375px viewport; full wordmark restored at sm+ (desktop

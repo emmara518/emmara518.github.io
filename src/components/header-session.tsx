@@ -16,6 +16,16 @@ type HeaderUser = { name: string; role: string } | null;
 export function HeaderSession() {
   const [user, setUser] = useState<HeaderUser>(null);
   const [pending, setPending] = useState(true);
+  /* Null until mounted. The homepage has its own header, and reading the route
+     with usePathname during a static prerender returns nothing useful, so the
+     fixed site header was baked into the homepage's cached HTML and sat on top
+     of the page's own bar, swallowing clicks on «دخول الطالب». Deciding in the
+     browser keeps the header out of the static HTML entirely. */
+  const [pathname, setPathname] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPathname(window.location.pathname);
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -33,5 +43,6 @@ export function HeaderSession() {
     };
   }, []);
 
+  if (pathname === null || pathname === "/") return null;
   return <SiteHeader user={user as never} pending={pending} />;
 }

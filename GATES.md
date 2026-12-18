@@ -87,3 +87,7 @@ OWNS: src/app/api/v1/courses/**, src/app/courses/**, src/lib/storage.ts, src/app
 - [ ] G20: An attempt whose clock ran out while the student was away is closed by the server, not left open forever: an attempt inside its time is resumed with the same id, a backdated attempt is closed as autoSubmitted at exactly startedAt + durationMin, pressing ابدأ then opens a new attempt that can save a draft and be submitted and graded, and a capped exam answers 403 ATTEMPTS_EXHAUSTED once the dead attempt is closed. Runs against the real embedded database (backdates started_at, then reads the row back).
   CHECK: node scripts/gates/exam-dead-attempt.mjs
   EXPECT: dead attempt verification passed
+
+- [ ] G24: The public homepage has one header at 390px, and «دخول الطالب» can be pressed: the fixed site header is no longer baked into the homepage's static HTML, the page's own bar paints above everything, the login link is the top element at its centre and opens /login, and other public pages still show the site header.
+  CHECK: node scripts/gates/mobile-header.mjs
+  EXPECT: mobile header verification passed

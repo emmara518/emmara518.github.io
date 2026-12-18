@@ -149,7 +149,7 @@ export function DrosUniverseShowcase() {
       {/* ─────────────────────────────────────────────────────────────
           1. EDITORIAL TOP NAVIGATION
          ───────────────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-50 bg-bg/90 dark:bg-[#0F1413]/95 backdrop-blur-md border-b border-line px-3 sm:px-8 py-3.5 transition-colors">
+      <header className="sticky top-0 z-[60] bg-bg/90 dark:bg-[#0F1413]/95 backdrop-blur-md border-b border-line px-3 sm:px-8 py-3.5 transition-colors">
         <div className="mx-auto max-w-7xl flex min-w-0 items-center justify-between gap-2 sm:gap-4">
           
           {/* Brand Identity — compact mark below sm so brand + search +
