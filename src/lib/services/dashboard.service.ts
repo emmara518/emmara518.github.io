@@ -190,7 +190,9 @@ async function buildRecentActivity(
       })
       .from(examAttempts)
       .innerJoin(exams, eq(examAttempts.examId, exams.id))
-      .where(eq(examAttempts.userId, user.id))
+      // Archived exams drop out of the activity feed: their attempts are
+      // unopenable history, not something the student can act on.
+      .where(and(eq(examAttempts.userId, user.id), eq(exams.isPublished, true)))
       .orderBy(desc(examAttempts.submittedAt))
       .limit(5),
     db

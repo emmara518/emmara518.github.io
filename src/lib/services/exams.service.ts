@@ -235,7 +235,10 @@ export async function listMyAttempts(userId: string) {
     .from(examAttempts)
     .innerJoin(exams, eq(examAttempts.examId, exams.id))
     .innerJoin(courses, eq(exams.courseId, courses.id))
-    .where(eq(examAttempts.userId, userId))
+    // An archived exam's attempts are history the student cannot open any more,
+    // so they do not belong in "my activity": they showed up as dead rows with a
+    // score and no way in.
+    .where(and(eq(examAttempts.userId, userId), eq(exams.isPublished, true)))
     .orderBy(sql`${examAttempts.submittedAt} DESC`)
     .limit(8);
 }
