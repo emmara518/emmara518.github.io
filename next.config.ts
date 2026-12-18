@@ -17,7 +17,6 @@ const cspHeader = `
 `.replace(/\s{2,}/g, " ").trim();
 
 const nextConfig: NextConfig = {
-  output: "standalone",
   serverExternalPackages: ["@electric-sql/pglite", "pg", "bcryptjs"],
   images: {
     formats: ["image/avif", "image/webp"],
