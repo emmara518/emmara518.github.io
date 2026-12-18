@@ -158,7 +158,13 @@ export default async function CourseDetailPage({
                       </span>
                       <div className="flex-1">
                         <p className="font-bold">{lesson.title}</p>
-                        <p className="mt-0.5 text-sm leading-relaxed text-muted">{lesson.description}</p>
+                        {unlocked ? (
+                          <p className="mt-0.5 text-sm leading-relaxed text-muted">{lesson.description}</p>
+                        ) : (
+                          <p className="mt-0.5 text-sm leading-relaxed text-muted">
+                            محتوى الدرس متاح لمشتركي الكورس.
+                          </p>
+                        )}
                       </div>
                       {lesson.isFreePreview && !owned ? <Badge tone="success">معاينة مجانية</Badge> : null}
                       {!unlocked ? <Lock size={15} className="text-muted" /> : null}

@@ -40,7 +40,25 @@ import {
  * All copy is original demo content.
  */
 
-const YT_PLACEHOLDER = "M7lc1UVf-VE";
+/**
+ * Demo videos get DISTINCT placeholder ids. One shared constant made every
+ * video indistinguishable in a payload dump, so a paywall test could not tell a
+ * leaked id from a legitimately playable one.
+ */
+const YT_SAMPLES = [
+  "M7lc1UVf-VE",
+  "aqz-KE-bpKQ",
+  "hY7m5jjJ9mM",
+  "ScMzIvxBSi4",
+  "e-ORhEE9VVg",
+  "5qap5aO4i9A",
+  "jNQXAC9IVRw",
+  "kJQP7kiw5Fk",
+  "9bZkp7q19f0",
+  "dQw4w9WgXcQ",
+];
+let ytSampleCursor = 0;
+const nextYouTubeId = () => YT_SAMPLES[ytSampleCursor++ % YT_SAMPLES.length];
 const YT_PLAYLIST = "PL_DROSMATH_DEMO";
 
 /**
@@ -372,7 +390,7 @@ async function seedDemoData(
           .insert(videos)
           .values({
             lessonId: lesson.id,
-            youtubeVideoId: YT_PLACEHOLDER,
+            youtubeVideoId: nextYouTubeId(),
             youtubePlaylistId: YT_PLAYLIST,
             title: l.videos > 1 ? `${l.title} — الجزء ${j + 1}` : l.title,
             durationSec: 720 + ((i * 7 + j * 13) % 12) * 105,

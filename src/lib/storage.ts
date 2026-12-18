@@ -22,7 +22,14 @@ import { storedFiles } from "@/db/schema";
 export type StoredObject = { bytes: Buffer; mime: string };
 
 const DRIVER = process.env.STORAGE_DRIVER === "disk" ? "disk" : "db";
-const DISK_ROOT = process.env.UPLOAD_DIR || path.join(process.cwd(), "public");
+/**
+ * Disk uploads live OUTSIDE public/ on purpose. While they sat under public/,
+ * every booklet and receipt was also readable at /uploads/<key> with no session
+ * and no subscription check — the gated route below could be bypassed by
+ * guessing (or reading) the path. Private directory, served only through
+ * /api/v1/files/[id] and the other gated routes.
+ */
+const DISK_ROOT = process.env.UPLOAD_DIR || path.join(process.cwd(), "data", "uploads");
 
 export const storageDriver = DRIVER;
 

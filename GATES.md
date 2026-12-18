@@ -39,3 +39,11 @@ Scope: A paid student reaches their course room, every manual money action is gu
 - [ ] G9: Two concurrent enrollments from a wallet that covers exactly one course: one succeeds, one is refused, and the balance never goes negative.
   CHECK: node scripts/gates/double-charge.mjs
   EXPECT: double charge verification passed
+
+## Batch 2 — subscription content, typography, mobile
+
+OWNS: src/app/api/v1/courses/**, src/app/courses/**, src/lib/storage.ts, src/app/globals.css, src/app/layout.tsx, src/components/**, scripts/gates/**, tests/**
+
+- [ ] G10: No subscription content reaches a non-subscriber: the public course API and page carry no locked lesson text and no youtube id, the paid-content route answers 401 to a guest and 403 to a signed-in student without a subscription, a non-subscriber's learning-room payload carries no locked youtube id, the gated file route refuses them, and public/ holds no booklet.
+  CHECK: node scripts/gates/paywall.mjs
+  EXPECT: paywall verification passed
