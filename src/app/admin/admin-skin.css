@@ -1,0 +1,418 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   ADMIN SKIN — the site's identity applied to the admin workspace.
+
+   Everything here is scoped to `.admin-skin` (the wrapper in
+   src/app/admin/layout.tsx) so the public pages, the dashboard and the API
+   are untouched by this stylesheet.
+
+   Values come from the extracted reference (feat/parity-redesign →
+   reference/tokens.json + reference/custom.css):
+     crimson #CD1818 · deep #990020 · tint #FFCCD7 · CTA #7C3AED
+     text #111827 / #6B7280 · surfaces #fff / #f3f4f6
+     dark #080c14 / #111827 / #1f2937
+     Almarai (body) + El Messiri (headings)
+     radii .4 / 1 / 1.3rem · card shadow -5px 5px 20px · navbar 5rem
+   ───────────────────────────────────────────────────────────────────────────── */
+
+@font-face {
+  font-family: "Almarai";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/almarai-400-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "Almarai";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/almarai-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Almarai";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./fonts/almarai-700-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "Almarai";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./fonts/almarai-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Almarai";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("./fonts/almarai-800-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "Almarai";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("./fonts/almarai-800-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "El Messiri";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/el-messiri-var-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "El Messiri";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/el-messiri-var-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ── Palette: light ─────────────────────────────────────────────────────── */
+.admin-skin {
+  /* page + surfaces */
+  --bg: #f3f4f6;
+  --background: #f3f4f6;
+  --surface: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-secondary: #f3f4f6;
+  --surface-2: #f3f4f6;
+  --surface-3: #e8ebf0;
+  --reading-bg: #ffffff;
+  --reading-surface: #ffffff;
+
+  /* type */
+  --text-primary: #111827;
+  --text-secondary: #374151;
+  --text-muted: #6b7280;
+  --ink: #111827;
+  --ink-secondary: #374151;
+  --muted: #6b7280;
+
+  /* rules */
+  --border: #e5e7eb;
+  --border-strong: #d1d5db;
+  --line: #e5e7eb;
+  --line-strong: #d1d5db;
+  --line-soft: rgba(17, 24, 39, 0.06);
+
+  /* brand — crimson */
+  --accent: #cd1818;
+  --accent-strong: #990020;
+  --accent-soft: #ffccd7;
+  --brand: #cd1818;
+  --brand-ink: #990020;
+  --brand-strong: #990020;
+  --brand-soft: #ffccd7;
+
+  /* the console's "tint" family used by active nav rows */
+  --neon-lime: #990020;
+  --neon-lime-bright: #cd1818;
+  --neon-lime-glow: rgba(205, 24, 24, 0.18);
+  --neon-lime-soft: #ffe9ec;
+
+  /* status */
+  --gold: #b45309;
+  --gold-soft: #fef3c7;
+  --gold-ink: #92400e;
+  --success: #0f7b52;
+  --danger: #b91c1c;
+  --warning: #b45309;
+
+  /* action — the reference's violet CTA */
+  --cta: #7c3aed;
+  --cta-strong: #6d28d9;
+  --cta-soft: #ede9fe;
+
+  /* chrome */
+  --chrome: #111827;
+  --gunmetal: #374151;
+  --graphite: #6b7280;
+
+  /* radii — .4 / 1 / 1.3rem */
+  --radius-sm: 0.4rem;
+  --radius-md: 0.6rem;
+  --radius-lg: 0.8rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.3rem;
+  --radius-3xl: 1.6rem;
+
+  /* elevation */
+  --shadow-card: -5px 5px 20px rgba(0, 0, 0, 0.4);
+  --shadow-lift: 0 24px 60px -24px rgba(17, 24, 39, 0.45);
+  --shadow-panel: -5px 5px 20px rgba(17, 24, 39, 0.1);
+
+  /* type stacks */
+  --font-ui-stack: "Almarai", "Cairo", "Segoe UI", Tahoma, sans-serif;
+  --font-display-stack: "El Messiri", "Almarai", "Cairo", serif;
+  --font-sans: "Almarai", "Cairo", "Segoe UI", Tahoma, sans-serif;
+  --font-brand: "El Messiri", "Almarai", serif;
+  --font-display: "El Messiri", "Almarai", serif;
+
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  color-scheme: light;
+  font-family: var(--font-ui-stack);
+}
+
+/* ── Palette: dark ──────────────────────────────────────────────────────── */
+.admin-skin[data-theme="dark"] {
+  --bg: #080c14;
+  --background: #080c14;
+  --surface: #111827;
+  --surface-elevated: #111827;
+  --surface-secondary: #1f2937;
+  --surface-2: #1f2937;
+  --surface-3: #273142;
+  --reading-bg: #0d1220;
+  --reading-surface: #111827;
+
+  --text-primary: #f3f4f6;
+  --text-secondary: #d1d5db;
+  --text-muted: #9ca3af;
+  --ink: #f3f4f6;
+  --ink-secondary: #d1d5db;
+  --muted: #9ca3af;
+
+  --border: #1f2937;
+  --border-strong: #374151;
+  --line: #1f2937;
+  --line-strong: #374151;
+  --line-soft: rgba(255, 255, 255, 0.06);
+
+  --accent: #e5484d;
+  --accent-strong: #cd1818;
+  --accent-soft: #3a1013;
+  --brand: #e5484d;
+  --brand-ink: #ff8b90;
+  --brand-strong: #cd1818;
+  --brand-soft: #3a1013;
+
+  --neon-lime: #ff8b90;
+  --neon-lime-bright: #e5484d;
+  --neon-lime-glow: rgba(229, 72, 77, 0.22);
+  --neon-lime-soft: #2a1114;
+
+  --gold: #fbbf24;
+  --gold-soft: #3a2f10;
+  --gold-ink: #fcd34d;
+  --success: #34d399;
+  --danger: #f87171;
+  --warning: #fbbf24;
+
+  --cta: #8b5cf6;
+  --cta-strong: #7c3aed;
+  --cta-soft: #241a44;
+
+  --chrome: #0b1020;
+  --gunmetal: #1f2937;
+  --graphite: #9ca3af;
+
+  --shadow-card: -5px 5px 24px rgba(0, 0, 0, 0.65);
+  --shadow-lift: 0 26px 70px -24px rgba(0, 0, 0, 0.8);
+  --shadow-panel: -5px 5px 22px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+
+/* ── Typography ─────────────────────────────────────────────────────────── */
+.admin-skin h1,
+.admin-skin h2,
+.admin-skin h3,
+.admin-skin h4,
+.admin-skin .type-display,
+.admin-skin .type-headline-display,
+.admin-skin .type-section-heading,
+.admin-skin .type-card-heading,
+.admin-skin .font-display,
+.admin-skin .font-brand {
+  font-family: var(--font-display-stack) !important;
+  letter-spacing: 0 !important;
+  text-transform: none;
+  font-synthesis: none;
+}
+
+.admin-skin .type-overline,
+.admin-skin .type-eyebrow,
+.admin-skin .type-eyebrow-display,
+.admin-skin .tracking-tag {
+  letter-spacing: 0 !important;
+  text-transform: none;
+}
+
+/* Digits stay in the body face so they line up with their labels. */
+.admin-skin .type-stat-display,
+.admin-skin .num-anchor {
+  font-family: var(--font-ui-stack) !important;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: 0;
+}
+
+/* ── Shell: topbar 5rem, sidebar 18rem ──────────────────────────────────── */
+.admin-skin header {
+  height: 5rem;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+}
+
+.admin-skin aside {
+  background: var(--surface);
+  border-inline-end: 1px solid var(--line);
+}
+
+.admin-skin main {
+  padding-top: 1.25rem;
+}
+
+/* ── Cards & panels ─────────────────────────────────────────────────────── */
+.admin-skin .rounded-2xl.bg-surface,
+.admin-skin .rounded-2xl.border-line.bg-surface {
+  box-shadow: var(--shadow-panel);
+  border-color: var(--line);
+}
+
+.admin-skin .shadow-card {
+  box-shadow: var(--shadow-card);
+}
+
+.admin-skin .shadow-lift {
+  box-shadow: var(--shadow-lift);
+}
+
+/* ── Buttons ────────────────────────────────────────────────────────────── */
+/* Primary actions carry the reference's violet CTA; crimson stays the
+   identity colour for marks, links and active navigation. */
+.admin-skin button.bg-brand,
+.admin-skin a.bg-brand {
+  background-color: var(--cta);
+  box-shadow: 0 12px 26px -14px color-mix(in srgb, var(--cta) 70%, transparent);
+  transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.admin-skin button.bg-brand:hover,
+.admin-skin a.bg-brand:hover {
+  background-color: var(--cta-strong);
+  box-shadow: 0 14px 30px -14px color-mix(in srgb, var(--cta) 80%, transparent);
+}
+
+.admin-skin button.bg-brand:active,
+.admin-skin a.bg-brand:active {
+  transform: translateY(1px);
+}
+
+/* Secondary: white card buttons sit flat, with a crimson edge on hover. */
+.admin-skin button.border-line.bg-surface:hover,
+.admin-skin a.border-line.bg-surface:hover {
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
+}
+
+.admin-skin :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--brand) 60%, transparent);
+  outline-offset: 2px;
+}
+
+/* ── Inputs ─────────────────────────────────────────────────────────────── */
+.admin-skin input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.admin-skin select,
+.admin-skin textarea {
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+  color: var(--ink);
+}
+
+.admin-skin input::placeholder,
+.admin-skin textarea::placeholder {
+  color: var(--muted);
+}
+
+/* ── Tables ─────────────────────────────────────────────────────────────── */
+.admin-skin thead th {
+  background: var(--surface-2);
+  color: var(--ink-secondary);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.admin-skin tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.admin-skin tbody tr:hover {
+  background-color: color-mix(in srgb, var(--brand) 4%, var(--surface));
+}
+
+/* ── Navigation states ──────────────────────────────────────────────────── */
+/* Hub labels ride the overline class, which is crimson by default. Inside the
+   sidebar they stay neutral until their hub is the active one. */
+.admin-skin aside :where(.type-overline) {
+  color: var(--ink-secondary);
+}
+
+.admin-skin aside button.text-brand .type-overline {
+  color: var(--brand);
+}
+
+.admin-skin aside [aria-current="page"] > span[aria-hidden] {
+  width: 3px;
+  border-radius: 999px;
+  background: var(--brand);
+}
+
+.admin-skin aside [aria-current="page"] {
+  color: var(--brand-ink);
+}
+
+/* ── Theme switch in the admin bar ──────────────────────────────────────── */
+.admin-theme-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-lg, 0.8rem);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.admin-theme-btn:hover {
+  color: var(--brand);
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
+}
+
+/* ── Details ────────────────────────────────────────────────────────────── */
+.admin-skin ::selection {
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+}
+
+.admin-skin .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--brand) 30%, transparent);
+}
+
+.admin-skin .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--brand);
+}
+
+/* The document behind the panel (overscroll, short pages) follows the panel's
+   page colour instead of the public site's light one. */
+body:has(.admin-skin) {
+  background-color: #f3f4f6;
+}
+
+body:has(.admin-skin[data-theme="dark"]) {
+  background-color: #080c14;
+}

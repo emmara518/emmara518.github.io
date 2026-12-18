@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, Gauge, Menu, X } from "lucide-react";
-import { ThemeToggle } from "@/components/theme";
+import { AdminThemeToggle } from "@/app/admin/admin-theme-toggle";
 import { findCategory, findSubFeature } from "./nav-config";
 import { useAdminNav } from "./admin-nav-context";
 import { cn } from "@/lib/utils";
@@ -72,7 +72,7 @@ export function AdminTopbar({
           mobileOpen && "lg:flex hidden",
         )}
       >
-        <ThemeToggle />
+        <AdminThemeToggle />
       </div>
     </header>
   );
