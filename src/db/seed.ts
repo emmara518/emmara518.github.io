@@ -583,12 +583,17 @@ async function seedDemoData(
   const algebraBank = bankRows.filter((b: any) => algebraQs.includes(b.id));
   const answers = algebraBank.map((q: any, i: number) => ({ questionId: q.id, choiceIndex: i === 4 ? 2 : q.correctIndex, correct: i !== 4 }));
   const score = answers.filter((a: any) => a.correct).length;
+  // A graded attempt is a finished one: without submittedAt the room reports it
+  // as an open attempt, so the demo student saw a 15-minute countdown on an
+  // exam they never started while attemptsCount said 0.
   await targetDb.insert(examAttempts).values({
     examId: examIds[0],
     userId: student.id,
     score,
     totalMarks: 5,
     answers,
+    startedAt: new Date(Date.now() - 45 * 60 * 1000),
+    submittedAt: new Date(Date.now() - 30 * 60 * 1000),
   });
 
   // attempt for the second child (same guardian) — feeds the parent portal demo
@@ -606,6 +611,8 @@ async function seedDemoData(
     score: omarScore,
     totalMarks: 5,
     answers: omarAnswers,
+    startedAt: new Date(Date.now() - 45 * 60 * 1000),
+    submittedAt: new Date(Date.now() - 30 * 60 * 1000),
   });
 
   await targetDb.insert(notifications).values([
