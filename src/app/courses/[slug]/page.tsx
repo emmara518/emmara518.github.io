@@ -263,7 +263,11 @@ export default async function CourseDetailPage({
             <div className="relative aspect-[16/10]">
               <Image src={coverImage} alt={course.title} fill sizes="360px" className="object-cover" />
             </div>
-            <div className="space-y-4 p-5">
+            {/* their enroll CTA is the violet accent, not the crimson brand */}
+            <div
+              className="space-y-4 p-5"
+              style={{ "--brand": "var(--sr-cta)", "--brand-strong": "#6D28D9" } as React.CSSProperties}
+            >
               <div className="flex items-center justify-between gap-2">
                 <span className="flex items-center gap-2">
                   {discounted ? (
