@@ -44,7 +44,7 @@ export function EnrollPanel({
         <Link href={`/login?next=/courses/${slug}`} className={cn(buttonStyles("primary", "lg"), "w-full")}>
           سجّل الدخول للاشتراك
         </Link>
-        <p className="text-center text-xs text-muted">الدفع من رصيد المحفظة — كوبون الخصم DROS25 يمنحك 25%</p>
+        <p className="text-center text-xs text-muted">الدفع من رصيد المحفظة</p>
       </div>
     );
   }
@@ -105,7 +105,7 @@ export function EnrollPanel({
         </p>
       ) : null}
       <p className="text-center text-xs leading-6 text-muted">
-        خصم فوري من رصيد محفظتك · فاتورة إلكترونية تلقائية · جرّب كود DROS25
+        خصم فوري من رصيد محفظتك · فاتورة إلكترونية تلقائية
       </p>
     </div>
   );
