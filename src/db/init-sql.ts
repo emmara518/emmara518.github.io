@@ -458,6 +458,43 @@ DO $$ BEGIN
 END $$;
 CREATE INDEX IF NOT EXISTS "courses_category_idx" ON "courses" ("category_id");
 
+/* Essay questions + review log, prepaid lectures, session revocation. */
+CREATE TABLE IF NOT EXISTS "essay_questions" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"subject_id" uuid,
+	"exam_id" uuid,
+	"prompt" text NOT NULL,
+	"max_score" integer DEFAULT 10 NOT NULL,
+	"review_due_at" timestamp with time zone,
+	"is_active" boolean DEFAULT true NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+CREATE INDEX IF NOT EXISTS "essay_questions_due_idx" ON "essay_questions" ("review_due_at");
+
+CREATE TABLE IF NOT EXISTS "essay_reviews" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"question_id" uuid NOT NULL,
+	"student_id" uuid NOT NULL,
+	"reviewer_id" uuid,
+	"decision" text DEFAULT 'pending' NOT NULL,
+	"score" integer,
+	"note" text DEFAULT '' NOT NULL,
+	"reviewed_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+DO $$ BEGIN
+	IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'essay_reviews_question_id_fkey') THEN
+		ALTER TABLE "essay_reviews" ADD CONSTRAINT "essay_reviews_question_id_fkey" FOREIGN KEY ("question_id") REFERENCES "essay_questions"("id") ON DELETE cascade;
+	END IF;
+END $$;
+CREATE INDEX IF NOT EXISTS "essay_reviews_question_idx" ON "essay_reviews" ("question_id");
+
+ALTER TABLE "lessons" ADD COLUMN IF NOT EXISTS "is_prepaid" boolean DEFAULT false NOT NULL;
+ALTER TABLE "lessons" ADD COLUMN IF NOT EXISTS "prepaid_price_cents" integer DEFAULT 0 NOT NULL;
+
+ALTER TABLE "sessions" ADD COLUMN IF NOT EXISTS "revoked_at" timestamp with time zone;
+
 CREATE TABLE IF NOT EXISTS "community_replies" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"post_id" uuid NOT NULL REFERENCES "community_posts"("id") ON DELETE cascade,

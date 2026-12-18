@@ -107,6 +107,7 @@ import type {
   VideoRow,
 } from "./admin/types";
 import { CourseCategoriesScreen, CourseSectionsScreen } from "@/components/admin/course-structure";
+import { EssayReviewScreen, EssayScheduleScreen, PrepaidLessonsScreen, SessionRevocationScreen } from "@/components/admin/essay-admin";
 import { ForumCommentsScreen, ForumNotificationsScreen, ForumPostsScreen } from "@/components/admin/forum-admin";
 import type {
   CenterRow,
@@ -3765,6 +3766,22 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       )}
 
       {/* ═══ 2. ACADEMIC & COURSES ═══ */}
+      {activeCategory === "advanced_search" && activeSubFeature === "essay_review_daily_target" && (
+        <EssayScheduleScreen />
+      )}
+
+      {activeCategory === "advanced_search" && activeSubFeature === "essay_questions_review" && (
+        <EssayReviewScreen />
+      )}
+
+      {activeCategory === "advanced_search" && activeSubFeature === "prepaid_lessons" && (
+        <PrepaidLessonsScreen />
+      )}
+
+      {activeCategory === "advanced_search" && activeSubFeature === "logout_review" && (
+        <SessionRevocationScreen />
+      )}
+
       {activeCategory === "academic" && activeSubFeature === "stages_table" && (
         <Card className="space-y-4 p-6">
           <SectionHeader

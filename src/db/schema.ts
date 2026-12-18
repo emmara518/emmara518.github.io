@@ -103,6 +103,8 @@ export const sessions = pgTable(
      *  render time, never pre-digested — the row keeps what the browser said. */
     userAgent: text("user_agent"),
     /** Set when the session is signed out on purpose; null while it lives. */
+
+
     revokedAt: timestamp("revoked_at", { withTimezone: true }),
   },
   (t) => [index("sessions_token_idx").on(t.token)],
@@ -192,6 +194,9 @@ export const lessons = pgTable(
     description: text("description").notNull().default(""),
     sortOrder: integer("sort_order").notNull().default(0),
     isFreePreview: boolean("is_free_preview").notNull().default(false),
+    /** Prepaid lecture: the student pays per lesson instead of a full course subscription. */
+    isPrepaid: boolean("is_prepaid").notNull().default(false),
+    prepaidPriceCents: integer("prepaid_price_cents").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("lessons_course_idx").on(t.courseId)],
@@ -741,6 +746,45 @@ export const communityReplies = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("replies_post_idx").on(t.postId)],
+);
+
+/** Essay (مقالي) questions — graded by hand, with a review due date. */
+export const essayQuestions = pgTable(
+  "essay_questions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    subjectId: uuid("subject_id").references(() => subjects.id, { onDelete: "set null" }),
+    examId: uuid("exam_id").references(() => exams.id, { onDelete: "set null" }),
+    prompt: text("prompt").notNull(),
+    maxScore: integer("max_score").notNull().default(10),
+    reviewDueAt: timestamp("review_due_at", { withTimezone: true }),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("essay_questions_due_idx").on(t.reviewDueAt)],
+);
+
+/** One reviewer's verdict on one student's essay answer. */
+export const essayReviews = pgTable(
+  "essay_reviews",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    questionId: uuid("question_id")
+      .notNull()
+      .references(() => essayQuestions.id, { onDelete: "cascade" }),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    reviewerId: uuid("reviewer_id").references(() => users.id, { onDelete: "set null" }),
+    /** pending | approved | rejected | needs_revision */
+    decision: text("decision").notNull().default("pending"),
+    score: integer("score"),
+    note: text("note").notNull().default(""),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("essay_reviews_question_idx").on(t.questionId), index("essay_reviews_student_idx").on(t.studentId)],
 );
 
 /* ── community groups (scoped discussion areas) ── */

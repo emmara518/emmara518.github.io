@@ -20,6 +20,9 @@ import {
   Home,
   KeyRound,
   Layers,
+  LogOut,
+  Lock,
+  ClipboardCheck,
   ListPlus,
   ListVideo,
   Trash2,
@@ -178,6 +181,10 @@ export const CATEGORIES: CategoryDef[] = [
     requires: ["admin:read"],
     subFeatures: [
       { id: "users_advanced", label: "بحث الطلاب المتقدم", icon: UserSearch },
+      { id: "essay_review_daily_target", label: "مواعيد تصحيح المقالي", icon: CalendarClock },
+      { id: "essay_questions_review", label: "مراجعة الاسئلة المقالي", icon: ClipboardCheck },
+      { id: "prepaid_lessons", label: "تعديل المحاضرات مسبقة الدفع", icon: Lock },
+      { id: "logout_review", label: "مراجعة تسجيلات الخروج", icon: LogOut },
     ],
   },
   {

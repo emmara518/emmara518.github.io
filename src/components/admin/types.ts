@@ -116,6 +116,8 @@ export type LessonRow = {
   courseId: string;
   courseTitle: string;
   videosCount: number;
+  isPrepaid?: boolean;
+  prepaidPriceCents?: number;
 };
 
 export type CourseFileRow = {

@@ -613,6 +613,8 @@ export async function listLessonsAdmin() {
       title: lessons.title,
       sortOrder: lessons.sortOrder,
       isFreePreview: lessons.isFreePreview,
+      isPrepaid: lessons.isPrepaid,
+      prepaidPriceCents: lessons.prepaidPriceCents,
       courseId: courses.id,
       courseTitle: courses.title,
       videosCount: sql<number>`(SELECT count(*)::int FROM ${videos} WHERE ${videos.lessonId} = ${lessons.id})`,
