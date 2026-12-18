@@ -2704,6 +2704,10 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             disabled={pendingIds.has(`user-${u.id}`)}
             className="cursor-pointer rounded-lg border border-line bg-surface px-2 py-1.5 text-xs font-medium text-ink outline-none transition-colors focus:border-brand"
           >
+            {/* Every role the database can hold. A parent (or centre) account
+                used to render as "طالب", so any save silently demoted them. */}
+            {u.role === "parent" && <option value="parent">ولي أمر</option>}
+            {u.role === "center" && <option value="center">سنتر</option>}
             <option value="student">طالب</option>
             <option value="teacher">مدرّس</option>
             <option value="assistant">مساعد</option>
@@ -5595,7 +5599,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             role="dialog"
             aria-modal="true"
             aria-labelledby="cover-modal-title"
-            className="w-full max-w-md space-y-4 rounded-2xl border border-line bg-surface p-6 shadow-lift animate-in fade-in zoom-in-95"
+            className="flex max-h-[88vh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-2xl border border-line bg-surface p-6 shadow-lift animate-in fade-in zoom-in-95"
           >
             <div className="flex items-center justify-between border-b border-line pb-3">
               <h3 id="cover-modal-title" className="flex items-center gap-2 type-card-heading">
@@ -5653,7 +5657,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             role="dialog"
             aria-modal="true"
             aria-labelledby="wallet-modal-title"
-            className="w-full max-w-md space-y-4 rounded-2xl border border-line bg-surface p-6 shadow-lift animate-in fade-in zoom-in-95"
+            className="flex max-h-[88vh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-2xl border border-line bg-surface p-6 shadow-lift animate-in fade-in zoom-in-95"
           >
             <div className="flex items-center justify-between border-b border-line pb-3">
               <h3 id="wallet-modal-title" className="flex items-center gap-2 type-card-heading">
