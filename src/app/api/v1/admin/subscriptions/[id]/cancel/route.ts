@@ -4,6 +4,7 @@ import { err, ok, parseJson } from "@/lib/http";
 import { z } from "zod";
 import { cancelSubscriptionAdmin } from "@/lib/services/admin.service";
 import { toEnvelope } from "@/lib/errors";
+import { authError } from "@/lib/http";
 
 const cancelSchema = z.object({
   reason: z.string().trim().max(400).optional(),
@@ -11,7 +12,7 @@ const cancelSchema = z.object({
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiUser(ADMIN_ROLES);
-  if (!("user" in auth)) return err(auth.status, "UNAUTHENTICATED", "يجب تسجيل الدخول");
+  if (!("user" in auth)) return authError(auth.status);
   if (!can(auth.user.role, "admin:write")) return err(403, "FORBIDDEN", "لا تملك صلاحية الإلغاء");
   const { id } = await params;
   const parsed = await parseJson(request, cancelSchema);

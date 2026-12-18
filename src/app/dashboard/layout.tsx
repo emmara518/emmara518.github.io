@@ -16,6 +16,8 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   if (!user) redirect("/login?next=/dashboard");
   if (isAdminRole(user.role)) redirect("/admin");
   if (user.role === "parent") redirect("/parent");
+  /* A temporary password unlocks nothing but the screen that replaces it. */
+  if (user.mustChangePassword) redirect("/reset-password");
 
   return <>{children}</>;
 }

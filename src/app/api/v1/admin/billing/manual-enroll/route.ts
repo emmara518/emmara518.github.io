@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { users, courses, subscriptions, orders, invoices, auditLogs } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { toEnvelope } from "@/lib/errors";
+import { authError } from "@/lib/http";
 
 const manualEnrollSchema = z.object({
   studentEmail: z.string().email(),
@@ -16,7 +17,7 @@ const manualEnrollSchema = z.object({
 
 export async function POST(request: Request) {
   const auth = await requireApiUser(ADMIN_ROLES);
-  if (!("user" in auth)) return err(auth.status, auth.status === 401 ? "UNAUTHENTICATED" : "FORBIDDEN", "منطقة إدارية");
+  if (!("user" in auth)) return authError(auth.status, "منطقة إدارية");
   if (!can(auth.user.role, "admin:write")) return err(403, "FORBIDDEN", "لا تملك صلاحية التفعيل المالي");
 
   const parsed = await parseJson(request, manualEnrollSchema);

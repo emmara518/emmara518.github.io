@@ -7,6 +7,7 @@ import { academicStages } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { asc } from "drizzle-orm";
 import { toEnvelope } from "@/lib/errors";
+import { authError } from "@/lib/http";
 
 const stageSchema = z.object({
   name: z.string().trim().min(2, "الاسم قصير جداً").max(80),
@@ -16,7 +17,7 @@ const stageSchema = z.object({
 
 export async function GET() {
   const auth = await requireApiUser(ADMIN_ROLES);
-  if (!("user" in auth)) return err(auth.status, "UNAUTHENTICATED", "يجب تسجيل الدخول");
+  if (!("user" in auth)) return authError(auth.status);
   try {
     const rows = await db.select().from(academicStages).orderBy(asc(academicStages.sortOrder));
     return ok({ stages: rows });
@@ -28,7 +29,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const auth = await requireApiUser(ADMIN_ROLES);
-  if (!("user" in auth)) return err(auth.status, "UNAUTHENTICATED", "يجب تسجيل الدخول");
+  if (!("user" in auth)) return authError(auth.status);
   if (!can(auth.user.role, "admin:write")) return err(403, "FORBIDDEN", "لا تملك صلاحية الإضافة");
 
   const parsed = await parseJson(request, stageSchema);

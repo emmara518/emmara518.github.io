@@ -3,6 +3,7 @@ import { requireApiUser } from "@/lib/auth";
 import { isAdminRole } from "@/lib/rbac";
 import { getCourseBySlug, getCourseCurriculum } from "@/lib/services/catalog.service";
 import { hasActiveSubscription } from "@/lib/services/billing.service";
+import { authError } from "@/lib/http";
 
 /**
  * Paid course content: lesson text, video ids and file links.
@@ -14,7 +15,7 @@ import { hasActiveSubscription } from "@/lib/services/billing.service";
  */
 export async function GET(_request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const auth = await requireApiUser();
-  if (!("user" in auth)) return err(auth.status, "UNAUTHENTICATED", "يجب تسجيل الدخول");
+  if (!("user" in auth)) return authError(auth.status);
 
   const { slug } = await params;
   const course = await getCourseBySlug(slug);

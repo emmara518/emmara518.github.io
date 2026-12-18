@@ -3,10 +3,11 @@ import { can } from "@/lib/rbac";
 import { err, ok, isUuid } from "@/lib/http";
 import { getExamRoom } from "@/lib/services/exams.service";
 import { toEnvelope } from "@/lib/errors";
+import { authError } from "@/lib/http";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiUser();
-  if (!("user" in auth)) return err(auth.status, "UNAUTHENTICATED", "يجب تسجيل الدخول");
+  if (!("user" in auth)) return authError(auth.status);
   if (!can(auth.user.role, "exam:attempt")) return err(403, "FORBIDDEN", "حسابك لا يملك دخول الامتحانات");
 
   const { id } = await params;

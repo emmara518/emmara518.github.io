@@ -530,4 +530,20 @@ CREATE INDEX IF NOT EXISTS "sessions_expires_idx" ON "sessions" ("expires_at");
 ALTER TABLE "exam_attempts" ALTER COLUMN "submitted_at" DROP NOT NULL;
 ALTER TABLE "exam_attempts" ADD COLUMN IF NOT EXISTS "auto_submitted" boolean DEFAULT false NOT NULL;
 
+
+-- Password reset (admin-approved; no email provider is configured)
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "must_change_password" boolean DEFAULT false NOT NULL;
+
+CREATE TABLE IF NOT EXISTS "password_reset_requests" (
+  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  "identifier" text NOT NULL,
+  "user_id" uuid REFERENCES "users"("id") ON DELETE SET NULL,
+  "status" text NOT NULL DEFAULT 'pending',
+  "temp_hash" text,
+  "temp_expires_at" timestamptz,
+  "temp_used_at" timestamptz,
+  "delivered_at" timestamptz,
+  "created_at" timestamptz DEFAULT now() NOT NULL
+);
+CREATE INDEX IF NOT EXISTS "password_reset_requests_status_idx" ON "password_reset_requests" ("status", "created_at");
 `;

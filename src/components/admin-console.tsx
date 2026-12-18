@@ -84,6 +84,7 @@ import {
   statusLabel,
   statusTone,
 } from "./admin/primitives";
+import { PasswordRequestsCard } from "@/components/password-requests-card";
 import type {
   AttemptRow,
   CouponRow,
@@ -4670,6 +4671,12 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       )}
 
       {/* ═══ 5. USERS & STUDENTS ═══ */}
+      {activeCategory === "users" && activeSubFeature === "users_table" && (
+        <div className="space-y-4">
+          <PasswordRequestsCard />
+        </div>
+      )}
+
       {activeCategory === "users" && activeSubFeature === "users_table" && (
         <Card className="space-y-4 p-6">
           <SectionHeader

@@ -4,6 +4,7 @@ import { err, ok, parseJson, isUuid } from "@/lib/http";
 import { attemptAnswersSchema } from "@/lib/contracts";
 import { saveAttemptAnswers } from "@/lib/services/exams.service";
 import { toEnvelope } from "@/lib/errors";
+import { authError } from "@/lib/http";
 
 /**
  * Saves the answers typed so far on an open attempt. A reload used to lose every
@@ -12,7 +13,7 @@ import { toEnvelope } from "@/lib/errors";
  */
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string; attemptId: string }> }) {
   const auth = await requireApiUser();
-  if (!("user" in auth)) return err(auth.status, "UNAUTHENTICATED", "يجب تسجيل الدخول");
+  if (!("user" in auth)) return authError(auth.status);
   if (!can(auth.user.role, "exam:attempt")) return err(403, "FORBIDDEN", "حسابك لا يملك دخول الامتحانات");
 
   const parsed = await parseJson(request, attemptAnswersSchema);

@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { paymentChannels } from "@/db/schema";
 import { toEnvelope } from "@/lib/errors";
 import { listPaymentChannels, upsertPaymentChannel } from "@/lib/services/admin.service";
+import { authError } from "@/lib/http";
 
 const channelTypeEnum = z.enum(["instapay", "vodafone_cash", "etisalat_cash", "orange_cash", "bank_transfer", "other"]);
 
@@ -22,7 +23,7 @@ const upsertSchema = z.object({
 
 export async function GET() {
   const auth = await requireApiUser(ADMIN_ROLES);
-  if (!("user" in auth)) return err(auth.status, auth.status === 401 ? "UNAUTHENTICATED" : "FORBIDDEN", "منطقة إدارية");
+  if (!("user" in auth)) return authError(auth.status, "منطقة إدارية");
   if (!can(auth.user.role, "admin:read")) return err(403, "FORBIDDEN", "لا تملك صلاحية القراءة");
 
   try {
@@ -36,7 +37,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const auth = await requireApiUser(ADMIN_ROLES);
-  if (!("user" in auth)) return err(auth.status, auth.status === 401 ? "UNAUTHENTICATED" : "FORBIDDEN", "منطقة إدارية");
+  if (!("user" in auth)) return authError(auth.status, "منطقة إدارية");
   if (!can(auth.user.role, "admin:write")) return err(403, "FORBIDDEN", "لا تملك صلاحية إنشاء قنوات الدفع");
 
   const parsed = await parseJson(request, upsertSchema);

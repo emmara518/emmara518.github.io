@@ -27,6 +27,8 @@ export type SessionUser = {
   email: string;
   role: Role;
   avatarUrl: string | null;
+  /** True while the account still carries an admin-issued temporary password. */
+  mustChangePassword?: boolean;
 };
 
 /* ── Password hashing ─────────────────────────────────────────────────────
@@ -166,6 +168,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
         email: users.email,
         role: users.role,
         avatarUrl: users.avatarUrl,
+        mustChangePassword: users.mustChangePassword,
       })
       .from(sessions)
       .innerJoin(users, eq(sessions.userId, users.id))
@@ -179,12 +182,15 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
 });
 
 /** For API handlers: user or null. Handlers emit 401/403 via http.ts helpers. */
-export async function requireApiUser(roles?: readonly Role[]): Promise<
-  | { user: SessionUser }
-  | { status: 401 | 403 }
-> {
+export async function requireApiUser(
+  roles?: readonly Role[],
+  options: { allowPasswordChange?: boolean } = {},
+): Promise<{ user: SessionUser } | { status: 401 | 403 | 428 }> {
   const user = await getSessionUser();
   if (!user) return { status: 401 };
   if (roles && !roles.includes(user.role)) return { status: 403 };
+  /* An account holding a temporary password can do exactly one thing: change it.
+     Enforced here for every endpoint instead of trusting the UI to redirect. */
+  if (user.mustChangePassword && !options.allowPasswordChange) return { status: 428 };
   return { user };
 }

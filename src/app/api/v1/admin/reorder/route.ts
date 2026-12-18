@@ -4,10 +4,11 @@ import { err, ok, parseJson } from "@/lib/http";
 import { adminReorderSchema } from "@/lib/contracts";
 import { reorderEntities } from "@/lib/services/admin.service";
 import { toEnvelope } from "@/lib/errors";
+import { authError } from "@/lib/http";
 
 export async function POST(request: Request) {
   const auth = await requireApiUser(ADMIN_ROLES);
-  if (!("user" in auth)) return err(auth.status, auth.status === 401 ? "UNAUTHENTICATED" : "FORBIDDEN", "منطقة إدارية");
+  if (!("user" in auth)) return authError(auth.status, "منطقة إدارية");
   if (!can(auth.user.role, "admin:write")) return err(403, "FORBIDDEN", "لا تملك صلاحية التعديل");
 
   const parsed = await parseJson(request, adminReorderSchema);

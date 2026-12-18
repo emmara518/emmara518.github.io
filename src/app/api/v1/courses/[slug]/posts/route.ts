@@ -3,10 +3,11 @@ import { err, ok, parseJson } from "@/lib/http";
 import { postSchema } from "@/lib/contracts";
 import { createPost, listPosts } from "@/lib/services/community.service";
 import { toEnvelope } from "@/lib/errors";
+import { authError } from "@/lib/http";
 
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const auth = await requireApiUser();
-  if (!("user" in auth)) return err(auth.status, "UNAUTHENTICATED", "يجب تسجيل الدخول");
+  if (!("user" in auth)) return authError(auth.status);
   const { slug } = await params;
   const url = new URL(request.url);
   const groupId = url.searchParams.get("groupId") ?? undefined;
@@ -21,7 +22,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
 
 export async function POST(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const auth = await requireApiUser();
-  if (!("user" in auth)) return err(auth.status, "UNAUTHENTICATED", "يجب تسجيل الدخول");
+  if (!("user" in auth)) return authError(auth.status);
   const parsed = await parseJson(request, postSchema);
   if ("response" in parsed) return parsed.response;
   const { slug } = await params;

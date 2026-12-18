@@ -36,6 +36,21 @@ export function isUuid(value: string): boolean {
   return UUID_PATTERN.test(value);
 }
 
+/**
+ * The one answer for a failed `requireApiUser`.
+ *
+ * A 428 means the account is signed in but still carries an admin-issued
+ * temporary password; it may only change that password, so every other endpoint
+ * says so plainly instead of pretending the caller is logged out.
+ */
+export function authError(status: number, forbiddenMessage = "يجب تسجيل الدخول") {
+  if (status === 428) {
+    return err(428, "PASSWORD_CHANGE_REQUIRED", "لازم تغيّر كلمة السر المؤقتة الأول");
+  }
+  if (status === 401) return err(401, "UNAUTHENTICATED", "يجب تسجيل الدخول");
+  return err(403, "FORBIDDEN", forbiddenMessage);
+}
+
 export function err(status: number, code: string, message: string) {
   return NextResponse.json(
     { ok: false, error: { code, message } } satisfies ApiErr,

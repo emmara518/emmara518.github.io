@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { coupons, auditLogs } from "@/db/schema";
 import { toEnvelope } from "@/lib/errors";
+import { authError } from "@/lib/http";
 
 const batchCouponSchema = z.object({
   prefix: z.string().trim().max(10).default("MATH"),
@@ -21,7 +22,7 @@ const batchCouponSchema = z.object({
 
 export async function POST(request: Request) {
   const auth = await requireApiUser(ADMIN_ROLES);
-  if (!("user" in auth)) return err(auth.status, auth.status === 401 ? "UNAUTHENTICATED" : "FORBIDDEN", "منطقة إدارية");
+  if (!("user" in auth)) return authError(auth.status, "منطقة إدارية");
   if (!can(auth.user.role, "admin:write")) return err(403, "FORBIDDEN", "لا تملك صلاحية توليد الأكواد");
 
   const parsed = await parseJson(request, batchCouponSchema);

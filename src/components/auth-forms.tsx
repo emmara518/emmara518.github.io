@@ -140,6 +140,12 @@ export function LoginForm({ authDisabled = false }: { authDisabled?: boolean }) 
         </div>
       )}
 
+      <p className="pt-2 text-center text-sm">
+        <Link href="/forgot-password" className="font-bold text-brand hover:underline">
+          نسيت كلمة السر؟
+        </Link>
+      </p>
+
       <p className="pt-2 text-center text-sm text-muted">
         ليس لديك حساب؟{" "}
         <Link href="/register" className="font-bold text-brand hover:underline">

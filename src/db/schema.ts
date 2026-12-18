@@ -76,6 +76,8 @@ export const users = pgTable(
     isActive: boolean("is_active").notNull().default(true),
     /** Notification + appearance preferences (see preferences.service). */
     preferences: jsonb("preferences"),
+    /** Set when an admin issues a temporary password: nothing else works until it is changed. */
+    mustChangePassword: boolean("must_change_password").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("users_role_idx").on(t.role), index("users_guardian_phone_idx").on(t.guardianPhone)],
@@ -722,3 +724,27 @@ export const storedFiles = pgTable("stored_files", {
   })("data").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * A student's "I forgot my password" request.
+ *
+ * There is no email provider wired into this project, so the reset is
+ * admin-approved: the request lands here as `pending`, an admin issues a
+ * temporary password (stored hashed, valid 24h, single use), and the student is
+ * forced to replace it on first sign-in.
+ */
+export const passwordResetRequests = pgTable(
+  "password_reset_requests",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    identifier: text("identifier").notNull(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    status: text("status").notNull().default("pending"),
+    tempHash: text("temp_hash"),
+    tempExpiresAt: timestamp("temp_expires_at", { withTimezone: true }),
+    tempUsedAt: timestamp("temp_used_at", { withTimezone: true }),
+    deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("password_reset_requests_status_idx").on(t.status, t.createdAt)],
+);

@@ -3,6 +3,7 @@ import { can } from "@/lib/rbac";
 import { err, ok, parseJson } from "@/lib/http";
 import { topUpSchema } from "@/lib/contracts";
 import { topUpWallet } from "@/lib/services/billing.service";
+import { authError } from "@/lib/http";
 
 /**
  * Demo top-up (no payment taken).
@@ -14,7 +15,7 @@ import { topUpWallet } from "@/lib/services/billing.service";
  */
 export async function POST(request: Request) {
   const auth = await requireApiUser();
-  if (!("user" in auth)) return err(auth.status, "UNAUTHENTICATED", "يجب تسجيل الدخول");
+  if (!("user" in auth)) return authError(auth.status);
   if (!can(auth.user.role, "wallet:use")) return err(403, "FORBIDDEN", "لا تملك استخدام المحفظة");
   if (process.env.DEMO_TOPUP_ENABLED !== "true") {
     return err(

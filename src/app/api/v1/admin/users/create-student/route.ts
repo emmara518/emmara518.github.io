@@ -6,10 +6,11 @@ import { hashPassword } from "@/lib/auth";
 import { db } from "@/db";
 import { users, walletAccounts, notifications } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { authError } from "@/lib/http";
 
 export async function POST(request: Request) {
   const auth = await requireApiUser(ADMIN_ROLES);
-  if (!("user" in auth)) return err(auth.status, auth.status === 401 ? "UNAUTHENTICATED" : "FORBIDDEN", "منطقة إدارية");
+  if (!("user" in auth)) return authError(auth.status, "منطقة إدارية");
 
   const parsed = await parseJson(request, registerSchema);
   if ("response" in parsed) return parsed.response;

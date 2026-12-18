@@ -4,10 +4,11 @@ import { err, ok, parseJson } from "@/lib/http";
 import { adminUserPatchSchema } from "@/lib/contracts";
 import { setUserActive, setUserRole } from "@/lib/services/admin.service";
 import { toEnvelope } from "@/lib/errors";
+import { authError } from "@/lib/http";
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiUser();
-  if (!("user" in auth)) return err(auth.status, "UNAUTHENTICATED", "يجب تسجيل الدخول");
+  if (!("user" in auth)) return authError(auth.status);
   if (!can(auth.user.role, "users:manage")) return err(403, "FORBIDDEN", "إدارة المستخدمين للمدير فقط");
 
   const parsed = await parseJson(request, adminUserPatchSchema);

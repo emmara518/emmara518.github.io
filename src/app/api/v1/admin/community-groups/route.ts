@@ -4,6 +4,7 @@ import { err, ok, parseJson } from "@/lib/http";
 import { z } from "zod";
 import { listCommunityGroupsAdmin, createCommunityGroup } from "@/lib/services/admin.service";
 import { toEnvelope } from "@/lib/errors";
+import { authError } from "@/lib/http";
 
 const groupSchema = z.object({
   name: z.string().trim().min(2).max(80),
@@ -20,7 +21,7 @@ const groupSchema = z.object({
 
 export async function GET() {
   const auth = await requireApiUser(ADMIN_ROLES);
-  if (!("user" in auth)) return err(auth.status, "UNAUTHENTICATED", "يجب تسجيل الدخول");
+  if (!("user" in auth)) return authError(auth.status);
   try {
     const groups = await listCommunityGroupsAdmin();
     return ok({ groups });
@@ -32,7 +33,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const auth = await requireApiUser(ADMIN_ROLES);
-  if (!("user" in auth)) return err(auth.status, "UNAUTHENTICATED", "يجب تسجيل الدخول");
+  if (!("user" in auth)) return authError(auth.status);
   if (!can(auth.user.role, "admin:write")) return err(403, "FORBIDDEN", "لا تملك صلاحية الإنشاء");
 
   const parsed = await parseJson(request, groupSchema);

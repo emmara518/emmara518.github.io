@@ -6,6 +6,7 @@ import { isAdminRole } from "@/lib/rbac";
 import { err, isUuid } from "@/lib/http";
 import { hasActiveSubscription } from "@/lib/services/billing.service";
 import { getObject } from "@/lib/storage";
+import { authError } from "@/lib/http";
 
 /**
  * Gated file delivery — the storage contract in action.
@@ -15,7 +16,7 @@ import { getObject } from "@/lib/storage";
  */
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiUser();
-  if (!("user" in auth)) return err(auth.status, "UNAUTHENTICATED", "يجب تسجيل الدخول");
+  if (!("user" in auth)) return authError(auth.status);
   const { id } = await params;
 
   if (!isUuid(id)) return err(404, "NOT_FOUND", "العنصر غير موجود");

@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { exams, auditLogs, examQuestions } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { toEnvelope } from "@/lib/errors";
+import { authError } from "@/lib/http";
 
 const patchExamSchema = z.object({
   isPublished: z.boolean().optional(),
@@ -15,7 +16,7 @@ const patchExamSchema = z.object({
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiUser(ADMIN_ROLES);
-  if (!("user" in auth)) return err(auth.status, auth.status === 401 ? "UNAUTHENTICATED" : "FORBIDDEN", "منطقة إدارية");
+  if (!("user" in auth)) return authError(auth.status, "منطقة إدارية");
   if (!can(auth.user.role, "admin:write")) return err(403, "FORBIDDEN", "لا تملك صلاحية التعديل");
 
   const parsed = await parseJson(request, patchExamSchema);

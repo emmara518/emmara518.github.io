@@ -4,10 +4,11 @@ import { err, ok, parseJson, isUuid } from "@/lib/http";
 import { progressSchema } from "@/lib/contracts";
 import { markVideoProgress } from "@/lib/services/dashboard.service";
 import { toEnvelope } from "@/lib/errors";
+import { authError } from "@/lib/http";
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiUser();
-  if (!("user" in auth)) return err(auth.status, "UNAUTHENTICATED", "يجب تسجيل الدخول");
+  if (!("user" in auth)) return authError(auth.status);
   if (!can(auth.user.role, "progress:write")) return err(403, "FORBIDDEN", "لا تملك هذه الصلاحية");
 
   const parsed = await parseJson(request, progressSchema);

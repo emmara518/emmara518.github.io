@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { questionBank, subjects, auditLogs } from "@/db/schema";
 import { toEnvelope } from "@/lib/errors";
 import { eq } from "drizzle-orm";
+import { authError } from "@/lib/http";
 
 const questionSchema = z.object({
   subjectId: z.string().uuid(),
@@ -22,7 +23,7 @@ const questionSchema = z.object({
 /** The question bank, for pickers (attaching questions to an exam). */
 export async function GET() {
   const auth = await requireApiUser(ADMIN_ROLES);
-  if (!("user" in auth)) return err(auth.status, auth.status === 401 ? "UNAUTHENTICATED" : "FORBIDDEN", "منطقة إدارية");
+  if (!("user" in auth)) return authError(auth.status, "منطقة إدارية");
   try {
     const rows = await db
       .select({
@@ -47,7 +48,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const auth = await requireApiUser(ADMIN_ROLES);
-  if (!("user" in auth)) return err(auth.status, auth.status === 401 ? "UNAUTHENTICATED" : "FORBIDDEN", "منطقة إدارية");
+  if (!("user" in auth)) return authError(auth.status, "منطقة إدارية");
   if (!can(auth.user.role, "admin:write")) return err(403, "FORBIDDEN", "لا تملك صلاحية الإنشاء");
 
   const parsed = await parseJson(request, questionSchema);

@@ -4,6 +4,7 @@ import { err, ok, isUuid } from "@/lib/http";
 import { createPostReplyAdmin, listPostRepliesAdmin } from "@/lib/services/admin.service";
 import { toEnvelope } from "@/lib/errors";
 import { putObject } from "@/lib/storage";
+import { authError } from "@/lib/http";
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
@@ -21,7 +22,7 @@ const FILE_EXT: Record<string, string> = {
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiUser(ADMIN_ROLES);
-  if (!("user" in auth)) return err(auth.status, "UNAUTHENTICATED", "يجب تسجيل الدخول");
+  if (!("user" in auth)) return authError(auth.status);
   const { id } = await params;
 
   if (!isUuid(id)) return err(404, "NOT_FOUND", "العنصر غير موجود");
@@ -37,7 +38,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 /** Assistant answer under a student post — multipart with optional media. */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiUser(ADMIN_ROLES);
-  if (!("user" in auth)) return err(auth.status, "UNAUTHENTICATED", "يجب تسجيل الدخول");
+  if (!("user" in auth)) return authError(auth.status);
   if (!can(auth.user.role, "admin:write")) return err(403, "FORBIDDEN", "لا تملك صلاحية الرد");
   const { id } = await params;
 

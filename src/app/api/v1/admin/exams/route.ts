@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { exams, auditLogs } from "@/db/schema";
 import { listExamsAdmin, createExamAdvanced } from "@/lib/services/admin.service";
 import { toEnvelope } from "@/lib/errors";
+import { authError } from "@/lib/http";
 
 const examTypeEnum = z.enum(["graded", "practice", "quiz", "surprise", "final", "diagnostic"]);
 
@@ -29,14 +30,14 @@ const createExamSchema = z.object({
 
 export async function GET() {
   const auth = await requireApiUser(ADMIN_ROLES);
-  if (!("user" in auth)) return err(auth.status, auth.status === 401 ? "UNAUTHENTICATED" : "FORBIDDEN", "منطقة إدارية");
+  if (!("user" in auth)) return authError(auth.status, "منطقة إدارية");
   const examsList = await listExamsAdmin();
   return ok({ exams: examsList });
 }
 
 export async function POST(request: Request) {
   const auth = await requireApiUser(ADMIN_ROLES);
-  if (!("user" in auth)) return err(auth.status, auth.status === 401 ? "UNAUTHENTICATED" : "FORBIDDEN", "منطقة إدارية");
+  if (!("user" in auth)) return authError(auth.status, "منطقة إدارية");
   if (!can(auth.user.role, "admin:write")) return err(403, "FORBIDDEN", "لا تملك صلاحية الإنشاء");
 
   const parsed = await parseJson(request, createExamSchema);

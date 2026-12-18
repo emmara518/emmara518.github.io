@@ -7,6 +7,7 @@ import { paymentChannels } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { toEnvelope } from "@/lib/errors";
 import { upsertPaymentChannel, deletePaymentChannel } from "@/lib/services/admin.service";
+import { authError } from "@/lib/http";
 
 const patchSchema = z.object({
   type: z.enum(["instapay", "vodafone_cash", "etisalat_cash", "orange_cash", "bank_transfer", "other"]).optional(),
@@ -21,7 +22,7 @@ const patchSchema = z.object({
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiUser(ADMIN_ROLES);
   if (!("user" in auth)) {
-    return err(auth.status, auth.status === 401 ? "UNAUTHENTICATED" : "FORBIDDEN", "منطقة إدارية");
+    return authError(auth.status, "منطقة إدارية");
   }
   const { id } = await params;
   try {
@@ -40,7 +41,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiUser(["admin"]);
-  if (!("user" in auth)) return err(auth.status, "UNAUTHENTICATED", "يجب تسجيل الدخول");
+  if (!("user" in auth)) return authError(auth.status);
 
   const { id } = await params;
   const parsed = await parseJson(request, patchSchema);
@@ -61,7 +62,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiUser(["admin"]);
-  if (!("user" in auth)) return err(auth.status, "UNAUTHENTICATED", "يجب تسجيل الدخول");
+  if (!("user" in auth)) return authError(auth.status);
   if (auth.user.role !== "admin") return err(403, "FORBIDDEN", "لا تملك صلاحية الحذف");
 
   const { id } = await params;

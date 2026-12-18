@@ -43,6 +43,10 @@ export function ParentInviteCard({ initialCode }: { initialCode: string }) {
         ولي أمرك يحتاج الرقم اللي سجّلته وقت التسجيل + الكود ده عشان يفتح حساب ولي أمر ويشوف درجاتك.
         متبعتش الكود لحد غير والدك أو والدتك.
       </p>
+      <p className="text-xs leading-6 text-muted">
+        إزاي: اضغط «انسخ»، وابعت الكود لولي أمرك، وهو يفتح صفحة «ولي أمر؟ سجّل برقم موبايلك» ويكتب رقمه + الكود.
+        لو الكود اتشارك بالغلط، اضغط «جدّد الكود» — القديم بيبطَل فورًا.
+      </p>
       <div className="flex flex-wrap items-center gap-3">
         <output
           className="font-mono text-2xl font-black tracking-[0.35em] text-ink tnum"

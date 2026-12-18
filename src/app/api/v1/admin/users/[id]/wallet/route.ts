@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { users, walletAccounts, walletTransactions, auditLogs, notifications } from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
 import { toEnvelope } from "@/lib/errors";
+import { authError } from "@/lib/http";
 
 const adjustWalletSchema = z.object({
   amountEgp: z.number().min(-50000).max(50000),
@@ -14,7 +15,7 @@ const adjustWalletSchema = z.object({
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiUser();
-  if (!("user" in auth)) return err(auth.status, "UNAUTHENTICATED", "يجب تسجيل الدخول");
+  if (!("user" in auth)) return authError(auth.status);
   if (!can(auth.user.role, "users:manage")) return err(403, "FORBIDDEN", "تعديل أرصدة المحفظة للمدير فقط");
 
   const parsed = await parseJson(request, adjustWalletSchema);
