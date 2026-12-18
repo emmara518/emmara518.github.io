@@ -56,7 +56,7 @@ await withPage(async (page) => {
       element: `يرندر (${role})`,
       ok: okStatus && !markerHit && body.text.length > 40 && opened.errors.length === 0,
       expected: "200 · محتوى · مفيش خطأ كونسول",
-      actual: `${opened.status} · ${body.text.length} حرف · ${opened.errors.length} خطأ${markerHit ? ` · شاشة خطأ: ${markerHit.source}` : ""}${opened.errors[0] ? ` · ${opened.errors[0].slice(0, 120)}` : ""}`,
+      actual: `${opened.status} · ${body.text.length} حرف · ${opened.errors.length} خطأ${markerHit ? ` · شاشة خطأ: ${markerHit.source}` : ""}${opened.failedRequests?.length ? ` · طلبات فاشلة: ${opened.failedRequests.slice(0, 3).join(" | ")}` : ""}${opened.errors[0] ? ` · ${opened.errors[0].slice(0, 120)}` : ""}`,
       note: declared ? undefined : "لينك داخلي اتزحف له من شاشة تانية",
     });
     if (!okStatus) return null;

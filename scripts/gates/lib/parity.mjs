@@ -219,6 +219,7 @@ const CONSOLE_NOISE = [/favicon/i, /Download the React DevTools/i, /\[Fast Refre
 
 export function watchConsole(page) {
   const errors = [];
+  const failed = [];
   const onConsole = (msg) => {
     if (msg.type() !== "error") return;
     const text = msg.text();
@@ -230,14 +231,28 @@ export function watchConsole(page) {
     if (CONSOLE_NOISE.some((re) => re.test(text))) return;
     errors.push(text.slice(0, 300));
   };
+  // A console "Failed to load resource" hides which endpoint answered 4xx.
+  // Record the request itself so a gate can name it.
+  const onResponse = (res) => {
+    const status = res.status();
+    if (status < 400) return;
+    const req = res.request();
+    failed.push(`${status} ${req.method()} ${res.url().replace(BASE, "")}`);
+  };
   page.on("console", onConsole);
   page.on("pageerror", onPageError);
+  page.on("response", onResponse);
   return {
-    reset: () => errors.splice(0, errors.length),
+    reset: () => {
+      errors.splice(0, errors.length);
+      failed.splice(0, failed.length);
+    },
     read: () => [...errors],
+    failedRequests: () => [...failed],
     stop: () => {
       page.off("console", onConsole);
       page.off("pageerror", onPageError);
+      page.off("response", onResponse);
     },
   };
 }
@@ -272,7 +287,9 @@ export async function openScreen(page, screen, { console: consoleWatch } = {}) {
   let errors = consoleWatch ? consoleWatch.read() : [];
   // A guest page probing for a session answers 401 by design; that is not a defect.
   if (role === "guest") errors = errors.filter((e) => !GUEST_NOISE.some((re) => re.test(e)));
-  return { status: res ? res.status() : 0, errors };
+  let failedRequests = consoleWatch ? consoleWatch.failedRequests() : [];
+  if (role === "guest") failedRequests = failedRequests.filter((f) => !f.startsWith("401 "));
+  return { status: res ? res.status() : 0, errors, failedRequests };
 }
 
 /* ── the gate itself ───────────────────────────────────────────────────── */
