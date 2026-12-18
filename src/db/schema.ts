@@ -440,6 +440,78 @@ export const invoices = pgTable("invoices", {
   issuedAt: timestamp("issued_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/* ── study centers (physical centers that sell course cards) ── */
+export const centers = pgTable(
+  "centers",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    name: text("name").notNull(),
+    phone: text("phone"),
+    address: text("address"),
+    managerName: text("manager_name"),
+    /** Login account of the center (role = 'center'), when it has one. */
+    managerUserId: uuid("manager_user_id").references(() => users.id, { onDelete: "set null" }),
+    discountPercent: integer("discount_percent").notNull().default(0),
+    notes: text("notes").notNull().default(""),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("centers_active_idx").on(t.isActive), index("centers_name_idx").on(t.name)],
+);
+
+export const centerGroups = pgTable(
+  "center_groups",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    centerId: uuid("center_id")
+      .notNull()
+      .references(() => centers.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    gradeId: uuid("grade_id").references(() => grades.id, { onDelete: "set null" }),
+    teacherName: text("teacher_name"),
+    scheduleNote: text("schedule_note"),
+    capacity: integer("capacity").notNull().default(0),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("center_groups_center_name_unique").on(t.centerId, t.name),
+    index("center_groups_center_idx").on(t.centerId),
+  ],
+);
+
+export const centerStudents = pgTable(
+  "center_students",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    centerId: uuid("center_id")
+      .notNull()
+      .references(() => centers.id, { onDelete: "cascade" }),
+    groupId: uuid("group_id").references(() => centerGroups.id, { onDelete: "set null" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    couponId: uuid("coupon_id").references(() => coupons.id, { onDelete: "set null" }),
+    /** The card code as printed on the card, kept for search and history. */
+    cardCode: text("card_code"),
+    /** active | removed */
+    status: text("status").notNull().default("active"),
+    joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+    replacedFromCode: text("replaced_from_code"),
+    replacedAt: timestamp("replaced_at", { withTimezone: true }),
+    replacedBy: uuid("replaced_by").references(() => users.id, { onDelete: "set null" }),
+    notes: text("notes").notNull().default(""),
+  },
+  (t) => [
+    uniqueIndex("center_students_user_center_unique").on(t.userId, t.centerId),
+    index("center_students_center_idx").on(t.centerId),
+    index("center_students_group_idx").on(t.groupId),
+    index("center_students_code_idx").on(t.cardCode),
+  ],
+);
+
 export const couponKindEnum = pgEnum("coupon_kind", ["course_percent", "wallet_balance", "course_access"]);
 
 export const coupons = pgTable("coupons", {
@@ -452,6 +524,10 @@ export const coupons = pgTable("coupons", {
   amountCents: integer("amount_cents"),
   /** Target course — required when kind = course_access (center-paid full course access). */
   courseId: uuid("course_id").references(() => courses.id, { onDelete: "cascade" }),
+  /** Center card batch this code belongs to (study centers sell course cards). */
+  centerId: uuid("center_id").references(() => centers.id, { onDelete: "set null" }),
+  centerGroupId: uuid("center_group_id").references(() => centerGroups.id, { onDelete: "set null" }),
+  batchLabel: text("batch_label"),
   maxUses: integer("max_uses").notNull().default(100),
   usedCount: integer("used_count").notNull().default(0),
   expiresAt: timestamp("expires_at", { withTimezone: true }),

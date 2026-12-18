@@ -2,6 +2,7 @@ import {
   Banknote,
   BarChart3,
   BookOpen,
+  Building2,
   CalendarClock,
   ClipboardList,
   Database,
@@ -44,7 +45,8 @@ export type CategoryId =
   | "users"
   | "billing_codes"
   | "communications"
-  | "advanced_search";
+  | "advanced_search"
+  | "centers";
 
 export interface SubFeatureDef {
   id: string;
@@ -149,6 +151,21 @@ export const CATEGORIES: CategoryDef[] = [
       { id: "community_groups", label: "اضافة و تعديل مجموعات المنتدى", icon: Users },
       { id: "forum_pending_topics", label: "مواضيع المنتدى الغير مقبوله", icon: MessagesSquare },
       { id: "moderator_stats", label: "احصائيات مشرفين المنتدى", icon: BarChart3 },
+    ],
+  },
+  {
+    id: "centers",
+    label: "السناتر",
+    icon: Building2,
+    description: "السناتر ومجموعاتها، طلاب السنتر، كروت السنتر، واحصائيات المشتركين",
+    requires: ["admin:read"],
+    subFeatures: [
+      { id: "centers_manage", label: "اضافة و تعديل السناتر", icon: Building2 },
+      { id: "center_groups_manage", label: "اضافة و تعديل مجموعات السنتر", icon: Layers },
+      { id: "center_users", label: "جدول مستخدمين السنتر", icon: Users },
+      { id: "center_add_student", label: "اضافة طالب بكارت سنتر", icon: UserPlus },
+      { id: "center_replace_code", label: "استبدال كود السنتر", icon: KeyRound },
+      { id: "center_subscribers_stats", label: "جدول احصائيات المشتركين", icon: BarChart3 },
     ],
   },
   {

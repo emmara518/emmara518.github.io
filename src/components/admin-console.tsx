@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
+  Building2,
   ArrowDown,
   ArrowUp,
   Ban,
@@ -105,6 +106,12 @@ import type {
   UserRow,
   VideoRow,
 } from "./admin/types";
+import type {
+  CenterRow,
+  CenterGroupRow,
+  CenterStudentRow,
+  CenterStatRow,
+} from "@/lib/services/centers.service";
 
 /* ── Arabic UTF-8 CSV exporter utility ── */
 function downloadCSV(filename: string, rows: Record<string, unknown>[], headers: { key: string; label: string }[]) {
@@ -326,6 +333,10 @@ export function AdminConsole({
   orders,
   grades,
   subjects,
+  centers: centersProp = [],
+  centerGroups: centerGroupsProp = [],
+  centerStudents: centerStudentsProp = [],
+  centerStats: centerStatsProp = [],
   exams,
   attempts,
   videos,
@@ -360,6 +371,10 @@ export function AdminConsole({
   /** Optional list of sections whose server fetch failed. The
    *  console surfaces them in a single inline banner so the operator
    *  is never silently looking at empty tables. */
+  centers?: CenterRow[];
+  centerGroups?: CenterGroupRow[];
+  centerStudents?: CenterStudentRow[];
+  centerStats?: CenterStatRow[];
   fetchErrors?: { section: string; message: string }[];
 }) {
   const router = useRouter();
@@ -373,6 +388,130 @@ export function AdminConsole({
   const [localCoupons, setLocalCoupons] = useSyncedState(coupons);
   const [localSubscriptions, setLocalSubscriptions] = useSyncedState(subscriptions);
   const [localStages, setLocalStages] = useSyncedState(stages);
+  const [localCenters, setLocalCenters] = useSyncedState<CenterRow[]>(centersProp);
+  const [localCenterGroups, setLocalCenterGroups] = useSyncedState<CenterGroupRow[]>(centerGroupsProp);
+  const [localCenterStudents, setLocalCenterStudents] = useSyncedState<CenterStudentRow[]>(centerStudentsProp);
+  const [localCenterStats, setLocalCenterStats] = useSyncedState<CenterStatRow[]>(centerStatsProp);
+  /* study centers — form + filters */
+  const [centerEditId, setCenterEditId] = useState<string | null>(null);
+  const [centerForm, setCenterForm] = useState({ name: "", phone: "", address: "", managerName: "", discountPercent: "0", notes: "" });
+  const [groupEditId, setGroupEditId] = useState<string | null>(null);
+  const [groupForm, setGroupForm] = useState({ centerId: "", name: "", gradeId: "", teacherName: "", scheduleNote: "", capacity: "0" });
+  const [centerStudentForm, setCenterStudentForm] = useState({ centerId: "", groupId: "", name: "", phone: "", email: "", password: "", code: "" });
+  const [centerFilters, setCenterFilters] = useState({ centerId: "all", groupId: "all", status: "all", q: "" });
+  const [replaceTarget, setReplaceTarget] = useState<{ id: string; name: string; code: string | null } | null>(null);
+  const [replaceCode, setReplaceCode] = useState("");
+
+  /* ── Study centers: every mutation goes through the API and the audit trail ── */
+  const emptyCenterForm = { name: "", phone: "", address: "", managerName: "", discountPercent: "0", notes: "" };
+
+  async function saveCenter(e: FormEvent) {
+    e.preventDefault();
+    if (!centerForm.name.trim()) {
+      pushToast("err", "اسم السنتر مطلوب");
+      return;
+    }
+    const payload = {
+      name: centerForm.name.trim(),
+      phone: centerForm.phone.trim(),
+      address: centerForm.address.trim(),
+      managerName: centerForm.managerName.trim(),
+      discountPercent: Number(centerForm.discountPercent) || 0,
+      notes: centerForm.notes.trim(),
+    };
+    const res = centerEditId
+      ? await api(`/api/v1/admin/centers/${centerEditId}`, { method: "PATCH", body: JSON.stringify(payload) })
+      : await api("/api/v1/admin/centers", { method: "POST", body: JSON.stringify(payload) });
+    if (res) {
+      pushToast("ok", centerEditId ? "تم تعديل السنتر" : "تمت إضافة السنتر");
+      setCenterEditId(null);
+      setCenterForm(emptyCenterForm);
+    }
+  }
+
+  async function toggleCenter(c: CenterRow) {
+    const res = await api(`/api/v1/admin/centers/${c.id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ isActive: !c.isActive }),
+    });
+    if (res) pushToast("ok", c.isActive ? "تم تعطيل السنتر" : "تم تفعيل السنتر");
+  }
+
+  async function removeCenter(c: CenterRow) {
+    const res = await api(`/api/v1/admin/centers/${c.id}`, { method: "DELETE" });
+    if (res) pushToast("ok", "تم حذف السنتر");
+  }
+
+  async function saveGroup(e: FormEvent) {
+    e.preventDefault();
+    if (!groupForm.centerId || !groupForm.name.trim()) {
+      pushToast("err", "اختر السنتر واكتب اسم المجموعة");
+      return;
+    }
+    const payload = {
+      centerId: groupForm.centerId,
+      name: groupForm.name.trim(),
+      gradeId: groupForm.gradeId || null,
+      teacherName: groupForm.teacherName.trim(),
+      scheduleNote: groupForm.scheduleNote.trim(),
+      capacity: Number(groupForm.capacity) || 0,
+    };
+    const res = groupEditId
+      ? await api(`/api/v1/admin/center-groups/${groupEditId}`, { method: "PATCH", body: JSON.stringify(payload) })
+      : await api("/api/v1/admin/center-groups", { method: "POST", body: JSON.stringify(payload) });
+    if (res) {
+      pushToast("ok", groupEditId ? "تم تعديل المجموعة" : "تمت إضافة المجموعة");
+      setGroupEditId(null);
+      setGroupForm({ centerId: "", name: "", gradeId: "", teacherName: "", scheduleNote: "", capacity: "0" });
+    }
+  }
+
+  async function removeGroup(g: CenterGroupRow) {
+    const res = await api(`/api/v1/admin/center-groups/${g.id}`, { method: "DELETE" });
+    if (res) pushToast("ok", "تم حذف المجموعة");
+  }
+
+  async function submitCenterStudent(e: FormEvent) {
+    e.preventDefault();
+    if (!centerStudentForm.centerId || !centerStudentForm.code.trim()) {
+      pushToast("err", "اختر السنتر واكتب كود الكارت");
+      return;
+    }
+    const res = await api("/api/v1/admin/center-students", {
+      method: "POST",
+      body: JSON.stringify({
+        centerId: centerStudentForm.centerId,
+        groupId: centerStudentForm.groupId || null,
+        name: centerStudentForm.name.trim(),
+        phone: centerStudentForm.phone.trim(),
+        email: centerStudentForm.email.trim(),
+        password: centerStudentForm.password,
+        code: centerStudentForm.code.trim(),
+      }),
+    });
+    if (res) {
+      pushToast("ok", "تم تسجيل الطالب واستهلاك الكارت");
+      setCenterStudentForm({ centerId: "", groupId: "", name: "", phone: "", email: "", password: "", code: "" });
+    }
+  }
+
+  async function submitReplaceCard(e: FormEvent) {
+    e.preventDefault();
+    if (!replaceTarget || !replaceCode.trim()) {
+      pushToast("err", "اختر الطالب واكتب الكود الجديد");
+      return;
+    }
+    const res = await api(`/api/v1/admin/center-students/${replaceTarget.id}/replace-code`, {
+      method: "POST",
+      body: JSON.stringify({ code: replaceCode.trim() }),
+    });
+    if (res) {
+      pushToast("ok", "تم استبدال الكارت وتحويل الاشتراك");
+      setReplaceCode("");
+      setReplaceTarget(null);
+    }
+  }
+
   const [localLessons, setLocalLessons] = useSyncedState(lessons);
   const [localCourseFiles, setLocalCourseFiles] = useSyncedState(courseFiles);
 
@@ -6150,6 +6289,282 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
         }}
       />
       <ConfirmDialog request={confirmReq} onDone={() => setConfirmReq(null)} />
+      {/* ══ STUDY CENTERS ══════════════════════════════════════════════ */}
+      {activeCategory === "centers" && activeSubFeature === "centers_manage" && (
+        <div className="space-y-6">
+          <Card className="space-y-4 p-6">
+            <SectionHeader icon={Building2} title="السناتر" count={localCenters.length} hint="أضف السناتر التي تبيع كروت الكورسات، وتابع طلابها ومجموعاتها" />
+            <form onSubmit={saveCenter} className="grid gap-3 rounded-2xl border border-line bg-surface2/50 p-4 sm:grid-cols-3">
+              <Field label="اسم السنتر"><Input required value={centerForm.name} onChange={(e) => setCenterForm({ ...centerForm, name: e.target.value })} placeholder="مثال: سنتر النخبة" /></Field>
+              <Field label="التليفون"><Input dir="ltr" value={centerForm.phone} onChange={(e) => setCenterForm({ ...centerForm, phone: e.target.value })} placeholder="01000000000" /></Field>
+              <Field label="العنوان"><Input value={centerForm.address} onChange={(e) => setCenterForm({ ...centerForm, address: e.target.value })} placeholder="المعادي — القاهرة" /></Field>
+              <Field label="المسؤول"><Input value={centerForm.managerName} onChange={(e) => setCenterForm({ ...centerForm, managerName: e.target.value })} placeholder="اسم مسؤول السنتر" /></Field>
+              <Field label="نسبة الخصم %"><Input type="number" dir="ltr" min="0" max="100" value={centerForm.discountPercent} onChange={(e) => setCenterForm({ ...centerForm, discountPercent: e.target.value })} /></Field>
+              <Field label="ملاحظات"><Input value={centerForm.notes} onChange={(e) => setCenterForm({ ...centerForm, notes: e.target.value })} placeholder="اختياري" /></Field>
+              <div className="flex items-end gap-2 sm:col-span-3">
+                <Button type="submit" disabled={busy} variant="primary">{centerEditId ? "حفظ التعديل" : "إضافة السنتر"}</Button>
+                {centerEditId ? <Button type="button" variant="outline" onClick={() => { setCenterEditId(null); setCenterForm(emptyCenterForm); }}>إلغاء</Button> : null}
+              </div>
+            </form>
+
+            {localCenters.length === 0 ? (
+              <p className="py-8 text-center text-base text-muted">لا توجد سناتر بعد — أضف أول سنتر من النموذج أعلاه.</p>
+            ) : (
+              <div className="overflow-auto rounded-2xl border border-line">
+                <table className="w-full text-sm">
+                  <thead><tr className="bg-surface2 text-xs font-bold text-ink-secondary">
+                    <th className="p-3 text-start">السنتر</th><th className="p-3 text-start">التليفون</th><th className="p-3 text-start">العنوان</th>
+                    <th className="p-3 text-start">المسؤول</th><th className="p-3 text-start">الطلاب</th><th className="p-3 text-start">المجموعات</th>
+                    <th className="p-3 text-start">الحالة</th><th className="p-3 text-start">إجراءات</th>
+                  </tr></thead>
+                  <tbody className="divide-y divide-line">
+                    {localCenters.map((c) => (
+                      <tr key={c.id} className="hover:bg-surface2/40">
+                        <td className="p-3 font-semibold text-ink">{c.name}</td>
+                        <td className="p-3 tabular-nums" dir="ltr">{c.phone || "—"}</td>
+                        <td className="p-3 text-muted">{c.address || "—"}</td>
+                        <td className="p-3 text-muted">{c.managerName || "—"}</td>
+                        <td className="p-3 tabular-nums">{c.studentsCount}</td>
+                        <td className="p-3 tabular-nums">{c.groupsCount}</td>
+                        <td className="p-3"><Badge tone={c.isActive ? "success" : "muted"}>{c.isActive ? "مفعل" : "معطل"}</Badge></td>
+                        <td className="p-3">
+                          <div className="flex flex-wrap gap-1.5">
+                            <Button size="sm" variant="outline" onClick={() => { setCenterEditId(c.id); setCenterForm({ name: c.name, phone: c.phone ?? "", address: c.address ?? "", managerName: c.managerName ?? "", discountPercent: String(c.discountPercent), notes: c.notes }); }}>تعديل</Button>
+                            <Button size="sm" variant="outline" onClick={() => void toggleCenter(c)}>{c.isActive ? "تعطيل" : "تفعيل"}</Button>
+                            <Button size="sm" variant="ghost" onClick={() => void removeCenter(c)}>حذف</Button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Card>
+        </div>
+      )}
+
+      {activeCategory === "centers" && activeSubFeature === "center_groups_manage" && (
+        <div className="space-y-6">
+          <Card className="space-y-4 p-6">
+            <SectionHeader icon={Layers} title="مجموعات السنتر" count={localCenterGroups.length} hint="كل سنتر بيقسم طلابه لمجموعات حسب الصف والمواعيد" />
+            <form onSubmit={saveGroup} className="grid gap-3 rounded-2xl border border-line bg-surface2/50 p-4 sm:grid-cols-3">
+              <Field label="السنتر">
+                <Select value={groupForm.centerId} onChange={(e) => setGroupForm({ ...groupForm, centerId: e.target.value })}>
+                  <option value="">اختر السنتر</option>
+                  {localCenters.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </Select>
+              </Field>
+              <Field label="اسم المجموعة"><Input required value={groupForm.name} onChange={(e) => setGroupForm({ ...groupForm, name: e.target.value })} placeholder="مثال: ثالثة ثانوي — أ" /></Field>
+              <Field label="الصف">
+                <Select value={groupForm.gradeId} onChange={(e) => setGroupForm({ ...groupForm, gradeId: e.target.value })}>
+                  <option value="">بدون</option>
+                  {grades.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+                </Select>
+              </Field>
+              <Field label="المدرس"><Input value={groupForm.teacherName} onChange={(e) => setGroupForm({ ...groupForm, teacherName: e.target.value })} /></Field>
+              <Field label="المواعيد"><Input value={groupForm.scheduleNote} onChange={(e) => setGroupForm({ ...groupForm, scheduleNote: e.target.value })} placeholder="السبت 4 عصرًا" /></Field>
+              <Field label="السعة"><Input type="number" dir="ltr" min="0" value={groupForm.capacity} onChange={(e) => setGroupForm({ ...groupForm, capacity: e.target.value })} /></Field>
+              <div className="flex items-end gap-2 sm:col-span-3">
+                <Button type="submit" disabled={busy} variant="primary">{groupEditId ? "حفظ التعديل" : "إضافة المجموعة"}</Button>
+                {groupEditId ? <Button type="button" variant="outline" onClick={() => { setGroupEditId(null); setGroupForm({ centerId: "", name: "", gradeId: "", teacherName: "", scheduleNote: "", capacity: "0" }); }}>إلغاء</Button> : null}
+              </div>
+            </form>
+
+            {localCenterGroups.length === 0 ? (
+              <p className="py-8 text-center text-base text-muted">لا توجد مجموعات بعد.</p>
+            ) : (
+              <div className="overflow-auto rounded-2xl border border-line">
+                <table className="w-full text-sm">
+                  <thead><tr className="bg-surface2 text-xs font-bold text-ink-secondary">
+                    <th className="p-3 text-start">السنتر</th><th className="p-3 text-start">المجموعة</th><th className="p-3 text-start">الصف</th>
+                    <th className="p-3 text-start">المدرس</th><th className="p-3 text-start">المواعيد</th><th className="p-3 text-start">المسجلين</th><th className="p-3 text-start">إجراءات</th>
+                  </tr></thead>
+                  <tbody className="divide-y divide-line">
+                    {localCenterGroups.map((g) => (
+                      <tr key={g.id} className="hover:bg-surface2/40">
+                        <td className="p-3 text-muted">{g.centerName}</td>
+                        <td className="p-3 font-semibold text-ink">{g.name}</td>
+                        <td className="p-3 text-muted">{g.gradeName || "—"}</td>
+                        <td className="p-3 text-muted">{g.teacherName || "—"}</td>
+                        <td className="p-3 text-muted">{g.scheduleNote || "—"}</td>
+                        <td className="p-3 tabular-nums">{g.studentsCount}{g.capacity ? ` / ${g.capacity}` : ""}</td>
+                        <td className="p-3">
+                          <div className="flex flex-wrap gap-1.5">
+                            <Button size="sm" variant="outline" onClick={() => { setGroupEditId(g.id); setGroupForm({ centerId: g.centerId, name: g.name, gradeId: g.gradeId ?? "", teacherName: g.teacherName ?? "", scheduleNote: g.scheduleNote ?? "", capacity: String(g.capacity) }); }}>تعديل</Button>
+                            <Button size="sm" variant="ghost" onClick={() => void removeGroup(g)}>حذف</Button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Card>
+        </div>
+      )}
+
+      {activeCategory === "centers" && activeSubFeature === "center_users" && (
+        <div className="space-y-6">
+          <Card className="space-y-4 p-6">
+            <SectionHeader icon={Users} title="طلاب السناتر" count={localCenterStudents.length} hint="كل طالب مرتبط بسنتر ومجموعة وكارت، مع حالة اشتراكه" />
+            <div className="grid gap-2 rounded-2xl border border-line bg-surface2/50 p-3 sm:grid-cols-4">
+              <Select value={centerFilters.centerId} onChange={(e) => setCenterFilters({ ...centerFilters, centerId: e.target.value })}>
+                <option value="all">كل السناتر</option>
+                {localCenters.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </Select>
+              <Select value={centerFilters.groupId} onChange={(e) => setCenterFilters({ ...centerFilters, groupId: e.target.value })}>
+                <option value="all">كل المجموعات</option>
+                {localCenterGroups.filter((g) => centerFilters.centerId === "all" || g.centerId === centerFilters.centerId).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+              </Select>
+              <Select value={centerFilters.status} onChange={(e) => setCenterFilters({ ...centerFilters, status: e.target.value })}>
+                <option value="all">كل الحالات</option>
+                <option value="active">نشط</option>
+                <option value="removed">مزال</option>
+              </Select>
+              <Input type="search" placeholder="بحث بالاسم أو التليفون أو الكود" value={centerFilters.q} onChange={(e) => setCenterFilters({ ...centerFilters, q: e.target.value })} />
+            </div>
+            {(() => {
+              const q = centerFilters.q.trim();
+              const rows = localCenterStudents.filter((r) =>
+                (centerFilters.centerId === "all" || r.centerId === centerFilters.centerId) &&
+                (centerFilters.groupId === "all" || r.groupId === centerFilters.groupId) &&
+                (centerFilters.status === "all" || r.status === centerFilters.status) &&
+                (!q || r.studentName.includes(q) || (r.studentPhone ?? "").includes(q) || (r.cardCode ?? "").toUpperCase().includes(q.toUpperCase()))
+              );
+              if (rows.length === 0) return <p className="py-8 text-center text-base text-muted">لا يوجد طلاب مطابقون.</p>;
+              return (
+                <div className="overflow-auto rounded-2xl border border-line">
+                  <table className="w-full text-sm">
+                    <thead><tr className="bg-surface2 text-xs font-bold text-ink-secondary">
+                      <th className="p-3 text-start">الطالب</th><th className="p-3 text-start">التليفون</th><th className="p-3 text-start">السنتر</th>
+                      <th className="p-3 text-start">المجموعة</th><th className="p-3 text-start">الكود</th><th className="p-3 text-start">الكورس</th>
+                      <th className="p-3 text-start">الاشتراك</th><th className="p-3 text-start">إجراءات</th>
+                    </tr></thead>
+                    <tbody className="divide-y divide-line">
+                      {rows.map((r) => (
+                        <tr key={r.id} className="hover:bg-surface2/40">
+                          <td className="p-3 font-semibold text-ink">{r.studentName}</td>
+                          <td className="p-3 tabular-nums" dir="ltr">{r.studentPhone || "—"}</td>
+                          <td className="p-3 text-muted">{r.centerName}</td>
+                          <td className="p-3 text-muted">{r.groupName || "—"}</td>
+                          <td className="p-3 font-mono text-xs" dir="ltr">{r.cardCode || "—"}</td>
+                          <td className="p-3 text-muted">{r.courseTitle || "—"}</td>
+                          <td className="p-3"><Badge tone={r.subscriptionStatus === "active" ? "success" : r.subscriptionStatus ? "muted" : "gold"}>{r.subscriptionStatus === "active" ? "نشط" : r.subscriptionStatus === "cancelled" ? "ملغي" : r.subscriptionStatus ?? "—"}</Badge></td>
+                          <td className="p-3">
+                            <Button size="sm" variant="outline" onClick={() => { setReplaceTarget({ id: r.id, name: r.studentName, code: r.cardCode }); setActiveCategory("centers"); setActiveSubFeature("center_replace_code"); }}>استبدال كود</Button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              );
+            })()}
+          </Card>
+        </div>
+      )}
+
+      {activeCategory === "centers" && activeSubFeature === "center_add_student" && (
+        <div className="space-y-6">
+          <Card className="space-y-4 p-6">
+            <SectionHeader icon={UserPlus} title="اضافة طالب بكارت سنتر" hint="إنشاء حساب الطالب واستهلاك الكارت وفتح اشتراك الكورس في عملية واحدة" />
+            <form onSubmit={submitCenterStudent} className="grid gap-3 sm:grid-cols-3">
+              <Field label="السنتر">
+                <Select required value={centerStudentForm.centerId} onChange={(e) => setCenterStudentForm({ ...centerStudentForm, centerId: e.target.value, groupId: "" })}>
+                  <option value="">اختر السنتر</option>
+                  {localCenters.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </Select>
+              </Field>
+              <Field label="المجموعة">
+                <Select value={centerStudentForm.groupId} onChange={(e) => setCenterStudentForm({ ...centerStudentForm, groupId: e.target.value })}>
+                  <option value="">بدون مجموعة</option>
+                  {localCenterGroups.filter((g) => g.centerId === centerStudentForm.centerId).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+                </Select>
+              </Field>
+              <Field label="اسم الطالب"><Input required value={centerStudentForm.name} onChange={(e) => setCenterStudentForm({ ...centerStudentForm, name: e.target.value })} /></Field>
+              <Field label="التليفون"><Input required dir="ltr" value={centerStudentForm.phone} onChange={(e) => setCenterStudentForm({ ...centerStudentForm, phone: e.target.value })} placeholder="01000000000" /></Field>
+              <Field label="البريد الإلكتروني (اختياري)"><Input dir="ltr" type="email" value={centerStudentForm.email} onChange={(e) => setCenterStudentForm({ ...centerStudentForm, email: e.target.value })} /></Field>
+              <Field label="كلمة مرور مبدئية"><Input required dir="ltr" type="text" value={centerStudentForm.password} onChange={(e) => setCenterStudentForm({ ...centerStudentForm, password: e.target.value })} placeholder="8 أحرف على الأقل" /></Field>
+              <Field label="كود الكارت"><Input required dir="ltr" value={centerStudentForm.code} onChange={(e) => setCenterStudentForm({ ...centerStudentForm, code: e.target.value.toUpperCase() })} placeholder="CARD-XXXX" /></Field>
+              <div className="flex items-end sm:col-span-3">
+                <Button type="submit" disabled={busy} variant="primary">تسجيل الطالب واستهلاك الكارت</Button>
+              </div>
+            </form>
+            <p className="text-xs text-muted">الكارت لازم يكون من نوع «كورس» ومفعل وغير مستخدم. بعد التسجيل الطالب بيقدر يدخل بحسابه، وبيتطلب منه يغير كلمة المرور.</p>
+          </Card>
+        </div>
+      )}
+
+      {activeCategory === "centers" && activeSubFeature === "center_replace_code" && (
+        <div className="space-y-6">
+          <Card className="space-y-4 p-6">
+            <SectionHeader icon={KeyRound} title="استبدال كود السنتر" hint="بنلغي اشتراك الكارت القديم ونفتح الجديد في نفس العملية — الطالب مايفقدش وصوله" />
+            <form onSubmit={submitReplaceCard} className="grid gap-3 sm:grid-cols-3">
+              <Field label="الطالب">
+                <Select required value={replaceTarget?.id ?? ""} onChange={(e) => { const r = localCenterStudents.find((x) => x.id === e.target.value); setReplaceTarget(r ? { id: r.id, name: r.studentName, code: r.cardCode } : null); }}>
+                  <option value="">اختر الطالب</option>
+                  {localCenterStudents.map((r) => <option key={r.id} value={r.id}>{r.studentName} — {r.centerName}</option>)}
+                </Select>
+              </Field>
+              <Field label="الكود الحالي">
+                <Input readOnly dir="ltr" value={replaceTarget?.code ?? ""} placeholder="—" />
+              </Field>
+              <Field label="الكود الجديد">
+                <Input required dir="ltr" value={replaceCode} onChange={(e) => setReplaceCode(e.target.value.toUpperCase())} placeholder="CARD-YYYY" />
+              </Field>
+              <div className="flex items-end sm:col-span-3">
+                <Button type="submit" disabled={busy || !replaceTarget} variant="primary">استبدال الكارت</Button>
+              </div>
+            </form>
+            {replaceTarget ? (
+              <p className="rounded-xl border border-line bg-surface2/50 p-3 text-xs text-muted">
+                هيتلغي اشتراك كارت <span className="font-mono" dir="ltr">{replaceTarget.code ?? "—"}</span> ويتفتح اشتراك الكارت الجديد، وتتسجل العملية في سجل التدقيق باسمك.
+              </p>
+            ) : null}
+          </Card>
+        </div>
+      )}
+
+      {activeCategory === "centers" && activeSubFeature === "center_subscribers_stats" && (
+        <div className="space-y-6">
+          <div className="grid gap-3 sm:grid-cols-4">
+            <KpiCard icon={Building2} label="السناتر" value={localCenterStats.length} />
+            <KpiCard icon={Users} label="طلاب السناتر" value={localCenterStats.reduce((a, s) => a + s.students, 0)} iconTone="gold" />
+            <KpiCard icon={CheckCircle2} label="اشتراكات نشطة" value={localCenterStats.reduce((a, s) => a + s.activeSubscriptions, 0)} iconTone="success" />
+            <KpiCard icon={Banknote} label="الإيراد المحصّل" value={formatEGP(localCenterStats.reduce((a, s) => a + s.revenueCents, 0))} iconTone="brand" />
+          </div>
+          <Card className="space-y-4 p-6">
+            <SectionHeader icon={BarChart3} title="احصائيات المشتركين" count={localCenterStats.length} hint="أعداد الطلاب والاشتراكات والإيراد لكل سنتر" />
+            {localCenterStats.length === 0 ? (
+              <p className="py-8 text-center text-base text-muted">لا توجد بيانات بعد.</p>
+            ) : (
+              <div className="overflow-auto rounded-2xl border border-line">
+                <table className="w-full text-sm">
+                  <thead><tr className="bg-surface2 text-xs font-bold text-ink-secondary">
+                    <th className="p-3 text-start">السنتر</th><th className="p-3 text-start">المجموعات</th><th className="p-3 text-start">الطلاب</th>
+                    <th className="p-3 text-start">اشتراكات نشطة</th><th className="p-3 text-start">اشتراكات ملغية</th><th className="p-3 text-start">الإيراد المحصّل</th>
+                  </tr></thead>
+                  <tbody className="divide-y divide-line">
+                    {localCenterStats.map((s2) => (
+                      <tr key={s2.centerId} className="hover:bg-surface2/40">
+                        <td className="p-3 font-semibold text-ink">{s2.centerName}</td>
+                        <td className="p-3 tabular-nums">{s2.groups}</td>
+                        <td className="p-3 tabular-nums">{s2.students}</td>
+                        <td className="p-3 tabular-nums text-success">{s2.activeSubscriptions}</td>
+                        <td className="p-3 tabular-nums text-danger">{s2.cancelledSubscriptions}</td>
+                        <td className="p-3 tabular-nums font-semibold">{formatEGP(s2.revenueCents)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Card>
+        </div>
+      )}
+
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} commands={paletteCommands} />
       <ToastViewport toasts={toasts} onDismiss={dismissToast} />
     </div>

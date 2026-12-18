@@ -583,4 +583,58 @@ CREATE INDEX IF NOT EXISTS "password_reset_requests_status_idx" ON "password_res
 ALTER TABLE "courses" ADD COLUMN IF NOT EXISTS "price_before_discount" integer;
 ALTER TABLE "courses" ADD COLUMN IF NOT EXISTS "have_certificate" boolean DEFAULT false NOT NULL;
 ALTER TABLE "courses" ADD COLUMN IF NOT EXISTS "updated_at" timestamp with time zone DEFAULT now() NOT NULL;
+-- ── Study centers: physical centers that sell course cards ──────────────
+CREATE TABLE IF NOT EXISTS "centers" (
+  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+  "name" text NOT NULL,
+  "phone" text,
+  "address" text,
+  "manager_name" text,
+  "manager_user_id" uuid REFERENCES "users"("id") ON DELETE SET NULL,
+  "discount_percent" integer DEFAULT 0 NOT NULL,
+  "notes" text DEFAULT '' NOT NULL,
+  "is_active" boolean DEFAULT true NOT NULL,
+  "created_at" timestamptz DEFAULT now() NOT NULL,
+  "updated_at" timestamptz DEFAULT now() NOT NULL
+);
+CREATE INDEX IF NOT EXISTS "centers_active_idx" ON "centers" ("is_active");
+CREATE INDEX IF NOT EXISTS "centers_name_idx" ON "centers" ("name");
+
+CREATE TABLE IF NOT EXISTS "center_groups" (
+  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+  "center_id" uuid NOT NULL REFERENCES "centers"("id") ON DELETE CASCADE,
+  "name" text NOT NULL,
+  "grade_id" uuid REFERENCES "grades"("id") ON DELETE SET NULL,
+  "teacher_name" text,
+  "schedule_note" text,
+  "capacity" integer DEFAULT 0 NOT NULL,
+  "is_active" boolean DEFAULT true NOT NULL,
+  "created_at" timestamptz DEFAULT now() NOT NULL,
+  "updated_at" timestamptz DEFAULT now() NOT NULL,
+  CONSTRAINT "center_groups_center_name_unique" UNIQUE("center_id","name")
+);
+CREATE INDEX IF NOT EXISTS "center_groups_center_idx" ON "center_groups" ("center_id");
+
+CREATE TABLE IF NOT EXISTS "center_students" (
+  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+  "center_id" uuid NOT NULL REFERENCES "centers"("id") ON DELETE CASCADE,
+  "group_id" uuid REFERENCES "center_groups"("id") ON DELETE SET NULL,
+  "user_id" uuid NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "coupon_id" uuid REFERENCES "coupons"("id") ON DELETE SET NULL,
+  "card_code" text,
+  "status" text DEFAULT 'active' NOT NULL,
+  "joined_at" timestamptz DEFAULT now() NOT NULL,
+  "replaced_from_code" text,
+  "replaced_at" timestamptz,
+  "replaced_by" uuid REFERENCES "users"("id") ON DELETE SET NULL,
+  "notes" text DEFAULT '' NOT NULL,
+  CONSTRAINT "center_students_user_center_unique" UNIQUE("user_id","center_id")
+);
+CREATE INDEX IF NOT EXISTS "center_students_center_idx" ON "center_students" ("center_id");
+CREATE INDEX IF NOT EXISTS "center_students_group_idx" ON "center_students" ("group_id");
+CREATE INDEX IF NOT EXISTS "center_students_code_idx" ON "center_students" ("card_code");
+
+ALTER TABLE "coupons" ADD COLUMN IF NOT EXISTS "center_id" uuid REFERENCES "centers"("id") ON DELETE SET NULL;
+ALTER TABLE "coupons" ADD COLUMN IF NOT EXISTS "center_group_id" uuid REFERENCES "center_groups"("id") ON DELETE SET NULL;
+ALTER TABLE "coupons" ADD COLUMN IF NOT EXISTS "batch_label" text;
 `;

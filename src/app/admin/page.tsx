@@ -24,6 +24,12 @@ import {
 } from "@/lib/services/admin.service";
 import { listGrades, listSubjects } from "@/lib/services/catalog.service";
 import { AdminConsole } from "@/components/admin-console";
+import {
+  listCentersAdmin,
+  listCenterGroupsAdmin,
+  listCenterStudentsAdmin,
+  centerSubscriberStats,
+} from "@/lib/services/centers.service";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -111,6 +117,10 @@ export default async function AdminPage() {
     postRows,
     stageRows,
     lessonRows,
+    centerRows,
+    centerGroupRows,
+    centerStudentRows,
+    centerStatRows,
   ] = await Promise.all([
     safe("overview", { stats: { students: 0, publishedCourses: 0, revenueCents: 0, activeSubscriptions: 0 }, revenueByMonth: [], recentOrders: [], recentAudit: [] }, getAdminOverview()),
     safe("courses", [] as Awaited<ReturnType<typeof listCoursesAdmin>>, listCoursesAdmin()),
@@ -129,6 +139,10 @@ export default async function AdminPage() {
     safe("community_posts", [] as Awaited<ReturnType<typeof listCommunityPostsAdmin>>, listCommunityPostsAdmin()),
     safe("stages", [] as Awaited<ReturnType<typeof listStagesAdmin>>, listStagesAdmin()),
     safe("lessons", [] as Awaited<ReturnType<typeof listLessonsAdmin>>, listLessonsAdmin()),
+    safe("centers", [], listCentersAdmin()),
+    safe("center_groups", [], listCenterGroupsAdmin()),
+    safe("center_students", [], listCenterStudentsAdmin()),
+    safe("center_stats", [], centerSubscriberStats()),
   ]);
 
   return (
@@ -162,6 +176,10 @@ export default async function AdminPage() {
       invoices={(invoiceRows || []).map((i) => ({ ...i, issuedAt: new Date(i.issuedAt).toISOString() }))}
       communityPosts={(postRows || []).map((p) => ({ ...p, createdAt: new Date(p.createdAt).toISOString() }))}
       stages={(stageRows || []).map((s) => ({ ...s }))}
+      centers={centerRows}
+      centerGroups={centerGroupRows}
+      centerStudents={centerStudentRows}
+      centerStats={centerStatRows}
       fetchErrors={fetchErrors}
     />
   );
