@@ -43,9 +43,9 @@ export function ExamResultView({
   const C = 2 * Math.PI * 44;
 
   return (
-    <div className="space-y-8">
+    <div className="site-ref space-y-8">
       {autoSubmitted ? (
-        <p role="status" className="rounded-xl bg-[var(--gold-soft)] px-4 py-3 text-sm font-bold text-[var(--gold-ink)]">
+        <p role="status" className="rounded-[6px] bg-[var(--gold-soft)] px-4 py-3 text-sm font-bold text-[var(--gold-ink)]">
           انتهى الوقت واتسلّم الامتحان تلقائيًا.
         </p>
       ) : null}
@@ -72,9 +72,9 @@ export function ExamResultView({
           <h1 className="type-headline-display">
             {pct >= 85 ? "ممتاز — أداء يليق بمتفوق" : pct >= 60 ? "جيد — وراجع أخطاءك بالأسفل" : "لا بأس — المحاولة تُبنى عليها"}
           </h1>
-          <p className="mt-2 text-muted">
-            حصلت على <b className="font-mono text-ink">{score}</b> من{" "}
-            <b className="font-mono text-ink">{totalMarks}</b> درجة في «{title}»
+          <p className="mt-2 text-sr-muted">
+            حصلت على <b className="font-mono text-sr-ink">{score}</b> من{" "}
+            <b className="font-mono text-sr-ink">{totalMarks}</b> درجة في «{title}»
           </p>
           {note}
         </div>
@@ -101,12 +101,12 @@ export function ExamResultView({
                   <li
                     key={oi}
                     className={cn(
-                      "rounded-xl border px-3.5 py-2.5 text-sm",
+                      "rounded-[6px] border px-3.5 py-2.5 text-sm",
                       oi === r.correctIndex
                         ? "border-success/50 bg-success/10 font-bold text-success"
                         : oi === r.chosen
                           ? "border-danger/50 bg-danger/10 text-danger"
-                          : "border-line text-muted",
+                          : "border-[#cbd5e1] text-sr-muted",
                     )}
                   >
                     <MathText>{opt}</MathText>
@@ -114,7 +114,7 @@ export function ExamResultView({
                 ))}
               </ul>
               {r.explanation ? (
-                <p className="ps-9 text-xs leading-6 text-muted">
+                <p className="ps-9 text-xs leading-6 text-sr-muted">
                   <MathText>{r.explanation}</MathText>
                 </p>
               ) : null}

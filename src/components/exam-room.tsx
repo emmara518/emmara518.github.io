@@ -233,35 +233,35 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
     const remaining =
       room.exam.maxAttempts != null ? Math.max(0, room.exam.maxAttempts - room.attemptsCount) : null;
     return (
-      <div className="mx-auto max-w-xl space-y-5">
+      <div className="site-ref mx-auto max-w-xl space-y-5">
         <Card className="space-y-5 p-6">
           <h1 className="type-headline-display">{room.exam.title}</h1>
-          <dl className="space-y-2 rounded-xl bg-surface2 p-4 text-sm">
+          <dl className="space-y-2 rounded-[6px] bg-sr-surface2 p-4 text-sm">
             <div className="flex items-center justify-between">
-              <dt className="text-muted">عدد الأسئلة</dt>
+              <dt className="text-sr-muted">عدد الأسئلة</dt>
               <dd className="font-mono tnum">{room.questions.length}</dd>
             </div>
             <div className="flex items-center justify-between">
-              <dt className="text-muted">الدرجة الكلية</dt>
+              <dt className="text-sr-muted">الدرجة الكلية</dt>
               <dd className="font-mono tnum">{room.exam.totalMarks}</dd>
             </div>
             <div className="flex items-center justify-between">
-              <dt className="text-muted">المدة</dt>
+              <dt className="text-sr-muted">المدة</dt>
               <dd className="font-mono tnum">{room.exam.durationMin} دقيقة</dd>
             </div>
             <div className="flex items-center justify-between">
-              <dt className="text-muted">المحاولات</dt>
+              <dt className="text-sr-muted">المحاولات</dt>
               <dd className="font-mono tnum">
                 {remaining == null ? "غير محدودة" : `باقي ${remaining} من ${room.exam.maxAttempts}`}
               </dd>
             </div>
           </dl>
-          <p className="text-sm leading-7 text-muted">
+          <p className="text-sm leading-7 text-sr-muted">
             العدّاد بيبدأ لما تضغط «ابدأ». الوقت بيتحسب على السيرفر، فقفل الصفحة أو الريفريش مش بيجدد الوقت —
             ولو خرجت وعدت، بترجع لنفس المحاولة وإجاباتك اللي اتسجلت.
           </p>
           {error ? (
-            <p className="rounded-xl bg-danger/10 px-4 py-3 text-sm font-semibold text-danger">{error}</p>
+            <p className="rounded-[6px] bg-danger/10 px-4 py-3 text-sm font-semibold text-danger">{error}</p>
           ) : null}
           <Button size="lg" className="w-full" onClick={() => void start()}>
             <ShieldCheck size={17} /> ابدأ الامتحان
@@ -276,8 +276,8 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
     <div className="space-y-6">
       <Card className="sticky top-[52px] z-30 flex items-center justify-between gap-2 p-3 sm:gap-3 sm:p-4">
         <div className="min-w-0 space-y-0.5">
-          <h1 className="truncate text-sm font-black text-ink sm:type-headline-display">{room.exam.title}</h1>
-          <p className="hidden truncate font-mono text-xs text-muted sm:block">
+          <h1 className="truncate text-sm font-black text-sr-ink sm:type-headline-display">{room.exam.title}</h1>
+          <p className="hidden truncate font-mono text-xs text-sr-muted sm:block">
             {room.exam.courseTitle} · {room.questions.length} سؤال · {room.exam.totalMarks} درجة
           </p>
         </div>
@@ -286,26 +286,26 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
             <Clock size={13} aria-hidden />
             {String(mm).padStart(2, "0")}:{String(ss).padStart(2, "0")}
           </Badge>
-          <span className="font-mono text-xs text-muted">
+          <span className="font-mono text-xs text-sr-muted">
             {answeredCount}/{room.questions.length} مُجاب
           </span>
-          <span className="text-xs text-muted" aria-live="polite">
+          <span className="text-xs text-sr-muted" aria-live="polite">
             {saveState === "saving" ? "جارٍ الحفظ…" : saveState === "saved" ? "محفوظ" : ""}
           </span>
         </div>
       </Card>
 
       {error ? (
-        <p className="rounded-xl bg-danger/10 px-4 py-3 text-sm font-semibold text-danger">{error}</p>
+        <p className="rounded-[6px] bg-danger/10 px-4 py-3 text-sm font-semibold text-danger">{error}</p>
       ) : null}
 
       {room.questions.length === 0 ? (
-        <div className="space-y-4 rounded-2xl border border-line bg-surface p-6 text-center">
-          <p className="type-card-heading text-ink">الامتحان لسه من غير أسئلة</p>
-          <p className="text-sm leading-7 text-muted">
+        <div className="space-y-4 rounded-[6px] border border-[#cbd5e1] bg-sr-card p-6 text-center">
+          <p className="type-card-heading text-sr-ink">الامتحان لسه من غير أسئلة</p>
+          <p className="text-sm leading-7 text-sr-muted">
             المستر لسه مضافش أسئلة للامتحان. محتاجتش تقلق — محاولتك مش بتتحسب، وارجع للكورس عادي.
           </p>
-          <a href="/dashboard/exams" className="inline-flex h-11 items-center rounded-xl border border-line px-5 text-sm font-bold text-ink">
+          <a href="/dashboard/exams" className="inline-flex h-11 items-center rounded-[6px] border border-[#cbd5e1] px-5 text-sm font-bold text-sr-ink">
             رجوع للامتحانات
           </a>
         </div>
@@ -315,7 +315,7 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
         <Card key={q.id} className="space-y-4 p-6">
           <div className="flex items-start justify-between gap-3">
             <p className="font-bold leading-7">
-              <span className="font-mono text-brand">{String(i + 1).padStart(2, "0")} · </span>
+              <span className="font-mono text-sr-primary">{String(i + 1).padStart(2, "0")} · </span>
               <MathText>{q.prompt}</MathText>
             </p>
             <Badge tone="outline" className="shrink-0 font-mono">
@@ -332,10 +332,10 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
                   aria-checked={selected}
                   onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: oi }))}
                   className={cn(
-                    "rounded-xl border px-4 py-3 text-start text-sm transition-all",
+                    "rounded-[6px] border px-4 py-3 text-start text-sm transition-all",
                     selected
-                      ? "border-brand bg-[var(--brand-soft)] font-bold text-brand"
-                      : "border-line text-ink hover:border-brand/40 hover:bg-surface2/50",
+                      ? "border-sr-primary bg-[var(--brand-soft)] font-bold text-sr-primary"
+                      : "border-[#cbd5e1] text-sr-ink hover:border-sr-primary/40 hover:bg-sr-surface2/50",
                   )}
                 >
                   <MathText>{opt}</MathText>
@@ -364,13 +364,13 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
           aria-modal="true"
           aria-labelledby="submit-confirm-title"
         >
-          <div className="w-full max-w-md space-y-4 rounded-2xl border border-line bg-surface p-5 shadow-lift">
-            <h2 id="submit-confirm-title" className="text-base font-black text-ink">
+          <div className="w-full max-w-md space-y-4 rounded-[6px] border border-[#cbd5e1] bg-sr-card p-5 shadow-lift">
+            <h2 id="submit-confirm-title" className="text-base font-black text-sr-ink">
               تسليم الامتحان؟
             </h2>
-            <p className="text-sm leading-7 text-muted">
-              جاوبت <b className="font-mono text-ink">{answeredCount}</b> من{" "}
-              <b className="font-mono text-ink">{room.questions.length}</b>
+            <p className="text-sm leading-7 text-sr-muted">
+              جاوبت <b className="font-mono text-sr-ink">{answeredCount}</b> من{" "}
+              <b className="font-mono text-sr-ink">{room.questions.length}</b>
               {unanswered > 0 ? (
                 <>
                   {" "}
