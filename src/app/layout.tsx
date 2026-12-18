@@ -3,8 +3,7 @@ import type { ReactNode } from "react";
 import localFont from "next/font/local";
 import { Baloo_Bhaijaan_2, Cairo, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
-import { getSessionUser } from "@/lib/auth";
-import { SiteHeader } from "@/components/site-header";
+import { HeaderSession } from "@/components/header-session";
 import { SiteFooter } from "@/components/site-footer";
 import { CosmicFluidBackground } from "@/components/cosmic-fluid-background";
 import { DashboardChromeGate } from "@/components/chrome-gate";
@@ -121,9 +120,7 @@ const themeScript = `
 })();
 `;
 
-export default async function RootLayout({ children }: { children: ReactNode }) {
-  const sessionUser = await getSessionUser();
-  const headerUser = sessionUser ? { name: sessionUser.name, role: sessionUser.role } : null;
+export default function RootLayout({ children }: { children: ReactNode }) {
 
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
@@ -143,7 +140,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <CosmicFluidBackground />
         </DashboardChromeGate>
         <DashboardChromeGate>
-          <SiteHeader user={headerUser} />
+          <HeaderSession />
         </DashboardChromeGate>
         <div id="main" className="relative z-10 min-h-screen">{children}</div>
         <DashboardChromeGate>

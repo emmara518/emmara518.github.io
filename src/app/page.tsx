@@ -4,8 +4,9 @@ import { InteractiveCourses3DSection } from "@/components/interactive-courses-3d
 import { CompactFeaturesSection } from "@/components/compact-features-ticker";
 import { featuredCourses, listStagesWithGrades } from "@/lib/services/catalog.service";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+// Static with background revalidation: the catalog changes when the teacher
+// edits it, not per visitor, so the CDN serves one cached copy for a minute.
+export const revalidate = 60;
 
 export default async function HomePage() {
   const [courses, stages] = await Promise.all([featuredCourses(3), listStagesWithGrades()]);

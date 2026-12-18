@@ -12,7 +12,16 @@ import { isAdminRole, type Role } from "@/lib/rbac";
 
 type HeaderUser = { name: string; role: Role } | null;
 
-export function SiteHeader({ user }: { user: HeaderUser }) {
+export function SiteHeader({
+  user,
+  pending = false,
+}: {
+  user: HeaderUser;
+  /** Session not resolved yet: render a neutral placeholder instead of the
+   *  signed-out call to action, so a signed-in visitor never sees the page
+   *  flash "دخول / إنشاء حساب" while the session is being checked. */
+  pending?: boolean;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -112,6 +121,12 @@ export function SiteHeader({ user }: { user: HeaderUser }) {
                 <LogOut size={16} />
               </button>
             </>
+          ) : pending ? (
+            <span
+              aria-hidden
+              data-header-pending="1"
+              className="hidden h-9 w-24 shrink-0 animate-pulse rounded-xl bg-surface2 sm:inline-block"
+            />
           ) : (
             <>
               {/* NOTE: ghost styling is inlined (not buttonStyles) because cn()

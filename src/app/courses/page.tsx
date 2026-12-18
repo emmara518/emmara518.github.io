@@ -3,8 +3,9 @@ import { CatalogBrowser } from "@/components/catalog-browser";
 import { MathCanvas } from "@/components/marketing";
 import { listCourses, listGrades, listSubjects } from "@/lib/services/catalog.service";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+// Static with background revalidation: the catalog changes when the teacher
+// edits it, not per visitor, so the CDN serves one cached copy for a minute.
+export const revalidate = 60;
 
 export const metadata: Metadata = { title: "الكورسات" };
 
