@@ -12,6 +12,17 @@ const patchExamSchema = z.object({
   isPublished: z.boolean().optional(),
   durationMin: z.number().int().min(5).max(300).optional(),
   title: z.string().trim().min(3).max(160).optional(),
+  /* Everything the create form can set has to be editable afterwards: an exam
+     used to be frozen at creation, so a wrong attempt limit or a missing pass
+     mark meant building a new exam and losing its attempts. */
+  description: z.string().trim().max(500).optional().nullable(),
+  type: z.enum(["graded", "practice", "quiz", "surprise", "final", "diagnostic"]).optional(),
+  maxAttempts: z.number().int().min(1).max(20).optional().nullable(),
+  passingScore: z.number().int().min(0).max(100).optional(),
+  shuffleQuestions: z.boolean().optional(),
+  showResultsImmediately: z.boolean().optional(),
+  availableFrom: z.string().datetime().optional().nullable(),
+  availableUntil: z.string().datetime().optional().nullable(),
 });
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -28,6 +39,20 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (parsed.data.isPublished !== undefined) updateData.isPublished = parsed.data.isPublished;
     if (parsed.data.durationMin !== undefined) updateData.durationMin = parsed.data.durationMin;
     if (parsed.data.title !== undefined) updateData.title = parsed.data.title;
+    if (parsed.data.description !== undefined) updateData.description = parsed.data.description ?? "";
+    if (parsed.data.type !== undefined) updateData.type = parsed.data.type;
+    if (parsed.data.maxAttempts !== undefined) updateData.maxAttempts = parsed.data.maxAttempts;
+    if (parsed.data.passingScore !== undefined) updateData.passingScore = parsed.data.passingScore;
+    if (parsed.data.shuffleQuestions !== undefined) updateData.shuffleQuestions = parsed.data.shuffleQuestions;
+    if (parsed.data.showResultsImmediately !== undefined) {
+      updateData.showResultsImmediately = parsed.data.showResultsImmediately;
+    }
+    if (parsed.data.availableFrom !== undefined) {
+      updateData.availableFrom = parsed.data.availableFrom ? new Date(parsed.data.availableFrom) : null;
+    }
+    if (parsed.data.availableUntil !== undefined) {
+      updateData.availableUntil = parsed.data.availableUntil ? new Date(parsed.data.availableUntil) : null;
+    }
 
     if (Object.keys(updateData).length === 0) {
       return err(400, "BAD_REQUEST", "لا توجد تعديلات محددة");

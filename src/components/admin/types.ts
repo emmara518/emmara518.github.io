@@ -70,6 +70,7 @@ export type ExamRow = {
   passingScore: number;
   maxAttempts?: number | null;
   shuffleQuestions: boolean;
+  showResultsImmediately?: boolean;
   availableFrom?: string | null;
   availableUntil?: string | null;
   isPublished: boolean;

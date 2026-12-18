@@ -88,8 +88,8 @@ await withPage(
     /* ── 2. the admin issues a temporary password from the console ── */
     await ensureUp();
     await page.goto(BASE + "/login", { waitUntil: "domcontentloaded", timeout: 60000 });
-    await page.evaluate(() => {
-      document.cookie = "dros_session=; Max-Age=0; path=/";
+    await page.evaluate(async () => {
+      await fetch("/api/v1/auth/logout", { method: "POST" });
     });
     await page.goto(BASE + "/login", { waitUntil: "domcontentloaded", timeout: 60000 });
     await page.type('input[type="email"], input[autocomplete="username"]', ADMIN);
@@ -99,7 +99,7 @@ await withPage(
       page.click('button[type="submit"]'),
     ]);
 
-    await page.goto(BASE + "/admin", { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.goto(BASE + "/admin", { waitUntil: "load", timeout: 60000 }).catch(() => {});
     await page.waitForFunction(() => document.body.innerText.includes("المستخدمون"), { timeout: 30000 }).catch(() => {});
     const opened = await clickText(page, "المستخدمون والطلاب");
     check("the admin console has a users section", opened);
@@ -141,9 +141,20 @@ if (tempPassword) {
       ]);
 
       await page.goto(BASE + "/dashboard", { waitUntil: "domcontentloaded", timeout: 60000 });
+      /* The redirect arrives inside the streamed RSC payload: the document loads
+         with 200 and the browser lands on /reset-password a moment later, so
+         checking the URL immediately reported a false failure. */
+      let landed = false;
+      for (let i = 0; i < 24; i++) {
+        await sleep(500);
+        if (page.url().includes("/reset-password")) {
+          landed = true;
+          break;
+        }
+      }
       check(
         "the dashboard refuses a temporary password and sends the student to the reset screen",
-        page.url().includes("/reset-password"),
+        landed,
         page.url(),
       );
 
