@@ -84,19 +84,19 @@ export function LoginForm({ authDisabled = false }: { authDisabled?: boolean }) 
 
       <div className="space-y-1">
         <Input
-          aria-label="البريد الإلكتروني / رقم موبايل ولي الأمر"
+          aria-label="رقم الهاتف"
           dir="ltr"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="you@example.com"
+          placeholder="01xxxxxxxxx"
           autoComplete="username"
         />
         {emailError ? <p className="text-xs font-semibold text-danger">{emailError}</p> : null}
       </div>
       <div className="space-y-1">
         <PasswordInput
-          aria-label="كلمة المرور"
+          aria-label="كلمة السر"
           dir="ltr"
           required
           value={password}
