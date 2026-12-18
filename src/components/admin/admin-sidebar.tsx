@@ -222,7 +222,6 @@ export function AdminSidebar({
                     <CatIcon size={15} />
                   </span>
                   <span className="min-w-0 flex-1 truncate text-start type-overline">
-                    <span className="overline-glyph">◆</span>
                     {cat.label}
                   </span>
                   <span
