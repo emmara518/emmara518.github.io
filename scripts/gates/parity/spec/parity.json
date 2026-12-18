@@ -287,16 +287,7 @@
     {
       "id": "dashboard-invoices",
       "path": "/dashboard/invoices",
-      "role": "student",
-      "tables": [
-        {
-          "id": "invoices",
-          "caption": "فواتيري",
-          "columns": [],
-          "verified": false,
-          "source": "ref-spec: جدول فواتير الطالب عند المرجع"
-        }
-      ]
+      "role": "student"
     },
     {
       "id": "dashboard-account",

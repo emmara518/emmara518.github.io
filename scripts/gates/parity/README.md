@@ -37,6 +37,18 @@ BASE=http://localhost:3000 node scripts/gates/parity-run.mjs --only P8
 | P7 | `parity-p7-forms.mjs` | الحقول بخط سفلي (0/0/1/0)، مفيش بورد كامل |
 | P8 | `parity-p8-viewports.mjs` | 1440 و390: مفيش سكرول أفقي ولا خروج عن الشاشة ولا قصّ |
 
+## كل بوابات الريبو مع بعض
+
+`run-all.mjs` بيشغّل بوابات المطابقة الثمانية **وكل بوابة تانية في الريبو**
+على نفس الـbuild وبيطبع exit code لكل واحدة:
+
+```bash
+node scripts/gates/run-all.mjs                  # كله
+node scripts/gates/run-all.mjs --list           # أسماء البوابات
+node scripts/gates/run-all.mjs --only parity,access,paywall
+node scripts/gates/run-all.mjs --build          # يمسح .next ويبني قبل التشغيل
+```
+
 ## Exit codes
 
 - `0` — كل بند **مقيس** طابق.
