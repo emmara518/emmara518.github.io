@@ -10,13 +10,6 @@ import { Avatar } from "@/components/avatar";
 import { timeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-const ROLE_LABELS: Record<string, string> = {
-  student: "طالب",
-  parent: "ولي أمر",
-  center: "سنتر",
-  teacher: "مدرس",
-};
-
 type TopbarProps = {
   user: ShellUser;
   unreadCount: number;
@@ -103,7 +96,6 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
     router.refresh();
   }
 
-  const roleLabel = ROLE_LABELS[user.role] ?? "طالب";
   const showViewAll = notifications.length > 0;
 
   return (
@@ -135,11 +127,10 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
           mobileMenuOpen && "lg:flex hidden",
         )}
       >
+        {/* The name and the role used to sit here; Mohamed asked for them off
+            the bar. The avatar alone stays as the way into the account, and it
+            keeps the bar a single row at 390px instead of truncating the name. */}
         <Avatar name={user.name} src={user.avatarUrl} size="sm" />
-        <div className="min-w-0 leading-tight">
-          <p className="truncate text-sm font-extrabold text-ink sm:text-base">{user.name}</p>
-          <p className="hidden text-xs font-semibold uppercase tracking-tag text-muted sm:block">{roleLabel}</p>
-        </div>
       </Link>
 
       {/* Actions — hidden on mobile when the drawer is open, so the topbar

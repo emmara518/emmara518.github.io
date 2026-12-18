@@ -103,6 +103,12 @@ export async function getExamRoom(examId: string, userId: string) {
     }
   }
 
+  /* Defence in depth: even if a published exam has no questions (older rows),
+     the student gets a clear message instead of a blank paper with a clock. */
+  if (links.length === 0) {
+    throw new ServiceError(403, "EXAM_HAS_NO_QUESTIONS", "الامتحان لسه من غير أسئلة — كلّم المستر");
+  }
+
   if (exam.maxAttempts != null && attempts.length >= exam.maxAttempts) {
     throw new ServiceError(403, "ATTEMPTS_EXHAUSTED", `لقد استنفذت الحد الأقصى من المحاولات (${exam.maxAttempts})`);
   }
