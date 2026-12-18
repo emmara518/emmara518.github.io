@@ -87,9 +87,9 @@ export function ExamQuestionsModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-3" role="dialog" aria-modal="true" aria-label={`أسئلة ${examTitle}`}>
-      <div className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-line bg-surface">
-        <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/40 p-3" role="dialog" aria-modal="true" aria-label={`أسئلة ${examTitle}`}>
+      <div className="mx-auto flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-line bg-surface">
+        <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3">
           <div className="min-w-0">
             <p className="truncate text-base font-black text-ink">أسئلة: {examTitle}</p>
             <p className="text-xs text-muted">
