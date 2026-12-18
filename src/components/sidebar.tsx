@@ -79,7 +79,7 @@ export function SidebarNav({ user, className, onCloseMobile }: SidebarProps) {
             aria-label="دروس ماث"
             className={cn(isRail ? "self-center" : "")}
           >
-            <LogoWordmark />
+            <LogoWordmark showTagline={false} />
           </Link>
           {!isRail ? (
             <div className="type-flourish mt-2" aria-hidden />

@@ -76,9 +76,12 @@ export function LogoMark({
 
 export function LogoWordmark({
   compact = false,
+  showTagline = true,
   className,
 }: {
   compact?: boolean;
+  /** The dashboard shell drops the tagline: Mohamed asked for it off that bar. */
+  showTagline?: boolean;
   className?: string;
 }) {
   return (
@@ -94,9 +97,11 @@ export function LogoWordmark({
               MATH
             </span>
           </div>
-          <div className="mt-1.5 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">
-            <span>ENGLISH MATH · MR. MOHAMED SAEED</span>
-          </div>
+          {showTagline ? (
+            <div className="mt-1.5 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">
+              <span>ENGLISH MATH · MR. MOHAMED SAEED</span>
+            </div>
+          ) : null}
         </div>
       )}
     </div>
