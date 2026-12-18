@@ -1947,6 +1947,12 @@ html[data-theme="dark"] .student-skin .skin-option[aria-checked="true"] {
   border-color: var(--line);
 }
 
+/* The score ring's track was drawn in --surface-2, which is the card colour
+   now (#f3f4f6), so the ring looked like a floating arc. */
+.student-skin .skin-score svg circle:first-of-type {
+  stroke: var(--card-border);
+}
+
 /* ── 9. Lesson room ── */
 .student-skin .video-frame {
   border-radius: 1.3rem;
