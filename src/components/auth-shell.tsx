@@ -70,7 +70,7 @@ export function AuthShell({
               </span>
             </div>
             <p className="mt-12 font-sr-body text-base leading-6 text-sr-muted">{sub}</p>
-            <div className="mt-12">{children}</div>
+            <div className="mt-12 [&_input]:h-[51px] [&_select]:h-[51px]">{children}</div>
           </div>
         </div>
 

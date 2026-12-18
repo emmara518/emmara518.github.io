@@ -118,7 +118,7 @@ export function LoginForm({ authDisabled = false }: { authDisabled?: boolean }) 
         تسجيل الدخول
       </Button>
 
-      {IS_DEV && (
+      {IS_DEV && process.env.NEXT_PUBLIC_QUICK_LOGIN === "1" && (
         <div className="space-y-2 pt-2">
           <p className="text-center font-mono text-xs tracking-wider text-muted">— تسجيل دخول فوري بنقرة واحدة —</p>
           <div className="grid grid-cols-2 gap-2">
