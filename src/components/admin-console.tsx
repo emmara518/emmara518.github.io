@@ -1645,6 +1645,10 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
 
   async function handleCreateQuestion(e: FormEvent) {
     e.preventDefault();
+    if (!qCourseId) {
+      pushToast("err", "اختر الكورس الذي ينتمي إليه السؤال.");
+      return;
+    }
     const options = [qOpt1, qOpt2, qOpt3, qOpt4].map((o) => o.trim()).filter(Boolean);
     if (options.length < 2) {
       pushToast("err", "يجب إدخال خيارين على الأقل للسؤال.");
@@ -4183,6 +4187,26 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             }
           />
           <form onSubmit={handleCreateQuestion} className="space-y-4">
+            <Field label="الكورس">
+              {/* The course was never asked for: every question from this form was
+                  filed under courses[0], whatever the admin meant. */}
+              <Select
+                value={qCourseId}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setQCourseId(next);
+                  const picked = courses.find((c) => c.id === next);
+                  if (picked?.subjectId) setQSubjectId(picked.subjectId);
+                }}
+              >
+                <option value="">اختر الكورس</option>
+                {courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.title}
+                  </option>
+                ))}
+              </Select>
+            </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="الفرع">
                 <Select value={qSubjectId} onChange={(e) => setQSubjectId(e.target.value)}>
