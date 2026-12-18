@@ -67,7 +67,36 @@ const measure = () => {
       clipped.push({ what: describe(el), client: el.clientWidth, scroll: el.scrollWidth });
     }
   }
-  return { client, scroll: doc.scrollWidth, outside, clipped, height: doc.scrollHeight };
+  /** جدول على 390: يا إما جوّه حاوية بسكرول أفقي واضح، يا إما بيدخل في
+   *  العرض من غير ما يقصّ نص خلاياه. أعمدة مضغوطة «بتدخل» في العرض ومع ذلك
+   *  مش مقروءة — ودي الحالة اللي «صفر overflow» مش بيمسكها. */
+  const tables = [];
+  for (const t of document.querySelectorAll("table")) {
+    const ts = getComputedStyle(t);
+    if (ts.display === "none" || t.closest("[aria-hidden=true]") || t.hasAttribute("data-parity-skip")) continue;
+    let node = t.parentElement;
+    let scrollable = false;
+    for (let i = 0; i < 5 && node && node !== document.body; i++, node = node.parentElement) {
+      const cs = getComputedStyle(node);
+      if (cs.overflowX === "auto" || cs.overflowX === "scroll") {
+        scrollable = node.scrollWidth > node.clientWidth + 2;
+        break;
+      }
+    }
+    const clippedCells = [...t.querySelectorAll("th,td")].filter((c) => {
+      const cs = getComputedStyle(c);
+      const hidden = cs.overflowX === "hidden" || cs.overflowX === "clip" || cs.textOverflow === "ellipsis";
+      return hidden && c.scrollWidth > c.clientWidth + 2 && (c.innerText || "").trim().length > 0;
+    }).length;
+    const firstRow = t.querySelector("tr");
+    tables.push({
+      cols: (firstRow ? firstRow.children.length : 0),
+      width: Math.round(t.getBoundingClientRect().width),
+      scrollable,
+      clippedCells,
+    });
+  }
+  return { client, scroll: doc.scrollWidth, outside, clipped, tables, height: doc.scrollHeight };
 };
 
 await withPage(async (page) => {
@@ -96,6 +125,24 @@ await withPage(async (page) => {
         expected: "0 عنصر خارج الشاشة",
         actual: m.outside.length === 0 ? "0" : m.outside.slice(0, 5).map((o) => `${o.what} [${o.left}→${o.right}]`).join(" · ") + (m.outside.length > 5 ? ` … +${m.outside.length - 5}` : ""),
       });
+      if (vp.width <= 390) {
+        const bad = m.tables.filter((t) => (t.width > m.client + 1 && !t.scrollable) || t.clippedCells > 0);
+        P.check({
+          screen: label(screen),
+          element: `${vp.name} — كل جدول مقروء (سكرول واضح أو بيدخل من غير قص)`,
+          ok: bad.length === 0,
+          expected: "0 جدول مضغوط/مقصوص",
+          actual:
+            m.tables.length === 0
+              ? "مفيش جداول"
+              : bad.length === 0
+                ? `${m.tables.length} جدول سليم`
+                : bad
+                    .slice(0, 4)
+                    .map((t) => `${t.cols} عمود · عرض ${t.width}${t.scrollable ? "" : " · مفيش سكرول"}${t.clippedCells ? ` · ${t.clippedCells} خلية مقصوصة` : ""}`)
+                    .join(" · ") + (bad.length > 4 ? ` … +${bad.length - 4}` : ""),
+        });
+      }
       P.check({
         screen: label(screen),
         element: `${vp.name} — مفيش محتوى مقصوص`,
