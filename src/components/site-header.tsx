@@ -103,9 +103,7 @@ export function SiteHeader({ user, pending = false }: { user: HeaderUser; pendin
                 <LogOut size={16} />
               </button>
             </>
-          ) : pending ? (
-            <span aria-hidden className="hidden h-9 w-28 animate-pulse rounded-xl bg-sr-surface2 sm:block" />
-          ) : (
+          ) : pending ? null : (
             <>
               <Link
                 href="/login"

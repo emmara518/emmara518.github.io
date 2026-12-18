@@ -1,9 +1,14 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
-import { LogoMark } from "./logo";
-import { Card } from "./ui";
+import Image from "next/image";
 
-/** Split-screen auth layout: form + animated math panel. */
+/**
+ * Auth layout in the reference's language: a soft page, one white card with the
+ * brand's rounded corners and shadow, a crimson panel beside it carrying the
+ * logo and the platform's line. The form keeps its own components; the panel
+ * only re-points --brand to the reference crimson so buttons and focus rings
+ * inside the card match the rest of the public site.
+ */
 export function AuthShell({
   title,
   sub,
@@ -13,45 +18,48 @@ export function AuthShell({
   sub: string;
   children: ReactNode;
 }) {
+  const crimson = {
+    "--brand": "var(--sr-primary)",
+    "--brand-strong": "#BE123C",
+    "--brand-ink": "#BE123C",
+    "--brand-soft": "rgba(225,29,72,0.10)",
+  } as CSSProperties;
+
   return (
-    <main className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:items-stretch">
-      {/* math panel */}
-      <div className="relative hidden overflow-hidden rounded-3xl border border-line bg-surface lg:block">
-        <div className="grid-paper-lg absolute inset-0" aria-hidden />
-        <div className="orb size-80 -top-20 -start-20 bg-[var(--hero-glow-1)]" aria-hidden />
-        <div className="orb size-72 -bottom-16 -end-16 bg-[var(--hero-glow-2)]" aria-hidden />
-        <svg className="absolute inset-0 h-full w-full" viewBox="0 0 500 600" preserveAspectRatio="none" aria-hidden>
-          <path d="M -20 470 Q 120 120 250 330 T 520 210" fill="none" stroke="var(--brand)" strokeWidth="2.5" className="animate-draw" style={{ ["--dash" as string]: 980 }} />
-          <path d="M -20 300 q 70 -110 140 0 t 140 0 t 140 0 t 140 0" fill="none" stroke="var(--gold)" strokeWidth="2" className="animate-drift" />
-        </svg>
-        <div className="relative flex h-full flex-col justify-between p-9">
-          <Link href="/" aria-label="دروس ماث">
-            <LogoMark size={44} />
+    <main className="site-ref flex min-h-[calc(100vh-5rem)] items-center pt-20">
+      <div className="mx-auto grid w-full max-w-[1100px] items-stretch gap-6 px-4 py-10 sm:px-8 lg:grid-cols-[1fr_460px]">
+        {/* brand panel */}
+        <div className="relative hidden overflow-hidden rounded-[1.3rem] bg-gradient-to-l from-sr-primary to-[#F43F5E] p-10 text-white lg:flex lg:flex-col lg:justify-between">
+          <Link href="/" aria-label="دروس ماث" className="inline-flex items-center gap-3">
+            <span className="rounded-xl bg-white/95 px-3 py-2">
+              <Image src="/brand/logo.svg" alt="دروس ماث" width={104} height={40} className="h-9 w-auto" />
+            </span>
           </Link>
-          <div className="space-y-4">
-            <div className="type-eyebrow-display">EQUALS · 2026</div>
-            <p className="type-headline-display text-ink leading-relaxed">
-              «المسألة الصعبة ما هي إلا <span className="text-brand font-extrabold">خطوات صغيرة</span> مرتبة صح.»
+
+          <div className="space-y-5">
+            <p className="font-sr-display text-3xl font-bold leading-snug">
+              «المسألة الصعبة ما هي إلا خطوات صغيرة مرتبة صح.»
             </p>
-            <div className="type-flourish" aria-hidden />
-            <p className="text-base text-muted">— فلسفة دروس ماث في التعليم</p>
+            <div className="h-1 w-24 rounded-full bg-white/70" aria-hidden />
+            <p className="text-sm text-white/90">فلسفة دروس ماث في التعليم</p>
           </div>
-          <div className="flex gap-6 font-mono text-sm font-bold text-muted">
-            <span>∫ تعلم</span>
-            <span>Σ تدريب</span>
-            <span>π إتقان</span>
+
+          <div className="flex gap-5 text-sm text-white/85">
+            <span>∫ تعلّم</span>
+            <span>Σ تدرّب</span>
+            <span>π أتقن</span>
           </div>
+        </div>
+
+        {/* form card */}
+        <div className="rounded-[1rem] bg-sr-card p-6 shadow-[var(--sr-shadow)] sm:p-8" style={crimson}>
+          <div className="mb-6 space-y-2">
+            <h1 className="font-sr-display text-2xl font-bold text-sr-ink">{title}</h1>
+            <p className="text-sm leading-7 text-sr-muted">{sub}</p>
+          </div>
+          {children}
         </div>
       </div>
-
-      {/* form side */}
-      <Card className="p-7 sm:p-9">
-        <div className="mb-7 space-y-2">
-          <h1 className="type-headline-display">{title}</h1>
-          <p className="text-base leading-7 text-muted">{sub}</p>
-        </div>
-        {children}
-      </Card>
     </main>
   );
 }

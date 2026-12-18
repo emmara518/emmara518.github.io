@@ -1374,6 +1374,21 @@ html[data-motion="paused"] .pipeline-marquee-track {
 }
 
 html.dark {
+  /* the older palette variables drive body, borders and legacy components;
+     without these the page chrome stayed light while the reference-style
+     cards went dark */
+  --bg: #080c14;
+  --background: #080c14;
+  --surface: #111827;
+  --surface-elevated: #111827;
+  --surface-secondary: #111827;
+  --surface-2: #111827;
+  --surface-3: #1f2937;
+  --reading-bg: #0b1220;
+  --reading-surface: #111827;
+  --ink: #ffffff;
+  --muted: #d1d5db;
+  --line: #1f2937;
   --sr-ink: #ffffff;
   --sr-muted: #d1d5db;
   --sr-surface: #080c14;
