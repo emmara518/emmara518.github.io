@@ -138,6 +138,10 @@ export function RegisterForm() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [guardianPhone, setGuardianPhone] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [governorate, setGovernorate] = useState("");
+  const [gradeLabel, setGradeLabel] = useState("");
+  const [address, setAddress] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -150,7 +154,7 @@ export function RegisterForm() {
       const res = await fetch("/api/v1/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, phone, guardianPhone, password }),
+        body: JSON.stringify({ name, lastName, governorate, gradeLabel, address, email, phone, guardianPhone, password }),
       });
       const json = await res.json();
       if (!json.ok) {
@@ -169,7 +173,19 @@ export function RegisterForm() {
   return (
     <form onSubmit={submit} className="space-y-4">
       <Field label="الاسم الأول">
-        <Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="اسم الطالب" autoComplete="name" />
+        <Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="اسم الطالب" autoComplete="given-name" />
+      </Field>
+      <Field label="الاسم الأخير">
+        <Input required value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="اسم العائلة" autoComplete="family-name" />
+      </Field>
+      <Field label="المحافظة">
+        <Input value={governorate} onChange={(e) => setGovernorate(e.target.value)} placeholder="مثال: المنوفية" />
+      </Field>
+      <Field label="الصف الدراسي">
+        <Input value={gradeLabel} onChange={(e) => setGradeLabel(e.target.value)} placeholder="مثال: الصف الأول الثانوي" />
+      </Field>
+      <Field label="العنوان بالتفصيل">
+        <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="الشارع، المدينة" autoComplete="street-address" />
       </Field>
       <Field label="البريد الإلكتروني">
         <Input

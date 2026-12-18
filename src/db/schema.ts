@@ -67,6 +67,12 @@ export const users = pgTable(
     email: text("email").notNull().unique(),
     passwordHash: text("password_hash").notNull(),
     name: text("name").notNull(),
+    /** The reference register form captures these four; the parent asked for
+     *  real columns rather than inputs whose values are thrown away. */
+    lastName: text("last_name"),
+    governorate: text("governorate"),
+    gradeLabel: text("grade_label"),
+    address: text("address"),
     phone: text("phone"),
     /** Guardian mobile captured at student registration — the parent portal identity key. */
     guardianPhone: text("guardian_phone"),

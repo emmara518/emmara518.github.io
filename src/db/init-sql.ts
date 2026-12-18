@@ -97,6 +97,11 @@ CREATE TABLE IF NOT EXISTS "users" (
 
 -- Upgrades for databases created before this column existed.
 ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "guardian_phone" text;
+-- The reference register form's four profile fields (see drizzle/0003).
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "last_name" text;
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "governorate" text;
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "grade_label" text;
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "address" text;
 CREATE INDEX IF NOT EXISTS "users_guardian_phone_idx" ON "users" ("guardian_phone");
 
 CREATE TABLE IF NOT EXISTS "sessions" (

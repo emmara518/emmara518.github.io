@@ -27,6 +27,11 @@ export const registerSchema = z.object({
     .or(z.literal("")),
   /** رقم موبايل ولي الأمر — مفتاح ربط حساب ولي الأمر بنتائج الطالب لاحقًا */
   guardianPhone: guardianPhoneSchema.optional().or(z.literal("")),
+  /* The four fields the reference register form asks for; stored on users. */
+  lastName: z.string().trim().max(80).optional().or(z.literal("")),
+  governorate: z.string().trim().max(80).optional().or(z.literal("")),
+  gradeLabel: z.string().trim().max(80).optional().or(z.literal("")),
+  address: z.string().trim().max(300).optional().or(z.literal("")),
 });
 
 /** تسجيل ولي أمر برقم الموبايل الذي أدخله ابنه وقت إنشاء حسابه */
