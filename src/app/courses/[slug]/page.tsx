@@ -8,6 +8,7 @@ import {
   CirclePlay as PlayCircle,
   ClipboardList,
   Clock,
+  Download,
   FileText,
   Lock,
   User,
@@ -227,15 +228,31 @@ export default async function CourseDetailPage({
               <ul className="space-y-2.5 text-sm">
                 {curriculum.files.map((f) => {
                   const visible = owned || f.isFreePreview;
+                  /* The list used to be text only: the memo was named on the page
+                     and could not be opened. Delivery stays gated by
+                     /api/v1/files/:id (free preview, subscription or staff). */
                   return (
-                    <li
-                      key={f.id}
-                      className="flex items-center justify-between gap-3 rounded-xl bg-surface2/60 px-4 py-3"
-                    >
-                      <span className="text-ink">{f.title}</span>
-                      <span className="font-mono text-xs text-muted">
-                        {visible ? `${(f.sizeBytes / 1_000_000).toFixed(1)}MB PDF` : "للمشتركين"}
-                      </span>
+                    <li key={f.id} className="rounded-xl bg-surface2/60">
+                      {visible ? (
+                        <a
+                          href={`/api/v1/files/${f.id}`}
+                          download
+                          className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:text-brand"
+                        >
+                          <span className="inline-flex items-center gap-2 text-ink">
+                            <Download size={15} className="shrink-0 text-brand" />
+                            {f.title}
+                          </span>
+                          <span className="font-mono text-xs text-muted">
+                            {(f.sizeBytes / 1_000_000).toFixed(1)}MB PDF
+                          </span>
+                        </a>
+                      ) : (
+                        <div className="flex items-center justify-between gap-3 px-4 py-3">
+                          <span className="text-ink">{f.title}</span>
+                          <span className="font-mono text-xs text-muted">للمشتركين</span>
+                        </div>
+                      )}
                     </li>
                   );
                 })}
