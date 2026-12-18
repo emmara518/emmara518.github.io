@@ -137,6 +137,19 @@ await withPage(async (page) => {
       const after = await page.evaluate(readEffect);
       // An empty form that fails native validation shows the browser's own
       // message: that is the control working, not a dead button.
+      const isCurrentPage = await page.evaluate((text) => {
+        const norm = (v) => (v || "").replace(/\s+/g, " ").trim();
+        const el = [...document.querySelectorAll("a[href], button, [role=button]")].find(
+          (n) => norm(n.innerText || n.value || n.getAttribute("aria-label")) === text,
+        );
+        if (!el) return false;
+        const current = el.getAttribute("aria-current");
+        if (current === "page" || current === "true") return true;
+        const href = el.getAttribute("href");
+        if (!href || href.startsWith("#")) return false;
+        const url = new URL(href, location.href);
+        return url.pathname === location.pathname && !url.search && !url.hash;
+      }, candidate.text);
       const blockedByValidation = await page.evaluate((text) => {
         const norm = (v) => (v || "").replace(/\s+/g, " ").trim();
         const el = [...document.querySelectorAll("button, [role=button], input[type=submit]")].find(
@@ -149,14 +162,21 @@ await withPage(async (page) => {
       const mutated = after.mutations - before.mutations > 0;
       const called = after.calls - before.calls > 0;
       const dialog = after.dialog;
-      const ok = navigated || mutated || called || dialog || blockedByValidation;
+      const ok = navigated || mutated || called || dialog || blockedByValidation || isCurrentPage;
       P.check({
         screen: label(screen),
         element: `«${candidate.text}» (${candidate.tag})`,
         ok,
         expected: "أثر: تنقّل أو طلب API أو تغيير في الشاشة أو مودال",
         actual: ok
-          ? [navigated && "تنقّل", called && `طلب ${after.firstCall.replace(/^https?:\/\/[^/]+/, "")}`, mutated && "تغيير DOM", dialog && "مودال", blockedByValidation && "رسالة تحقق المتصفح"].filter(Boolean).join(" · ")
+          ? [
+              navigated && "تنقّل",
+              called && `طلب ${after.firstCall.replace(/^https?:\/\/[^/]+/, "")}`,
+              mutated && "تغيير DOM",
+              dialog && "مودال",
+              blockedByValidation && "رسالة تحقق المتصفح",
+              isCurrentPage && "ده بند الصفحة الحالية — مفيش أثر متوقع",
+            ].filter(Boolean).join(" · ")
           : "مفيش أي أثر",
       });
     }

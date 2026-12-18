@@ -9,28 +9,70 @@
       "exclude": [],
       "verified": true,
       "source": "reference home, header links in DOM order (2026-12-18 22:27)",
-      "items": ["أكونت جديد", "تسجيل دخولك"]
+      "items": [
+        "أكونت جديد",
+        "تسجيل دخولك"
+      ]
     },
     "student-sidebar": {
       "selector": "aside",
-      "exclude": ["DROS MATH", "DROSMATH"],
+      "exclude": [
+        "DROS MATH",
+        "DROSMATH"
+      ],
       "verified": false,
       "source": "ref-spec: لوحة الطالب عند المرجع (فريق القياس — لسه)",
-      "observed_ours": ["الرئيسية", "كورساتي", "الاختبارات", "تقدمي", "نشاطي", "مجتمع الطلاب", "المحفظة", "الإعدادات", "استكشاف الكورسات", "الإشعارات", "تسجيل الخروج"],
+      "observed_ours": [
+        "الرئيسية",
+        "كورساتي",
+        "الاختبارات",
+        "تقدمي",
+        "نشاطي",
+        "مجتمع الطلاب",
+        "المحفظة",
+        "الإعدادات",
+        "استكشاف الكورسات",
+        "الإشعارات",
+        "تسجيل الخروج"
+      ],
       "items": []
     },
     "admin-sidebar": {
       "selector": "aside",
-      "exclude": ["DROS MATH", "DROSMATH"],
+      "exclude": [
+        "DROS MATH",
+        "DROSMATH"
+      ],
       "verified": false,
       "source": "ref-spec: سايدبار أدمن المرجع (مش متاح للعرض العام)",
       "items": []
     }
   },
   "tokens": {
-    "backgrounds": ["#ffffff", "#f3f4f6", "#1f2937", "#7c3aed", "#14b8a6", "#cd1818", "#111827", "#d1d5db", "#e5e7eb", "#f9fafb"],
-    "radii": ["6px", "12px", "16px", "20.8px", "1.3rem", "9999px"],
-    "shadows": ["-5px 5px 20px 0px rgba(0,0,0,0.4)", "0px 3px 8px 0px rgba(17,17,26,0.25), 0px 12px 36px 0px rgba(0,0,0,0.1)"]
+    "backgrounds": [
+      "#ffffff",
+      "#f3f4f6",
+      "#1f2937",
+      "#7c3aed",
+      "#14b8a6",
+      "#cd1818",
+      "#111827",
+      "#d1d5db",
+      "#e5e7eb",
+      "#f9fafb"
+    ],
+    "radii": [
+      "6px",
+      "12px",
+      "16px",
+      "20.8px",
+      "1.3rem",
+      "9999px"
+    ],
+    "shadows": [
+      "-5px 5px 20px 0px rgba(0,0,0,0.4)",
+      "0px 3px 8px 0px rgba(17,17,26,0.25), 0px 12px 36px 0px rgba(0,0,0,0.1)"
+    ]
   },
   "screens": [
     {
@@ -38,12 +80,19 @@
       "path": "/",
       "role": "guest",
       "nav": "site-header",
-      "buttons": { "max": 6, "skip": ["تثبيت"] },
+      "buttons": {
+        "max": 6,
+        "skip": [
+          "تثبيت"
+        ]
+      },
       "styles": [
         {
           "element": "خلفية الصفحة",
           "selector": "body",
-          "props": { "backgroundColor": "#ffffff" },
+          "props": {
+            "backgroundColor": "#ffffff"
+          },
           "verified": true,
           "source": "reference home: body background-color rgb(255, 255, 255)"
         },
@@ -66,24 +115,44 @@
       "id": "years",
       "path": "/years/sec-1",
       "role": "guest",
-      "buttons": { "max": 5, "skip": ["تثبيت"] }
+      "buttons": {
+        "max": 5,
+        "skip": [
+          "تثبيت"
+        ]
+      },
+      "only_on": [
+        "feat/parity-redesign"
+      ]
     },
     {
       "id": "courses",
       "path": "/courses",
       "role": "guest",
-      "buttons": { "max": 5, "skip": ["تثبيت"] }
+      "buttons": {
+        "max": 5,
+        "skip": [
+          "تثبيت"
+        ]
+      }
     },
     {
       "id": "course",
       "path": "/courses/algebra-1sec-term1",
       "role": "guest",
-      "buttons": { "max": 6, "skip": ["تثبيت"] },
+      "buttons": {
+        "max": 6,
+        "skip": [
+          "تثبيت"
+        ]
+      },
       "styles": [
         {
           "element": "زر الشراء الأساسي (بنفسجي)",
           "selector": "#enroll a[class*=\"brand\"], #enroll button, #enroll a",
-          "props": { "backgroundColor": "#7c3aed" },
+          "props": {
+            "backgroundColor": "#7c3aed"
+          },
           "verified": true,
           "source": "reference home CTA: bg rgb(124, 58, 237) · radius 12px · text #fff"
         }
@@ -94,12 +163,21 @@
       "path": "/login",
       "role": "guest",
       "underline": true,
-      "buttons": { "max": 4, "skip": ["تثبيت"] },
+      "buttons": {
+        "max": 4,
+        "skip": [
+          "تثبيت"
+        ]
+      },
       "forms": [
         {
           "id": "login-form",
           "caption": "",
-          "labels": ["رقم الهاتف", "رقم الهاتف", "كلمة السر"],
+          "labels": [
+            "رقم الهاتف",
+            "رقم الهاتف",
+            "كلمة السر"
+          ],
           "verified": true,
           "source": "reference /login labels in DOM order (2026-12-18 22:28)"
         }
@@ -110,7 +188,12 @@
       "path": "/register",
       "role": "guest",
       "underline": true,
-      "buttons": { "max": 5, "skip": ["تثبيت"] },
+      "buttons": {
+        "max": 5,
+        "skip": [
+          "تثبيت"
+        ]
+      },
       "forms": [
         {
           "id": "register-form",
@@ -134,7 +217,12 @@
       "id": "welcome",
       "path": "/welcome",
       "role": "guest",
-      "buttons": { "max": 5, "skip": ["تثبيت"] }
+      "buttons": {
+        "max": 5,
+        "skip": [
+          "تثبيت"
+        ]
+      }
     },
     {
       "id": "notfound",
@@ -147,14 +235,50 @@
       "path": "/dashboard",
       "role": "student",
       "nav": "student-sidebar",
-      "buttons": { "max": 6, "skip": ["تسجيل الخروج", "تثبيت"] }
+      "buttons": {
+        "max": 6,
+        "skip": [
+          "تسجيل الخروج",
+          "تثبيت"
+        ]
+      }
     },
-    { "id": "dashboard-courses", "path": "/dashboard/courses", "role": "student", "buttons": { "max": 4, "skip": ["تسجيل الخروج"] } },
-    { "id": "dashboard-exams", "path": "/dashboard/exams", "role": "student" },
-    { "id": "dashboard-progress", "path": "/dashboard/progress", "role": "student" },
-    { "id": "dashboard-activity", "path": "/dashboard/activity", "role": "student" },
-    { "id": "dashboard-community", "path": "/dashboard/community", "role": "student" },
-    { "id": "dashboard-wallet", "path": "/dashboard/wallet", "role": "student" },
+    {
+      "id": "dashboard-courses",
+      "path": "/dashboard/courses",
+      "role": "student",
+      "buttons": {
+        "max": 4,
+        "skip": [
+          "تسجيل الخروج"
+        ]
+      }
+    },
+    {
+      "id": "dashboard-exams",
+      "path": "/dashboard/exams",
+      "role": "student"
+    },
+    {
+      "id": "dashboard-progress",
+      "path": "/dashboard/progress",
+      "role": "student"
+    },
+    {
+      "id": "dashboard-activity",
+      "path": "/dashboard/activity",
+      "role": "student"
+    },
+    {
+      "id": "dashboard-community",
+      "path": "/dashboard/community",
+      "role": "student"
+    },
+    {
+      "id": "dashboard-wallet",
+      "path": "/dashboard/wallet",
+      "role": "student"
+    },
     {
       "id": "dashboard-invoices",
       "path": "/dashboard/invoices",
@@ -169,8 +293,25 @@
         }
       ]
     },
-    { "id": "dashboard-account", "path": "/dashboard/account", "role": "student" },
-    { "id": "notifications", "path": "/notifications", "role": "student" },
-    { "id": "admin", "path": "/admin", "role": "admin", "nav": "admin-sidebar", "buttons": false }
+    {
+      "id": "dashboard-account",
+      "path": "/dashboard/account",
+      "role": "student"
+    },
+    {
+      "id": "notifications",
+      "path": "/notifications",
+      "role": "student"
+    },
+    {
+      "id": "admin",
+      "path": "/admin",
+      "role": "admin",
+      "nav": "admin-sidebar",
+      "buttons": {
+        "max": 6,
+        "skip": []
+      }
+    }
   ]
 }

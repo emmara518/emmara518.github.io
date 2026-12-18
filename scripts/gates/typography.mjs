@@ -1,20 +1,20 @@
 /**
- * G11 — the brand typeface is the typeface the page actually renders in.
+ * G11 — the page renders in the reference's own typefaces.
  *
- * Every loaded face (Cairo, Graphik Arabic, Baloo) sat unloaded because the
- * `--font-*-stack` tokens were never defined: `font-family: var(--font-ui-stack)`
- * was invalid at computed-value time, so text inherited the browser default —
- * Times New Roman on 224 of 225 text nodes on the home page.
+ * Owner decision (2026-12-18): the reference sets its body copy in Almarai and
+ * its display type in El Messiri, so our screens must render in those two and
+ * nothing else. This replaces the earlier Cairo assertion: Cairo is not the
+ * reference face, and a Cairo body was itself a parity gap.
  *
- * CHECK: reads getComputedStyle().fontFamily for the first 20 text-bearing
- * elements on each surface and requires none of them to be a serif default,
- * and requires the Arabic face to be loaded.
+ * CHECK: every sampled text-bearing element on the home page, the catalog and
+ * the login screen computes font-family Almarai or El Messiri, the Almarai face
+ * reports loaded, and no text falls back to a serif default.
  */
 import { withPage } from "./lib/browser.mjs";
 
 const BASE = process.env.BASE || "http://localhost:3000";
 const PAGES = ["/", "/courses", "/login"];
-const SERIF = /^(times|times new roman|georgia|serif|ui-serif|system-ui)?$|times/i;
+const BRAND_FACES = new Set(["almarai", "el messiri"]);
 let fail = 0;
 const check = (name, ok, detail) => {
   console.log(`${ok ? "ok  " : "FAIL"} ${name}${detail ? " — " + detail : ""}`);
@@ -35,38 +35,29 @@ const sample = () =>
       seen.add(el);
       const cs = getComputedStyle(el);
       if (cs.display === "none" || cs.visibility === "hidden") continue;
-      out.push({
-        tag: el.tagName.toLowerCase(),
-        text: text.slice(0, 30),
-        family: cs.fontFamily,
-      });
+      out.push({ tag: el.tagName.toLowerCase(), text: text.slice(0, 30), family: cs.fontFamily });
     }
-    const loaded = [...document.fonts]
-      .filter((f) => f.status === "loaded")
-      .map((f) => f.family.replace(/["']/g, ""));
-    return { out, loaded };
+    const loaded = [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/["']/g, ""));
+    return { out, loaded, body: getComputedStyle(document.body).fontFamily };
   })();
 
 await withPage(async (page) => {
   for (const path of PAGES) {
-    await page.goto(BASE + path, { waitUntil: "networkidle2", timeout: 60000 });
-    await page.evaluate(() => document.fonts.ready);
-    const { out, loaded } = await page.evaluate(sample);
+    await page.goto(BASE + path, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.waitForFunction(() => document.fonts && document.fonts.status === "loaded", { timeout: 15000 }).catch(() => {});
+    const { out, loaded, body } = await page.evaluate(sample);
     const firstFamily = (f) => (f.split(",")[0] || "").replace(/["']/g, "").trim();
-    const serif = out.filter((o) => SERIF.test(firstFamily(o.family)) || firstFamily(o.family) === "");
+    const off = out.filter((o) => !BRAND_FACES.has(firstFamily(o.family).toLowerCase()));
     check(
-      `${path}: no text renders in a serif default`,
-      out.length > 0 && serif.length === 0,
-      `${serif.length}/${out.length} serif${serif.length ? " — first: " + serif[0].family : ""}`,
+      `${path}: every sampled text renders in Almarai or El Messiri`,
+      out.length > 0 && off.length === 0,
+      off.length
+        ? `${off.length}/${out.length} خارج الوجه — أول واحد «${off[0].text}» في ${firstFamily(off[0].family) || "بدون وجه"}`
+        : `${out.length} عينة`,
     );
-    const arabic = loaded.filter((f) => /cairo|graphik|baloo/i.test(f));
-    check(`${path}: the Arabic faces are loaded`, arabic.length > 0, arabic.slice(0, 3).join(", "));
-    if (path === "/") {
-      const ui = out.filter((o) => /cairo|graphik/i.test(o.family)).length;
-      // Informational: mono/technical nodes (numbers, the wordmark) keep their
-      // own stack on purpose. The pass condition is the serif count above.
-      console.log(`info home: ${ui}/${out.length} sampled nodes render in Cairo`);
-    }
+    const almarai = loaded.filter((f) => /almarai/i.test(f));
+    check(`${path}: Almarai is loaded`, almarai.length > 0, almarai.slice(0, 3).join(", ") || "مفيش وجه Almarai محمّل");
+    check(`${path}: body computes Almarai first`, /^almarai$/i.test(firstFamily(body)), firstFamily(body) || "بدون وجه");
   }
 }, { width: 1280, height: 900 });
 

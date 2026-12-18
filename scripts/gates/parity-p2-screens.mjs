@@ -22,6 +22,7 @@ await withPage(async (page) => {
   const consoleWatch = watchConsole(page);
   const crawled = new Map();
 
+  const BRANCH = process.env.PARITY_BRANCH || "";
   const judge = async (path, role, { declared = false, want = 200 } = {}) => {
     const screen = { path, role };
     const opened = await openScreen(page, screen, { console: consoleWatch });
@@ -68,6 +69,12 @@ await withPage(async (page) => {
   };
 
   for (const screen of screens) {
+    // Some screens are one branch's work and the other branches inherit them
+    // after the merge: a 404 there is expected, not a defect (owner, 2026-12-18).
+    if (screen.only_on && BRANCH && !screen.only_on.includes(BRANCH)) {
+      P.info(`${screen.path}: مستثنى على ${BRANCH} — ${screen.only_on.join(" / ")} بس`);
+      continue;
+    }
     const links = await judge(screen.path, screen.role || "guest", { declared: true, want: screen.status || 200 });
     if (!links) continue;
     const role = screen.role || "guest";

@@ -137,14 +137,16 @@ try {
   stopServer();
 }
 
-const icon = (code) => (code === 0 ? "PASS" : code === 1 ? "FAIL" : "غير مقيس");
+const icon = (code, payload) => (!payload ? "لم يعمل" : code === 0 ? "PASS" : code === 1 ? "FAIL" : "غير مقيس");
 console.log("\n════════ نتيجة بوابات المطابقة ════════");
 for (const r of results) {
   const p = r.payload;
   const detail = p ? `${p.passed} سليم · ${p.failed} مخالفة · ${p.unmeasured} غير مقيس` : "مفيش تقرير";
-  console.log(`${r.id}  ${icon(r.code).padEnd(9)} ${r.title.padEnd(22)} ${detail}`);
+  console.log(`${r.id}  ${icon(r.code, p).padEnd(9)} ${r.title.padEnd(22)} ${detail}`);
 }
 const anyFail = results.some((r) => r.code === 1);
+const anyBroken = results.some((r) => !r.payload);
+if (anyBroken) console.log("\nفي بوابة ما اشتغلتش أصلاً (مفيش تقرير) — ده عطل تشغيل، مش نتيجة قياس.");
 const anyPass = results.some((r) => r.code === 0);
 const anyUnmeasured = results.some((r) => r.code === 2);
 console.log(
