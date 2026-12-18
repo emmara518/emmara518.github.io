@@ -175,11 +175,16 @@
           "caption": "",
           "labels": [
             "رقم الهاتف",
-            "رقم الهاتف",
             "كلمة السر"
           ],
           "verified": true,
-          "source": "reference /login labels in DOM order (2026-12-18 22:28)"
+          "source": "reference /login labels in DOM order (2026-12-18 22:28)",
+          "known_differences": [
+            {
+              "label": "رقم الهاتف (حقل كود SMS)",
+              "reason": "دخول بكود SMS — غير منفّذ، لا يوجد مزود"
+            }
+          ]
         }
       ]
     },
