@@ -21,9 +21,16 @@ export function middleware(request: NextRequest) {
   const isCacheable = CACHEABLE.some((re) => re.test(pathname));
 
   if (isCacheable && !signedIn) {
-    response.headers.set("cache-control", "public, s-maxage=60, stale-while-revalidate=300");
+    // Next writes its own `cache-control: private, no-store` on dynamically
+    // rendered pages and that wins over anything set here. The CDN-specific
+    // headers are the ones the edge actually obeys, so set both: the browser
+    // still revalidates, the CDN keeps a copy for a minute and serves stale
+    // for five while it refreshes.
+    response.headers.set("CDN-Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
+    response.headers.set("Vercel-CDN-Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
   } else {
-    response.headers.set("cache-control", "private, no-store, max-age=0");
+    response.headers.set("CDN-Cache-Control", "private, no-store");
+    response.headers.set("Vercel-CDN-Cache-Control", "private, no-store");
   }
   return response;
 }
