@@ -31,5 +31,11 @@ export function safeNext(value: string | null | undefined): string | null {
   // Allow standard path/query/fragment characters only.
   if (!/^\/[A-Za-z0-9._~!\$&'()*+,;=:@/\-?#%]*$/.test(value)) return null;
 
+  // The first path segment must not look like a scheme ("/javascript:alert(1)").
+  // Browsers treat that as a path, but nothing in this app has a ":" in its
+  // first segment, so refuse it rather than lean on browser behaviour.
+  const firstSegment = value.slice(1).split(/[/?#]/)[0];
+  if (firstSegment.includes(":")) return null;
+
   return value;
 }

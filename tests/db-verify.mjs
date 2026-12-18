@@ -1,0 +1,14 @@
+import fs from "node:fs";
+import pg from "pg";
+const c = new pg.Client({ connectionString: fs.readFileSync("/tmp/plat/.dburl", "utf8").trim(), ssl: { rejectUnauthorized: false } });
+await c.connect();
+const q = async (s) => (await c.query(s)).rows;
+const has = await q("select to_regclass('public.stored_files') is not null as ok");
+console.log("stored_files exists:", has[0].ok);
+const counts = await q(`select (select count(*) from users) users, (select count(*) from courses) courses, (select count(*) from orders) orders, (select count(*) from subscriptions) subs, (select count(*) from exams) exams, (select count(*) from question_bank) questions`);
+console.log("counts:", JSON.stringify(counts[0]));
+const admins = await q("select email, role from users where role='admin' order by created_at limit 5");
+console.log("admins:", JSON.stringify(admins));
+const prefs = await q("select column_name from information_schema.columns where table_name='users' and column_name='preferences'");
+console.log("users.preferences column:", prefs.length > 0);
+await c.end();
