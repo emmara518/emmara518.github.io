@@ -226,6 +226,18 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
         <p className="rounded-xl bg-danger/10 px-4 py-3 text-sm font-semibold text-danger">{error}</p>
       ) : null}
 
+      {room.questions.length === 0 ? (
+        <div className="space-y-4 rounded-2xl border border-line bg-surface p-6 text-center">
+          <p className="type-card-heading text-ink">الامتحان لسه من غير أسئلة</p>
+          <p className="text-sm leading-7 text-muted">
+            المستر لسه مضافش أسئلة للامتحان. محتاجتش تقلق — محاولتك مش بتتحسب، وارجع للكورس عادي.
+          </p>
+          <a href="/dashboard/exams" className="inline-flex h-11 items-center rounded-xl border border-line px-5 text-sm font-bold text-ink">
+            رجوع للامتحانات
+          </a>
+        </div>
+      ) : null}
+
       {room.questions.map((q, i) => (
         <Card key={q.id} className="space-y-4 p-6">
           <div className="flex items-start justify-between gap-3">
@@ -262,7 +274,7 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
       ))}
 
       <div className="flex justify-center pb-8">
-        <Button size="lg" disabled={phase === "submitting" || answeredCount === 0} onClick={() => void submit(answers)}>
+        <Button size="lg" disabled={phase === "submitting" || (answeredCount === 0 && room.questions.length > 0)} onClick={() => void submit(answers)}>
           {phase === "submitting" ? <Loader2 size={17} className="animate-spin" /> : <Award size={17} />}
           {phase === "submitting" ? "جارٍ التصحيح…" : "تسليم الاختبار وتصحيحه فورًا"}
         </Button>
