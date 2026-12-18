@@ -1,0 +1,41 @@
+# Gates: critical batch — paid access, manual money, receipts, confirms, routes
+
+OWNS: src/**, scripts/gates/**, tests/**
+
+Scope: A paid student reaches their course room, every manual money action is guarded and auditable, a top-up approval actually submits, destructive actions confirm in the app's own modal, and old notification links redirect.
+
+- [ ] G1: A student with an active subscription opens the course room instead of a paywall, and a draft course says so in words rather than 404.
+  CHECK: node scripts/gates/access.mjs
+  EXPECT: access verification passed
+
+- [ ] G2: Manual enrollment refuses a second active subscription for the same student and course.
+  CHECK: node scripts/gates/manual-enroll-duplicate.mjs
+  EXPECT: duplicate enrollment refused
+
+- [ ] G3: Manual enrollment warns when the collected amount differs from the course price, and writes an audit row naming student, course, amount and reason.
+  CHECK: node scripts/gates/manual-enroll-amount.mjs
+  EXPECT: amount mismatch flagged and audited
+
+- [ ] G4: The wallet-adjustment form requires a reason, rejects zero/negative/non-numeric amounts, notifies the student, and the statement total equals the wallet balance.
+  CHECK: node scripts/gates/wallet-adjust.mjs
+  EXPECT: wallet adjustment guarded and consistent
+
+- [ ] G5: Approving a top-up request sends the amount that is on screen, without the admin retyping it.
+  CHECK: node scripts/gates/topup-approval.mjs
+  EXPECT: top-up approval submitted
+
+- [ ] G6: Subscription cancellation and the four other destructive actions open the in-app confirmation naming the student and course, not window.confirm.
+  CHECK: node scripts/gates/confirm-modals.mjs
+  EXPECT: in-app confirmations verified
+
+- [ ] G7: /dashboard/notifications returns a redirect to /notifications, not the not-found page.
+  CHECK: node scripts/gates/route-redirects.mjs
+  EXPECT: legacy notification route redirects
+
+- [ ] G8: The full gate suite and the existing matrices still pass after the batch.
+  CHECK: node scripts/gates/regression.mjs
+  EXPECT: regression suite passed
+
+- [ ] G9: Two concurrent enrollments from a wallet that covers exactly one course: one succeeds, one is refused, and the balance never goes negative.
+  CHECK: node scripts/gates/double-charge.mjs
+  EXPECT: double charge verification passed
