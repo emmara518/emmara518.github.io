@@ -103,8 +103,8 @@ export function ExamQuestionsModal({
 
         {error ? <p className="border-b border-line bg-danger/10 px-4 py-2 text-xs font-bold text-danger">{error}</p> : null}
 
-        <div className="grid flex-1 grid-cols-1 gap-0 overflow-hidden md:grid-cols-2">
-          <div className="flex min-h-0 flex-col border-b border-line md:border-b-0 md:border-l">
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-0 overflow-hidden md:grid-cols-2">
+          <div className="flex min-h-0 flex-col overflow-hidden border-b border-line md:border-b-0 md:border-l">
             <p className="px-4 pt-3 text-xs font-bold text-muted">الأسئلة المضافة</p>
             <ul className="min-h-0 flex-1 space-y-1.5 overflow-y-auto p-3">
               {attached.length === 0 ? (
@@ -133,7 +133,7 @@ export function ExamQuestionsModal({
             </ul>
           </div>
 
-          <div className="flex min-h-0 flex-col">
+          <div className="flex min-h-0 flex-col overflow-hidden">
             <div className="space-y-2 px-3 pt-3">
               <div className="relative">
                 <Search size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-muted" />
