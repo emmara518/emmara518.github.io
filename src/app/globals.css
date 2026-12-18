@@ -1104,14 +1104,14 @@ h1, h2, h3 {
   right: 15%;
   height: 20%;
   border-radius: 9999px;
-  background: transparent 0%, rgba(0, 0, 0, 0.8) 60%, transparent 80%);
+  background: radial-gradient(ellipse at center, transparent 0%, rgba(0, 0, 0, 0.8) 60%, transparent 80%);
   filter: blur(8px);
   transform: rotateX(75deg) translateZ(-25px);
   pointer-events: none;
 }
 
 .group:hover .math-3d-floor-depth {
-  background: transparent 0%, rgba(0, 0, 0, 0.9) 60%, transparent 80%);
+  background: radial-gradient(ellipse at center, transparent 0%, rgba(0, 0, 0, 0.9) 60%, transparent 80%);
   filter: blur(10px);
 }
 

@@ -62,7 +62,7 @@ import { Field } from "./ui-field";
 import { CATEGORIES, findSubFeature, type CategoryId } from "./admin/nav-config";
 import { useAdminNav } from "./admin/admin-nav-context";
 import { ROLE_LABELS, isAdminRole, type Role } from "@/lib/rbac";
-import { formatDate, formatEGP } from "@/lib/format";
+import { formatDate, formatDateTime, formatEGP } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { AdminTable, TablePrefsProvider, type Column, type Density } from "./admin/data-table";
 import { ToastViewport, useToasts } from "./admin/toast";
@@ -76,6 +76,7 @@ import {
   KpiCard,
   SectionHeader,
   actionLabel,
+  entityLabel,
   expiryState,
   relativeTime,
   statusLabel,
@@ -1096,6 +1097,25 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           setLocalCoupons((prev) => prev.filter((item) => item.id !== c.id));
           pushToast("ok", `تم حذف الكود «${c.code}».`);
         }
+        unmarkPending(key);
+      },
+    });
+  }
+
+  function requestCancelSubscription(s: SubscriptionRow) {
+    setConfirmReq({
+      title: `إلغاء اشتراك «${s.studentName}» في «${s.courseTitle}»؟`,
+      description: `المعرّف ينتهي بـ …${s.id.slice(-8)} · ${formatEGP(s.priceCents)}. سيتوقف وصول الطالب للمحتوى فوراً ويُسجَّل الإلغاء في سجل التدقيق.`,
+      confirmLabel: "إلغاء الاشتراك",
+      tone: "danger",
+      onConfirm: async () => {
+        const key = `sub-${s.id}`;
+        markPending(key);
+        const done = await api(`/api/v1/admin/subscriptions/${s.id}/cancel`, {
+          method: "POST",
+          body: JSON.stringify({ reason: "إلغاء من جدول الاشتراكات" }),
+        });
+        if (done) pushToast("ok", `تم إلغاء اشتراك «${s.studentName}».`);
         unmarkPending(key);
       },
     });
@@ -2640,6 +2660,41 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       sortValue: (s) => new Date(s.startsAt).getTime(),
       render: (s) => <span className="text-muted tabular-nums" dir="ltr">{formatDate(s.startsAt)}</span>,
     },
+    {
+      key: "ref",
+      header: "المعرّف",
+      render: (s) => (
+        <button
+          type="button"
+          onClick={() => copyText(s.id, "تم نسخ معرّف الاشتراك")}
+          title={`نسخ المعرّف الكامل: ${s.id}`}
+          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-line px-2 py-1 font-mono text-xs text-muted transition-colors hover:border-brand/50 hover:text-brand"
+          dir="ltr"
+        >
+          …{s.id.slice(-8)}
+          <Copy size={11} />
+        </button>
+      ),
+    },
+    {
+      key: "actions",
+      header: "إجراءات",
+      className: "text-center",
+      hideOnMobile: true,
+      render: (s) => (
+        <button
+          type="button"
+          onClick={() => requestCancelSubscription(s)}
+          aria-label={`إلغاء اشتراك ${s.studentName}`}
+          title="إلغاء الاشتراك"
+          disabled={s.status !== "active"}
+          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:border-danger/50 hover:text-danger disabled:pointer-events-none disabled:opacity-40"
+        >
+          <Ban size={14} />
+          <span>إلغاء</span>
+        </button>
+      ),
+    },
   ];
 
   const invoiceColumns: Column<InvoiceRow>[] = [
@@ -2907,6 +2962,8 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       {/* ── TOP HEADER ── */}
       <div className="flex flex-col gap-4 border-b border-line pb-5 md:flex-row md:items-center md:justify-between">
         <div className="min-w-0">
+          {activeSubFeature === "home" ? (
+            <>
           <div className="mb-1 hidden items-center gap-2 sm:flex">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold text-brand">
               <span className="size-1.5 animate-pulse rounded-full bg-brand" />
@@ -2920,6 +2977,17 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             إدارة متكاملة لجميع محتويات المنصة، الطلاب، المقررات، الامتحانات، والعمليات المالية.
           </p>
           <div className="type-flourish mt-2 hidden sm:block" aria-hidden />
+            </>
+          ) : (
+            <div className="min-w-0">
+              <p className="truncate text-xs font-semibold text-muted">
+                {CATEGORIES.find((c) => c.id === activeCategory)?.label ?? "لوحة الإدارة"}
+              </p>
+              <h1 className="type-headline-display mt-0.5 truncate text-xl leading-tight sm:text-2xl">
+                {findSubFeature(activeSubFeature)?.sub.label ?? "لوحة الإدارة"}
+              </h1>
+            </div>
+          )}
         </div>
 
         <div className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
@@ -2981,6 +3049,8 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             <RefreshCw size={14} className="text-brand" />
             <span>تحديث</span>
           </button>
+          {activeSubFeature === "home" ? (
+            <>
           <button
             type="button"
             onClick={() => selectSubFeature("billing_codes", "create_codes")}
@@ -3005,6 +3075,8 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             <CreditCard size={14} className="text-brand" />
             <span>دفع سنتر</span>
           </button>
+            </>
+          ) : null}
         </div>
       </div>
 
@@ -3241,10 +3313,10 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                       <div>
                         <p className="font-semibold text-ink">{actionLabel(a.action)}</p>
                         <p className="text-xs text-muted">
-                          بواسطة: {a.actorName ?? "النظام"} · <span dir="ltr">{formatDate(a.createdAt)}</span>
+                          بواسطة: {a.actorName ?? "النظام"} · <span dir="ltr">{formatDateTime(a.createdAt)}</span>
                         </p>
                       </div>
-                      <Badge tone="outline">{a.entity}</Badge>
+                      <Badge tone="outline">{entityLabel(a.entity)}</Badge>
                     </div>
                   ))}
                 </div>
@@ -3287,7 +3359,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               {
                 key: "entity",
                 header: "الكيان",
-                render: (a) => <Badge tone="brand">{a.entity}</Badge>,
+                render: (a) => <Badge tone="brand">{entityLabel(a.entity)}</Badge>,
               },
               {
                 key: "actor",
@@ -3299,7 +3371,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 header: "التوقيت",
                 sortValue: (a) => new Date(a.createdAt).getTime(),
                 render: (a) => (
-                  <span className="tabular-nums text-muted" dir="ltr">{formatDate(a.createdAt)}</span>
+                  <span className="tabular-nums text-muted" dir="ltr">{formatDateTime(a.createdAt)}</span>
                 ),
               },
             ]}
@@ -4556,7 +4628,17 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             mobileTitle={(u) => (
               <div>
                 <p className="font-semibold text-ink">{u.name}</p>
-<span className="text-xs text-muted" dir="ltr">{u.email}</span>
+                <span className="flex items-center gap-1 text-xs text-muted">
+                  <span dir="ltr">{u.email}</span>
+                  <button
+                    type="button"
+                    onClick={() => copyText(u.email, `تم نسخ بريد ${u.name}`)}
+                    aria-label={`نسخ بريد ${u.name}`}
+                    className="cursor-pointer rounded p-0.5 transition-colors hover:bg-surface2 hover:text-brand"
+                  >
+                    <Copy size={11} />
+                  </button>
+                </span>
               </div>
             )}
             emptyTitle="لا يوجد مستخدمون مطابقون"
@@ -5797,7 +5879,9 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       {activeCategory === "communications" && activeSubFeature === "moderator_stats" && <ModeratorStatsSection />}
 
       {/* Cancel subscription */}
-      {activeCategory === "billing_codes" && activeSubFeature === "cancel_subscription" && <CancelSubscriptionSection />}
+      {activeCategory === "billing_codes" && activeSubFeature === "cancel_subscription" && (
+        <CancelSubscriptionSection subscriptions={localSubscriptions} />
+      )}
 
       <StudentProfileModal
         student={profileUser}
@@ -5907,11 +5991,18 @@ function ModeratorStatsSection() {
 }
 
 /* ── Cancel subscription (admin) ── */
-function CancelSubscriptionSection() {
+function CancelSubscriptionSection({ subscriptions }: { subscriptions: SubscriptionRow[] }) {
+  const router = useRouter();
   const [subscriptionId, setSubscriptionId] = useState("");
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
+
+  /* Only a live subscription can be cancelled — showing expired and
+     already-cancelled rows here would just produce failed submits. */
+  const cancellable = subscriptions.filter((s) => s.status === "active");
+  const selected = subscriptions.find((s) => s.id === subscriptionId) ?? null;
+
   return (
     <Card className="mx-auto max-w-xl space-y-4 p-6">
       <SectionHeader icon={Banknote} title="إلغاء اشتراك طالب" hint="يستخدمه الأدمن لإلغاء اشتراك قائم لمستخدم بعينه، غالباً في حالات الإرجاع أو الاحتيال" />
@@ -5919,7 +6010,6 @@ function CancelSubscriptionSection() {
         onSubmit={async (e) => {
           e.preventDefault();
           if (!subscriptionId) return;
-          if (!confirm("هل أنت متأكد من إلغاء هذا الاشتراك؟")) return;
           setBusy(true);
           const res = await fetch(`/api/v1/admin/subscriptions/${subscriptionId}/cancel`, {
             method: "POST",
@@ -5932,13 +6022,39 @@ function CancelSubscriptionSection() {
             setDone(subscriptionId);
             setSubscriptionId("");
             setReason("");
+            router.refresh();
           } else {
             alert(json?.error?.message ?? "فشل الإلغاء");
           }
         }}
         className="space-y-3"
       >
-        <Field label="معرّف الاشتراك (UUID)">
+        <Field label="اختر الاشتراك من السجل">
+          <Select
+            value={subscriptionId}
+            onChange={(e) => setSubscriptionId(e.target.value)}
+            aria-label="اختر الاشتراك المراد إلغاؤه"
+          >
+            <option value="">— اختر الطالب والكورس —</option>
+            {cancellable.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.studentName} — {s.courseTitle} (…{s.id.slice(-8)})
+              </option>
+            ))}
+          </Select>
+        </Field>
+
+        {selected ? (
+          <div className="space-y-1 rounded-xl border border-line bg-surface2/60 px-3 py-2.5 text-xs">
+            <p className="font-semibold text-ink">{selected.studentName}</p>
+            <p className="text-muted">
+              {selected.courseTitle} · {formatEGP(selected.priceCents)} · {statusLabel(selected.status)}
+            </p>
+            <p className="font-mono text-muted" dir="ltr">…{selected.id.slice(-8)}</p>
+          </div>
+        ) : null}
+
+        <Field label="أو الصق معرّف الاشتراك (UUID)">
           <Input dir="ltr" required value={subscriptionId} onChange={(e) => setSubscriptionId(e.target.value)} placeholder="معرّف من جدول الاشتراكات" className="font-mono" />
         </Field>
         <Field label="سبب الإلغاء (اختياري)">

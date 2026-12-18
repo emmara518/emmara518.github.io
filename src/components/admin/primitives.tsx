@@ -103,19 +103,31 @@ const ACTION_LABELS: Record<string, string> = {
   "users.edit_profile": "تعديل ملف مستخدم",
   "users.toggle_status": "تجميد / تفعيل حساب",
   "users.change_role": "تغيير رتبة مستخدم",
+  "users.set_role": "تغيير رتبة مستخدم",
+  "users.activate": "تفعيل حساب",
+  "users.deactivate": "تجميد حساب",
   "users.wallet_adjust": "تعديل رصيد محفظة",
+  "wallet.adjust": "تعديل رصيد محفظة",
   "courses.create": "إنشاء مقرر",
   "courses.update": "تحديث مقرر",
+  "courses.patch": "تعديل مقرر",
+  "courses.set_status": "تغيير حالة نشر مقرر",
   "courses.update_status": "تغيير حالة نشر مقرر",
   "courses.delete": "حذف مقرر",
-  "courses.patch": "تعديل مقرر",
+  "lessons.create": "إضافة درس",
+  "lessons.rename": "إعادة تسمية درس",
+  "videos.create": "إضافة فيديو",
+  "videos.patch": "تعديل فيديو",
   "exams.create": "إنشاء امتحان",
   "exams.update": "تحديث امتحان",
+  "exams.patch": "تعديل امتحان",
   "exams.toggle_publish": "نشر / إخفاء امتحان",
   "exams.delete": "حذف امتحان",
-  "exams.patch": "تعديل امتحان",
+  "exam_groups.create": "إنشاء مجموعة امتحانات",
+  "exam_groups.delete": "حذف مجموعة امتحانات",
   "questions.create": "إضافة سؤال للبنك",
   "questions.delete": "حذف سؤال من البنك",
+  "coupons.create": "إنشاء كود",
   "coupons.batch_create": "توليد دفعة أكواد",
   "coupons.batch": "توليد دفعة أكواد",
   "coupons.toggle": "تفعيل / تعطيل كود",
@@ -123,20 +135,101 @@ const ACTION_LABELS: Record<string, string> = {
   "coupons.patch": "تعديل كود",
   "billing.manual_enroll": "تفعيل اشتراك يدوي",
   "orders.create": "عملية شراء جديدة",
+  "subscriptions.cancel": "إلغاء اشتراك",
+  "subscriptions.modify": "تعديل اشتراك",
   "stages.create": "إضافة مرحلة دراسية",
   "stages.update": "تعديل مرحلة دراسية",
   "stages.delete": "حذف مرحلة دراسية",
   "communications.broadcast_notification": "إرسال تنبيه جماعي",
+  "community.reply": "رد على منشور",
   "community.delete_post": "حذف منشور مجتمع",
-  "subscriptions.modify": "تعديل اشتراك",
-  "wallet.adjust": "تعديل رصيد محفظة",
+  "community_groups.create": "إنشاء مجموعة مجتمع",
+  "community_groups.update": "تعديل مجموعة مجتمع",
+  "community_groups.delete": "حذف مجموعة مجتمع",
+  "community_groups.add_member": "إضافة عضو لمجموعة",
+  "community_groups.remove_member": "إزالة عضو من مجموعة",
+  "payment_channels.upsert": "إضافة / تعديل وسيلة دفع",
+  "payment_channels.delete": "حذف وسيلة دفع",
+  "payment_channels.reorder": "إعادة ترتيب وسائل الدفع",
+  "assignments.create": "إضافة واجب",
+  "assignments.grade": "تصحيح واجب",
+};
+
+/** Audit entity codes (the "الكيان" column) → Arabic noun. */
+const ENTITY_LABELS: Record<string, string> = {
+  users: "مستخدم",
+  courses: "مقرر",
+  lessons: "درس",
+  videos: "فيديو",
+  course_files: "ملف مقرر",
+  exams: "امتحان",
+  exam_groups: "مجموعة امتحانات",
+  questions: "سؤال",
+  coupons: "كود",
+  orders: "طلب",
+  invoices: "فاتورة",
+  subscriptions: "اشتراك",
+  stages: "مرحلة دراسية",
+  wallet: "محفظة",
+  billing: "عملية مالية",
+  communications: "تنبيه",
+  community_groups: "مجموعة مجتمع",
+  community_posts: "منشور",
+  community_replies: "رد مجتمع",
+  payment_channels: "وسيلة دفع",
+  assignments: "واجب",
+};
+
+/** Verb part of an audit code → Arabic verb, used to compose a label for
+ *  codes that are not in the hand-written map above. */
+const VERB_LABELS: Record<string, string> = {
+  create: "إنشاء",
+  update: "تعديل",
+  patch: "تعديل",
+  delete: "حذف",
+  set_status: "تغيير حالة",
+  update_status: "تغيير حالة",
+  toggle: "تفعيل / تعطيل",
+  toggle_publish: "نشر / إخفاء",
+  toggle_status: "تجميد / تفعيل",
+  set_role: "تغيير رتبة",
+  activate: "تفعيل",
+  deactivate: "تجميد",
+  reorder: "إعادة ترتيب",
+  upsert: "حفظ",
+  reply: "رد على",
+  grade: "تصحيح",
+  cancel: "إلغاء",
+  modify: "تعديل",
+  rename: "إعادة تسمية",
+  add_member: "إضافة عضو إلى",
+  remove_member: "إزالة عضو من",
+  batch_create: "توليد دفعة من",
+  wallet_adjust: "تعديل رصيد",
+  edit_profile: "تعديل ملف",
+  manual_enroll: "تفعيل اشتراك",
+  broadcast_notification: "إرسال تنبيه في",
 };
 
 /** Human-readable label for any audit action code. Unknown codes are
- *  shown as a generic "إجراء إداري" instead of the raw technical key,
- *  so the audit log stays readable when new actions are added. */
+ *  composed from their entity + verb so the log never collapses into a
+ *  wall of identical "إجراء إداري" rows. */
 export function actionLabel(action: string): string {
-  return ACTION_LABELS[action] ?? "إجراء إداري";
+  const exact = ACTION_LABELS[action];
+  if (exact) return exact;
+  const [entity, ...rest] = action.split(".");
+  const verb = rest.join(".");
+  const noun = ENTITY_LABELS[entity];
+  const act = VERB_LABELS[verb];
+  if (noun && act) return `${act} ${noun}`;
+  if (noun) return `إجراء على ${noun}`;
+  return "إجراء إداري";
+}
+
+/** Arabic noun for an audit entity code, so the log stops leaking
+ *  table names like "community_groups" to the admin. */
+export function entityLabel(entity: string): string {
+  return ENTITY_LABELS[entity] ?? entity;
 }
 
 /* ── KPI stat card ── */

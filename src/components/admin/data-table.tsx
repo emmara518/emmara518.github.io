@@ -209,6 +209,17 @@ export function DataTable<T extends { id: string }>({
                   )
                 )}
               </div>
+              {columns.some((c) => c.hideOnMobile) ? (
+                <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-line pt-2.5">
+                  {columns
+                    .filter((c) => c.hideOnMobile)
+                    .map((col) => (
+                      <div key={col.key} className="flex items-center gap-1.5">
+                        {col.render(row)}
+                      </div>
+                    ))}
+                </div>
+              ) : null}
             </div>
           );
         })}
