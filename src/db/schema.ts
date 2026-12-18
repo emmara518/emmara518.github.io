@@ -689,12 +689,16 @@ export const communityPosts = pgTable(
     /** pending | approved | rejected — posts go live after moderator review. */
     status: text("status").notNull().default("pending"),
     reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    /** Soft delete: an admin removed the post. Null = live. */
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    deletedBy: uuid("deleted_by"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     index("posts_course_idx").on(t.courseId),
     index("posts_status_idx").on(t.status),
     index("posts_group_idx").on(t.groupId),
+    index("posts_deleted_idx").on(t.deletedAt),
   ],
 );
 

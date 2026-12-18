@@ -689,8 +689,12 @@ export async function listInvoicesAdmin() {
       totalCents: invoices.totalCents,
       issuedAt: invoices.issuedAt,
       orderId: invoices.orderId,
+      studentName: users.name,
+      studentEmail: users.email,
     })
     .from(invoices)
+    .leftJoin(orders, eq(invoices.orderId, orders.id))
+    .leftJoin(users, eq(orders.userId, users.id))
     .orderBy(desc(invoices.issuedAt))
     .limit(100);
 }

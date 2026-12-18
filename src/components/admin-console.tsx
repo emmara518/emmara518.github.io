@@ -106,6 +106,7 @@ import type {
   UserRow,
   VideoRow,
 } from "./admin/types";
+import { ForumCommentsScreen, ForumNotificationsScreen, ForumPostsScreen } from "@/components/admin/forum-admin";
 import type {
   CenterRow,
   CenterGroupRow,
@@ -2786,6 +2787,15 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       ),
     },
     {
+      key: "type",
+      header: "النوع",
+      render: (c) => (
+        <Badge tone={c.kind === "course_access" ? "brand" : c.kind === "wallet_balance" ? "gold" : "outline"}>
+          {c.kind === "course_access" ? "كارت كورس" : c.kind === "wallet_balance" ? "رصيد محفظة" : "خصم"}
+        </Badge>
+      ),
+    },
+    {
       key: "percent",
       header: "القيمة",
       sortValue: (c) => c.percentOff,
@@ -2830,7 +2840,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
     },
     {
       key: "status",
-      header: "حالة الكود",
+      header: "الحالة",
       render: (c) => (
         <button
           type="button"
@@ -2880,7 +2890,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
   const subscriptionColumns: Column<SubscriptionRow>[] = [
     {
       key: "student",
-      header: "الطالب",
+      header: "المستخدم",
       sortValue: (s) => s.studentName,
       render: (s) => (
         <div>
@@ -2891,7 +2901,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
     },
     {
       key: "course",
-      header: "المقرر",
+      header: "الكورس",
       sortValue: (s) => s.courseTitle,
       render: (s) => <span className="font-medium text-ink">{s.courseTitle}</span>,
     },
@@ -2905,6 +2915,16 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       key: "status",
       header: "الحالة",
       render: (s) => <Badge tone={statusTone(s.status)}>{statusLabel(s.status)}</Badge>,
+    },
+    {
+      key: "end",
+      header: "ينتهي",
+      sortValue: (s) => (s.endsAt ? new Date(s.endsAt).getTime() : 0),
+      render: (s) => (
+        <span className="text-muted tabular-nums" dir="ltr">
+          {s.endsAt ? formatDate(s.endsAt) : "غير محدد"}
+        </span>
+      ),
     },
     {
       key: "start",
@@ -2955,6 +2975,21 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       header: "رقم الفاتورة",
       sortValue: (i) => i.number,
       render: (i) => <span className="font-mono font-semibold text-brand" dir="ltr">{i.number}</span>,
+    },
+    {
+      key: "user",
+      header: "المستخدم",
+      render: (i) =>
+        i.studentName ? (
+          <div>
+            <p className="font-semibold text-ink">{i.studentName}</p>
+            {i.studentEmail && (
+              <span className="text-xs text-muted" dir="ltr">{i.studentEmail}</span>
+            )}
+          </div>
+        ) : (
+          <span className="text-xs text-muted">—</span>
+        ),
     },
     {
       key: "total",
@@ -5364,6 +5399,26 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
         </Card>
       )}
 
+      {activeCategory === "communications" && activeSubFeature === "forum_admin_published" && (
+        <ForumPostsScreen view="published" />
+      )}
+
+      {activeCategory === "communications" && activeSubFeature === "forum_admin_deleted" && (
+        <ForumPostsScreen view="deleted" />
+      )}
+
+      {activeCategory === "communications" && activeSubFeature === "forum_admin_approved" && (
+        <ForumPostsScreen view="approved" />
+      )}
+
+      {activeCategory === "communications" && activeSubFeature === "forum_admin_comments" && (
+        <ForumCommentsScreen />
+      )}
+
+      {activeCategory === "communications" && activeSubFeature === "forum_post_notifications" && (
+        <ForumNotificationsScreen />
+      )}
+
       {activeCategory === "communications" && activeSubFeature === "forum_pending_topics" && (
         <Card className="space-y-4 p-6">
           <SectionHeader
@@ -6472,7 +6527,17 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                           <td className="p-3 tabular-nums" dir="ltr">{r.studentPhone || "—"}</td>
                           <td className="p-3 text-muted">{r.centerName}</td>
                           <td className="p-3 text-muted">{r.groupName || "—"}</td>
-                          <td className="p-3 font-mono text-xs" dir="ltr">{r.cardCode || "—"}</td>
+                          <td className="p-3 font-mono text-xs" dir="ltr">
+                            {r.cardCode || "—"}
+                            {r.cardCenterId && r.cardCenterId !== r.centerId ? (
+                              <span
+                                className="ms-2 inline-flex items-center rounded-full bg-gold-soft px-1.5 py-0.5 align-middle font-sans text-[10px] font-bold text-gold-ink"
+                                title={`الكارت من ${r.cardCenterName ?? "سنتر آخر"} — الطالب اتنقل`}
+                              >
+                                كارت سنتر آخر
+                              </span>
+                            ) : null}
+                          </td>
                           <td className="p-3 text-muted">{r.courseTitle || "—"}</td>
                           <td className="p-3"><Badge tone={r.subscriptionStatus === "active" ? "success" : r.subscriptionStatus ? "muted" : "gold"}>{r.subscriptionStatus === "active" ? "نشط" : r.subscriptionStatus === "cancelled" ? "ملغي" : r.subscriptionStatus ?? "—"}</Badge></td>
                           <td className="p-3">
@@ -6568,6 +6633,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                   <thead><tr className="bg-surface2 text-xs font-bold text-ink-secondary">
                     <th className="p-3 text-start">السنتر</th><th className="p-3 text-start">المجموعات</th><th className="p-3 text-start">الطلاب</th>
                     <th className="p-3 text-start">اشتراكات نشطة</th><th className="p-3 text-start">اشتراكات ملغية</th><th className="p-3 text-start">الإيراد المحصّل</th>
+                    <th className="p-3 text-start" title="سعر الكورس × عدد الكروت المستهلكة — رقم تقديري مش فلوس محصّلة">قيمة الكروت المستهلكة</th>
                   </tr></thead>
                   <tbody className="divide-y divide-line">
                     {localCenterStats.map((s2) => (
@@ -6578,6 +6644,10 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                         <td className="p-3 tabular-nums text-success">{s2.activeSubscriptions}</td>
                         <td className="p-3 tabular-nums text-danger">{s2.cancelledSubscriptions}</td>
                         <td className="p-3 tabular-nums font-semibold">{formatEGP(s2.revenueCents)}</td>
+                        <td className="p-3 tabular-nums text-muted">
+                          {formatEGP(s2.cardsValueCents)}
+                          <span className="ms-1 text-[10px] text-muted">تقديري ({s2.cardsUsed} كارت)</span>
+                        </td>
                       </tr>
                     ))}
                   </tbody>

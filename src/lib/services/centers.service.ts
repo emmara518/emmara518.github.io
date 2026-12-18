@@ -1,4 +1,5 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
 import {
   auditLogs,
@@ -31,6 +32,9 @@ import { hashPassword, type SessionUser } from "../auth";
  */
 
 const SUBSCRIPTION_DAYS = 30;
+
+/** Second reference to `centers` for the card's own center in the students list. */
+const cardCenter = alias(centers, "card_center");
 
 export interface CenterRow {
   id: string;
@@ -72,6 +76,10 @@ export interface CenterStudentRow {
   studentPhone: string | null;
   studentEmail: string;
   cardCode: string | null;
+  /** Center the current card was printed for — differs from centerId when the
+   *  student moved centers with a card from the new one. */
+  cardCenterId: string | null;
+  cardCenterName: string | null;
   couponId: string | null;
   courseId: string | null;
   courseTitle: string | null;
@@ -90,6 +98,10 @@ export interface CenterStatRow {
   activeSubscriptions: number;
   cancelledSubscriptions: number;
   revenueCents: number;
+  /** Estimated face value of the cards the center's students consumed
+   *  (course price × cards). Not money collected — orders are the revenue. */
+  cardsValueCents: number;
+  cardsUsed: number;
   groups: number;
 }
 
@@ -276,6 +288,8 @@ export async function listCenterStudentsAdmin(): Promise<CenterStudentRow[]> {
       couponId: centerStudents.couponId,
       courseId: coupons.courseId,
       courseTitle: courses.title,
+      cardCenterId: coupons.centerId,
+      cardCenterName: cardCenter.name,
       status: centerStudents.status,
       joinedAt: centerStudents.joinedAt,
       replacedFromCode: centerStudents.replacedFromCode,
@@ -287,6 +301,7 @@ export async function listCenterStudentsAdmin(): Promise<CenterStudentRow[]> {
     .leftJoin(users, eq(centerStudents.userId, users.id))
     .leftJoin(coupons, eq(centerStudents.couponId, coupons.id))
     .leftJoin(courses, eq(coupons.courseId, courses.id))
+    .leftJoin(cardCenter, eq(coupons.centerId, cardCenter.id))
     .orderBy(desc(centerStudents.joinedAt));
 
   const userIds = rows.map((r) => r.userId);
@@ -316,6 +331,8 @@ export async function listCenterStudentsAdmin(): Promise<CenterStudentRow[]> {
       studentPhone: r.studentPhone,
       studentEmail: r.studentEmail ?? "",
       cardCode: r.cardCode,
+      cardCenterId: r.cardCenterId,
+      cardCenterName: r.cardCenterName,
       couponId: r.couponId,
       courseId: r.courseId,
       courseTitle: r.courseTitle,
@@ -499,7 +516,15 @@ export async function replaceCenterCard(
       })
       .where(eq(centerStudents.id, centerStudentId));
 
-    return { from: link.cardCode, to: code, courseId: card.courseId, userId: link.userId };
+    return {
+      from: link.cardCode,
+      to: code,
+      courseId: card.courseId,
+      userId: link.userId,
+      fromCenterId: oldCard?.centerId ?? link.centerId,
+      toCenterId: card.centerId ?? link.centerId,
+      movedCenter: Boolean(card.centerId && card.centerId !== link.centerId),
+    };
   });
 
   await audit(actor, "centers.replace_code", "center_students", centerStudentId, {
@@ -507,6 +532,11 @@ export async function replaceCenterCard(
     to: result.to,
     courseId: result.courseId,
     userId: result.userId,
+    /* A student may move to another center with a card from that center — the
+       move is allowed, but both ends are recorded. */
+    fromCenterId: result.fromCenterId,
+    toCenterId: result.toCenterId,
+    movedCenter: result.movedCenter,
   });
 
   return result;
@@ -543,6 +573,12 @@ export async function centerSubscriberStats(): Promise<CenterStatRow[]> {
   const subs = await db
     .select({ userId: subscriptions.userId, status: subscriptions.status })
     .from(subscriptions);
+  /* Cards consumed per center, priced at the course price on the card. */
+  const cards = await db
+    .select({ centerId: coupons.centerId, priceCents: courses.priceCents })
+    .from(coupons)
+    .leftJoin(courses, eq(coupons.courseId, courses.id))
+    .where(and(eq(coupons.kind, "course_access"), sql`${coupons.centerId} is not null`));
   const revenue = await db
     .select({ userId: orders.userId, value: sql<number>`coalesce(sum(${orders.totalCents}), 0)::int` })
     .from(orders)
@@ -557,6 +593,14 @@ export async function centerSubscriberStats(): Promise<CenterStatRow[]> {
     subsByUser.set(s.userId, list);
   }
   const groupsByCenter = new Map(groups.map((g) => [g.centerId, g.value]));
+  const cardsByCenter = new Map<string, { value: number; count: number }>();
+  for (const card of cards) {
+    if (!card.centerId) continue;
+    const entry = cardsByCenter.get(card.centerId) ?? { value: 0, count: 0 };
+    entry.value += card.priceCents ?? 0;
+    entry.count += 1;
+    cardsByCenter.set(card.centerId, entry);
+  }
 
   return centerRows.map((c) => {
     const members = students.filter((s) => s.centerId === c.id && s.status === "active");
@@ -576,6 +620,8 @@ export async function centerSubscriberStats(): Promise<CenterStatRow[]> {
       activeSubscriptions: active,
       cancelledSubscriptions: cancelled,
       revenueCents: money,
+      cardsValueCents: cardsByCenter.get(c.id)?.value ?? 0,
+      cardsUsed: cardsByCenter.get(c.id)?.count ?? 0,
       groups: groupsByCenter.get(c.id) ?? 0,
     };
   });

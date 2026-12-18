@@ -1,9 +1,11 @@
 import {
   Banknote,
   BarChart3,
+  Bell,
   BookOpen,
   Building2,
   CalendarClock,
+  CheckCircle2,
   ClipboardList,
   Database,
   FilePlus2,
@@ -17,6 +19,7 @@ import {
   Layers,
   ListPlus,
   ListVideo,
+  Trash2,
   MessageSquare,
   MessagesSquare,
   MonitorPlay,
@@ -149,8 +152,23 @@ export const CATEGORIES: CategoryDef[] = [
     subFeatures: [
       { id: "sms_messages", label: "رسائل SMS", icon: Send },
       { id: "community_groups", label: "اضافة و تعديل مجموعات المنتدى", icon: Users },
+      { id: "forum_admin_published", label: "مواضيع الأدمن المنشوره", icon: MessageSquare },
+      { id: "forum_admin_deleted", label: "مواضيع اللي حذفها الأدمن", icon: Trash2 },
+      { id: "forum_admin_approved", label: "مواضيع اللي قبلها الأدمن", icon: CheckCircle2 },
+      { id: "forum_admin_comments", label: "تعليقات الأدمن المنشوره", icon: MessagesSquare },
+      { id: "forum_post_notifications", label: "اشعارات مواضيع المنتدى", icon: Bell },
       { id: "forum_pending_topics", label: "مواضيع المنتدى الغير مقبوله", icon: MessagesSquare },
       { id: "moderator_stats", label: "احصائيات مشرفين المنتدى", icon: BarChart3 },
+    ],
+  },
+  {
+    id: "advanced_search",
+    label: "البحث المتقدم",
+    icon: SlidersHorizontal,
+    description: "بحث دقيق في الطلاب والمشتركين حسب الكورس والحالة وتاريخ التسجيل",
+    requires: ["admin:read"],
+    subFeatures: [
+      { id: "users_advanced", label: "بحث الطلاب المتقدم", icon: UserSearch },
     ],
   },
   {
@@ -166,16 +184,6 @@ export const CATEGORIES: CategoryDef[] = [
       { id: "center_add_student", label: "اضافة طالب بكارت سنتر", icon: UserPlus },
       { id: "center_replace_code", label: "استبدال كود السنتر", icon: KeyRound },
       { id: "center_subscribers_stats", label: "جدول احصائيات المشتركين", icon: BarChart3 },
-    ],
-  },
-  {
-    id: "advanced_search",
-    label: "البحث المتقدم",
-    icon: SlidersHorizontal,
-    description: "بحث دقيق في الطلاب والمشتركين حسب الكورس والحالة وتاريخ التسجيل",
-    requires: ["admin:read"],
-    subFeatures: [
-      { id: "users_advanced", label: "بحث الطلاب المتقدم", icon: UserSearch },
     ],
   },
 ];

@@ -411,6 +411,9 @@ ALTER TABLE "student_progress" ADD COLUMN IF NOT EXISTS "last_viewed_at" timesta
 ALTER TABLE "community_posts" ADD COLUMN IF NOT EXISTS "status" text DEFAULT 'pending' NOT NULL;
 ALTER TABLE "community_posts" ADD COLUMN IF NOT EXISTS "reviewed_at" timestamp with time zone;
 CREATE INDEX IF NOT EXISTS "posts_status_idx" ON "community_posts" ("status");
+ALTER TABLE "community_posts" ADD COLUMN IF NOT EXISTS "deleted_at" timestamp with time zone;
+ALTER TABLE "community_posts" ADD COLUMN IF NOT EXISTS "deleted_by" uuid;
+CREATE INDEX IF NOT EXISTS "posts_deleted_idx" ON "community_posts" ("deleted_at");
 
 CREATE TABLE IF NOT EXISTS "community_replies" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,

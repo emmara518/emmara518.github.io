@@ -161,6 +161,8 @@ export type InvoiceRow = {
   totalCents: number;
   issuedAt: string;
   orderId: string;
+  studentName?: string | null;
+  studentEmail?: string | null;
 };
 
 export type PostRow = {
