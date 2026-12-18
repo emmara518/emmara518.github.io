@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
-import { and, desc, eq, or } from "drizzle-orm";
+import { and, desc, eq, ne, or } from "drizzle-orm";
 import { db } from "@/db";
-import { passwordResetRequests, users } from "@/db/schema";
+import { passwordResetRequests, sessions, users } from "@/db/schema";
 import { ServiceError } from "../errors";
 import { hashPassword, verifyPassword } from "../auth";
 
@@ -134,7 +134,12 @@ export async function markResetDelivered(requestId: string) {
 }
 
 /** The student replaces the temporary password (or any password) with their own. */
-export async function changeOwnPassword(userId: string, currentPassword: string, newPassword: string) {
+export async function changeOwnPassword(
+  userId: string,
+  currentPassword: string,
+  newPassword: string,
+  keepToken?: string | null,
+) {
   if (newPassword.length < 8) {
     throw new ServiceError(422, "WEAK_PASSWORD", "كلمة السر الجديدة لازم ٨ حروف على الأقل");
   }
@@ -154,6 +159,16 @@ export async function changeOwnPassword(userId: string, currentPassword: string,
 
   const hash = await hashPassword(newPassword);
   await db.update(users).set({ passwordHash: hash, mustChangePassword: false }).where(eq(users.id, userId));
+  /* A new password must end every other session: leaving the old ones alive
+     meant a leaked temporary password kept working everywhere it was already
+     signed in, and an admin who rotated their password still had strangers
+     holding valid sessions. The browser that made the change stays signed in. */
+  if (keepToken) {
+    await db.delete(sessions).where(and(eq(sessions.userId, userId), ne(sessions.token, keepToken)));
+  } else {
+    await db.delete(sessions).where(eq(sessions.userId, userId));
+  }
+
   /* Close the request that produced the temporary password, if any. */
   await db
     .update(passwordResetRequests)

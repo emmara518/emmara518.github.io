@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { requireApiUser } from "@/lib/auth";
+import { cookies } from "next/headers";
+import { requireApiUser, SESSION_COOKIE } from "@/lib/auth";
 import { err, ok, parseJson } from "@/lib/http";
 import { changeOwnPassword } from "@/lib/services/password-reset.service";
 import { toEnvelope } from "@/lib/errors";
@@ -21,8 +22,11 @@ export async function POST(request: Request) {
   const parsed = await parseJson(request, schema);
   if ("response" in parsed) return parsed.response;
 
+  const store = await cookies();
+  const token = store.get(SESSION_COOKIE)?.value ?? null;
+
   try {
-    return ok(await changeOwnPassword(auth.user.id, parsed.data.currentPassword, parsed.data.newPassword));
+    return ok(await changeOwnPassword(auth.user.id, parsed.data.currentPassword, parsed.data.newPassword, token));
   } catch (e) {
     const envelope = toEnvelope(e);
     return err(envelope.status, envelope.code, envelope.message);

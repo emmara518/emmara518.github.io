@@ -502,9 +502,14 @@ export async function getLearningRoom(user: SessionUser, slug: string) {
           title: v.title,
           youtubeVideoId: playable ? v.youtubeVideoId : null,
           durationSec: v.durationSec,
-          completed: progress?.completedAt != null,
-          watchedSeconds: progress?.watchedSeconds ?? 0,
-          viewCount: progress?.viewCount ?? 0,
+          /* Progress rows survive a lapsed subscription. Showing them to an
+             account that is not enrolled told a non-subscriber "أكملت 2 من 10"
+             and "20%" — numbers from a period it no longer has access to, on a
+             preview page that is supposed to show only the free lesson. Not
+             enrolled means no progress. */
+          completed: enrolled ? progress?.completedAt != null : false,
+          watchedSeconds: enrolled ? (progress?.watchedSeconds ?? 0) : 0,
+          viewCount: enrolled ? (progress?.viewCount ?? 0) : 0,
           viewsLeft,
           lockReason,
         };
