@@ -109,11 +109,11 @@ export default async function HomePage() {
               >
                 <div className="flex items-center justify-center gap-3 sm:justify-start">
                   <Image src={w.icon} alt="" width={52} height={52} aria-hidden className="size-12" />
-                  <h3 className="font-sr-display text-xl font-bold text-sr-on-primary sm:text-2xl">
+                  <h3 className="font-sr-display text-xl font-bold text-sr-on-primary sm:text-2xl dark:text-white">
                     {w.title}
                   </h3>
                 </div>
-                <p className="mt-4 text-sm leading-7 text-sr-on-primary/90">{w.body}</p>
+                <p className="mt-4 text-sm leading-7 text-sr-on-primary/90 dark:text-white/90">{w.body}</p>
               </article>
             ))}
           </div>
