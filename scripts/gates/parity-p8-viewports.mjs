@@ -9,7 +9,10 @@ import { gate, loadSpec, withPage, openScreen, watchConsole, label } from "./lib
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const P = gate("P8", "1440 و390 — مفيش خروج عن الشاشة ولا قصّ");
 const spec = loadSpec();
-const screens = spec.screens.filter((s) => s.path && s.viewports !== false);
+const onlyScreens = (process.env.PARITY_SCREENS || "").split(",").map((x) => x.trim()).filter(Boolean);
+const screens = spec.screens.filter(
+  (s) => s.path && s.viewports !== false && (onlyScreens.length === 0 || onlyScreens.includes(s.id)),
+);
 const VIEWPORTS = [
   { width: 1440, height: 900, name: "1440" },
   { width: 390, height: 844, name: "390" },

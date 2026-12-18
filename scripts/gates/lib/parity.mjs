@@ -219,6 +219,7 @@ const CONSOLE_NOISE = [/favicon/i, /Download the React DevTools/i, /\[Fast Refre
 
 export function watchConsole(page) {
   const errors = [];
+  const failed = [];
   const onConsole = (msg) => {
     if (msg.type() !== "error") return;
     const text = msg.text();
@@ -230,14 +231,28 @@ export function watchConsole(page) {
     if (CONSOLE_NOISE.some((re) => re.test(text))) return;
     errors.push(text.slice(0, 300));
   };
+  // A console "Failed to load resource" hides which endpoint answered 4xx.
+  // Record the request itself so a gate can name it.
+  const onResponse = (res) => {
+    const status = res.status();
+    if (status < 400) return;
+    const req = res.request();
+    failed.push(`${status} ${req.method()} ${res.url().replace(BASE, "")}`);
+  };
   page.on("console", onConsole);
   page.on("pageerror", onPageError);
+  page.on("response", onResponse);
   return {
-    reset: () => errors.splice(0, errors.length),
+    reset: () => {
+      errors.splice(0, errors.length);
+      failed.splice(0, failed.length);
+    },
     read: () => [...errors],
+    failedRequests: () => [...failed],
     stop: () => {
       page.off("console", onConsole);
       page.off("pageerror", onPageError);
+      page.off("response", onResponse);
     },
   };
 }
@@ -272,7 +287,21 @@ export async function openScreen(page, screen, { console: consoleWatch } = {}) {
   let errors = consoleWatch ? consoleWatch.read() : [];
   // A guest page probing for a session answers 401 by design; that is not a defect.
   if (role === "guest") errors = errors.filter((e) => !GUEST_NOISE.some((re) => re.test(e)));
-  return { status: res ? res.status() : 0, errors };
+  // A component from the page we just left can land a fetch right after the
+  // cookie changed, and the new screen gets blamed for its 403. Keep only the
+  // failures this document itself asked for: they appear in its resource timing.
+  let failedRequests = consoleWatch ? consoleWatch.failedRequests() : [];
+  const ownResources = await page
+    .evaluate(() => performance.getEntriesByType("resource").map((e) => e.name))
+    .catch(() => []);
+  const own = (line) => {
+    const url = line.split(" ").slice(2).join(" ");
+    return ownResources.some((r) => r === BASE + url || r.endsWith(url));
+  };
+  failedRequests = failedRequests.filter(own);
+  if (role === "guest") failedRequests = failedRequests.filter((f) => !f.startsWith("401 "));
+  if (failedRequests.length === 0) errors = errors.filter((e) => !/Failed to load resource/i.test(e));
+  return { status: res ? res.status() : 0, errors, failedRequests };
 }
 
 /* ── the gate itself ───────────────────────────────────────────────────── */
