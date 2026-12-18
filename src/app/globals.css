@@ -1467,7 +1467,19 @@ html.dark .site-ref textarea {
   border-width: 0 !important;
   border-color: transparent !important;
 }
-body:has(.site-ref) { background-color: #ffffff !important; }
+/* The parity surface is Almarai end to end: the unlayered body rule above
+   names the Cairo stack, and it beats the layered font-sans utility, so the
+   skip link and anything else outside .site-ref rendered Cairo on a page that
+   is otherwise Almarai. Scoped to the pages that carry the reference surface so
+   the dashboard and admin keep their Cairo UI. */
+body:has(.site-ref) {
+  background-color: #ffffff !important;
+  /* !important because the Cairo stack arrives from a utility/var declaration
+     that wins the cascade on this element even though this selector is more
+     specific; measured, not guessed — the selector matched and body still
+     computed Cairo. */
+  font-family: "Almarai", "Segoe UI", Tahoma, sans-serif !important;
+}
 html.dark body:has(.site-ref) { background-color: #080c14 !important; }
 .site-ref input:not([type="checkbox"]):not([type="radio"]):focus,
 .site-ref select:focus,
