@@ -113,6 +113,11 @@ export const adminCoursePatchSchema = z.object({
   priceEgp: z.number().min(0).max(100000).optional(),
   coverUrl: z.union([z.url().max(600), z.literal("")]).optional(),
   requireSequential: z.boolean().optional(),
+  /* Grade and subject were fixed at creation: a course filed under the wrong
+     grade meant building a new course and losing its lessons and students. */
+  summary: z.string().trim().max(600).optional(),
+  gradeId: z.string().uuid().optional(),
+  subjectId: z.string().uuid().optional(),
 });
 
 export const adminVideoPatchSchema = z.object({
