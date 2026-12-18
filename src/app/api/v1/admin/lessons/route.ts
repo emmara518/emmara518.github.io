@@ -5,6 +5,7 @@ import { adminLessonCreateSchema } from "@/lib/contracts";
 import { createLesson } from "@/lib/services/admin.service";
 import { toEnvelope } from "@/lib/errors";
 import { authError } from "@/lib/http";
+import { revalidatePath } from "next/cache";
 
 export async function POST(request: Request) {
   const auth = await requireApiUser(ADMIN_ROLES);
@@ -16,6 +17,11 @@ export async function POST(request: Request) {
 
   try {
     const created = await createLesson(auth.user, parsed.data);
+    /* The catalogue and the home page are cached for a minute, so a new lesson
+       left the course card showing the old count while the admin table and the
+       course page already said the new one. */
+    revalidatePath("/courses");
+    revalidatePath("/");
     return ok({ lesson: created }, { status: 201 });
   } catch (e) {
     const envelope = toEnvelope(e);
