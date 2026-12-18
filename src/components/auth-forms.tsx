@@ -168,7 +168,7 @@ export function RegisterForm() {
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <Field label="الاسم بالكامل">
+      <Field label="الاسم الأول">
         <Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="اسم الطالب" autoComplete="name" />
       </Field>
       <Field label="البريد الإلكتروني">
