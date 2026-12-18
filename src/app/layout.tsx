@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import localFont from "next/font/local";
-import { Baloo_Bhaijaan_2, Cairo, IBM_Plex_Mono } from "next/font/google";
+import { Almarai, Baloo_Bhaijaan_2, Cairo, El_Messiri, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { HeaderSession } from "@/components/header-session";
 import { SiteFooter } from "@/components/site-footer";
@@ -50,6 +50,21 @@ const baloo = Baloo_Bhaijaan_2({
   subsets: ["arabic", "latin"],
   weight: ["400", "500", "600", "700", "800"],
   variable: "--font-baloo",
+  display: "swap",
+});
+
+/** Public-site parity faces (mr-mohamed-saeed.com): Almarai body, El Messiri display. */
+const almarai = Almarai({
+  subsets: ["arabic", "latin"],
+  weight: ["400", "700", "800"],
+  variable: "--font-almarai",
+  display: "swap",
+});
+
+const messiri = El_Messiri({
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-messiri",
   display: "swap",
 });
 
@@ -127,9 +142,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       dir="rtl"
       data-theme="light"
       suppressHydrationWarning
-      className={`${graphikArabic.variable} ${cairo.variable} ${baloo.variable} ${plexMono.variable}`}
+      className={`${graphikArabic.variable} ${cairo.variable} ${baloo.variable} ${plexMono.variable} ${almarai.variable} ${messiri.variable}`}
     >
       <head>
+        {/* Applies a stored public-site theme before first paint so a dark-mode
+            visitor never sees the light page flash. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('dros-theme');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.setAttribute('data-theme','dark');document.documentElement.style.colorScheme='dark';}}catch(e){}",
+          }}
+        />
       </head>
       <body className="min-h-screen font-sans antialiased bg-bg text-ink">
         <a

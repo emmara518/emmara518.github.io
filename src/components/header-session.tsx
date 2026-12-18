@@ -43,6 +43,6 @@ export function HeaderSession() {
     };
   }, []);
 
-  if (pathname === null || pathname === "/") return null;
+  if (pathname === null) return null;
   return <SiteHeader user={user as never} pending={pending} />;
 }

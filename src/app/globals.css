@@ -1330,3 +1330,79 @@ html[data-motion="paused"] .pipeline-marquee-track {
   height: 100%;
   border: 0;
 }
+
+/* ─────────────────────────────────────────────────────────────
+   PUBLIC SITE — PARITY IDENTITY (mr-mohamed-saeed.com)
+   Values measured from the reference site's own CSS/DOout (2026-12-18):
+   --color-primary #CD1818 · --color-primary-dark #990020 · blush #FFCCD7
+   CTA violet #7C3AED · teal #14B8A6 · radii .4/1/1.3rem · nav 5rem
+   Almarai (body) + El Messiri (display). Scoped tokens: --sr-*.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  --sr-primary: #cd1818;
+  --sr-primary-dark: #990020;
+  --sr-blush: #ffccd7;
+  --sr-on-primary: #33000b;
+  --sr-cta: #7c3aed;
+  --sr-teal: #14b8a6;
+  --sr-ink: #111827;
+  --sr-muted: #6b7280;
+  --sr-surface: #ffffff;
+  --sr-surface2: #f3f4f6;
+  --sr-line: #d1d5db;
+  --sr-card: #ffffff;
+  --sr-panel: #f3f4f6;
+  --sr-footer: #1f2937;
+  --sr-dark-0: #080c14;
+  --sr-dark-1: #111827;
+  --sr-dark-2: #1f2937;
+  --sr-shadow: -5px 5px 20px rgba(0, 0, 0, 0.4);
+}
+
+html.dark {
+  --sr-ink: #ffffff;
+  --sr-muted: #d1d5db;
+  --sr-surface: #080c14;
+  --sr-surface2: #111827;
+  --sr-line: #1f2937;
+  --sr-card: #111827;
+  --sr-panel: #111827;
+  --sr-footer: #111827;
+  --sr-blush: #990020;
+  --sr-on-primary: #ffccd7;
+  --sr-shadow: -5px 5px 20px rgba(0, 0, 0, 0.65);
+}
+
+@theme inline {
+  --color-sr-primary: var(--sr-primary);
+  --color-sr-primary-dark: var(--sr-primary-dark);
+  --color-sr-blush: var(--sr-blush);
+  --color-sr-on-primary: var(--sr-on-primary);
+  --color-sr-cta: var(--sr-cta);
+  --color-sr-teal: var(--sr-teal);
+  --color-sr-ink: var(--sr-ink);
+  --color-sr-muted: var(--sr-muted);
+  --color-sr-surface: var(--sr-surface);
+  --color-sr-surface2: var(--sr-surface2);
+  --color-sr-line: var(--sr-line);
+  --color-sr-card: var(--sr-card);
+  --color-sr-panel: var(--sr-panel);
+  --color-sr-footer: var(--sr-footer);
+  --font-sr-display: var(--font-messiri), "El Messiri", var(--font-almarai), serif;
+  --font-sr-body: var(--font-almarai), "Almarai", system-ui, sans-serif;
+}
+
+.site-ref {
+  background-color: var(--sr-surface);
+  color: var(--sr-ink);
+  font-family: var(--font-almarai), "Almarai", system-ui, sans-serif;
+}
+
+@keyframes sr-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.sr-marquee-track {
+  animation: sr-marquee 22s linear infinite;
+}
