@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, lt } from "drizzle-orm";
 import { db } from "@/db";
 import { sessions, users } from "@/db/schema";
 import type { Role } from "./rbac";
@@ -36,9 +36,12 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
 }
 
 export async function createSession(userId: string): Promise<void> {
-  // Single-active-session policy: opening the account on any device revokes
-  // all previous sessions — protects teacher content from account sharing.
-  await db.delete(sessions).where(eq(sessions.userId, userId));
+  // Multiple sessions are allowed on purpose. The old single-active-session
+  // rule deleted every other session on each login, so signing in on a phone
+  // (or a second admin tab) silently killed the desktop session: every later
+  // save came back 401 "منطقة إدارية" with no explanation. Only expired rows
+  // are cleaned up here.
+  await db.delete(sessions).where(and(eq(sessions.userId, userId), lt(sessions.expiresAt, new Date())));
   const token = crypto.randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_TTL_DAYS * 24 * 60 * 60 * 1000);
   await db.insert(sessions).values({ token, userId, expiresAt });
