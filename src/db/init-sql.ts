@@ -126,7 +126,7 @@ INSERT INTO "course_categories" ("name","slug","kind","sort_order") VALUES
 	('إشتراك بالحصة','per-session','per_session',2),
 	('Final Revision','final-revision','final_revision',3),
 	('كورسات أخرى','other','other',4)
-ON CONFLICT ("slug") DO NOTHING;
+ON CONFLICT DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS "sessions" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
@@ -415,23 +415,7 @@ ALTER TABLE "community_posts" ADD COLUMN IF NOT EXISTS "deleted_at" timestamp wi
 ALTER TABLE "community_posts" ADD COLUMN IF NOT EXISTS "deleted_by" uuid;
 CREATE INDEX IF NOT EXISTS "posts_deleted_idx" ON "community_posts" ("deleted_at");
 
-/* Course categories (subscription types) + groups inside a course. */
-CREATE TABLE IF NOT EXISTS "course_categories" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"name" text NOT NULL,
-	"slug" text NOT NULL,
-	"kind" text DEFAULT 'other' NOT NULL,
-	"description" text DEFAULT '' NOT NULL,
-	"price_cents" integer DEFAULT 0 NOT NULL,
-	"sort_order" integer DEFAULT 0 NOT NULL,
-	"is_active" boolean DEFAULT true NOT NULL,
-	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
-);
-CREATE UNIQUE INDEX IF NOT EXISTS "course_categories_slug_unique" ON "course_categories" ("slug");
-CREATE UNIQUE INDEX IF NOT EXISTS "course_categories_name_unique" ON "course_categories" ("name");
-CREATE INDEX IF NOT EXISTS "course_categories_sort_idx" ON "course_categories" ("sort_order");
-
+/* Course sections (المجموعات) — parity owns course_categories above. */
 CREATE TABLE IF NOT EXISTS "course_sections" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"course_id" uuid NOT NULL,
