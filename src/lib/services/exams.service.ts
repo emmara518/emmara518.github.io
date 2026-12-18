@@ -196,6 +196,28 @@ export async function submitAttempt(examId: string, userId: string, answers: Exa
     kind: "exam",
   });
 
+  /* Answers must not leak while the exam is still retakeable: with
+     showResultsImmediately off, a student could submit empty, read every
+     correctIndex from this response, and resubmit for full marks. */
+  if (!room.exam.showResultsImmediately) {
+    return {
+      attemptId: attempt.id,
+      score,
+      totalMarks,
+      examTitle: room.exam.title,
+      results: results.map((r) => ({
+        questionId: r.questionId,
+        prompt: r.prompt,
+        options: r.options,
+        chosen: r.chosen,
+        correct: r.correct,
+        marks: r.marks,
+        correctIndex: null,
+        explanation: null,
+      })),
+    };
+  }
+
   return { attemptId: attempt.id, score, totalMarks, results, examTitle: room.exam.title };
 }
 
