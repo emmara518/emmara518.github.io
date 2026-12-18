@@ -85,8 +85,8 @@ export default async function CourseDetailPage({
   return (
     <main className="site-ref min-h-screen pt-20">
       {/* ── Course header banner ───────────────────────────────── */}
-      <section className="mx-auto max-w-[1320px] px-4 pt-6 sm:px-8">
-        <div className="relative overflow-hidden rounded-[1.3rem] bg-gradient-to-l from-sr-primary to-[#F43F5E] px-5 py-8 text-white sm:px-10 sm:py-10">
+      <section className="mx-auto max-w-[1425px] px-2 pt-10">
+        <div className="relative min-h-[723px] overflow-hidden rounded-[6px] bg-gradient-to-l from-sr-primary to-[#F43F5E] px-8 py-24 text-white">
           <nav className="mb-5 flex flex-wrap items-center gap-2 text-xs text-white/85 sm:text-sm" aria-label="مسار">
             <Link href="/" className="hover:underline">
               الرئيسية
@@ -134,7 +134,7 @@ export default async function CourseDetailPage({
       </section>
 
       {/* ── Body ───────────────────────────────────────────────── */}
-      <div className="mx-auto grid max-w-[1320px] gap-8 px-4 py-10 sm:px-8 lg:grid-cols-[1fr_360px]">
+      <div className="mx-auto grid max-w-[1425px] gap-8 px-2 py-10 lg:grid-cols-[440px_1fr]">
         <div className="space-y-8">
           <section className="rounded-[1rem] bg-sr-card p-6 shadow-[var(--sr-shadow)]">
             <h2 className="font-sr-display text-xl font-bold text-sr-ink">عن هذا الكورس</h2>
