@@ -3,7 +3,7 @@ import { ADMIN_ROLES, can } from "@/lib/rbac";
 import { err, ok, parseJson } from "@/lib/http";
 import { z } from "zod";
 import { db } from "@/db";
-import { exams, auditLogs } from "@/db/schema";
+import { exams, auditLogs, examQuestions } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { toEnvelope } from "@/lib/errors";
 
@@ -30,6 +30,19 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
     if (Object.keys(updateData).length === 0) {
       return err(400, "BAD_REQUEST", "لا توجد تعديلات محددة");
+    }
+
+    // An exam with no questions must not go live: the student would sit in
+    // front of an empty paper with a running clock.
+    if (parsed.data.isPublished === true) {
+      const attached = await db
+        .select({ id: examQuestions.id })
+        .from(examQuestions)
+        .where(eq(examQuestions.examId, id))
+        .limit(1);
+      if (!attached.length) {
+        return err(422, "EXAM_HAS_NO_QUESTIONS", "الامتحان من غير أي أسئلة — ضيف أسئلة قبل النشر");
+      }
     }
 
     await db.update(exams).set(updateData).where(eq(exams.id, id));
