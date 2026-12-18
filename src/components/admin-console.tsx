@@ -44,6 +44,7 @@ import {
   Receipt,
   RefreshCw,
   Search,
+  SlidersHorizontal,
   Send,
   ShieldCheck,
   Sparkles,
@@ -2050,6 +2051,8 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
   }, [density, autoRefresh]);
 
   const { open: paletteOpen, setOpen: setPaletteOpen } = useCommandPalette(paletteCommands);
+  /* Phone: secondary toolbar actions live behind a «المزيد» menu. */
+  const [moreOpen, setMoreOpen] = useState(false);
 
   /* ── Feature: bulk user activation / freeze ── */
   const selectedUsers = useMemo(
@@ -3120,7 +3123,8 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           )}
         </div>
 
-        <div className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+        <div className="relative flex flex-wrap items-center gap-2">
+          <div className="hidden items-center gap-2 sm:flex">
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
@@ -3171,6 +3175,67 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             <ExternalLink size={14} className="text-brand" />
             <span>عرض المنصة كطالب</span>
           </Link>
+          </div>
+
+          {/* Phone: everything secondary collapses into one menu so the bar
+              keeps the primary actions and the search field keeps its row. */}
+          <div className="relative sm:hidden">
+            <button
+              type="button"
+              onClick={() => setMoreOpen((v) => !v)}
+              aria-expanded={moreOpen}
+              aria-label="المزيد من الخيارات"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink"
+            >
+              <SlidersHorizontal size={14} className="text-brand" />
+              <span>المزيد</span>
+            </button>
+            {moreOpen ? (
+              <>
+                <div className="fixed inset-0 z-40" aria-hidden onClick={() => setMoreOpen(false)} />
+                <div className="absolute end-0 top-full z-50 mt-2 w-60 space-y-1 rounded-2xl border border-line bg-surface p-2 shadow-lift">
+                  <button
+                    type="button"
+                    onClick={() => { setMoreOpen(false); setPaletteOpen(true); }}
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-ink hover:bg-surface2"
+                  >
+                    <Search size={14} className="text-brand" />
+                    أوامر سريعة
+                    <kbd className="ms-auto rounded-md border border-line bg-surface2 px-1.5 py-0.5 font-mono text-xs" dir="ltr">Ctrl K</kbd>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setMoreOpen(false); changeDensity(density === "comfortable" ? "compact" : "comfortable"); }}
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-ink hover:bg-surface2"
+                  >
+                    <ListChecks size={14} className="text-brand" />
+                    {density === "comfortable" ? "عرض مضغوط" : "عرض مريح"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setMoreOpen(false); toggleAutoRefresh(); }}
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-ink hover:bg-surface2"
+                  >
+                    <Zap size={14} className="text-brand" />
+                    {autoRefresh ? "إيقاف التحديث التلقائي" : "تحديث تلقائي"}
+                  </button>
+                  <Link
+                    href="/courses"
+                    onClick={() => setMoreOpen(false)}
+                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-ink hover:bg-surface2"
+                  >
+                    <ExternalLink size={14} className="text-brand" />
+                    عرض المنصة كطالب
+                  </Link>
+                  <p className="flex items-center gap-2 px-3 py-1.5 text-[11px] text-muted">
+                    <Timer size={13} />
+                    آخر تحديث {relativeTime(lastRefreshed.toISOString())}
+                  </p>
+                </div>
+              </>
+            ) : null}
+          </div>
+
           <button
             type="button"
             onClick={refreshNow}
@@ -3214,7 +3279,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       <div
         className={cn(
           "flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 shadow-xs",
-          activeSubFeature === "home" ? "flex-col sm:flex-row" : "flex-row"
+          "flex-col sm:flex-row"
         )}
       >
         <div className="relative w-full flex-1">

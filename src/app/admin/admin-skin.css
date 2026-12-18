@@ -416,3 +416,30 @@ body:has(.admin-skin) {
 body:has(.admin-skin[data-theme="dark"]) {
   background-color: #080c14;
 }
+
+/* ── Inside the panel: the install card is in the way ─────────────────────
+   Scoped with :has so it only disappears while the admin workspace is
+   mounted; the public pages keep the banner. The offline notice is a
+   different card and stays. */
+body:has(.admin-skin) [role="status"] > div:has(> button[aria-label="إغلاق"]) {
+  display: none !important;
+}
+
+/* ── Dark tables: zebra rows and borders that stay visible ──────────────── */
+.admin-skin[data-theme="dark"] thead th {
+  background: #18202e;
+  color: #cbd5e1;
+}
+
+.admin-skin[data-theme="dark"] tbody tr:nth-child(even) {
+  background-color: rgba(255, 255, 255, 0.025);
+}
+
+.admin-skin[data-theme="dark"] tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.07);
+}
+
+.admin-skin[data-theme="dark"] tbody td,
+.admin-skin[data-theme="dark"] tbody tr {
+  border-color: #232f42;
+}
