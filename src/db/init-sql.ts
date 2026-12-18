@@ -121,7 +121,6 @@ CREATE TABLE IF NOT EXISTS "course_categories" (
 	CONSTRAINT "course_categories_name_unique" UNIQUE("name"),
 	CONSTRAINT "course_categories_slug_unique" UNIQUE("slug")
 );
-ALTER TABLE "courses" ADD COLUMN IF NOT EXISTS "category_id" uuid;
 INSERT INTO "course_categories" ("name","slug","kind","sort_order") VALUES
 	('إشتراك بالشهر','monthly','monthly',1),
 	('إشتراك بالحصة','per-session','per_session',2),
@@ -400,6 +399,7 @@ CREATE TABLE IF NOT EXISTS "audit_logs" (
 
 
 /* ── v2 additive migration: admin advanced controls ── */
+ALTER TABLE "courses" ADD COLUMN IF NOT EXISTS "category_id" uuid;
 ALTER TABLE "courses" ADD COLUMN IF NOT EXISTS "cover_image_url" text;
 ALTER TABLE "courses" ADD COLUMN IF NOT EXISTS "require_sequential_progress" boolean DEFAULT false NOT NULL;
 ALTER TABLE "exams" ADD COLUMN IF NOT EXISTS "sort_order" integer DEFAULT 0 NOT NULL;

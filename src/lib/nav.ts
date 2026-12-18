@@ -1,13 +1,15 @@
 import {
-  Activity,
   Bell,
   BookOpen,
   ClipboardList,
+  CreditCard,
+  Eye,
+  FileText,
   Home,
-  LineChart,
-  MessagesSquare,
+  ReceiptText,
+  ShieldCheck,
+  Ticket,
   UserRound,
-  Wallet,
 } from "lucide-react";
 import type { ComponentType } from "react";
 
@@ -18,18 +20,20 @@ export type NavItem = {
   exact?: boolean;
 };
 
-/** Sidebar nav for the student workspace shell. */
+/** Sidebar nav for the student workspace shell — the reference's ten items,
+ *  same order and same names. Items with no data behind them yet still show
+ *  (the screen renders an empty state) because the reference is the target. */
 export const STUDENT_NAV: NavItem[] = [
-  { href: "/dashboard", label: "الرئيسية", icon: Home, exact: true },
+  { href: "/dashboard/account", label: "ملف المستخدم", icon: UserRound },
+  { href: "/dashboard/wallet", label: "شحن كود", icon: Ticket },
+  { href: "/dashboard/center-codes", label: "محاضرات واكواد السنتر", icon: BookOpen },
   { href: "/dashboard/courses", label: "كورساتي", icon: BookOpen },
-  { href: "/dashboard/exams", label: "الاختبارات", icon: ClipboardList },
-  { href: "/dashboard/progress", label: "تقدمي", icon: LineChart },
-  { href: "/dashboard/activity", label: "نشاطي", icon: Activity },
-  { href: "/dashboard/community", label: "مجتمع الطلاب", icon: MessagesSquare },
-  { href: "/dashboard/wallet", label: "المحفظة", icon: Wallet },
-  { href: "/dashboard/account", label: "الإعدادات", icon: UserRound },
-  { href: "/courses", label: "استكشاف الكورسات", icon: BookOpen },
-  { href: "/notifications", label: "الإشعارات", icon: Bell },
+  { href: "/dashboard/security", label: "الآمان وتاريخ تسجيل الدخول", icon: ShieldCheck },
+  { href: "/dashboard/activity", label: "تفاصيل المشاهدات", icon: Eye },
+  { href: "/dashboard/invoices", label: "الفواتير", icon: ReceiptText },
+  { href: "/dashboard/subscriptions", label: "الاشتراكات", icon: CreditCard },
+  { href: "/dashboard/exams", label: "نتائج الامتحانات", icon: ClipboardList },
+  { href: "/dashboard/assignments", label: "نتائج الواجب", icon: FileText },
 ];
 
 /** Top-strip nav for the parent portal. */
