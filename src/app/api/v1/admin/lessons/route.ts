@@ -2,9 +2,22 @@ import { requireApiUser } from "@/lib/auth";
 import { ADMIN_ROLES, can } from "@/lib/rbac";
 import { err, ok, parseJson } from "@/lib/http";
 import { adminLessonCreateSchema } from "@/lib/contracts";
-import { createLesson } from "@/lib/services/admin.service";
+import { createLesson, listLessonsAdmin } from "@/lib/services/admin.service";
 import { toEnvelope } from "@/lib/errors";
 import { authError } from "@/lib/http";
+
+/** GET — every lesson with its course, used by the prepaid-lectures screen. */
+export async function GET() {
+  const auth = await requireApiUser(ADMIN_ROLES);
+  if (!("user" in auth)) return authError(auth.status);
+
+  try {
+    return ok({ lessons: await listLessonsAdmin() });
+  } catch (e) {
+    const envelope = toEnvelope(e);
+    return err(envelope.status, envelope.code, envelope.message);
+  }
+}
 
 export async function POST(request: Request) {
   const auth = await requireApiUser(ADMIN_ROLES);
