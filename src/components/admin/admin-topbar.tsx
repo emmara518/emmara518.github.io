@@ -19,12 +19,14 @@ export function AdminTopbar({
   onToggleMobileMenu,
   mobileOpen = false,
 }: AdminTopbarProps) {
-  const { category, subFeature, setCategory } = useAdminNav();
+  const { category, subFeature, setCategory, setSubFeature } = useAdminNav();
 
   const cat = findCategory(category);
   const sub = findSubFeature(subFeature);
+  const tabs = (cat?.subFeatures ?? []).filter((s) => !s.hidden);
 
   return (
+    <>
     <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b border-line bg-bg/85 px-3 backdrop-blur-md sm:px-5">
       {/* Mobile menu — becomes the close (X) toggle when the drawer is open. */}
       <button
@@ -75,5 +77,30 @@ export function AdminTopbar({
         <AdminThemeToggle />
       </div>
     </header>
+
+    {/* Tab strip — the reference panel puts the active group's screens in the
+        header; one click switches between them without opening the sidebar. */}
+    {tabs.length > 1 ? (
+      <div className="admin-tabs" role="tablist" aria-label="شاشات القسم">
+        {tabs.map((sub) => {
+          const SubIcon = sub.icon;
+          const active = sub.id === subFeature;
+          return (
+            <button
+              key={sub.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setSubFeature(sub.id)}
+              className={cn("admin-tab", active && "is-active")}
+            >
+              <SubIcon size={13} />
+              <span>{sub.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    ) : null}
+    </>
   );
 }

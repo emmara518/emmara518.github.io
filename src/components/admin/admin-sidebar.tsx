@@ -46,8 +46,6 @@ export function AdminSidebar({
   } = useAdminNav();
 
   const [collapsed, setCollapsed] = useState(false);
-  /* Explicit open/closed overrides; hubs without an entry follow the active one. */
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   /* Restore collapsed preference after mount (avoids SSR mismatch) */
   useEffect(() => {
@@ -60,10 +58,6 @@ export function AdminSidebar({
     }, 0);
     return () => window.clearTimeout(t);
   }, []);
-
-  function toggleHub(id: string, currentlyOpen: boolean) {
-    setExpanded((prev) => ({ ...prev, [id]: !currentlyOpen }));
-  }
 
   function toggleCollapse() {
     setCollapsed((prev) => {
@@ -158,15 +152,16 @@ export function AdminSidebar({
 
       {/* ── Navigation ── */}
       <nav aria-label="تنقل لوحة الإدارة" className="custom-scrollbar flex-1 overflow-y-auto overflow-x-hidden p-3">
-        <ul className={cn("space-y-1", isRail && "space-y-2")}>
-          {cats.map((cat) => {
+        <ul className="space-y-0.5">
+          {cats.map((cat, catIndex) => {
             const CatIcon = cat.icon;
             const isActiveCat = cat.id === activeCategory;
+            const visibleSubs = cat.subFeatures.filter((sub) => !sub.hidden);
 
             /* Icon rail mode */
             if (isRail) {
               return (
-                <li key={cat.id} className="flex justify-center">
+                <li key={cat.id} className="flex justify-center py-0.5">
                   <button
                     type="button"
                     onClick={() => setCategory(cat.id)}
@@ -186,123 +181,57 @@ export function AdminSidebar({
               );
             }
 
-            const isOpen = expanded[cat.id] ?? isActiveCat;
-            // Hub badge: total pending items across this hub's sub-features.
-            // Falls back to the static sub-feature count when there are no
-            // pending items, so the number is never wrong (it always
-            // represents something meaningful).
-            const visibleSubs = cat.subFeatures.filter((sub) => !sub.hidden);
-            const hubPending = visibleSubs.reduce(
-              (sum, sub) => sum + (badges[sub.id] ?? 0),
-              0
-            );
-            const hubBadgeLabel =
-              hubPending > 0
-                ? `${hubPending} بند بانتظار المراجعة في ${cat.label}`
-                : `${visibleSubs.length} ميزة في ${cat.label}`;
+            /* Flat list, groups separated by a hairline — the reference panel's
+               sidebar shape: every screen reachable in one click. */
             return (
               <li key={cat.id}>
-                {/* Hub header */}
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  onClick={() => toggleHub(cat.id, isOpen)}
-                  className={cn(
-                    "group flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-bold transition-colors",
-                    isActiveCat ? "text-brand" : "text-muted hover:bg-surface2 hover:text-ink"
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "grid size-7 shrink-0 place-items-center rounded-lg transition-colors",
-                      isActiveCat
-                        ? "bg-brand text-white shadow-xs"
-                        : "bg-surface2 text-muted group-hover:text-ink"
-                    )}
-                  >
-                    <CatIcon size={15} />
-                  </span>
-                  <span className="min-w-0 flex-1 truncate text-start type-overline">
-                    {cat.label}
-                  </span>
-                  <span
-                    aria-label={hubBadgeLabel}
-                    title={hubBadgeLabel}
-                    className={cn(
-                      "rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums",
-                      hubPending > 0
-                        ? "bg-danger/10 text-danger"
-                        : isActiveCat
-                          ? "bg-brand/10 text-brand"
-                          : "bg-surface2 text-muted"
-                    )}
-                  >
-                    {hubPending > 0 ? hubPending : cat.subFeatures.length}
-                  </span>
-                  <ChevronDown
-                    size={14}
-                    className={cn(
-                      "shrink-0 transition-transform duration-200",
-                      isOpen && "rotate-180",
-                      isActiveCat ? "text-brand" : "text-muted"
-                    )}
-                  />
-                </button>
-
-                {/* Sub features (animated accordion) */}
-                <div
-                  className={cn(
-                    "grid transition-[grid-template-rows] duration-200 ease-out",
-                    isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                  )}
-                >
-                  <ul className="ms-6 me-1 space-y-0.5 overflow-hidden border-s border-line ps-2 pt-0.5">
-                    {visibleSubs.map((sub) => {
-                      const SubIcon = sub.icon;
-                      const isActiveSub = isActiveCat && sub.id === activeSubFeature;
-                      const badgeCount = badges[sub.id] ?? 0;
-                      return (
-                        <li key={sub.id}>
-                          <button
-                            type="button"
-                            aria-current={isActiveSub ? "page" : undefined}
-                            onClick={() => {
-                              setSubFeature(sub.id);
-                              onCloseMobile?.();
-                            }}
-                            className={cn(
-                              "relative flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors",
-                              isActiveSub
-                                ? "bg-neon-lime-soft text-brand"
-                                : "text-muted hover:bg-surface2 hover:text-ink active:bg-surface2/80"
-                            )}
-                          >
-                            {isActiveSub && (
-                              <span
-                                className="absolute inset-y-1.5 start-0 w-0.5 rounded-full bg-brand"
-                                aria-hidden
-                              />
-                            )}
-                            <SubIcon
-                              size={14}
-                              strokeWidth={isActiveSub ? 2.4 : 2}
-                              className="shrink-0"
+                {catIndex > 0 ? <div className="my-2.5 border-t border-line" aria-hidden /> : null}
+                <ul className="space-y-0.5">
+                  {visibleSubs.map((sub) => {
+                    const SubIcon = sub.icon;
+                    const isActiveSub = isActiveCat && sub.id === activeSubFeature;
+                    const badgeCount = badges[sub.id] ?? 0;
+                    return (
+                      <li key={sub.id}>
+                        <button
+                          type="button"
+                          aria-current={isActiveSub ? "page" : undefined}
+                          onClick={() => {
+                            setSubFeature(sub.id);
+                            onCloseMobile?.();
+                          }}
+                          className={cn(
+                            "relative flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors",
+                            isActiveSub
+                              ? "bg-neon-lime-soft text-brand"
+                              : "text-muted hover:bg-surface2 hover:text-ink active:bg-surface2/80"
+                          )}
+                        >
+                          {isActiveSub && (
+                            <span
+                              className="absolute inset-y-1.5 start-0 w-0.5 rounded-full bg-brand"
+                              aria-hidden
                             />
-                            <span className="min-w-0 flex-1 truncate text-start">{sub.label}</span>
-                            {badgeCount > 0 && (
-<span
+                          )}
+                          <SubIcon
+                            size={14}
+                            strokeWidth={isActiveSub ? 2.4 : 2}
+                            className="shrink-0"
+                          />
+                          <span className="min-w-0 flex-1 truncate text-start">{sub.label}</span>
+                          {badgeCount > 0 && (
+                            <span
                               className="grid min-w-5 shrink-0 place-items-center rounded-full bg-danger px-1.5 py-0.5 text-xs font-bold tabular-nums text-white"
                               title={`${badgeCount} بانتظار المراجعة`}
                             >
-                                {badgeCount > 99 ? "99+" : badgeCount}
-                              </span>
-                            )}
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
+                              {badgeCount > 99 ? "99+" : badgeCount}
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
               </li>
             );
           })}
