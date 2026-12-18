@@ -12,3 +12,12 @@ value in the public redesign is copied from their files rather than estimated.
 
 Not copied: their JavaScript bundle and any server-side (Laravel) code. The layout
 is rebuilt on our Next.js app; only CSS values and DOM structure were used.
+
+## Out of bounds: their API
+
+The owner's rule is that nothing from the reference's endpoints is used, public
+or protected. The earlier captures under `reference/api/` and the field mapping
+in `reference/api-fields.md` were removed for that reason. Parity is visual and
+structural only: CSS/JS bundles as files, fonts, icons, images and the DOM of
+pages that render without a network call. Every number this build shows comes
+from our own database.
