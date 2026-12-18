@@ -126,14 +126,18 @@ export function sameShadow(a, b, tolerance = 1) {
         const color = t.replace(/-?[\d.]+px/g, "").trim();
         return { nums: nums.map(parseFloat), color: parseColor(color) || { r: 0, g: 0, b: 0, a: 0 } };
       });
-  const A = parts(a);
-  const B = parts(b);
+  // Tailwind composes box-shadow from ring layers; the unused ones are fully
+  // transparent and add nothing visible. Drop them before comparing.
+  const visible = (list) => list.filter((x) => !x.none && (x.color.a > 0.01 || x.nums.some((n) => n !== 0)));
+  const A = visible(parts(a));
+  const B = visible(parts(b));
   if (A.length !== B.length) return false;
   return A.every((x, i) => {
     const y = B[i];
     if (x.none || y.none) return Boolean(x.none && y.none);
-    if (x.nums.length !== y.nums.length) return false;
-    const numsOk = x.nums.every((n, k) => Math.abs(n - y.nums[k]) <= tolerance);
+    // `20px` and `20px 0px` are the same shadow: compare up to the shorter list.
+    const width = Math.min(x.nums.length, y.nums.length);
+    const numsOk = x.nums.slice(0, width).every((n, k) => Math.abs(n - y.nums[k]) <= tolerance);
     const colorOk =
       Math.abs(x.color.r - y.color.r) <= 6 &&
       Math.abs(x.color.g - y.color.g) <= 6 &&

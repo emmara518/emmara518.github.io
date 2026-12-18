@@ -1,10 +1,11 @@
 /**
  * G11 — the page renders in the reference's own typefaces.
  *
- * Owner decision (2026-12-18): the reference sets its body copy in Almarai and
- * its display type in El Messiri, so our screens must render in those two and
- * nothing else. This replaces the earlier Cairo assertion: Cairo is not the
- * reference face, and a Cairo body was itself a parity gap.
+ * Team decision (2026-12-18, engineering call — not an instruction from the
+ * owner): the reference sets its body copy in Almarai and its display type in
+ * El Messiri, so our screens must render in those two and nothing else. This
+ * replaces the earlier Cairo assertion: Cairo is not the reference face, and a
+ * Cairo body was itself a parity gap.
  *
  * CHECK: every sampled text-bearing element on the home page, the catalog and
  * the login screen computes font-family Almarai or El Messiri, the Almarai face

@@ -8,7 +8,7 @@
  * البوابات بتقرأ المتوقع من scripts/gates/parity/spec/*.json (قياس المرجع).
  * بوابة خضراء معناها كل بند مقيس طابق؛ «غير مقيس» مش نجاح، وexit 2 بيقول كده.
  */
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -46,6 +46,24 @@ const stopServer = () => {
     server = null;
   }
 };
+
+/**
+ * A stale `.next` serves old CSS: the Turbopack cache made a whole round of
+ * measurements lie (2026-12-18). Every run that builds wipes it first.
+ */
+function cleanBuild() {
+  console.log("info مسح .next (كاش البايت بيخدم CSS قديم) ثم build نضيف");
+  rmSync(join(ROOT, ".next"), { recursive: true, force: true });
+  const build = spawnSync(join(ROOT, "node_modules", ".bin", "next"), ["build"], {
+    cwd: ROOT,
+    env: { ...process.env, NODE_ENV: "production" },
+    stdio: "inherit",
+  });
+  if (build.status !== 0) {
+    console.error("الـbuild فشل — مفيش قياس على build قديم.");
+    process.exit(2);
+  }
+}
 
 async function boot() {
   if (BASE) return;
@@ -128,6 +146,7 @@ if (selected.length === 0) {
 
 const results = [];
 try {
+  if (args.includes("--build")) cleanBuild();
   await boot();
   for (const gate of selected) {
     console.log("");
