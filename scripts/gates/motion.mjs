@@ -15,7 +15,10 @@ const check = (name, ok, detail) => {
 };
 
 const state = () => {
-  const tracks = [...document.querySelectorAll(".marquee-track, .pipeline-marquee-track")];
+  // The track class has been renamed twice on the way to the reference layout
+  // (`marquee-track` → `sr-marquee-track`, plus the pipeline ticker). Match any
+  // of them so a rename never turns a live pause control into a red gate.
+  const tracks = [...document.querySelectorAll(".sr-marquee-track, .marquee-track, .pipeline-marquee-track")];
   const buttons = [...document.querySelectorAll('button[aria-label*="حركة الشريط"]')];
   return {
     tracks: tracks.map((t) => getComputedStyle(t).animationPlayState),
