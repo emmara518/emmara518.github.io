@@ -183,7 +183,7 @@ async function buildRecentActivity(
     db
       .select({
         id: examAttempts.id,
-        at: examAttempts.submittedAt,
+        at: sql<Date>`COALESCE(${examAttempts.submittedAt}, ${examAttempts.startedAt})`,
         score: examAttempts.score,
         totalMarks: examAttempts.totalMarks,
         examTitle: exams.title,
@@ -192,7 +192,13 @@ async function buildRecentActivity(
       .innerJoin(exams, eq(examAttempts.examId, exams.id))
       // Archived exams drop out of the activity feed: their attempts are
       // unopenable history, not something the student can act on.
-      .where(and(eq(examAttempts.userId, user.id), eq(exams.isPublished, true)))
+      .where(
+        and(
+          eq(examAttempts.userId, user.id),
+          eq(exams.isPublished, true),
+          isNotNull(examAttempts.submittedAt),
+        ),
+      )
       .orderBy(desc(examAttempts.submittedAt))
       .limit(5),
     db

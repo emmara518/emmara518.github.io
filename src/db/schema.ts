@@ -298,8 +298,12 @@ export const examAttempts = pgTable(
     answers: jsonb("answers")
       .$type<{ questionId: string; choiceIndex: number | null; correct: boolean }[]>()
       .notNull(),
+    /** When the student pressed "ابدأ" — written by the server, never the client. */
     startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
-    submittedAt: timestamp("submitted_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Null while the attempt is open; set once it is submitted. */
+    submittedAt: timestamp("submitted_at", { withTimezone: true }),
+    /** True when the server closed the attempt because the clock ran out. */
+    autoSubmitted: boolean("auto_submitted").notNull().default(false),
   },
   (t) => [index("attempts_exam_idx").on(t.examId), index("attempts_user_idx").on(t.userId)],
 );

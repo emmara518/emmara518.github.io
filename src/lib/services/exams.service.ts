@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   exams,
@@ -53,7 +53,15 @@ export async function getExamRoom(examId: string, userId: string) {
     db
       .select({ id: examAttempts.id, score: examAttempts.score, totalMarks: examAttempts.totalMarks })
       .from(examAttempts)
-      .where(and(eq(examAttempts.examId, examId), eq(examAttempts.userId, userId))),
+      // Only SUBMITTED attempts count against maxAttempts: an attempt the
+      // student started and walked away from must not burn one of their tries.
+      .where(
+        and(
+          eq(examAttempts.examId, examId),
+          eq(examAttempts.userId, userId),
+          isNotNull(examAttempts.submittedAt),
+        ),
+      ),
     db
       .select({
         questionId: examQuestions.questionId,
@@ -131,13 +139,156 @@ export async function getExamRoom(examId: string, userId: string) {
     questions,
     attemptsCount: attempts.length,
     bestScore: attempts.length ? Math.max(...attempts.map((a) => a.score)) : null,
+    /** The attempt in progress, if any: the client resumes this deadline. */
+    openAttempt: await openAttemptFor(examId, userId, exam.durationMin),
   };
+}
+
+const ATTEMPT_GRACE_SECONDS = 60;
+
+export type OpenAttempt = { id: string; startedAt: string; deadline: string };
+
+/** The student's unsubmitted attempt, with the deadline the SERVER enforces. */
+export async function openAttemptFor(
+  examId: string,
+  userId: string,
+  durationMin: number,
+): Promise<OpenAttempt | null> {
+  const rows = await db
+    .select({ id: examAttempts.id, startedAt: examAttempts.startedAt })
+    .from(examAttempts)
+    .where(
+      and(
+        eq(examAttempts.examId, examId),
+        eq(examAttempts.userId, userId),
+        isNull(examAttempts.submittedAt),
+      ),
+    )
+    .orderBy(asc(examAttempts.startedAt))
+    .limit(1);
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    id: row.id,
+    startedAt: row.startedAt.toISOString(),
+    deadline: new Date(row.startedAt.getTime() + durationMin * 60_000).toISOString(),
+  };
+}
+
+/**
+ * Starts (or resumes) an attempt and writes startedAt on the server.
+ *
+ * The clock used to live only in the browser, so a reload reset it and the
+ * student had unlimited time. The row is the clock now: reloading returns the
+ * same deadline, and submitting past it is refused.
+ */
+export async function startAttempt(examId: string, userId: string) {
+  const room = await getExamRoom(examId, userId); // enrolment, window, attempts, prerequisite
+  if (room.openAttempt) {
+    return { attempt: room.openAttempt, resumed: true, durationMin: room.exam.durationMin };
+  }
+  const [created] = await db
+    .insert(examAttempts)
+    .values({ examId, userId, answers: [], startedAt: new Date(), submittedAt: null })
+    .returning({ id: examAttempts.id, startedAt: examAttempts.startedAt });
+  return {
+    attempt: {
+      id: created.id,
+      startedAt: created.startedAt.toISOString(),
+      deadline: new Date(created.startedAt.getTime() + room.exam.durationMin * 60_000).toISOString(),
+    },
+    resumed: false,
+    durationMin: room.exam.durationMin,
+  };
+}
+
+/** Saves the answers typed so far on an open attempt (a draft, not a result). */
+export async function saveAttemptAnswers(
+  examId: string,
+  userId: string,
+  attemptId: string,
+  answers: { questionId: string; choiceIndex: number | null }[],
+) {
+  const rows = await db
+    .select({ id: examAttempts.id, startedAt: examAttempts.startedAt, submittedAt: examAttempts.submittedAt })
+    .from(examAttempts)
+    .where(
+      and(eq(examAttempts.id, attemptId), eq(examAttempts.userId, userId), eq(examAttempts.examId, examId)),
+    )
+    .limit(1);
+  const attempt = rows[0];
+  if (!attempt) throw new ServiceError(404, "ATTEMPT_NOT_FOUND", "المحاولة غير موجودة");
+  if (attempt.submittedAt) throw new ServiceError(409, "ATTEMPT_SUBMITTED", "المحاولة اتسلّمت بالفعل");
+
+  const examRows = await db
+    .select({ durationMin: exams.durationMin })
+    .from(exams)
+    .where(eq(exams.id, examId))
+    .limit(1);
+  const durationMin = examRows[0]?.durationMin ?? 0;
+  const deadline = attempt.startedAt.getTime() + durationMin * 60_000 + ATTEMPT_GRACE_SECONDS * 1000;
+  if (Date.now() > deadline) {
+    throw new ServiceError(403, "EXAM_TIME_UP", "انتهى وقت الامتحان");
+  }
+
+  const draft = answers.map((a) => ({ questionId: a.questionId, choiceIndex: a.choiceIndex, correct: false }));
+  await db.update(examAttempts).set({ answers: draft }).where(eq(examAttempts.id, attemptId));
+  return { attemptId, saved: draft.length };
 }
 
 export type ExamSubmissionAnswer = { questionId: string; choiceIndex: number | null };
 
-export async function submitAttempt(examId: string, userId: string, answers: ExamSubmissionAnswer[]) {
+export async function submitAttempt(
+  examId: string,
+  userId: string,
+  answers: ExamSubmissionAnswer[],
+  attemptId?: string,
+) {
   const room = await getExamRoom(examId, userId); // performs enrollment + existence checks
+
+  /* The deadline lives on the server. A submission that arrives after
+     startedAt + duration (+ a minute of grace for a slow connection) is refused:
+     the client's clock is not evidence of anything. Inside the grace window the
+     attempt is closed and flagged autoSubmitted so the result screen can say so. */
+  const open = attemptId
+    ? (
+        await db
+          .select({ id: examAttempts.id, startedAt: examAttempts.startedAt })
+          .from(examAttempts)
+          .where(
+            and(
+              eq(examAttempts.id, attemptId),
+              eq(examAttempts.userId, userId),
+              eq(examAttempts.examId, examId),
+              isNull(examAttempts.submittedAt),
+            ),
+          )
+          .limit(1)
+      )[0]
+    : (
+        await db
+          .select({ id: examAttempts.id, startedAt: examAttempts.startedAt })
+          .from(examAttempts)
+          .where(
+            and(
+              eq(examAttempts.examId, examId),
+              eq(examAttempts.userId, userId),
+              isNull(examAttempts.submittedAt),
+            ),
+          )
+          .orderBy(asc(examAttempts.startedAt))
+          .limit(1)
+      )[0];
+
+  let autoSubmitted = false;
+  if (open) {
+    const deadline = open.startedAt.getTime() + room.exam.durationMin * 60_000;
+    const lateMs = Date.now() - deadline;
+    if (lateMs > ATTEMPT_GRACE_SECONDS * 1000) {
+      throw new ServiceError(403, "EXAM_TIME_UP", "انتهى وقت الامتحان — التسليم اتقفل");
+    }
+    autoSubmitted = lateMs > 0;
+  }
 
   const questionIds = room.questions.map((q) => q.id);
   const full = questionIds.length
@@ -174,20 +325,30 @@ export async function submitAttempt(examId: string, userId: string, answers: Exa
 
   const totalMarks = full.reduce((s, q) => s + q.marks, 0);
 
-  const [attempt] = await db
-    .insert(examAttempts)
-    .values({
-      examId,
-      userId,
-      score,
-      totalMarks,
-      answers: full.map((q) => ({
-        questionId: q.id,
-        choiceIndex: chosenMap.get(q.id) ?? null,
-        correct: chosenMap.get(q.id) === q.correctIndex,
-      })),
-    })
-    .returning({ id: examAttempts.id });
+  const graded = full.map((q) => ({
+    questionId: q.id,
+    choiceIndex: chosenMap.get(q.id) ?? null,
+    correct: chosenMap.get(q.id) === q.correctIndex,
+  }));
+
+  const [attempt] = open
+    ? await db
+        .update(examAttempts)
+        .set({ score, totalMarks, answers: graded, submittedAt: new Date(), autoSubmitted })
+        .where(eq(examAttempts.id, open.id))
+        .returning({ id: examAttempts.id })
+    : await db
+        .insert(examAttempts)
+        .values({
+          examId,
+          userId,
+          score,
+          totalMarks,
+          answers: graded,
+          submittedAt: new Date(),
+          autoSubmitted,
+        })
+        .returning({ id: examAttempts.id });
 
   await db.insert(notifications).values({
     userId,

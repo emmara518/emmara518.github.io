@@ -172,12 +172,20 @@ export async function getChildProgress(parentId: string, childId: string) {
       courseTitle: courses.title,
       score: examAttempts.score,
       totalMarks: examAttempts.totalMarks,
-      submittedAt: examAttempts.submittedAt,
+      // Open attempts have no submission time; the parent report lists handed-in
+      // papers only, so the column stays a Date for the UI.
+      submittedAt: sql<Date>`COALESCE(${examAttempts.submittedAt}, ${examAttempts.startedAt})`,
     })
     .from(examAttempts)
     .innerJoin(exams, eq(examAttempts.examId, exams.id))
     .innerJoin(courses, eq(exams.courseId, courses.id))
-    .where(and(eq(examAttempts.userId, childId), inArray(exams.courseId, courseIds)))
+    .where(
+      and(
+        eq(examAttempts.userId, childId),
+        inArray(exams.courseId, courseIds),
+        isNotNull(examAttempts.submittedAt),
+      ),
+    )
     .orderBy(desc(examAttempts.submittedAt))
     .limit(20);
 

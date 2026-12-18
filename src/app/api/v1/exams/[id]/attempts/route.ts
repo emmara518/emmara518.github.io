@@ -17,7 +17,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   if (!isUuid(id)) return err(404, "NOT_FOUND", "العنصر غير موجود");
   try {
-    const result = await submitAttempt(id, auth.user.id, parsed.data.answers);
+    const result = await submitAttempt(id, auth.user.id, parsed.data.answers, parsed.data.attemptId);
     return ok(result, { status: 201 });
   } catch (e) {
     const envelope = toEnvelope(e);

@@ -71,3 +71,7 @@ OWNS: src/app/api/v1/courses/**, src/app/courses/**, src/lib/storage.ts, src/app
 - [ ] G16: An exam availability window entered in the admin form is accepted: the raw datetime-local string still fails the contract with 422, the Cairo-converted instant is created, and the stored value is that same instant.
   CHECK: node scripts/gates/exam-window.mjs
   EXPECT: exam window verification passed
+
+- [ ] G17: An exam attempt has a server-side start and deadline: starting writes startedAt on the server, a second start resumes the same attempt and the same deadline, an open attempt does not count against maxAttempts, a draft answer can be saved on it, submitting closes it, and a submitted attempt refuses further draft saves.
+  CHECK: node scripts/gates/attempt-lifecycle.mjs
+  EXPECT: attempt lifecycle verification passed

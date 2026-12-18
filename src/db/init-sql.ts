@@ -192,7 +192,8 @@ CREATE TABLE IF NOT EXISTS "exam_attempts" (
 	"total_marks" integer DEFAULT 0 NOT NULL,
 	"answers" jsonb NOT NULL,
 	"started_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"submitted_at" timestamp with time zone DEFAULT now() NOT NULL
+	"submitted_at" timestamp with time zone,
+	"auto_submitted" boolean DEFAULT false NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS "assignments" (
@@ -518,5 +519,15 @@ CREATE INDEX IF NOT EXISTS "wallet_accounts_user_idx" ON "wallet_accounts" ("use
 CREATE INDEX IF NOT EXISTS "wallet_tx_wallet_idx" ON "wallet_transactions" ("wallet_id");
 CREATE INDEX IF NOT EXISTS "sessions_user_idx" ON "sessions" ("user_id");
 CREATE INDEX IF NOT EXISTS "sessions_expires_idx" ON "sessions" ("expires_at");
+
+/* ── idempotent migrations for databases that predate a change ──
+   This script runs on every boot, so each statement has to be safe to repeat.
+   A new column or a relaxed constraint here reaches production on the next
+   deploy without a separate migration step. */
+
+/* An attempt now exists from the moment the student starts it, so submitted_at
+   has to be nullable; the old rows all have a value and are unaffected. */
+ALTER TABLE "exam_attempts" ALTER COLUMN "submitted_at" DROP NOT NULL;
+ALTER TABLE "exam_attempts" ADD COLUMN IF NOT EXISTS "auto_submitted" boolean DEFAULT false NOT NULL;
 
 `;

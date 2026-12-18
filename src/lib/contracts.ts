@@ -60,7 +60,20 @@ export const progressSchema = z.object({
   completed: z.boolean().default(false),
 });
 
+/** The attempt the client is submitting; the server falls back to the open one. */
+export const attemptAnswersSchema = z.object({
+  answers: z
+    .array(
+      z.object({
+        questionId: uuid,
+        choiceIndex: z.number().int().min(0).max(9).nullable(),
+      }),
+    )
+    .max(200),
+});
+
 export const examSubmitSchema = z.object({
+  attemptId: uuid.optional(),
   answers: z
     .array(
       z.object({

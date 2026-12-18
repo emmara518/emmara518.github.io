@@ -1,4 +1,4 @@
-import { desc, eq, sql, and } from "drizzle-orm";
+import { desc, eq, sql, and, isNotNull } from "drizzle-orm";
 import { db } from "@/db";
 import {
   users,
@@ -559,11 +559,14 @@ export async function listExamAttemptsAdmin() {
       studentEmail: users.email,
       score: examAttempts.score,
       totalMarks: examAttempts.totalMarks,
-      submittedAt: examAttempts.submittedAt,
+      // An open attempt has no submission time yet; the admin table lists
+      // submitted papers only, so the column stays a Date for the UI.
+      submittedAt: sql<Date>`COALESCE(${examAttempts.submittedAt}, ${examAttempts.startedAt})`,
     })
     .from(examAttempts)
     .innerJoin(exams, eq(examAttempts.examId, exams.id))
     .innerJoin(users, eq(examAttempts.userId, users.id))
+    .where(isNotNull(examAttempts.submittedAt))
     .orderBy(desc(examAttempts.submittedAt))
     .limit(100);
 }
