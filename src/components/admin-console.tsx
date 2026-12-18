@@ -1711,7 +1711,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
     });
     if (data) {
       setLocalStages((prev) => [...prev, { id: data.id, name: data.name, slug: data.slug, sortOrder: data.sortOrder }]);
-      pushToast("ok", `تمت إضافة المرحلة «${data.name}» بنجاح.`);
+      pushToast("ok", `تمت إضافة المرحلة «${data.stage?.name ?? data.name ?? ""}» بنجاح.`);
       setStageName("");
       setStageSlug("");
       setStageOrder("0");

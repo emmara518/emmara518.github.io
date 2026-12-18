@@ -4,6 +4,7 @@ import { err, ok, parseJson } from "@/lib/http";
 import { z } from "zod";
 import { db } from "@/db";
 import { academicStages } from "@/db/schema";
+import { eq } from "drizzle-orm";
 import { asc } from "drizzle-orm";
 import { toEnvelope } from "@/lib/errors";
 
@@ -34,7 +35,23 @@ export async function POST(request: Request) {
   if ("response" in parsed) return parsed.response;
 
   try {
-    const slug = parsed.data.slug || parsed.data.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const base = (parsed.data.slug || "")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+    // An Arabic name has no latin letters, so this used to be "" and the second
+    // such stage hit the unique index. Fall back to a stable, unique slug.
+    let slug = base;
+    if (!slug) {
+      const existing = await db.select({ slug: academicStages.slug }).from(academicStages);
+      const taken = new Set(existing.map((r) => r.slug));
+      let n = 1;
+      while (taken.has(`stage-${n}`)) n += 1;
+      slug = `stage-${n}`;
+    }
+    const clash = await db.select({ id: academicStages.id }).from(academicStages).where(eq(academicStages.slug, slug)).limit(1);
+    if (clash.length) return err(409, "SLUG_TAKEN", "الرابط مستخدم بالفعل — اختار رابط تاني");
     const [created] = await db
       .insert(academicStages)
       .values({ name: parsed.data.name, slug, sortOrder: parsed.data.sortOrder })
