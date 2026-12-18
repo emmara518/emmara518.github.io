@@ -76,7 +76,9 @@ export function YearCard({
   );
 }
 
-/** Course card: fixed-ratio cover with the white detail panel overlapping it. */
+/** Course card: fixed-ratio cover with the white detail panel overlapping it.
+ *  The whole card is one link (the reference puts no button inside the card —
+ *  a click anywhere opens the course, which is also what a keyboard needs). */
 export function CourseCard({
   slug,
   title,
@@ -98,18 +100,26 @@ export function CourseCard({
 }) {
   const cover = courseCover({ slug, title, subjectName, coverImageUrl });
   return (
-    <article className="group relative">
+    <Link
+      href={`/courses/${slug}`}
+      aria-label={title}
+      data-course-card=""
+      className="group relative block cursor-pointer rounded-[1rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sr-cta focus-visible:ring-offset-2"
+    >
       <div className="relative aspect-[16/9] overflow-hidden rounded-t-[1rem] bg-sr-surface2">
         <Image
           src={cover}
-          alt={title}
+          alt=""
           fill
           sizes="(max-width: 768px) 100vw, 33vw"
           className="object-cover transition-transform duration-500 group-hover:scale-105"
         />
       </div>
 
-      <div className="relative -mt-10 mx-3 rounded-t-[1rem] rounded-b-[.4rem] bg-sr-card p-4 shadow-[var(--sr-shadow)]">
+      <div
+        data-card-panel=""
+        className="relative -mt-10 mx-3 rounded-t-[1rem] rounded-b-[.4rem] bg-sr-card p-4 shadow-[var(--sr-shadow)] transition-shadow duration-300"
+      >
         <div className="flex items-start justify-between gap-3">
           <h3 className="line-clamp-2 text-base font-bold leading-6 text-sr-ink">{title}</h3>
           {gradeName ? (
@@ -121,33 +131,17 @@ export function CourseCard({
 
         <p className="mt-2 line-clamp-2 text-xs leading-6 text-sr-muted">{summary}</p>
 
-        <div className="mt-3 flex items-center justify-between gap-2 border-t border-sr-line pt-3">
-          <span className="flex items-center gap-1.5">
-            {priceBeforeDiscountCents && priceBeforeDiscountCents > priceCents ? (
-              <span className="text-[11px] text-sr-muted line-through">
-                {formatEGP(priceBeforeDiscountCents)}
-              </span>
-            ) : null}
-            <span className="rounded-full bg-sr-teal px-3 py-1 text-xs font-bold text-white">
-              {formatEGP(priceCents)}
+        <div className="mt-3 flex items-center gap-2 border-t border-sr-line pt-3">
+          {priceBeforeDiscountCents && priceBeforeDiscountCents > priceCents ? (
+            <span className="text-[11px] text-sr-muted line-through">
+              {formatEGP(priceBeforeDiscountCents)}
             </span>
+          ) : null}
+          <span className="rounded-full bg-sr-teal px-3 py-1 text-xs font-bold text-white">
+            {formatEGP(priceCents)}
           </span>
-          <div className="flex items-center gap-1.5">
-            <Link
-              href={`/courses/${slug}`}
-              className="rounded-full border border-sr-teal px-3 py-1.5 text-[11px] font-bold text-sr-teal transition-colors hover:bg-sr-teal hover:text-white"
-            >
-              الدخول للكورس
-            </Link>
-            <Link
-              href={`/courses/${slug}#enroll`}
-              className="rounded-full bg-sr-teal px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:brightness-110"
-            >
-              اشترك الآن !
-            </Link>
-          </div>
         </div>
       </div>
-    </article>
+    </Link>
   );
 }

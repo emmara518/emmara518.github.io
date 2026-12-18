@@ -1435,3 +1435,11 @@ html.dark {
 .sr-marquee-track {
   animation: sr-marquee 22s linear infinite;
 }
+
+/* Course card: the whole card is the link (no button inside, like the
+   reference). Hover lifts the white panel; the shadow values come from
+   --sr-shadow, only the blur/spread change. */
+[data-course-card]:hover [data-card-panel],
+[data-course-card]:focus-visible [data-card-panel] {
+  box-shadow: -5px 8px 28px rgba(0, 0, 0, 0.5);
+}
