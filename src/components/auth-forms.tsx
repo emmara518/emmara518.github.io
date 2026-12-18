@@ -173,33 +173,13 @@ export function RegisterForm() {
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <Field label="الاسم الأول">
+<Field label="الاسم الأول">
         <Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="اسم الطالب" autoComplete="given-name" />
       </Field>
-      <Field label="الاسم الأخير">
+<Field label="الاسم الأخير">
         <Input required value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="اسم العائلة" autoComplete="family-name" />
       </Field>
-      <Field label="المحافظة">
-        <Input value={governorate} onChange={(e) => setGovernorate(e.target.value)} placeholder="مثال: المنوفية" />
-      </Field>
-      <Field label="الصف الدراسي">
-        <Input value={gradeLabel} onChange={(e) => setGradeLabel(e.target.value)} placeholder="مثال: الصف الأول الثانوي" />
-      </Field>
-      <Field label="العنوان بالتفصيل">
-        <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="الشارع، المدينة" autoComplete="street-address" />
-      </Field>
-      <Field label="البريد الإلكتروني - أختياري">
-        <Input
-          type="email"
-          dir="ltr"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="you@example.com"
-          autoComplete="email"
-        />
-      </Field>
-      <Field label="رقم الهاتف">
+<Field label="رقم الهاتف">
         <Input
           dir="ltr"
           inputMode="numeric"
@@ -222,7 +202,28 @@ export function RegisterForm() {
           autoComplete="tel"
         />
       </Field>
-      <Field label="كلمة السر" hint="8 أحرف على الأقل">
+
+<Field label="المحافظة">
+        <Input value={governorate} onChange={(e) => setGovernorate(e.target.value)} placeholder="مثال: المنوفية" />
+      </Field>
+<Field label="الصف الدراسي">
+        <Input value={gradeLabel} onChange={(e) => setGradeLabel(e.target.value)} placeholder="مثال: الصف الأول الثانوي" />
+      </Field>
+<Field label="العنوان بالتفصيل">
+        <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="الشارع، المدينة" autoComplete="street-address" />
+      </Field>
+<Field label="البريد الإلكتروني - أختياري">
+        <Input
+          type="email"
+          dir="ltr"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@example.com"
+          autoComplete="email"
+        />
+      </Field>
+      <Field label="كلمة السر">
         <PasswordInput
           dir="ltr"
           required

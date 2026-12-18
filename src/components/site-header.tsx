@@ -103,7 +103,7 @@ export function SiteHeader({ user, pending = false }: { user: HeaderUser; pendin
                 <LogOut size={16} />
               </button>
             </>
-          ) : pending ? null : (
+          ) : (
             <>
               <Link
                 href="/register"
