@@ -33,6 +33,36 @@ const isPlaceholderUrl = (url?: string) => {
 };
 
 let pool: Pool | null = null;
+
+/**
+ * Bumped whenever SCHEMA_SQL changes. A database whose marker matches skips the
+ * DDL and the seed on cold start; a mismatch (or a missing marker) replays both
+ * once and rewrites the marker.
+ */
+const SCHEMA_VERSION = "2026-12-18.1";
+
+async function isSchemaCurrent(targetPool: Pool): Promise<boolean> {
+  try {
+    const res = await targetPool.query<{ value: string }>(
+      "select value from app_schema_meta where key = 'version' limit 1",
+    );
+    return res.rows[0]?.value === SCHEMA_VERSION;
+  } catch {
+    // Table missing (first boot after this change) or the probe itself failed:
+    // fall through to the full bootstrap, which is idempotent.
+    return false;
+  }
+}
+
+async function markSchemaCurrent(targetPool: Pool): Promise<void> {
+  await targetPool.query(
+    "create table if not exists app_schema_meta (key text primary key, value text not null)",
+  );
+  await targetPool.query(
+    "insert into app_schema_meta (key, value) values ('version', $1) on conflict (key) do update set value = excluded.value",
+    [SCHEMA_VERSION],
+  );
+}
 let dbInstance: any = null;
 
 const globalForDb = globalThis as typeof globalThis & {
@@ -71,15 +101,21 @@ if (globalForDb.__drosMathDbInstance) {
     if (!globalForDb.__drosMathInitPromise) {
       globalForDb.__drosMathInitPromise = (async () => {
         try {
-          if (pool) {
+          if (!pool) return;
+          if (isBuildPhase) {
             await pool.query(SCHEMA_SQL);
-            if (isBuildPhase) {
-              console.log("[db] schema ready (build phase - seed skipped)");
-            } else {
-              await seedDatabase(dbInstance);
-              console.log("[db] External PostgreSQL initialized & seeded successfully");
-            }
+            console.log("[db] schema ready (build phase - seed skipped)");
+            return;
           }
+          // Cold start cost: every new serverless instance used to replay the
+          // whole DDL and the seed before answering its first request, which is
+          // where the ~1.5s first-request-after-idle came from. One cheap probe
+          // now decides whether any of that work is needed at all.
+          if (await isSchemaCurrent(pool)) return;
+          await pool.query(SCHEMA_SQL);
+          await seedDatabase(dbInstance);
+          await markSchemaCurrent(pool);
+          console.log("[db] External PostgreSQL initialized & seeded successfully");
         } catch (err: any) {
           console.warn("[db] External database migration/seed check:", err?.message || err);
         }

@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import type { ScryptOptions } from "node:crypto";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
 import { and, eq, gt, lt } from "drizzle-orm";
@@ -115,9 +116,15 @@ export async function createSession(userId: string): Promise<void> {
   // Multiple sessions are allowed on purpose. The old single-active-session
   // rule deleted every other session on each login, so signing in on a phone
   // (or a second admin tab) silently killed the desktop session: every later
-  // save came back 401 "منطقة إدارية" with no explanation. Only expired rows
-  // are cleaned up here.
-  await db.delete(sessions).where(and(eq(sessions.userId, userId), lt(sessions.expiresAt, new Date())));
+  // save came back 401 "منطقة إدارية" with no explanation.
+  //
+  // Expired rows are harmless — getSessionUser already filters on expiresAt —
+  // so this sweep is housekeeping, not a per-login cost. Doing it on every
+  // login added a third database round trip (~30-50ms) to the hottest path in
+  // the product. One login in fifty sweeps instead.
+  if (Math.random() < 0.02) {
+    await db.delete(sessions).where(lt(sessions.expiresAt, new Date()));
+  }
   const token = crypto.randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_TTL_DAYS * 24 * 60 * 60 * 1000);
   await db.insert(sessions).values({ token, userId, expiresAt });
@@ -144,7 +151,10 @@ export async function destroySession(): Promise<void> {
   }
 }
 
-export async function getSessionUser(): Promise<SessionUser | null> {
+// One session lookup per request, however many times a page, its layout and its
+// services ask for the current user. Without this memo the same row is fetched
+// two or three times per HTML request (each ~30-50ms of round trip).
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   try {
     const store = await cookies();
     const token = store.get(SESSION_COOKIE)?.value;
@@ -166,7 +176,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     console.warn("[auth] getSessionUser error:", err);
     return null;
   }
-}
+});
 
 /** For API handlers: user or null. Handlers emit 401/403 via http.ts helpers. */
 export async function requireApiUser(roles?: readonly Role[]): Promise<
