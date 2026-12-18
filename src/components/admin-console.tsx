@@ -3765,6 +3765,117 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       )}
 
       {/* ═══ 2. ACADEMIC & COURSES ═══ */}
+      {activeCategory === "academic" && activeSubFeature === "stages_table" && (
+        <Card className="space-y-4 p-6">
+          <SectionHeader
+            icon={Layers}
+            title="جدول الاقسام"
+            count={localStages.length}
+            hint="كل الأقسام مرتبة كما تظهر للطالب — الترتيب بيحدد أول قسم في الصفحة"
+            actions={
+              <Button onClick={() => setActiveSubFeature("sections_manage")} variant="primary" size="sm">
+                <Plus size={14} /> إضافة قسم
+              </Button>
+            }
+          />
+          <AdminTable
+            columns={[
+              {
+                key: "name",
+                header: "القسم",
+                sortValue: (s: StageRow) => s.name,
+                render: (s: StageRow) => <span className="font-semibold text-ink">{s.name}</span>,
+              },
+              {
+                key: "slug",
+                header: "الرابط",
+                render: (s: StageRow) => (
+                  <span className="font-mono text-xs text-muted" dir="ltr">{s.slug}</span>
+                ),
+              },
+              {
+                key: "sort",
+                header: "الترتيب",
+                sortValue: (s: StageRow) => s.sortOrder,
+                render: (s: StageRow) => <span className="tabular-nums text-muted">{s.sortOrder}</span>,
+              },
+              {
+                key: "courses",
+                header: "عدد الكورسات",
+                render: (s: StageRow) => (
+                  <span className="tabular-nums">{courses.filter((c) => (c as { stageId?: string | null }).stageId === s.id).length}</span>
+                ),
+              },
+            ]}
+            rows={[...localStages].sort((a, b) => a.sortOrder - b.sortOrder)}
+            emptyTitle="لا توجد أقسام"
+            emptyHint="أضف أول قسم من شاشة «اضافة وتعديل الأقسام»."
+          />
+        </Card>
+      )}
+
+      {activeCategory === "academic" && activeSubFeature === "videos_table" && (
+        <Card className="space-y-4 p-6">
+          <SectionHeader
+            icon={Film}
+            title="جدول الفيديوهات"
+            count={videos.length}
+            hint="كل فيديوهات المنصة بالكورس والدرس — الحد الأقصى للمشاهدات والترتيب ظاهرين لكل فيديو"
+            actions={
+              <Button onClick={() => setActiveSubFeature("videos_manage")} variant="primary" size="sm">
+                <Plus size={14} /> إضافة فيديو
+              </Button>
+            }
+          />
+          <AdminTable
+            columns={[
+              {
+                key: "title",
+                header: "الفيديو",
+                sortValue: (v: VideoRow) => v.title,
+                render: (v: VideoRow) => <span className="font-semibold text-ink">{v.title}</span>,
+              },
+              {
+                key: "course",
+                header: "الكورس",
+                render: (v: VideoRow) => <span className="text-muted">{v.courseTitle}</span>,
+              },
+              {
+                key: "lesson",
+                header: "الدرس",
+                render: (v: VideoRow) => <span className="text-muted">{v.lessonTitle}</span>,
+              },
+              {
+                key: "duration",
+                header: "المدة",
+                sortValue: (v: VideoRow) => v.durationSec,
+                render: (v: VideoRow) => (
+                  <span className="tabular-nums text-muted" dir="ltr">
+                    {Math.floor(v.durationSec / 60)}:{String(v.durationSec % 60).padStart(2, "0")}
+                  </span>
+                ),
+              },
+              {
+                key: "maxViews",
+                header: "أقصى مشاهدات",
+                render: (v: VideoRow) => (
+                  <span className="tabular-nums">{v.maxViews === null ? "غير محدود" : v.maxViews}</span>
+                ),
+              },
+              {
+                key: "sort",
+                header: "الترتيب",
+                sortValue: (v: VideoRow) => v.sortOrder,
+                render: (v: VideoRow) => <span className="tabular-nums text-muted">{v.sortOrder}</span>,
+              },
+            ]}
+            rows={videos}
+            emptyTitle="لا توجد فيديوهات"
+            emptyHint="أضف فيديو من شاشة «اضافة وتعديل الفيديوهات»."
+          />
+        </Card>
+      )}
+
       {activeCategory === "academic" && activeSubFeature === "courses_table" && (
         <Card className="space-y-4 p-6">
           <SectionHeader
