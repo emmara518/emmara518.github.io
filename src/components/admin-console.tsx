@@ -64,6 +64,7 @@ import { useAdminNav } from "./admin/admin-nav-context";
 import { ROLE_LABELS, isAdminRole, type Role } from "@/lib/rbac";
 import { formatDate, formatDateTime, formatEGP } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { ExamQuestionsModal } from "@/components/exam-questions-modal";
 import { AdminTable, TablePrefsProvider, type Column, type Density } from "./admin/data-table";
 import { ToastViewport, useToasts } from "./admin/toast";
 import { ConfirmDialog, type ConfirmRequest } from "./admin/confirm-dialog";
@@ -514,6 +515,7 @@ export function AdminConsole({
   const [prIssueKind, setPrIssueKind] = useState<Record<string, "wallet_balance" | "course_access">>({});
   const [prIssueAmount, setPrIssueAmount] = useState<Record<string, string>>({});
   const [prIssueReason, setPrIssueReason] = useState<Record<string, string>>({});
+  const [examQuestionsFor, setExamQuestionsFor] = useState<{ id: string; title: string } | null>(null);
   const [prIssueCourse, setPrIssueCourse] = useState<Record<string, string>>({});
   const [prCopiedId, setPrCopiedId] = useState<string | null>(null);
   const [prRejectOpen, setPrRejectOpen] = useState<string | null>(null);
@@ -2425,15 +2427,27 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       className: "text-center",
       hideOnMobile: true,
       render: (e) => (
-        <button
-          type="button"
-          onClick={() => requestDeleteExam(e)}
-          aria-label={`حذف ${e.title}`}
-          title="حذف"
-          className="inline-flex items-center rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:border-danger/50 hover:text-danger cursor-pointer"
-        >
-          <Trash2 size={14} />
-        </button>
+        <div className="flex items-center justify-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setExamQuestionsFor({ id: e.id, title: e.title })}
+            aria-label={`إدارة أسئلة ${e.title}`}
+            title="إدارة الأسئلة"
+            className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:border-brand/50 hover:text-brand cursor-pointer"
+          >
+            <ListChecks size={14} />
+            <span className="hidden sm:inline">الأسئلة</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => requestDeleteExam(e)}
+            aria-label={`حذف ${e.title}`}
+            title="حذف"
+            className="inline-flex items-center rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:border-danger/50 hover:text-danger cursor-pointer"
+          >
+            <Trash2 size={14} />
+          </button>
+        </div>
       ),
     },
   ];
@@ -3865,6 +3879,14 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           />
         </Card>
       )}
+
+      {examQuestionsFor ? (
+        <ExamQuestionsModal
+          examId={examQuestionsFor.id}
+          examTitle={examQuestionsFor.title}
+          onClose={() => setExamQuestionsFor(null)}
+        />
+      ) : null}
 
       {activeCategory === "exams" && activeSubFeature === "exams_manage" && (
         <Card className="mx-auto max-w-xl space-y-4 p-6">
