@@ -82,20 +82,12 @@ export default async function HomePage() {
               className="absolute inset-x-6 bottom-0 top-10 rounded-[45%_55%_60%_40%/50%] bg-sr-primary/90"
             />
             <Image
-              src="/images/assets/teacher.webp"
+              src="/brand/teacher.webp"
               alt="م/ محمد سعيد"
               width={988}
               height={1163}
               priority
               className="relative z-10 h-auto w-full drop-shadow-[0_18px_40px_rgba(0,0,0,0.18)]"
-            />
-            <Image
-              src="/brand/doodle.svg"
-              alt=""
-              width={137}
-              height={79}
-              aria-hidden
-              className="absolute -bottom-2 end-0 z-20 h-auto w-24 text-sr-blush sm:w-32"
             />
           </div>
         </div>
