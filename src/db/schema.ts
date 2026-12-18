@@ -116,12 +116,18 @@ export const courses = pgTable(
       .notNull()
       .references(() => users.id),
     priceCents: integer("price_cents").notNull().default(0),
+    /** Struck-through price shown next to the live one (null = no discount). */
+    priceBeforeDiscountCents: integer("price_before_discount"),
+    /** Course issues a certificate of completion (badge on the course page). */
+    haveCertificate: boolean("have_certificate").notNull().default(false),
     status: courseStatusEnum("status").notNull().default("draft"),
     /** Custom card cover — falls back to the keyword heuristic when null. */
     coverImageUrl: text("cover_image_url"),
     /** Sequential learning guard: next video unlocks only after completing the previous one. */
     requireSequentialProgress: boolean("require_sequential_progress").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Touched on every admin edit; the course page prints it as «آخر تحديث». */
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("courses_grade_idx").on(t.gradeId), index("courses_status_idx").on(t.status)],
 );

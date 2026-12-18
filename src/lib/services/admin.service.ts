@@ -213,7 +213,7 @@ export async function createCourse(actor: SessionUser, input: AdminCourseInput) 
 }
 
 export async function setCourseStatus(actor: SessionUser, courseId: string, status: "draft" | "published" | "archived") {
-  await db.update(courses).set({ status }).where(eq(courses.id, courseId));
+  await db.update(courses).set({ status, updatedAt: new Date() }).where(eq(courses.id, courseId));
   await audit(actor, "courses.set_status", "courses", courseId, { status });
   return { courseId, status };
 }

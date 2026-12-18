@@ -546,4 +546,9 @@ CREATE TABLE IF NOT EXISTS "password_reset_requests" (
   "created_at" timestamptz DEFAULT now() NOT NULL
 );
 CREATE INDEX IF NOT EXISTS "password_reset_requests_status_idx" ON "password_reset_requests" ("status", "created_at");
+
+-- Reference-parity course fields (additive; 2026-12-18)
+ALTER TABLE "courses" ADD COLUMN IF NOT EXISTS "price_before_discount" integer;
+ALTER TABLE "courses" ADD COLUMN IF NOT EXISTS "have_certificate" boolean DEFAULT false NOT NULL;
+ALTER TABLE "courses" ADD COLUMN IF NOT EXISTS "updated_at" timestamp with time zone DEFAULT now() NOT NULL;
 `;

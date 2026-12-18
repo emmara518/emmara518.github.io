@@ -11,6 +11,8 @@ import {
   courseFiles,
   exams,
   examQuestions,
+  assignments,
+  questionBank,
   users,
 } from "@/db/schema";
 
@@ -22,10 +24,12 @@ export type CourseCardModel = {
   title: string;
   summary: string;
   priceCents: number;
+  priceBeforeDiscountCents: number | null;
   coverImageUrl: string | null;
   gradeName: string;
   stageName: string;
   subjectName: string;
+  subjectSlug: string;
   teacherName: string;
   lessonsCount: number;
   totalSeconds: number;
@@ -84,10 +88,12 @@ async function listCoursesUncached(filters?: {
       title: courses.title,
       summary: courses.summary,
       priceCents: courses.priceCents,
+      priceBeforeDiscountCents: courses.priceBeforeDiscountCents,
       coverImageUrl: courses.coverImageUrl,
       gradeName: grades.name,
       stageName: academicStages.name,
       subjectName: subjects.name,
+      subjectSlug: subjects.slug,
       teacherName: users.name,
     })
     .from(courses)
@@ -142,6 +148,9 @@ export async function getCourseBySlug(slug: string) {
       summary: courses.summary,
       description: courses.description,
       priceCents: courses.priceCents,
+      priceBeforeDiscountCents: courses.priceBeforeDiscountCents,
+      haveCertificate: courses.haveCertificate,
+      updatedAt: courses.updatedAt,
       status: courses.status,
       gradeId: courses.gradeId,
       gradeName: grades.name,
@@ -204,6 +213,34 @@ export async function getCourseCurriculum(courseId: string) {
     })),
     files: fileRows,
     exams: examRows,
+  };
+}
+
+/**
+ * Course counters shown as pills on the course page (reference parity:
+ * videos_count / exams_count / hms_count / books_count / total_videos_duration /
+ * total_questions_quantity).
+ */
+export async function courseStats(courseId: string) {
+  const [videoAgg, examAgg, assignmentAgg, fileAgg, questionAgg] = await Promise.all([
+    db
+      .select({ count: count(), seconds: sql<number>`COALESCE(sum(${videos.durationSec}), 0)::int` })
+      .from(videos)
+      .innerJoin(lessons, eq(videos.lessonId, lessons.id))
+      .where(eq(lessons.courseId, courseId)),
+    db.select({ count: count() }).from(exams).where(and(eq(exams.courseId, courseId), eq(exams.isPublished, true))),
+    db.select({ count: count() }).from(assignments).where(eq(assignments.courseId, courseId)),
+    db.select({ count: count() }).from(courseFiles).where(eq(courseFiles.courseId, courseId)),
+    db.select({ count: count() }).from(questionBank).where(eq(questionBank.courseId, courseId)),
+  ]);
+
+  return {
+    videosCount: Number(videoAgg[0]?.count ?? 0),
+    totalVideosDuration: Number(videoAgg[0]?.seconds ?? 0),
+    examsCount: Number(examAgg[0]?.count ?? 0),
+    assignmentsCount: Number(assignmentAgg[0]?.count ?? 0),
+    filesCount: Number(fileAgg[0]?.count ?? 0),
+    questionsCount: Number(questionAgg[0]?.count ?? 0),
   };
 }
 
