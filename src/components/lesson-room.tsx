@@ -200,7 +200,8 @@ export function LessonRoom({ room, initialVideoId }: { room: LearningRoomData; i
             </div>
             {current?.youtubeVideoId ? (
               <>
-                {current.youtubeVideoId === PLACEHOLDER_VIDEO_ID ? (
+                {current.youtubeVideoId === PLACEHOLDER_VIDEO_ID ||
+                !/^[A-Za-z0-9_-]{11}$/.test(current.youtubeVideoId) ? (
                   <div className="grid place-items-center rounded-2xl border border-line bg-surface2 px-6 py-16 text-center">
                     <p className="type-card-heading text-ink">الدرس هيتضاف قريبًا</p>
                     <p className="mt-2 max-w-sm text-sm text-muted">

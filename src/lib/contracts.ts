@@ -134,7 +134,12 @@ export const adminCourseStatusSchema = z.object({
 export const adminVideoCreateSchema = z.object({
   lessonId: uuid,
   title: z.string().trim().min(2, "العنوان قصير جداً").max(200),
-  youtubeVideoId: z.string().trim().min(6).max(20).regex(/^[A-Za-z0-9_-]+$/, "معرف يوتيوب غير صالح"),
+  // A YouTube id is exactly 11 characters. The loose 6-20 rule let
+  // "notARealId99" and "DUrIN--UKX8dfs" through, which render a dead player.
+  youtubeVideoId: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9_-]{11}$/, "معرّف يوتيوب لازم يكون ١١ حرف بالظبط (زي dQw4w9WgXcQ)"),
   durationSec: z.number().int().min(0).max(86400).optional(),
 });
 
