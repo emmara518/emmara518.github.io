@@ -122,7 +122,7 @@ export default async function CourseDetailPage({
           a 20% wave pattern over it and a rose-500 gradient from transparent on
           the left. Content is space-y-6: pills, title (24px → 32px), description,
           dates. The reference has no breadcrumb here and no cover in the banner. */}
-      <section className="mx-auto max-w-[1425px] px-2 py-10 sm:px-10 lg:px-4">
+      <section className="w-full px-2 py-10 sm:px-10 lg:px-4">
         <div className="relative overflow-hidden rounded-[6px] bg-[#E11D48] px-8 pb-56 pt-24 text-slate-100">
           <div
             aria-hidden
@@ -328,13 +328,12 @@ export default async function CourseDetailPage({
         {/* ── Purchase card ─────────────────────────────────────── */}
         <aside id="enroll" className="h-fit space-y-5 lg:sticky lg:top-24">
           <div className="overflow-hidden rounded-[1rem] bg-sr-card shadow-[var(--sr-shadow)]">
-            {/* The reference shows the course's own poster and nothing else:
-                every course in its catalogue has one, so a stand-in for a
-                missing cover is not something we can copy from it. Until that
-                case is visible there, a course with no cover renders no image
-                rather than an invented one. */}
-            {course.coverImageUrl ? (
-              <div className="relative aspect-[16/10]">
+            {/* The poster block keeps the reference's box whether or not the
+                course has an image: dropping it moved every row below up and
+                let the banner clip. With no cover the box stays empty rather
+                than showing artwork the reference never shows. */}
+            <div className="relative aspect-[16/10]">
+              {course.coverImageUrl ? (
                 <Image
                   src={coverImage}
                   alt={course.title}
@@ -342,8 +341,8 @@ export default async function CourseDetailPage({
                   sizes="360px"
                   className="object-cover"
                 />
-              </div>
-            ) : null}
+              ) : null}
+            </div>
             {/* their enroll CTA is the violet accent, not the crimson brand */}
             <div
               className="space-y-4 p-5"
