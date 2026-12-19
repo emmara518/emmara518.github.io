@@ -2659,7 +2659,9 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               : "border-line bg-surface2 text-muted hover:text-ink"
           )}
         >
-          {e.isPublished ? "منشور ومتاح" : "مسودة مخفية"}
+          {/* Archiving writes isPublished=false + isActive=false, so a row that is
+              neither published nor active is archived, not a hidden draft. */}
+          {e.isPublished ? "منشور ومتاح" : e.isActive === false ? "مؤرشف" : "مسودة مخفية"}
         </button>
       ),
     },
@@ -2708,8 +2710,8 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           <button
             type="button"
             onClick={() => requestDeleteExam(e)}
-            aria-label={`حذف ${e.title}`}
-            title="حذف"
+            aria-label={`أرشفة ${e.title}`}
+            title="أرشفة"
             className="inline-flex items-center rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:border-danger/50 hover:text-danger cursor-pointer"
           >
             <Trash2 size={14} />
