@@ -646,6 +646,16 @@ h1, h2, h3 {
   border-radius: 6px;
 }
 
+/* Text fields carry their own utility classes that reset the outline, so the
+   browser's default ring colour (near-black) was showing on them. Same token
+   as every other control. */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
