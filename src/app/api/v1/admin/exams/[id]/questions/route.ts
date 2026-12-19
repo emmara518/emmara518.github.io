@@ -4,7 +4,7 @@ import { err, ok, parseJson } from "@/lib/http";
 import { z } from "zod";
 import { db } from "@/db";
 import { auditLogs, examQuestions, exams, questionBank } from "@/db/schema";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { toEnvelope } from "@/lib/errors";
 
 /** Questions already attached to this exam, in exam order. */
@@ -19,7 +19,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         questionId: examQuestions.questionId,
         sortOrder: examQuestions.sortOrder,
         prompt: questionBank.prompt,
-        marks: questionBank.marks,
+        /* This exam's marks when it sets them, the bank's otherwise — the same
+           COALESCE the total uses, so an old exam never reads as zero. */
+        marks: sql<number>`COALESCE(${examQuestions.marks}, ${questionBank.marks})`,
+        bankMarks: questionBank.marks,
+        ownMarks: examQuestions.marks,
         difficulty: questionBank.difficulty,
       })
       .from(examQuestions)
@@ -82,7 +86,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
 }
 
-const reorderSchema = z.object({ questionIds: z.array(z.string().uuid()).min(1).max(200) });
+const reorderSchema = z.union([
+  z.object({ questionIds: z.array(z.string().uuid()).min(1).max(200) }),
+  z.object({ questionId: z.string().uuid(), marks: z.number().int().min(0).max(1000) }),
+]);
 
 /** Reorder the exam's questions to the given order. */
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -95,15 +102,33 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const { id } = await params;
 
   try {
+    const body = parsed.data as { questionIds?: string[]; questionId?: string; marks?: number };
+    if (body.marks !== undefined && body.questionId) {
+      /* One question's marks inside this exam. 0 is allowed on purpose: a
+         question can be shown without counting toward the total. */
+      await db
+        .update(examQuestions)
+        .set({ marks: body.marks })
+        .where(and(eq(examQuestions.examId, id), eq(examQuestions.questionId, body.questionId)));
+      await db.insert(auditLogs).values({
+        actorId: auth.user.id,
+        action: "exam_questions.marks",
+        entity: "exam_questions",
+        entityId: body.questionId,
+        meta: { examId: id, marks: body.marks },
+      });
+      return ok({ questionId: body.questionId, marks: body.marks });
+    }
+    const order = body.questionIds ?? [];
     await db.transaction(async (tx) => {
-      for (const [i, questionId] of parsed.data.questionIds.entries()) {
+      for (const [i, questionId] of order.entries()) {
         await tx
           .update(examQuestions)
           .set({ sortOrder: i })
           .where(and(eq(examQuestions.examId, id), eq(examQuestions.questionId, questionId)));
       }
     });
-    return ok({ reordered: parsed.data.questionIds.length });
+    return ok({ reordered: order.length });
   } catch (e) {
     const envelope = toEnvelope(e);
     return err(envelope.status, envelope.code, envelope.message);

@@ -48,7 +48,16 @@ export function ExamQuestionsModal({
   }, [load]);
 
   const attachedIds = useMemo(() => new Set(attached.map((q) => q.questionId)), [attached]);
-  const totalMarks = attached.reduce((s, q) => s + (q.marks ?? 0), 0);
+
+  /* Marks typed but not yet saved, keyed by question. The total reads through
+     this map so it moves as the teacher types, before the round trip. */
+  const [draftMarks, setDraftMarks] = useState<Record<string, string>>({});
+  const marksOf = (q: Attached) => {
+    const d = draftMarks[q.questionId];
+    if (d === undefined) return q.marks ?? 0;
+    return d === "" ? 0 : Math.min(1000, Number(d));
+  };
+  const totalMarks = attached.reduce((s, q) => s + marksOf(q), 0);
   const visible = useMemo(() => {
     const term = query.trim();
     return bank
@@ -88,6 +97,38 @@ export function ExamQuestionsModal({
         await load();
         return;
       }
+      await load();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** Set this question's marks inside this exam, saved on blur. */
+  async function commitMarks(questionId: string, current: number) {
+    const typed = draftMarks[questionId];
+    if (typed === undefined) return;
+    const next = typed === "" ? 0 : Math.min(1000, Number(typed));
+    setDraftMarks((d) => {
+      const copy = { ...d };
+      delete copy[questionId];
+      return copy;
+    });
+    if (next === current) return;
+    setBusy(true);
+    try {
+      const r = await fetch(`/api/v1/admin/exams/${examId}/questions`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ questionId, marks: next }),
+      });
+      if (!r.ok) {
+        setError("مقدرناش نحفظ الدرجة — جرّب تاني");
+        await load();
+        return;
+      }
+      setAttached((prev) => prev.map((q) => (q.questionId === questionId ? { ...q, marks: next } : q)));
+    } catch {
+      setError("مشكلة في الاتصال — الدرجة ماتحفظتش");
       await load();
     } finally {
       setBusy(false);
@@ -149,7 +190,27 @@ export function ExamQuestionsModal({
                     {i + 1}
                   </span>
                   <p className="min-w-0 flex-1 text-xs leading-6 text-ink">{q.prompt}</p>
-                  <span className="shrink-0 text-[11px] tabular-nums text-muted">{q.marks} د</span>
+                  <span className="flex shrink-0 items-center gap-1">
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min={0}
+                      max={1000}
+                      value={draftMarks[q.questionId] ?? String(q.marks ?? 0)}
+                      disabled={busy}
+                      onChange={(e) => {
+                        const digits = e.target.value.replace(/[^\d]/g, "").slice(0, 4);
+                        setDraftMarks((d) => ({ ...d, [q.questionId]: digits }));
+                      }}
+                      onBlur={() => void commitMarks(q.questionId, q.marks ?? 0)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") e.currentTarget.blur();
+                      }}
+                      aria-label={`درجة السؤال ${i + 1}`}
+                      className="h-8 w-12 rounded-md border border-line bg-surface px-1 text-center text-[11px] font-bold tabular-nums text-ink disabled:opacity-50"
+                    />
+                    <span className="text-[11px] text-muted">د</span>
+                  </span>
                   {/* Side by side, 32px each: stacked 17px arrows were a
                       mis-tap waiting to happen on a 390 phone. */}
                   <span className="flex shrink-0 items-center gap-1">

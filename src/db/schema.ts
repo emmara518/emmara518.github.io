@@ -341,6 +341,9 @@ export const examQuestions = pgTable(
       .notNull()
       .references(() => questionBank.id, { onDelete: "cascade" }),
     sortOrder: integer("sort_order").notNull().default(0),
+    /** Marks this exam gives the question. Null = use the bank's marks, so an
+        exam built before this column existed keeps working untouched. */
+    marks: integer("marks"),
   },
   (t) => [index("eq_exam_idx").on(t.examId)],
 );

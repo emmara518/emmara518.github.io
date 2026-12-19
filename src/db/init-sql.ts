@@ -263,6 +263,7 @@ CREATE TABLE IF NOT EXISTS "coupons" (
 
 -- Additive migration for pre-existing databases (safe to run repeatedly).
 ALTER TABLE "coupons" ADD COLUMN IF NOT EXISTS "kind" "coupon_kind" DEFAULT 'course_percent' NOT NULL;
+ALTER TABLE "exam_questions" ADD COLUMN IF NOT EXISTS "marks" integer;
 ALTER TABLE "coupons" ADD COLUMN IF NOT EXISTS "amount_cents" integer;
 ALTER TABLE "coupons" ADD COLUMN IF NOT EXISTS "course_id" uuid REFERENCES "courses"("id") ON DELETE cascade;
 ALTER TABLE "coupons" ALTER COLUMN "percent_off" SET DEFAULT 0;
