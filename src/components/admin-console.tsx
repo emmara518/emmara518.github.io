@@ -1215,17 +1215,35 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
   function requestDeleteCourse(c: CourseRow) {
     setConfirmReq({
       title: `حذف مقرر «${c.title}»؟`,
-      description: "سيتم حذف المقرر نهائياً مع ارتباطاته. لا يمكن التراجع عن هذه العملية.",
+      description:
+        "هيتحذف نهائياً لو لسه مفيش عليه طلبات ولا اشتراكات. لو عليه تاريخ، بيتأرشف بدل الحذف — الفواتير والاشتراكات بتتحفظ، والكورس بيختفي من الطلاب الجدد.",
       confirmLabel: "حذف نهائي",
       tone: "danger",
       requireText: "حذف",
       onConfirm: async () => {
         const key = `course-${c.id}`;
         markPending(key);
-        const done = await api(`/api/v1/admin/courses/${c.id}/delete`, { method: "DELETE" });
+        /* A course that has ever been sold can never be deleted (the invoices
+           and subscriptions point at it), and until now the only answer was a
+           409 toast that told the admin to archive it by hand somewhere else.
+           The click now finishes the job: delete if it is clean, archive if it
+           carries history. */
+        const done = await api(`/api/v1/admin/courses/${c.id}/delete`, { method: "DELETE" }, { silent: true });
         if (done) {
           setLocalCourses((prev) => prev.filter((item) => item.id !== c.id));
           pushToast("ok", `تم حذف المقرر «${c.title}» نهائياً.`);
+        } else {
+          const archived = await api(
+            `/api/v1/admin/courses/${c.id}`,
+            { method: "PATCH", body: JSON.stringify({ status: "archived" }) },
+            { silent: true },
+          );
+          if (archived) {
+            setLocalCourses((prev) => prev.map((item) => (item.id === c.id ? { ...item, status: "archived" } : item)));
+            pushToast("ok", `«${c.title}» عليه طلبات أو اشتراكات — اتعمل له أرشفة بدل الحذف، والفواتير محفوظة.`);
+          } else {
+            pushToast("err", "مقدرناش نحذف الكورس ولا نؤرشفه — جرّب تاني.");
+          }
         }
         unmarkPending(key);
       },
