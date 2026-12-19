@@ -321,9 +321,22 @@ export default async function CourseDetailPage({
         {/* ── Purchase card ─────────────────────────────────────── */}
         <aside id="enroll" className="h-fit space-y-5 lg:sticky lg:top-24">
           <div className="overflow-hidden rounded-[1rem] bg-sr-card shadow-[var(--sr-shadow)]">
-            <div className="relative aspect-[16/10]">
-              <Image src={coverImage} alt={course.title} fill sizes="360px" className="object-cover" />
-            </div>
+            {/* The reference shows the course's own poster and nothing else:
+                every course in its catalogue has one, so a stand-in for a
+                missing cover is not something we can copy from it. Until that
+                case is visible there, a course with no cover renders no image
+                rather than an invented one. */}
+            {course.coverImageUrl ? (
+              <div className="relative aspect-[16/10]">
+                <Image
+                  src={coverImage}
+                  alt={course.title}
+                  fill
+                  sizes="360px"
+                  className="object-cover"
+                />
+              </div>
+            ) : null}
             {/* their enroll CTA is the violet accent, not the crimson brand */}
             <div
               className="space-y-4 p-5"

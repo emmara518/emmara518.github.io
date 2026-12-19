@@ -1758,23 +1758,21 @@ html[data-theme="dark"] .student-skin .type-eyebrow-display {
   border-radius: 0.9rem;
 }
 
-/* The active student-nav item is the reference crimson, not blue: their sheet
-   ships `.bg-[#CD1818]` (rgb(205, 24, 24)) and that is the identity colour.
-   Measured after the change: white text on a #CD1818 pill. */
+/* The active student-nav item is the reference's blue pill — measured on their
+   own dashboard DOM (two screens, both themes, 1440): `bg-blue-500`
+   rgb(59, 130, 246), radius 6px, white text, item width 289px. The crimson
+   identity colour stays on the brand surfaces; it is not the nav state.
+   The admin sidebar is a different shell and is not covered by this rule. */
 .student-skin aside nav a[aria-current="page"] {
-  background: linear-gradient(135deg, var(--sk-primary) 0%, var(--sk-primary-dark) 100%);
+  background: #3b82f6;
   color: #fff;
-  box-shadow: -3px 4px 12px rgba(153, 0, 32, 0.28);
+  border-radius: 6px;
+  box-shadow: none;
 }
 
 .student-skin aside nav a[aria-current="page"]:hover {
-  background: linear-gradient(135deg, var(--sk-primary) 0%, var(--sk-primary-dark) 100%);
+  background: #3b82f6;
   color: #fff;
-}
-
-/* The little edge bar the sidebar paints for the active item. */
-.student-skin aside nav a[aria-current="page"] > span[aria-hidden] {
-  background: var(--sk-blush);
 }
 
 .student-skin header.sticky {

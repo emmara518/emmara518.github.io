@@ -162,6 +162,7 @@ export async function getCourseBySlug(slug: string) {
       subjectId: courses.subjectId,
       teacherName: users.name,
       requireSequentialProgress: courses.requireSequentialProgress,
+      coverImageUrl: courses.coverImageUrl,
       createdAt: courses.createdAt,
     })
     .from(courses)
