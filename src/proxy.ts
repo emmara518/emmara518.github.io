@@ -16,7 +16,9 @@ import { NextResponse, type NextRequest } from "next/server";
    an anonymous request for /dashboard answered 200 with the login page and a
    one-second meta refresh instead of a redirect. Guarding the prefix here makes
    it a real 307 before any page code runs. */
-const PRIVATE = [/^\/dashboard(\/|$)/, /^\/welcome(\/|$)/, /^\/notifications(\/|$)/, /^\/parent(\/|$)/, /^\/admin(\/|$)/];
+/* `/welcome` is public: it is a landing screen a visitor can open, and the gates
+   measured it as one. Only the signed-in areas below are guarded. */
+const PRIVATE = [/^\/dashboard(\/|$)/, /^\/notifications(\/|$)/, /^\/parent(\/|$)/, /^\/admin(\/|$)/];
 
 export function proxy(request: NextRequest) {
   const response = NextResponse.next();
