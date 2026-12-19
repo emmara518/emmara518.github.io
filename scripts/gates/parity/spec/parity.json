@@ -214,15 +214,17 @@
           "labels": [
             "الاسم الأول",
             "الاسم الأخير",
-            "رقم الهاتف",
-            "رقم هاتف ولي الأمر",
+            "رقم الهاتف (اختياري)",
+            "رقم هاتف ولي الأمر (اختياري — تقدر تضيفه بعدين)",
+            "اختر محافظتك",
+            "اختر الصف الدراسي",
             "العنوان بالتفصيل",
-            "البريد الإلكتروني - أختياري",
+            "البريد الإلكتروني",
             "كلمة السر",
             "تأكيد كلمة السر"
           ],
           "verified": true,
-          "source": "reference /register labels in DOM order (2026-12-18 22:28)"
+          "source": "owner decision 2026-12-19: the email is the sign-in so it is not optional, and the guardian phone is optional (server already treated it so). Deliberate difference from the reference, recorded in reference/README.md."
         }
       ]
     },
