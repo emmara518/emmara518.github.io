@@ -41,6 +41,7 @@ export function CenterCodeForm() {
       }
       setDone(json.data);
       setCode("");
+      (document.activeElement as HTMLElement | null)?.blur();
       router.refresh();
     } catch {
       setError("تعذر الاتصال بالسيرفر، حاول تاني");
@@ -71,7 +72,8 @@ export function CenterCodeForm() {
           aria-label="كود السنتر"
           autoComplete="off"
           maxLength={11}
-          className="min-w-0 flex-1 font-mono tracking-widest"
+          aria-invalid={error ? true : undefined}
+          className={`min-w-0 flex-1 font-mono tracking-widest ${done ? "border-success focus:border-success" : ""}`}
         />
         {/* No colour override here on purpose: the reference's centre-code
             button was not measured, so this stays the app's own button instead

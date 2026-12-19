@@ -39,6 +39,9 @@ export function PhoneLinkForm({ currentPhone }: { currentPhone: string | null })
         return;
       }
       setSaved(json?.data?.profile?.phone ?? phone);
+      // Drop focus so the brand focus ring cannot read as a red error next to
+      // the green success line.
+      (document.activeElement as HTMLElement | null)?.blur();
       router.refresh();
     } catch {
       setError("تعذر الاتصال بالسيرفر، حاول تاني");
@@ -75,7 +78,8 @@ export function PhoneLinkForm({ currentPhone }: { currentPhone: string | null })
             placeholder="01xxxxxxxxx"
             aria-label="رقم الهاتف"
             autoComplete="tel"
-            className="min-w-0 flex-1"
+            aria-invalid={error ? true : undefined}
+            className={`min-w-0 flex-1 ${saved ? "border-success focus:border-success" : ""}`}
           />
           <Button
             onClick={() => void save()}
