@@ -62,12 +62,11 @@ export function AuthShell({
         <div className="flex lg:basis-3/5 items-center justify-center py-12 pb-20">
           <div className="w-full px-4 lg:w-4/5 lg:px-10" style={crimson}>
             <div className="mb-1 flex flex-wrap items-center gap-2">
-              <h1 className="font-sr-body text-2xl font-bold leading-9 text-sr-ink">
-                <span className="text-rose-600">{title} :</span>
+              {/* The heading used to end with a bare « :» followed by a 32px logo
+                  that renders as a dark blob — it read as a broken icon. */}
+              <h1 className="font-sr-body text-2xl font-bold leading-9 text-rose-600">
+                {title}
               </h1>
-              <span className="flex size-8 items-center justify-center">
-                <Image src="/brand/logo.svg" alt="" width={32} height={32} className="size-8 object-contain" />
-              </span>
             </div>
             <p className="mt-12 font-sr-body text-base leading-6 text-sr-muted">{sub}</p>
             <div className="mt-12 [&_input]:h-[51px] [&_select]:h-[51px] [&_input]:rounded-none [&_input]:bg-transparent [&_select]:rounded-none [&_select]:bg-transparent">{children}</div>
