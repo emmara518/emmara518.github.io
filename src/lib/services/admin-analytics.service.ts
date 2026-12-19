@@ -18,6 +18,16 @@ import {
  * that exists — no placeholder metrics.
  */
 
+
+/**
+ * Test accounts are not students. The QA and audit teams created accounts on
+ * this database by the hundred (dros-test.com, example.com, test.com,
+ * audit.com, ultra-*), and every one of them inflated the viewers, attempts
+ * and completion the owner reads. A number the school cannot reproduce with
+ * real students is worse than no number.
+ */
+const TEST_ACCOUNT_IDS = sql`(SELECT id FROM users WHERE email ILIKE '%dros-test.com' OR email ILIKE '%example.com' OR email ILIKE '%test.com' OR email ILIKE '%audit.com' OR email ILIKE 'ultra-%')`;
+
 export interface VideoStatRow {
   id: string;
   title: string;
@@ -40,11 +50,11 @@ export async function listVideoStatsAdmin(): Promise<VideoStatRow[]> {
       courseTitle: courses.title,
       lessonTitle: lessons.title,
       durationSec: videos.durationSec,
-      viewers: sql<number>`(SELECT count(DISTINCT p.user_id)::int FROM ${studentProgress} p WHERE p.video_id = ${videos.id})`,
-      views: sql<number>`(SELECT COALESCE(sum(p.view_count), 0)::int FROM ${studentProgress} p WHERE p.video_id = ${videos.id})`,
-      completed: sql<number>`(SELECT count(*)::int FROM ${studentProgress} p WHERE p.video_id = ${videos.id} AND p.completed_at IS NOT NULL)`,
-      avgWatched: sql<number>`(SELECT COALESCE(round(avg(p.watched_seconds)), 0)::int FROM ${studentProgress} p WHERE p.video_id = ${videos.id})`,
-      lastViewedAt: sql<string | null>`(SELECT max(p.last_viewed_at)::text FROM ${studentProgress} p WHERE p.video_id = ${videos.id})`,
+      viewers: sql<number>`(SELECT count(DISTINCT p.user_id)::int FROM ${studentProgress} p WHERE p.video_id = ${videos.id} AND p.user_id NOT IN ${TEST_ACCOUNT_IDS})`,
+      views: sql<number>`(SELECT COALESCE(sum(p.view_count), 0)::int FROM ${studentProgress} p WHERE p.video_id = ${videos.id} AND p.user_id NOT IN ${TEST_ACCOUNT_IDS})`,
+      completed: sql<number>`(SELECT count(*)::int FROM ${studentProgress} p WHERE p.video_id = ${videos.id} AND p.completed_at IS NOT NULL AND p.user_id NOT IN ${TEST_ACCOUNT_IDS})`,
+      avgWatched: sql<number>`(SELECT COALESCE(round(avg(p.watched_seconds)), 0)::int FROM ${studentProgress} p WHERE p.video_id = ${videos.id} AND p.user_id NOT IN ${TEST_ACCOUNT_IDS})`,
+      lastViewedAt: sql<string | null>`(SELECT max(p.last_viewed_at)::text FROM ${studentProgress} p WHERE p.video_id = ${videos.id} AND p.user_id NOT IN ${TEST_ACCOUNT_IDS})`,
     })
     .from(videos)
     .innerJoin(lessons, eq(videos.lessonId, lessons.id))
@@ -88,10 +98,10 @@ export async function listExamStatsAdmin(): Promise<ExamStatRow[]> {
       id: exams.id,
       title: exams.title,
       courseTitle: courses.title,
-      attemptsCount: sql<number>`(SELECT count(*)::int FROM ${examAttempts} a WHERE a.exam_id = ${exams.id})`,
-      studentsCount: sql<number>`(SELECT count(DISTINCT a.user_id)::int FROM ${examAttempts} a WHERE a.exam_id = ${exams.id})`,
-      passedCount: sql<number>`(SELECT count(*)::int FROM ${examAttempts} a WHERE a.exam_id = ${exams.id} AND a.total_marks > 0 AND (a.score::numeric / a.total_marks) >= 0.6)`,
-      avgPercent: sql<number | null>`(SELECT round(avg(a.score::numeric / NULLIF(a.total_marks,0) * 100))::int FROM ${examAttempts} a WHERE a.exam_id = ${exams.id})`,
+      attemptsCount: sql<number>`(SELECT count(*)::int FROM ${examAttempts} a WHERE a.exam_id = ${exams.id} AND a.user_id NOT IN ${TEST_ACCOUNT_IDS})`,
+      studentsCount: sql<number>`(SELECT count(DISTINCT a.user_id)::int FROM ${examAttempts} a WHERE a.exam_id = ${exams.id} AND a.user_id NOT IN ${TEST_ACCOUNT_IDS})`,
+      passedCount: sql<number>`(SELECT count(*)::int FROM ${examAttempts} a WHERE a.exam_id = ${exams.id} AND a.user_id NOT IN ${TEST_ACCOUNT_IDS} AND a.total_marks > 0 AND (a.score::numeric / a.total_marks) >= 0.6)`,
+      avgPercent: sql<number | null>`(SELECT round(avg(a.score::numeric / NULLIF(a.total_marks,0) * 100))::int FROM ${examAttempts} a WHERE a.exam_id = ${exams.id} AND a.user_id NOT IN ${TEST_ACCOUNT_IDS})`,
     })
     .from(exams)
     .innerJoin(courses, eq(exams.courseId, courses.id))
