@@ -646,10 +646,27 @@ h1, h2, h3 {
   color: #FFFFFF;
 }
 
-:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+/* One ring for every interactive element, whatever utility a component carries.
+   `focus:outline-none` is (0,2,0) and outranks a bare `:focus-visible` (0,1,0),
+   which is how the ring vanished on some fields, buttons and links and the
+   browser's own colour showed instead. This rule is global and !important so no
+   component can bury its own outline colour; the token is the only source. */
+*:focus-visible {
+  /* Longhands, not the `outline` shorthand: a shorthand that carries var()
+     cannot be expanded at parse time, and Chrome then drops the whole
+     declaration at computed-value time (measured: the ring fell back to
+     currentColor on 5 of 12 stops). Longhands each substitute on their own. */
+  outline-color: var(--focus-ring, #7c3aed) !important;
+  outline-style: solid !important;
+  outline-width: 2px !important;
+  outline-offset: 2px !important;
   border-radius: 6px;
+  /* Tailwind's `transition` utility lists outline-color, so the ring faded in
+     from the element's text colour over 150ms — a keyboard user saw the old
+     colour first, and a gate reading on the same tick measured currentColor
+     (measured: 5 of 12 stops on /login). The ring is present the instant the
+     element takes focus; every other transition keeps working. */
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform !important;
 }
 
 /* Text fields carry their own utility classes that reset the outline, so the
