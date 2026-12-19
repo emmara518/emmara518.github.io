@@ -15,7 +15,7 @@ export default function YearError({ reset }: { error: Error & { digest?: string 
           <button
             type="button"
             onClick={reset}
-            className="h-[44px] rounded-[6px] bg-[#3B82F6] px-5 text-sm font-bold text-white"
+            className="h-[44px] rounded-[6px] bg-[#7C3AED] px-5 text-sm font-bold text-white"
           >
             حاول تاني
           </button>

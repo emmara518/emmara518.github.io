@@ -8,6 +8,7 @@ import { getSessionUser } from "@/lib/auth";
 import { isAdminRole } from "@/lib/rbac";
 import { getStudentDashboard } from "@/lib/services/dashboard.service";
 import { StudentOverview } from "@/components/student-overview";
+import { buttonStyles } from "@/components/ui";
 
 export const metadata: Metadata = { title: "ملف المستخدم" };
 
@@ -59,7 +60,7 @@ export default async function AccountPage() {
           </Link>
           <Link
             href="/dashboard/settings?tab=profile"
-            className="rounded-[6px] bg-[#3B82F6] px-4 py-2 text-sm font-bold text-white"
+            className={buttonStyles("primary", "md")}
           >
             الإعدادات
           </Link>
