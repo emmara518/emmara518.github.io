@@ -421,6 +421,19 @@ export async function deleteExamGroup(actor: SessionUser, id: string) {
   return { id };
 }
 
+/** Archive instead of delete: the group leaves every list, the row and its
+    exams stay, so a wrong call is one PATCH away from being undone. */
+export async function archiveExamGroup(actor: SessionUser, id: string, isActive: boolean) {
+  const [row] = await db
+    .update(examGroups)
+    .set({ isActive })
+    .where(eq(examGroups.id, id))
+    .returning({ id: examGroups.id, name: examGroups.name, isActive: examGroups.isActive });
+  if (!row) throw new Error("المجموعة غير موجودة");
+  await audit(actor, isActive ? "exam_groups.restore" : "exam_groups.archive", "exam_groups", id);
+  return row;
+}
+
 /** Reorders any sortable admin entity to match the given id sequence. */
 export async function reorderEntities(
   actor: SessionUser,

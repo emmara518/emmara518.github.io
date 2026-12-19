@@ -1,4 +1,4 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   assignmentSubmissions,
@@ -49,6 +49,10 @@ export async function listVideoStatsAdmin(): Promise<VideoStatRow[]> {
     .from(videos)
     .innerJoin(lessons, eq(videos.lessonId, lessons.id))
     .innerJoin(courses, eq(lessons.courseId, courses.id))
+    /* An archived course is out of the catalogue, so its videos are not part
+       of the numbers either: a test course left the statistics showing two
+       videos and 16 views that no student could ever open. */
+    .where(ne(courses.status, "archived"))
     .orderBy(videos.title)
     .limit(300);
 
@@ -91,6 +95,9 @@ export async function listExamStatsAdmin(): Promise<ExamStatRow[]> {
     })
     .from(exams)
     .innerJoin(courses, eq(exams.courseId, courses.id))
+    /* Archived exams keep their attempts but leave the statistics: a column of
+       rows nobody can sit distorts the pass rate the admin reads. */
+    .where(and(eq(exams.isActive, true), ne(courses.status, "archived")))
     .orderBy(desc(exams.createdAt))
     .limit(200);
 
