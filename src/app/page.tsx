@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { RefHero } from "@/components/site/ref-hero";
-import { MarqueePauseButton } from "@/components/marquee-pause";
 import { SectionTitle, WhatsAppFab, YearCard } from "@/components/site/ref-parts";
 import { listCourses, listGrades } from "@/lib/services/catalog.service";
 
@@ -45,16 +44,14 @@ const WHY = [
 export default async function HomePage() {
   const [courses, allGrades] = await Promise.all([listCourses(), listGrades()]);
 
-  /* Only years that actually hold published courses get a card, in the
-     reference site's order (Prep 3 → Sec 1 → Sec 2 → Sec 3 first). */
+  /* The reference shows four year cards, always, in this order: Prep 3 → Sec 1
+     → Sec 2 → Sec 3. A year with no published courses keeps its card (an empty
+     year is a content state, not a reason to change the page's shape). */
   const ORDER = ["prep-3", "sec-1", "sec-2", "sec-3"];
-  const grades = allGrades
-    .filter((g) => courses.some((c) => c.gradeName === g.name))
-    .sort((a, b) => {
-      const ia = ORDER.indexOf(a.slug);
-      const ib = ORDER.indexOf(b.slug);
-      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-    });
+  const bySlug = new Map(allGrades.map((g) => [g.slug, g]));
+  const grades = ORDER.map((slug) => bySlug.get(slug)).filter(
+    (g): g is (typeof allGrades)[number] => Boolean(g),
+  );
 
   return (
     <main className="site-ref min-h-screen overflow-x-clip">
@@ -87,14 +84,10 @@ export default async function HomePage() {
           {Array.from({ length: 16 }).map((_, i) => (
             <span key={i} className="flex items-center gap-10">
               هتفهم و هتقفلها
-              <span aria-hidden className="text-sr-blush">
-                ✦
-              </span>
             </span>
           ))}
         </div>
       </div>
-      <MarqueePauseButton className="absolute end-4 top-4 z-10" />
       </div>
 
       {/* ── Why us + About ──────────────────────────────────────────

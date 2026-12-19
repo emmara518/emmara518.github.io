@@ -355,8 +355,11 @@ export default async function CourseDetailPage({
                   {discounted ? (
                     <span className="text-xs text-sr-muted line-through">{formatEGP(discounted)}</span>
                   ) : null}
-                  <span className="rounded-full bg-[#3B82F6] px-3 py-1 text-sm font-bold text-white">
-                    {formatEGP(course.priceCents)}
+                  {/* The reference prints the amount and the unit as two
+                      elements: «400.00» then «جنيهًا». */}
+                  <span className="inline-flex items-baseline gap-1 rounded-full bg-[#3B82F6] px-3 py-1 text-sm font-bold text-white">
+                    <span className="tabular-nums">{(course.priceCents / 100).toFixed(2)}</span>
+                    <span>جنيهًا</span>
                   </span>
                 </span>
                 {owned ? (
