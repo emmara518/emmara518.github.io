@@ -31,6 +31,7 @@ import { ServiceError } from "../errors";
 import type { SessionUser } from "../auth";
 import type { Role } from "../rbac";
 import type { AdminCourseInput, CouponInput } from "../contracts";
+import { TEST_ACCOUNT_IDS } from "./admin-analytics.service";
 
 /** Admin operations — every mutation writes an audit trail. */
 
@@ -48,9 +49,14 @@ export async function getAdminOverview() {
       .select({ value: sql<number>`count(*)::int` })
       .from(courses)
       .where(eq(courses.status, "published"));
+    /* A test account's invoice is not revenue: the QA teams create real
+       subscriptions on purpose, and one 250 EGP invoice from a test student
+       would show up as money Mr. Mohamed earned. */
     const [revenue] = await db
       .select({ value: sql<number>`COALESCE(sum(${invoices.totalCents}),0)::int` })
-      .from(invoices);
+      .from(invoices)
+      .innerJoin(orders, eq(orders.id, invoices.orderId))
+      .where(sql`${orders.userId} NOT IN ${TEST_ACCOUNT_IDS}`);
     const [subsCount] = await db
       .select({ value: sql<number>`count(*)::int` })
       .from(subscriptions)
@@ -62,6 +68,8 @@ export async function getAdminOverview() {
         total: sql<number>`COALESCE(sum(${invoices.totalCents}),0)::int`,
       })
       .from(invoices)
+      .innerJoin(orders, eq(orders.id, invoices.orderId))
+      .where(sql`${orders.userId} NOT IN ${TEST_ACCOUNT_IDS}`)
       .groupBy(sql`date_trunc('month', ${invoices.issuedAt})`)
       .orderBy(sql`date_trunc('month', ${invoices.issuedAt})`);
 
@@ -710,6 +718,8 @@ export async function listInvoicesAdmin() {
     .from(invoices)
     .leftJoin(orders, eq(invoices.orderId, orders.id))
     .leftJoin(users, eq(orders.userId, users.id))
+    /* Test-account invoices stay in the database but out of the money table. */
+    .where(sql`(${orders.userId} IS NULL OR ${orders.userId} NOT IN ${TEST_ACCOUNT_IDS})`)
     .orderBy(desc(invoices.issuedAt))
     .limit(100);
 }

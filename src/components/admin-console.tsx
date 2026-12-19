@@ -1023,9 +1023,25 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paymentRequests]);
 
-  async function handleIssueRequestCode(id: string) {
+  function handleIssueRequestCode(id: string) {
+    const req = paymentRequests.find((r) => r.id === id);
     const kind = prIssueKind[id] ?? "wallet_balance";
-    const requestAmount = paymentRequests.find((r) => r.id === id)?.amountEgp ?? 0;
+    const requestAmount = req?.amountEgp ?? 0;
+    const amountNow = Number(prIssueAmount[id] ?? requestAmount) || 0;
+    const courseName = localCourses.find((c) => c.id === prIssueCourse[id])?.title ?? "—";
+    setConfirmReq({
+      title: kind === "wallet_balance" ? "تأكيد إصدار كود رصيد؟" : "تأكيد إصدار كود كورس؟",
+      description:
+        kind === "wallet_balance"
+          ? `هيتضاف ${amountNow} ج.م لرصيد «${req?.studentName ?? "الطالب"}» بعد مراجعة الإيصال.${(prIssueReason[id] ?? "").trim() ? ` السبب: ${(prIssueReason[id] ?? "").trim()}.` : ""}`
+          : `هيتفتح كورس «${courseName}» لـ«${req?.studentName ?? "الطالب"}» بعد مراجعة الإيصال.`,
+      confirmLabel: "إصدار الكود",
+      tone: "primary",
+      onConfirm: () => issueRequestCodeConfirmed(id, kind, requestAmount),
+    });
+  }
+
+  async function issueRequestCodeConfirmed(id: string, kind: string, requestAmount: number) {
     const body =
       kind === "wallet_balance"
         ? {
@@ -1171,7 +1187,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
     unmarkPending(key);
   }
 
-  async function handleAdjustWallet(e: FormEvent) {
+  function handleAdjustWallet(e: FormEvent) {
     e.preventDefault();
     if (!walletModalUser) return;
     const amount = Number(walletAdjustAmount);
@@ -1179,6 +1195,18 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       pushToast("err", "يرجى تحديد مبلغ صالح للتعديل");
       return;
     }
+    /* Money never moves on one press: name, direction and amount first. */
+    const user = walletModalUser;
+    setConfirmReq({
+      title: amount > 0 ? "تأكيد شحن المحفظة؟" : "تأكيد الخصم من المحفظة؟",
+      description: `${amount > 0 ? "شحن" : "خصم"} ${Math.abs(amount)} ج.م لمحفظة «${user.name}» (الرصيد الحالي ${formatEGP(user.balanceCents)}).${walletAdjustReason.trim() ? ` السبب: ${walletAdjustReason.trim()}.` : ""}`,
+      confirmLabel: amount > 0 ? "شحن الرصيد" : "خصم الرصيد",
+      tone: amount > 0 ? "primary" : "danger",
+      onConfirm: () => adjustWalletConfirmed(user, amount),
+    });
+  }
+
+  async function adjustWalletConfirmed(walletModalUser: { id: string; name: string; balanceCents: number }, amount: number) {
     const done = await api(`/api/v1/admin/users/${walletModalUser.id}/wallet`, {
       method: "POST",
       body: JSON.stringify({ amountEgp: amount, reason: walletAdjustReason }),
@@ -7103,10 +7131,12 @@ function ModeratorStatsSection() {
 /* ── Cancel subscription (admin) ── */
 function CancelSubscriptionSection({ subscriptions }: { subscriptions: SubscriptionRow[] }) {
   const router = useRouter();
+  const { toasts, push: pushToast, dismiss: dismissToast } = useToasts();
   const [subscriptionId, setSubscriptionId] = useState("");
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
+  const [confirmReq, setConfirmReq] = useState<ConfirmRequest | null>(null);
 
   /* Only a live subscription can be cancelled — showing expired and
      already-cancelled rows here would just produce failed submits. */
@@ -7117,25 +7147,36 @@ function CancelSubscriptionSection({ subscriptions }: { subscriptions: Subscript
     <Card className="mx-auto max-w-xl space-y-4 p-6">
       <SectionHeader icon={Banknote} title="إلغاء اشتراك طالب" hint="يستخدمه الأدمن لإلغاء اشتراك قائم لمستخدم بعينه، غالباً في حالات الإرجاع أو الاحتيال" />
       <form
-        onSubmit={async (e) => {
+        onSubmit={(e) => {
           e.preventDefault();
-          if (!subscriptionId) return;
-          setBusy(true);
-          const res = await fetch(`/api/v1/admin/subscriptions/${subscriptionId}/cancel`, {
-            method: "POST",
-            headers: { cookie: "dros_session=" + (document.cookie.match(/dros_session=([^;]+)/)?.[1] ?? ""), "content-type": "application/json" },
-            body: JSON.stringify({ reason: reason || undefined }),
+          if (!subscriptionId || !selected) return;
+          /* Money never moves on a single press: the admin sees who, which
+             course and how much before anything is cancelled. */
+          setConfirmReq({
+            title: "تأكيد إلغاء الاشتراك؟",
+            description: `الطالب: ${selected.studentName} — الكورس: ${selected.courseTitle} — المبلغ: ${formatEGP(selected.priceCents)}. الإلغاء بيمنع الطالب من الكورس فورًا، والفواتير القديمة بتفضل زي ما هي.`,
+            confirmLabel: "تأكيد الإلغاء",
+            tone: "danger",
+            onConfirm: async () => {
+              setBusy(true);
+              const res = await fetch(`/api/v1/admin/subscriptions/${subscriptionId}/cancel`, {
+                method: "POST",
+                headers: { cookie: "dros_session=" + (document.cookie.match(/dros_session=([^;]+)/)?.[1] ?? ""), "content-type": "application/json" },
+                body: JSON.stringify({ reason: reason || undefined }),
+              });
+              const json = await res.json().catch(() => null);
+              setBusy(false);
+              if (json?.ok) {
+                setDone(subscriptionId);
+                setSubscriptionId("");
+                setReason("");
+                pushToast("ok", `تم إلغاء اشتراك «${selected.studentName}» في «${selected.courseTitle}».`);
+                router.refresh();
+              } else {
+                pushToast("err", json?.error?.message ?? "فشل الإلغاء");
+              }
+            },
           });
-          const json = await res.json().catch(() => null);
-          setBusy(false);
-          if (json?.ok) {
-            setDone(subscriptionId);
-            setSubscriptionId("");
-            setReason("");
-            router.refresh();
-          } else {
-            alert(json?.error?.message ?? "فشل الإلغاء");
-          }
         }}
         className="space-y-3"
       >
@@ -7178,6 +7219,8 @@ function CancelSubscriptionSection({ subscriptions }: { subscriptions: Subscript
           إلغاء الاشتراك
         </Button>
       </form>
+      <ConfirmDialog request={confirmReq} onDone={() => setConfirmReq(null)} />
+      <ToastViewport toasts={toasts} onDismiss={dismissToast} />
     </Card>
   );
 }

@@ -26,7 +26,7 @@ import {
  * and completion the owner reads. A number the school cannot reproduce with
  * real students is worse than no number.
  */
-const TEST_ACCOUNT_IDS = sql`(SELECT id FROM users WHERE email ILIKE '%dros-test.com' OR email ILIKE '%example.com' OR email ILIKE '%test.com' OR email ILIKE '%audit.com' OR email ILIKE 'ultra-%')`;
+export const TEST_ACCOUNT_IDS = sql`(SELECT id FROM users WHERE email ILIKE '%dros-test.com' OR email ILIKE '%example.com' OR email ILIKE '%test.com' OR email ILIKE '%audit.com' OR email ILIKE 'ultra-%')`;
 
 export interface VideoStatRow {
   id: string;
