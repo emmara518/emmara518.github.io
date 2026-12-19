@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { BadgeCheck, LoaderCircle as Loader2, Phone } from "lucide-react";
+import { BadgeCheck, LoaderCircle as Loader2 } from "lucide-react";
 import { Button, Input } from "./ui";
 
 /**
@@ -52,17 +52,13 @@ export function PhoneLinkForm({ currentPhone }: { currentPhone: string | null })
 
   return (
     <div className="space-y-4 rounded-[6px] border border-sr-line bg-sr-panel p-5">
-      <div className="flex items-center gap-2 text-sm text-sr-muted">
-        <Phone size={15} className="text-sr-primary" />
-        <span>رقم الهاتف الحالي:</span>
-        <span className="font-mono font-bold text-sr-ink" dir="ltr">
-          {currentPhone || "مش مسجّل"}
-        </span>
-      </div>
+      {/* The reference's own heading pair, then a visible field label. */}
+      <p className="text-sm font-bold text-sr-ink">اكتب</p>
+      <p className="text-sm text-sr-muted">رقم الهاتف الخاص بك :</p>
 
       <div className="space-y-2">
         <label htmlFor="link-phone" className="block text-sm font-bold text-sr-ink">
-          اكتب رقم الهاتف الخاص بك !
+          رقم الهاتف
         </label>
         <div className="flex gap-2">
           <Input

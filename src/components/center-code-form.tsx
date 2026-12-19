@@ -52,8 +52,13 @@ export function CenterCodeForm() {
 
   return (
     <div className="space-y-3 rounded-[6px] border border-sr-line bg-sr-panel p-5">
+      {/* The reference's own two lines, verbatim. */}
+      <p className="text-sm font-bold text-sr-ink">لو كانت طالب سنتر :</p>
+      <p className="text-sm text-sr-muted">
+        اكتب الكود المكون من ١١ رقم على كارت السنتر بتاعك هنا عشان تتفتح ليك باقي محاضرات السنتر بتاعتك
+      </p>
       <label htmlFor="center-code" className="block text-sm font-bold text-sr-ink">
-        لو كانت طالب سنتر: اكتب الكود المكون من ١١ رقم على كارت السنتر بتاعك هنا عشان تتفتح ليك باقي محاضراتك
+        كود السنتر الخاص بك
       </label>
       <div className="flex gap-2">
         <Input
@@ -84,7 +89,7 @@ export function CenterCodeForm() {
           className="h-[44px] shrink-0 px-4"
         >
           {busy ? <Loader2 size={15} className="animate-spin" /> : <BadgeCheck size={15} />}
-          تفعيل الكود
+          ربط الكود بالاكونت بتاعك
         </Button>
       </div>
 
