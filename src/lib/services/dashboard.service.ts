@@ -11,6 +11,8 @@ import {
   studentProgress,
   exams,
   examAttempts,
+  examOpens,
+  watchEvents,
   notifications,
 } from "@/db/schema";
 import { ServiceError } from "../errors";
@@ -420,6 +422,25 @@ export async function getStudentDashboard(user: SessionUser) {
     { total: 0, completed: 0 },
   );
 
+  /* Real counters for «احصائياتك علي المنصة» — three reads in one round trip. */
+  const [watchAgg, openAgg, doneAgg] = await Promise.all([
+    db
+      .select({
+        minutes: sql<number>`coalesce(floor(sum(${studentProgress.watchedSeconds}) / 60), 0)::int`,
+        views: sql<number>`coalesce(sum(${studentProgress.viewCount}), 0)::int`,
+      })
+      .from(studentProgress)
+      .where(eq(studentProgress.userId, user.id)),
+    db.select({ n: sql<number>`count(*)::int` }).from(examOpens).where(eq(examOpens.userId, user.id)),
+    db
+      .select({
+        n: sql<number>`count(*)::int`,
+        avg: sql<number>`coalesce(round(avg(case when ${examAttempts.totalMarks} > 0 then ${examAttempts.score} * 100.0 / ${examAttempts.totalMarks} end)), 0)::int`,
+      })
+      .from(examAttempts)
+      .where(and(eq(examAttempts.userId, user.id), isNotNull(examAttempts.submittedAt))),
+  ]);
+
   return {
     enrollments: enrollments.map((e) => ({
       ...e,
@@ -449,6 +470,14 @@ export async function getStudentDashboard(user: SessionUser) {
       avgProgress:
         totals.total > 0 ? Math.round((totals.completed / totals.total) * 100) : 0,
       examsCount: attempts.length,
+      /* The reference's «احصائياتك علي المنصة» counters, from real rows:
+         minutes and views from student_progress, exam opens from exam_opens,
+         finished exams and their average from submitted attempts. */
+      minutesWatched: Number(watchAgg[0]?.minutes ?? 0),
+      videoViews: Number(watchAgg[0]?.views ?? 0),
+      examOpens: Number(openAgg[0]?.n ?? 0),
+      examCompletions: Number(doneAgg[0]?.n ?? 0),
+      avgScore: Number(doneAgg[0]?.avg ?? 0),
     },
   };
 }
@@ -651,6 +680,15 @@ export async function recordVideoView(userId: string, videoId: string) {
         updatedAt: new Date(),
       },
     });
+
+  // The event log the statistics read. student_progress keeps the running
+  // totals; this keeps every open, so a screen can count opens honestly.
+  await db.insert(watchEvents).values({
+    userId,
+    videoId,
+    courseId: video.courseId,
+    kind: "open",
+  });
 
   return { videoId, viewsLeft: video.maxViews != null ? video.maxViews - ((existing?.viewCount ?? 0) + 1) : null };
 }

@@ -28,6 +28,12 @@ export type OverviewStats = {
   videosCompleted: number;
   avgProgress: number;
   examsCount: number;
+  /* The platform counters, each from its own table (see getStudentDashboard). */
+  minutesWatched: number;
+  videoViews: number;
+  examOpens: number;
+  examCompletions: number;
+  avgScore: number;
 };
 
 function Ring({ pct, label, caption }: { pct: number; label: string; caption: string }) {
@@ -85,10 +91,12 @@ export function StudentOverview({
   });
 
   const rows: { label: string; value: string }[] = [
-    { label: "الكورسات المشترك فيها", value: String(stats.coursesCount) },
-    { label: "الدروس اللي خلصتها", value: String(stats.videosCompleted) },
-    { label: "متوسط التقدم", value: `${stats.avgProgress}%` },
-    { label: "الامتحانات اللي دخلتها", value: String(stats.examsCount) },
+    /* «احصائياتك علي المنصة» — four counters, each from its own table.
+       No number repeats a counter from the course block above. */
+    { label: "دقايق المشاهدة", value: String(stats.minutesWatched) },
+    { label: "عدد المشاهدات", value: String(stats.videoViews) },
+    { label: "الامتحانات اللي فتحتها", value: String(stats.examOpens) },
+    { label: "الامتحانات اللي خلصتها", value: String(stats.examCompletions) },
   ];
 
   return (

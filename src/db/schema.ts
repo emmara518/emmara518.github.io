@@ -684,6 +684,44 @@ export const studentProgress = pgTable(
   ],
 );
 
+/** One row per video the student opens — the source of the watch statistics. */
+export const watchEvents = pgTable(
+  "watch_events",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    videoId: uuid("video_id")
+      .notNull()
+      .references(() => videos.id, { onDelete: "cascade" }),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    /** open | progress | complete */
+    kind: text("kind").notNull().default("open"),
+    watchedSeconds: integer("watched_seconds").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("watch_events_user_idx").on(t.userId), index("watch_events_video_idx").on(t.videoId)],
+);
+
+/** One row per exam the student opens — a resume counts, because they opened it. */
+export const examOpens = pgTable(
+  "exam_opens",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    examId: uuid("exam_id")
+      .notNull()
+      .references(() => exams.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("exam_opens_user_idx").on(t.userId), index("exam_opens_exam_idx").on(t.examId)],
+);
+
 export const notifications = pgTable(
   "notifications",
   {

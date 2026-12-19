@@ -5,6 +5,7 @@ import {
   examQuestions,
   questionBank,
   examAttempts,
+  examOpens,
   courses,
   notifications,
 } from "@/db/schema";
@@ -229,6 +230,8 @@ export async function closeExpiredAttempts(
  */
 export async function startAttempt(examId: string, userId: string) {
   const room = await getExamRoom(examId, userId); // enrolment, window, attempts, prerequisite
+  // Every open is recorded — a resume counts, because the student opened it.
+  await db.insert(examOpens).values({ userId, examId });
   if (room.openAttempt) {
     return { attempt: room.openAttempt, resumed: true, durationMin: room.exam.durationMin };
   }
