@@ -252,12 +252,29 @@ export async function purchaseCourse(userId: string, courseId: string, couponCod
     const invoiceNumber = `INV-${year}-${Number(seq)}`;
     await tx.insert(invoices).values({ orderId: order.id, number: invoiceNumber, totalCents });
 
-    await tx.insert(subscriptions).values({
-      userId,
-      courseId,
-      status: "active",
-      orderId: order.id,
-    });
+    /* subscriptions is unique on (user, course), but the check above only looks
+       for an ACTIVE one. A student whose earlier subscription was cancelled or
+       expired passed the check and then hit the unique index: checkout answered
+       a bare 500 for a course they had once been subscribed to. Reactivate that
+       row instead of inserting a second one. */
+    const priorRows = await tx
+      .select({ id: subscriptions.id })
+      .from(subscriptions)
+      .where(and(eq(subscriptions.userId, userId), eq(subscriptions.courseId, courseId)))
+      .limit(1);
+    if (priorRows[0]) {
+      await tx
+        .update(subscriptions)
+        .set({ status: "active", orderId: order.id, startsAt: new Date(), endsAt: null })
+        .where(eq(subscriptions.id, priorRows[0].id));
+    } else {
+      await tx.insert(subscriptions).values({
+        userId,
+        courseId,
+        status: "active",
+        orderId: order.id,
+      });
+    }
 
     await tx.insert(notifications).values({
       userId,
