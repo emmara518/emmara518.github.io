@@ -9,8 +9,8 @@ export const metadata: Metadata = { title: "إنشاء حساب" };
 export default function RegisterPage() {
   return (
     <AuthShell
-      title="انشئ حسابك الآن !"
-      sub="دقيقة واحدة تفصلك عن أول درس مجاني وامتحانك التفاعلي الأول."
+      title="أنشئ حسابك الآن"
+      sub="ادخل بياناتك بشكل صحيح للحصول علي افضل تجربة داخل الموقع"
     >
       <RegisterForm />
     </AuthShell>

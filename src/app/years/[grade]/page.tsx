@@ -45,6 +45,9 @@ export default async function YearPage({ params }: { params: Promise<{ grade: st
 
       <section className="mx-auto max-w-[1425px] px-4 pb-[112px] pt-[128px]">
         <div className="mt-[96px]">
+          {/* The reference opens this block with «أحدث الكورسات»; the skin
+              merge (a35fb6af) resolved the file to a branch that predates it. */}
+          <h2 className="mb-6 font-sr-display text-2xl font-bold text-sr-ink">أحدث الكورسات</h2>
           {yearCount === 0 ? (
             /* A year with nothing published keeps its card on the home page and
                says so here in words instead of showing empty category cards. */
