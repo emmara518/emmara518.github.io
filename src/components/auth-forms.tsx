@@ -337,7 +337,7 @@ export function ParentRegisterForm() {
       <Field label="اسم ولي الأمر">
         <Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="الاسم بالكامل" autoComplete="name" />
       </Field>
-      <Field label="رقم موبايل ولي الأمر" hint="نفس الرقم الذي سجّله ابنك — 11 رقمًا يبدأ بـ 01">
+      <Field label="رقم هاتفك" hint="نفس الرقم الذي سجّله ابنك — 11 رقمًا يبدأ بـ 01">
         <Input
           dir="ltr"
           inputMode="numeric"
@@ -378,7 +378,7 @@ export function ParentRegisterForm() {
       <ErrorNote message={error} />
       <Button type="submit" disabled={loading} size="lg" variant="gold" className="w-full">
         {loading ? <Loader2 size={17} className="animate-spin" /> : <UserPlus size={17} />}
-        إنشاء حساب ولي الأمر
+        ابدأ المتابعة
       </Button>
       <p className="pt-2 text-center text-sm text-muted">
         لديك حساب بالفعل؟{" "}

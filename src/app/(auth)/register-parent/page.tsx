@@ -9,8 +9,8 @@ export const metadata: Metadata = { title: "حساب ولي الأمر" };
 export default function ParentRegisterPage() {
   return (
     <AuthShell
-      title="بوابة أولياء الأمور"
-      sub="أنشئ حسابك برقم الموبايل الذي أدخله ابنك وقت إنشاء حسابه، وتابع نتائجه واختباراته وتقدّمه لحظة بلحظة."
+      title="لوحة متابعة ولي الأمر"
+      sub="تابع دروس ابنك ونتائج الامتحانات ومشاهدات الفيديوهات في مكان واحد. اهتمامك جزء من نجاحه."
     >
       <ParentRegisterForm />
     </AuthShell>
