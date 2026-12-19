@@ -93,7 +93,7 @@ export default async function HomePage() {
       {/* ── Why us + About ──────────────────────────────────────────
           The reference puts both blocks inside ONE panel: 1283 wide, 1057
           tall, with 80px below it. Measured on their page at 1440. */}
-      <section className="relative flex justify-center pb-20">
+      <section className="relative flex justify-center">
         <div className="w-[98%] max-w-[1283px] rounded-[6px] border border-[#cbd5e1] bg-sr-panel px-5 py-12 shadow-[-5px_5px_20px_rgba(0,0,0,0.4)] sm:w-[90%] sm:px-10">
           <h2 className="text-center font-sr-display text-3xl font-bold text-sr-primary-dark sm:text-[48px] sm:leading-[1.1]">
             ليه تختار دروس ماث

@@ -21,3 +21,13 @@ in `reference/api-fields.md` were removed for that reason. Parity is visual and
 structural only: CSS/JS bundles as files, fonts, icons, images and the DOM of
 pages that render without a network call. Every number this build shows comes
 from our own database.
+
+## Deliberate differences from the reference (decided, not defects)
+
+- **Parent portal (`/register-parent`).** The texts are the reference's own
+  («لوحة متابعة ولي الأمر», its line, «رقم هاتفك», «ابدأ المتابعة»). The flow
+  is not: the reference links a guardian by two phone numbers alone, ours also
+  needs the student's six-digit invite code plus a password. Decided by the
+  owner on 2026-12-19: a student's number is not a secret, so the number alone
+  would let anyone who knows it open a guardian account and read their grades.
+  Do not reopen this to match the reference.
