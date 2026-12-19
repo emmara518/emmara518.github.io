@@ -52,9 +52,9 @@ export function CommunityComposer({
   if (courses.length === 0) {
     return (
       <Card className="space-y-2 p-5 text-center">
-        <p className="text-base font-bold">مجتمع الطلاب</p>
+        <p className="text-base font-bold">مجتمع دروس ماث</p>
         <p className="text-sm leading-relaxed text-muted">
-          هنا هتلاقي أسئلة زمايلك وردود فريق المساعدين.
+          اسأل في مجموعتك العلمية، تابع ردود الدعم، وشوف أسئلة زمايلك من مكان واحد.
         </p>
       </Card>
     );

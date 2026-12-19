@@ -92,8 +92,8 @@ export function CommunityFeed({ posts }: { posts: FeedPost[] }) {
     return (
       <EmptyState
         icon={<MessagesSquare size={22} />}
-        title="لا توجد بيانات"
-        hint="لسه مفيش أسئلة هنا — هتقدر تطرح سؤالك قريبًا."
+        title="لسه مفيش مجموعات ظاهرة"
+        hint="هتتضاف المجموعات قريبًا. رجّع للصفحة بعد شوية."
       />
     );
   }
