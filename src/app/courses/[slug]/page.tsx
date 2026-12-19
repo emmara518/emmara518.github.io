@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import {
   Award,
   BookOpen,
+  CalendarDays,
   ChevronDown,
   ClipboardList,
   Clock,
@@ -40,7 +41,16 @@ export async function generateMetadata({
   return { title: course.title };
 }
 
-/** Stat pill from the reference course header: icon + count + label. */
+/**
+ * Stat pill from the reference course header.
+ *
+ * Reference markup (measured on /course/85, 2026-12-19): the pill is a
+ * rounded-full row whose first child — the right-hand side in RTL — is a
+ * navy badge (`bg-blue-900` = #1E3A8A) holding the plus, then the count, then
+ * the icon, and whose second child is the label on the tinted body. Body
+ * colours are cyan-400 / yellow-300 / blue-500; «ملفات» is cyan-400 too, not
+ * pink. Label ink is slate-900 on cyan/yellow and slate-100 on blue.
+ */
 function Pill({
   icon,
   value,
@@ -50,21 +60,24 @@ function Pill({
   icon: React.ReactNode;
   value: number | string;
   label: string;
-  tone: "cyan" | "yellow" | "blue" | "pink";
+  tone: "cyan" | "yellow" | "blue" | "files";
 }) {
   const tones = {
-    cyan: "bg-[#22D3EE]",
-    yellow: "bg-[#FDE047]",
-    blue: "bg-[#60A5FA]",
-    pink: "bg-sr-blush",
+    cyan: "bg-[#22D3EE] text-[#0F172A]",
+    yellow: "bg-[#FDE047] text-[#0F172A]",
+    blue: "bg-[#3B82F6] text-[#F1F5F9]",
+    files: "bg-[#22D3EE] text-[#0F172A]",
   } as const;
   return (
     <span
-      className={`inline-flex items-center gap-2 rounded-full ${tones[tone]} px-3 py-1.5 text-xs font-bold text-[#0F172A] sm:text-sm`}
+      className={`inline-flex h-8 items-stretch overflow-hidden rounded-full shadow-md ${tones[tone]}`}
     >
-      {icon}
-      <bdi dir="ltr" className="tabular-nums">{value}</bdi>
-      {label}
+      <span className="flex items-center gap-1 bg-[#1E3A8A] px-4 text-white">
+        <span className="text-xl leading-none">+</span>
+        <span className="text-xl font-bold leading-none tabular-nums">{value}</span>
+        <span className="grid place-items-center text-[14px] leading-none text-yellow-300">{icon}</span>
+      </span>
+      <span className="flex items-center px-3 text-[13px] leading-none sm:text-sm">{label}</span>
     </span>
   );
 }
@@ -91,7 +104,6 @@ export default async function CourseDetailPage({
   );
   const videosCount = curriculum.lessons.reduce((s, l) => s + l.videos.length, 0);
   const coverImage = courseCover(course);
-  const gradeSlug = slugifyGrade(course.gradeName);
   const discounted =
     course.priceBeforeDiscountCents && course.priceBeforeDiscountCents > course.priceCents
       ? course.priceBeforeDiscountCents
@@ -99,51 +111,61 @@ export default async function CourseDetailPage({
 
   return (
     <main className="site-ref min-h-screen pt-20">
-      {/* ── Course header banner ───────────────────────────────── */}
-      <section className="mx-auto max-w-[1425px] px-2 pt-10">
-        <div className="relative min-h-[723px] overflow-hidden rounded-[6px] bg-gradient-to-l from-sr-primary to-[#F43F5E] px-8 py-24 text-white">
-          <nav className="mb-5 flex flex-wrap items-center gap-2 text-xs text-white/85 sm:text-sm" aria-label="مسار">
-            <Link href="/" className="hover:underline">
-              الرئيسية
-            </Link>
-            <span aria-hidden>/</span>
-            <Link href={gradeSlug ? `/years/${gradeSlug}` : "/courses"} className="hover:underline">
-              {course.gradeName}
-            </Link>
-            <span aria-hidden>/</span>
-            <span className="font-bold">{course.subjectName}</span>
-          </nav>
+      {/* ── Course header banner ─────────────────────────────────
+          Geometry copied from the reference /course/85 at 1440 (2026-12-19):
+          box 1393×724 at x=16,y=120 — rounded-md, px-8, pt-24, pb-56, bg-rose-600,
+          a 20% wave pattern over it and a rose-500 gradient from transparent on
+          the left. Content is space-y-6: pills, title (24px → 32px), description,
+          dates. The reference has no breadcrumb here and no cover in the banner. */}
+      <section className="mx-auto max-w-[1425px] px-2 py-10 sm:px-10 lg:px-4">
+        <div className="relative overflow-hidden rounded-[6px] bg-[#E11D48] px-8 pb-56 pt-24 text-slate-100">
+          <div
+            aria-hidden
+            className="absolute inset-0 bg-[url('/brand/bg-section.png')] bg-cover bg-center opacity-20"
+          />
+          <div
+            aria-hidden
+            className="absolute inset-0"
+            style={{
+              backgroundImage:
+                "linear-gradient(90deg, rgba(0,0,0,0) 0%, #F43F5E 50%, #F43F5E 100%)",
+            }}
+          />
 
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-            <Pill icon={<PlayCircle size={14} />} value={`+${videosCount}`} label="فيديوهات" tone="cyan" />
-            <Pill icon={<ClipboardList size={14} />} value={`+${stats.examsCount}`} label="امتحانات" tone="yellow" />
-            <Pill icon={<BookOpen size={14} />} value={`+${stats.assignmentsCount}`} label="واجبات" tone="blue" />
-            <Pill icon={<FileText size={14} />} value={`+${stats.filesCount}`} label="ملفات" tone="pink" />
-          </div>
+          <div className="relative z-10 space-y-6">
+            <div className="flex flex-wrap gap-2 sm:gap-3">
+              <Pill icon={<PlayCircle size={14} />} value={videosCount} label="فيديوهات" tone="cyan" />
+              <Pill icon={<ClipboardList size={14} />} value={stats.examsCount} label="امتحانات" tone="yellow" />
+              <Pill icon={<BookOpen size={14} />} value={stats.assignmentsCount} label="واجبات" tone="blue" />
+              <Pill icon={<FileText size={14} />} value={stats.filesCount} label="ملفات" tone="files" />
+            </div>
 
-          <h1 className="mt-6 text-center font-sr-display text-2xl font-bold leading-snug sm:text-start sm:text-4xl">
-            {course.title}
-          </h1>
-          <p className="mt-2 text-center text-sm text-white/90 sm:text-start">{course.summary}</p>
+            <h1 className="font-sr-display text-2xl font-bold leading-normal sm:text-[32px] sm:leading-12">
+              {course.title}
+            </h1>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs sm:justify-start sm:text-sm">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="text-white/80">تاريخ إنشاء الكورس</span>
-              <span className="rounded-full bg-[#60A5FA] px-3 py-1 font-bold text-[#1E293B]">
-                {AR_DATE.format(course.createdAt)}
-              </span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="text-white/80">آخر تحديث للكورس</span>
-              <span className="rounded-full bg-[#FACC15] px-3 py-1 font-bold text-[#1E293B]">
-                {AR_DATE.format(course.updatedAt)}
-              </span>
-            </span>
-            {course.haveCertificate ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 font-bold">
-                <Award size={14} /> شهادة إتمام
-              </span>
+            {course.description ? (
+              <p className="whitespace-pre-line text-[15px] leading-6 text-slate-100 sm:text-base">
+                {course.description}
+              </p>
             ) : null}
+
+            <div className="flex flex-col gap-1 text-[12px] sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 sm:text-[13px]">
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarDays size={13} aria-hidden />
+                <span className="font-bold underline">تاريخ إنشاء الكورس</span>
+                <span className="rounded-full bg-[#60A5FA] px-3 py-0.5 text-[#0F172A] opacity-90">
+                  {AR_DATE.format(course.createdAt)}
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarDays size={13} aria-hidden />
+                <span className="font-bold underline">آخر تحديث للكورس</span>
+                <span className="rounded-full bg-[#FACC15] px-3 py-0.5 text-[#0F172A] opacity-90">
+                  {AR_DATE.format(course.updatedAt)}
+                </span>
+              </span>
+            </div>
           </div>
         </div>
       </section>
@@ -164,6 +186,11 @@ export default async function CourseDetailPage({
               <span className="inline-flex items-center gap-1.5">
                 <ClipboardList size={14} className="text-sr-primary" /> {stats.questionsCount} سؤال في بنك الأسئلة
               </span>
+              {course.haveCertificate ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <Award size={14} className="text-sr-primary" /> شهادة إتمام
+                </span>
+              ) : null}
             </div>
           </section>
 
@@ -355,17 +382,4 @@ export default async function CourseDetailPage({
 
     </main>
   );
-}
-
-/** Grade display name → slug used by /years/[grade]. */
-function slugifyGrade(name: string): string {
-  const map: Record<string, string> = {
-    "الصف الأول الإعدادي": "prep-1",
-    "الصف الثاني الإعدادي": "prep-2",
-    "الصف الثالث الإعدادي": "prep-3",
-    "الصف الأول الثانوي": "sec-1",
-    "الصف الثاني الثانوي": "sec-2",
-    "الصف الثالث الثانوي": "sec-3",
-  };
-  return map[name] ?? "";
 }

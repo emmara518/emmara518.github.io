@@ -99,7 +99,11 @@ export function SidebarNav({ user, className, onCloseMobile }: SidebarProps) {
         aria-label="تنقل مساحة الطالب"
       >
         {STUDENT_NAV.map((item) => {
-          const isActive = item.exact ? pathname === item.href : pathname.startsWith(item.href);
+          const isActive = item.exact
+            ? pathname === item.href
+            : [item.href, ...(item.match ?? [])].some(
+                (path) => pathname === path || pathname.startsWith(`${path}/`),
+              );
           const Icon = item.icon;
           return (
             <Link

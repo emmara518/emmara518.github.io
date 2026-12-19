@@ -18,13 +18,17 @@ export type NavItem = {
   label: string;
   icon: ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
   exact?: boolean;
+  /** Extra pathnames that belong to this item. `/dashboard/account` is a
+   *  legacy alias that redirects to `/dashboard/settings?tab=profile`, so
+   *  without this the item lost its active state the moment it was clicked. */
+  match?: string[];
 };
 
 /** Sidebar nav for the student workspace shell — the reference's ten items,
  *  same order and same names. Items with no data behind them yet still show
  *  (the screen renders an empty state) because the reference is the target. */
 export const STUDENT_NAV: NavItem[] = [
-  { href: "/dashboard/account", label: "ملف المستخدم", icon: UserRound },
+  { href: "/dashboard/account", label: "ملف المستخدم", icon: UserRound, match: ["/dashboard/settings"] },
   { href: "/dashboard/wallet", label: "شحن كود", icon: Ticket },
   { href: "/dashboard/center-codes", label: "محاضرات و اكواد السنتر", icon: BookOpen },
   { href: "/dashboard/courses", label: "كورساتي", icon: BookOpen },
