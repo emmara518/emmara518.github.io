@@ -34,7 +34,7 @@ export default async function CenterCodesPage() {
 
       {uses.length === 0 ? (
         <p className="rounded-[6px] border border-dashed border-sr-line bg-sr-panel px-6 py-12 text-center text-sm text-sr-muted">
-          لسه مفيش اكواد مسجّلة على حسابك.
+          لسه مفيش اكواد مسجّلة علي حسابك.
         </p>
       ) : (
         <div className="overflow-hidden rounded-[6px] border border-sr-line bg-sr-panel">

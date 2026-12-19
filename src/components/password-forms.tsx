@@ -48,7 +48,7 @@ export function ForgotPasswordForm() {
           طلبك وصل — المستر هيراجعه ويديك كلمة سر مؤقتة.
         </p>
         <p className="text-xs leading-6 text-muted">
-          لو عندك حساب على المنصة، هتقدر تدخل بكلمة السر المؤقتة اللي هتوصلك، وبعدها هتغيّرها فورًا.
+          لو عندك حساب علي المنصة، هتقدر تدخل بكلمة السر المؤقتة اللي هتوصلك، وبعدها هتغيّرها فورًا.
         </p>
         <Link href="/login" className="inline-block text-sm font-bold text-brand hover:underline">
           رجوع لتسجيل الدخول

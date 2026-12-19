@@ -24,7 +24,7 @@ export default async function ActivityPage() {
     <div className="space-y-5 pb-12">
       <PageHeader
         title="تفاصيل المشاهدات"
-        subtitle="آخر ما قمت به على المنصة"
+        subtitle="آخر ما قمت به علي المنصة"
         overline="نشاط الطالب"
         actions={<ExcelDownload type="activity" />}
       />
