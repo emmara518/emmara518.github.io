@@ -896,6 +896,10 @@ const [examAvailableUntil, setExamAvailableUntil] = useState("");
 const [examShuffle, setExamShuffle] = useState(true);
 const [examShowResults, setExamShowResults] = useState(true);
 const [examGroups, setExamGroups] = useState<{ id: string; name: string; courseId: string }[]>([]);
+  /* The group's own course, chosen in the form. It used to take examCourseId,
+     which starts as courses[0] — so every group was bound to the first course
+     without the teacher ever picking one. */
+  const [newGroupCourseId, setNewGroupCourseId] = useState("");
 const [availableExams, setAvailableExams] = useState<{ id: string; title: string }[]>([]);
 
   // Load exam groups + available exams (for prerequisite dropdown) when the active view.
@@ -4385,29 +4389,44 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           <form
             onSubmit={async (e) => {
               e.preventDefault();
-              if (!examCourseId) {
-                pushToast("err", "اختر الكورس أولاً");
+              if (!newGroupCourseId) {
+                pushToast("err", "اختر الكورس الأول — المجموعة بتتربط بكورس واحد");
                 return;
               }
               const name = (document.getElementById("newGroupName") as HTMLInputElement)?.value?.trim();
-              if (!name) return;
+              if (!name) {
+                pushToast("err", "اكتب اسم المجموعة");
+                return;
+              }
               const res = await fetch("/api/v1/admin/exam-groups", {
                 method: "POST",
                 headers: { "content-type": "application/json", cookie: "dros_session=" + (document.cookie.match(/dros_session=([^;]+)/)?.[1] ?? "") },
-                body: JSON.stringify({ name, courseId: examCourseId }),
+                body: JSON.stringify({ name, courseId: newGroupCourseId }),
               });
               const json = await res.json().catch(() => null);
               if (json?.ok) {
                 setExamGroups((prev) => [...prev, json.data.group]);
                 (document.getElementById("newGroupName") as HTMLInputElement).value = "";
+                setNewGroupCourseId("");
                 pushToast("ok", "تم إنشاء المجموعة");
               } else {
                 pushToast("err", json?.error?.message ?? "فشل");
               }
             }}
-            className="grid gap-2 rounded-xl border border-line bg-surface2/30 p-3 sm:grid-cols-[1fr_auto]"
+            className="grid gap-2 rounded-xl border border-line bg-surface2/30 p-3 sm:grid-cols-[1fr_1fr_auto]"
           >
             <Input id="newGroupName" aria-label="اسم مجموعة الامتحانات" placeholder="اسم المجموعة (مثلاً: تدريبي، تشخيصي، نهائي)" className="h-9 text-sm" />
+            <Select
+              aria-label="كورس مجموعة الامتحانات"
+              value={newGroupCourseId}
+              onChange={(e) => setNewGroupCourseId(e.target.value)}
+              className="h-9 text-sm"
+            >
+              <option value="">اختر الكورس</option>
+              {localCourses.map((c) => (
+                <option key={c.id} value={c.id}>{c.title}</option>
+              ))}
+            </Select>
             <Button type="submit" variant="primary" size="sm">
               <Plus size={13} /> إضافة مجموعة
             </Button>
@@ -6182,7 +6201,9 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                       {nfError && <p className="text-xs text-danger">{nfError}</p>}
                       <div className="flex justify-end gap-2">
                         <Button type="button" onClick={() => setAddFileOpen(false)} variant="ghost" size="sm">إلغاء</Button>
-                        <Button type="submit" disabled={nfBusy || !nfFile} variant="primary" size="sm">
+                        {/* Not disabled on a missing file: a dead button never
+                            fires the form, so the reason was never shown. */}
+                        <Button type="submit" disabled={nfBusy} variant="primary" size="sm">
                           {nfBusy ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
                           رفع الملف
                         </Button>

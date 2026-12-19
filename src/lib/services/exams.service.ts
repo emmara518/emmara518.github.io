@@ -74,7 +74,9 @@ export async function getExamRoom(examId: string, userId: string) {
         questionId: examQuestions.questionId,
         prompt: questionBank.prompt,
         options: questionBank.options,
-        marks: questionBank.marks,
+        /* The exam's own marks when it sets them, the bank's otherwise: the
+           paper the student reads has to agree with the total the admin sees. */
+        marks: sql<number>`COALESCE(${examQuestions.marks}, ${questionBank.marks})`,
         kind: questionBank.kind,
         topic: questionBank.topic,
       })
@@ -374,12 +376,18 @@ export async function submitAttempt(
         .select({
           id: questionBank.id,
           correctIndex: questionBank.correctIndex,
-          marks: questionBank.marks,
+          /* Same COALESCE as the paper: a question worth 3 inside this exam
+             must score 3 here, not the bank's 1. */
+          marks: sql<number>`COALESCE(${examQuestions.marks}, ${questionBank.marks})`,
           explanation: questionBank.explanation,
           prompt: questionBank.prompt,
           options: questionBank.options,
         })
         .from(questionBank)
+        .innerJoin(
+          examQuestions,
+          and(eq(examQuestions.questionId, questionBank.id), eq(examQuestions.examId, examId))
+        )
         .where(inArray(questionBank.id, questionIds))
     : [];
 
@@ -556,9 +564,13 @@ export async function getExamResultForStudent(
           options: questionBank.options,
           correctIndex: questionBank.correctIndex,
           explanation: questionBank.explanation,
-          marks: questionBank.marks,
+          marks: sql<number>`COALESCE(${examQuestions.marks}, ${questionBank.marks})`,
         })
         .from(questionBank)
+        .innerJoin(
+          examQuestions,
+          and(eq(examQuestions.questionId, questionBank.id), eq(examQuestions.examId, examId))
+        )
         .where(inArray(questionBank.id, ids))
     : [];
   const byId = new Map(bank.map((q) => [q.id, q]));
