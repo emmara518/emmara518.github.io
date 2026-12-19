@@ -539,6 +539,50 @@ export const centerStudents = pgTable(
 
 export const couponKindEnum = pgEnum("coupon_kind", ["course_percent", "wallet_balance", "course_access"]);
 
+/**
+ * Centre card codes: an 11-digit code a student types to open the course the
+ * centre paid for. Kept apart from `coupons` so a centre code can never be
+ * mistaken for a wallet or discount code, and so the console can list them by
+ * centre.
+ */
+export const centerCodes = pgTable(
+  "center_codes",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    /** 11 digits, exactly as printed on the centre's card. */
+    code: text("code").notNull().unique(),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    centerName: text("center_name").notNull().default(""),
+    maxUses: integer("max_uses").notNull().default(1),
+    usedCount: integer("used_count").notNull().default(0),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("center_codes_course_idx").on(t.courseId)],
+);
+
+/** One row per student per code: the same student can never redeem it twice. */
+export const centerCodeUses = pgTable(
+  "center_code_uses",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    codeId: uuid("code_id")
+      .notNull()
+      .references(() => centerCodes.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    usedAt: timestamp("used_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("center_code_uses_unique").on(t.codeId, t.userId),
+    index("center_code_uses_user_idx").on(t.userId),
+  ],
+);
+
 export const coupons = pgTable("coupons", {
   id: uuid("id").defaultRandom().primaryKey(),
   code: text("code").notNull().unique(),
