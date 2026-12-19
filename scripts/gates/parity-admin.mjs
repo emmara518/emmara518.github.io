@@ -41,6 +41,7 @@ const SIDEBAR = [
   "الاحصائيات",
   "انشاء اكواد",
   "جدول الأكواد",
+  "اضافة و تعديل الكوبونات",
   "الدفع اليدوي",
   "الغاء الإشتراك",
   "جداول الإشتراكات",
@@ -95,7 +96,7 @@ const SIDEBAR = [
 /* Every screen, by its deep-link id. */
 const SCREENS = [
   "home", "updates", "statistics",
-  "create_codes", "codes_table", "manual_payment", "cancel_subscription",
+  "create_codes", "codes_table", "coupons_manage", "manual_payment", "cancel_subscription",
   "subscriptions_table", "invoices_table", "payment_requests", "orders_table",
   "sections_manage", "stages_table", "courses_manage",
   "course_categories_manage", "course_sections_manage", "course_sections_edit", "course_sections_move", "videos_manage", "videos_table", "booklets_manage", "courses_table",

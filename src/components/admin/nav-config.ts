@@ -25,6 +25,7 @@ import {
   ClipboardCheck,
   ListPlus,
   ListVideo,
+  Ticket,
   Trash2,
   MessageSquare,
   MessagesSquare,
@@ -97,6 +98,7 @@ export const CATEGORIES: CategoryDef[] = [
     subFeatures: [
       { id: "create_codes", label: "انشاء اكواد", icon: Sparkles },
       { id: "codes_table", label: "جدول الأكواد", icon: KeyRound },
+      { id: "coupons_manage", label: "اضافة و تعديل الكوبونات", icon: Ticket },
       { id: "manual_payment", label: "الدفع اليدوي", icon: Banknote },
       { id: "cancel_subscription", label: "الغاء الإشتراك", icon: Banknote },
       { id: "subscriptions_table", label: "جداول الإشتراكات", icon: CalendarClock },
