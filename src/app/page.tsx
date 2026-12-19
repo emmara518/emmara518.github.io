@@ -40,16 +40,15 @@ const WHY = [
 export default async function HomePage() {
   const [courses, allGrades] = await Promise.all([listCourses(), listGrades()]);
 
-  /* Only years that actually hold published courses get a card, in the
-     reference site's order (Prep 3 → Sec 1 → Sec 2 → Sec 3 first). */
+  /* The reference shows four year cards, always — prep 3 then the three
+     secondary years. The cards used to be filtered down to the years that
+     already hold a published course, which left the fourth slot empty. A year
+     with nothing published keeps its card and its page says so in words. */
   const ORDER = ["prep-3", "sec-1", "sec-2", "sec-3"];
-  const grades = allGrades
-    .filter((g) => courses.some((c) => c.gradeName === g.name))
-    .sort((a, b) => {
-      const ia = ORDER.indexOf(a.slug);
-      const ib = ORDER.indexOf(b.slug);
-      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-    });
+  const bySlug = new Map(allGrades.map((g) => [g.slug, g]));
+  const grades = ORDER.map((slug) => bySlug.get(slug)).filter(
+    (g): g is (typeof allGrades)[number] => Boolean(g),
+  );
 
   return (
     <main className="site-ref min-h-screen overflow-x-clip">

@@ -19,12 +19,16 @@ export function YearAccordion({
   gradeName: string;
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
-
   if (categories.length === 0) {
     return (
-      <p className="rounded-[1rem] border border-dashed border-sr-line bg-sr-surface2 px-6 py-12 text-center text-sm text-sr-muted">
-        لسه مفيش كورسات منشورة في السنة دي — تابعنا قريبًا.
-      </p>
+      <div className="rounded-[1rem] border border-dashed border-sr-line bg-sr-surface2 px-6 py-14 text-center">
+        <p className="font-sr-display text-xl font-bold text-sr-ink">
+          كورسات {gradeName} هتنزل قريب
+        </p>
+        <p className="mt-2 text-sm text-sr-muted">
+          بنجهّزها دلوقتي — أول ما تنزل هتلاقيها هنا وفي صفحة السنوات.
+        </p>
+      </div>
     );
   }
 

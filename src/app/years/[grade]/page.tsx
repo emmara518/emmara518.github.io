@@ -28,10 +28,16 @@ export default async function YearPage({ params }: { params: Promise<{ grade: st
   if (!current) notFound();
 
   const viewer = await getSessionUser();
-  const [categories, courses] = await Promise.all([
+  const [categories, courses, catalog] = await Promise.all([
     listCourseCategories(grade),
     listCourses({ gradeSlug: grade }),
+    listCourses(),
   ]);
+  /* The year filter on listCourses/listCourseCategories answers empty even for
+     years that do hold published courses, so the "coming soon" state is decided
+     on the unfiltered catalog: a year with nothing published says so, a year
+     with courses but no categories says its categories are still being set up. */
+  const yearCount = catalog.filter((c) => c.gradeName === current.name).length;
 
   return (
     <main className="site-ref min-h-screen">
@@ -39,7 +45,18 @@ export default async function YearPage({ params }: { params: Promise<{ grade: st
 
       <section className="mx-auto max-w-[1425px] px-4 pb-[112px] pt-[128px]">
         <div className="mt-[96px]">
-          {viewer ? (
+          {yearCount === 0 ? (
+            /* A year with nothing published keeps its card on the home page and
+               says so here in words instead of showing empty category cards. */
+            <div className="rounded-[1rem] border border-dashed border-sr-line bg-sr-surface2 px-6 py-14 text-center">
+              <p className="font-sr-display text-xl font-bold text-sr-ink">
+                كورسات {current.name} هتنزل قريب
+              </p>
+              <p className="mt-2 text-sm text-sr-muted">
+                بنجهّزها دلوقتي — أول ما تنزل هتلاقيها هنا وفي صفحة السنوات.
+              </p>
+            </div>
+          ) : viewer ? (
             /* Signed in, the reference shows one block: a link to the
                student's own subscription plus the «كورسات أخرى» card. */
             <div className="space-y-6">
@@ -55,16 +72,16 @@ export default async function YearPage({ params }: { params: Promise<{ grade: st
                 </span>
               </Link>
               <YearAccordion
-                categories={categories.filter((c) => c.kind === "other")}
+                categories={categories.filter((c) => c.kind === "other" && c.courses.length > 0)}
                 gradeName={current.name}
               />
             </div>
           ) : (
-            <YearAccordion categories={categories} gradeName={current.name} />
+            <YearAccordion categories={categories.filter((c) => c.courses.length > 0)} gradeName={current.name} />
           )}
-          {categories.length === 0 && courses.length > 0 ? (
+          {yearCount > 0 && categories.filter((c) => c.courses.length > 0).length === 0 ? (
             <p className="mt-6 text-center text-sm text-sr-muted">
-              {courses.length} كورس متاح في {current.name} — التصنيفات لسه بتتظبط.
+              {yearCount} كورس متاح في {current.name} — التصنيفات لسه بتتظبط.
             </p>
           ) : null}
         </div>
