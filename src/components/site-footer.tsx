@@ -15,7 +15,7 @@ const SOCIALS = [
 export function SiteFooter() {
   return (
     <footer className="font-sr-body bg-sr-footer text-white">
-      <div className="mx-auto flex max-w-[1320px] flex-col items-center gap-5 px-4 py-[130px] text-center lg:py-[101px] sm:px-8">
+      <div className="mx-auto flex max-w-[1320px] flex-col items-center gap-5 px-4 py-[80px] text-center sm:px-8">
         <Link href="/" aria-label="دروس ماث — الرئيسية">
           <Image
             src="/brand/logo.svg"
@@ -49,7 +49,9 @@ export function SiteFooter() {
           ))}
         </div>
 
-        <p className="mt-8 text-xs text-white/70">
+        {/* The reference puts 80px between the social row and the copyright: its
+            footer is py-20 with a gap-20 before this line. */}
+        <p className="mt-[60px] text-xs text-white/70">
           <span>Developed By Omar,Emad</span>
           <span>{" "}All Copy Rights Reserved @2026</span>
         </p>
