@@ -68,6 +68,7 @@ export function WalletOps({
 
   /* ── transfer request ── */
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copyMsg, setCopyMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [reqAmount, setReqAmount] = useState("");
   const [channels, setChannels] = useState<PaymentChannel[]>([]);
   const [reqMethod, setReqMethod] = useState("");
@@ -210,10 +211,19 @@ export function WalletOps({
     }
   }
 
-  function copyChannel(id: string, value: string) {
-    void navigator.clipboard.writeText(value);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 1500);
+  /* The copy buttons used to fire writeText and swap the icon whether or not
+     the clipboard accepted the text — a refused write looked exactly like a
+     success. Now the result is awaited and said out loud. */
+  async function copyChannel(id: string, value: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedId(id);
+      setCopyMsg({ ok: true, text: "اتنسخ" });
+      setTimeout(() => setCopiedId(null), 1500);
+    } catch {
+      setCopyMsg({ ok: false, text: "المتصفح رفض النسخ — انسخ الرقم بإيدك" });
+    }
+    setTimeout(() => setCopyMsg(null), 3000);
   }
 
   return (
@@ -229,6 +239,14 @@ export function WalletOps({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <Button
             onClick={() => {
+              const wanted = Number(reqAmount);
+              /* A zero amount used to scroll quietly and say nothing at all —
+                 the button read as dead. Say what is missing first. */
+              if (!Number.isFinite(wanted) || wanted <= 0) {
+                setReqError("اكتب المبلغ اللي عايز تشحنه الأول — أقل مبلغ 50 ج.م.");
+                document.getElementById("topup-transfer")?.scrollIntoView({ behavior: "smooth", block: "center" });
+                return;
+              }
               setReqError(null);
               document.getElementById("topup-transfer")?.scrollIntoView({ behavior: "smooth", block: "center" });
             }}
@@ -390,7 +408,7 @@ export function WalletOps({
                 </div>
                 <button
                   type="button"
-                  onClick={() => copyChannel(ch.id, ch.account)}
+                  onClick={() => void copyChannel(ch.id, ch.account)}
                   aria-label={`نسخ رقم ${ch.label}`}
                   className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-lg border border-line text-muted transition-colors hover:border-brand hover:text-brand"
                 >
@@ -399,6 +417,15 @@ export function WalletOps({
               </li>
             ))}
           </ul>
+          {copyMsg ? (
+            <p
+              role="status"
+              className={`mt-2 flex items-center gap-1.5 text-xs font-semibold ${copyMsg.ok ? "text-success" : "text-danger"}`}
+            >
+              {copyMsg.ok ? <Check size={13} /> : <CircleAlert size={13} />}
+              {copyMsg.text}
+            </p>
+          ) : null}
 
           {reqDone ? (
             <div className="flex items-center gap-2 rounded-xl border border-success/30 bg-success/10 px-3.5 py-2.5">
