@@ -104,6 +104,11 @@ export default async function CourseDetailPage({
   );
   const videosCount = curriculum.lessons.reduce((s, l) => s + l.videos.length, 0);
   const coverImage = courseCover(course);
+  /* Imported courses carry the source id where the description belongs: the
+     first imported course stores "47878" in that column, so its banner showed
+     a bare number under the title. A description that is only digits is an
+     import artefact, not copy — it renders as empty, never as the number. */
+  const description = /^\d+$/.test((course.description ?? "").trim()) ? "" : course.description;
   const discounted =
     course.priceBeforeDiscountCents && course.priceBeforeDiscountCents > course.priceCents
       ? course.priceBeforeDiscountCents
@@ -144,9 +149,9 @@ export default async function CourseDetailPage({
               {course.title}
             </h1>
 
-            {course.description ? (
+            {description ? (
               <p className="whitespace-pre-line text-[15px] leading-6 text-slate-100 sm:text-base">
-                {course.description}
+                {description}
               </p>
             ) : null}
 
@@ -175,7 +180,9 @@ export default async function CourseDetailPage({
         <div className="space-y-8">
           <section className="rounded-[1rem] bg-sr-card p-6 shadow-[var(--sr-shadow)]">
             <h2 className="font-sr-display text-xl font-bold text-sr-ink">عن هذا الكورس</h2>
-            <p className="mt-3 text-sm leading-8 text-sr-muted">{course.description}</p>
+            {description ? (
+              <p className="mt-3 text-sm leading-8 text-sr-muted">{description}</p>
+            ) : null}
             <div className="mt-5 flex flex-wrap gap-4 border-t border-sr-line pt-4 text-xs text-sr-muted">
               <span className="inline-flex items-center gap-1.5">
                 <User size={14} className="text-sr-primary" /> {course.teacherName}
