@@ -7,13 +7,21 @@ import { WhatsAppFab } from "@/components/site/ref-parts";
 import { YearAccordion } from "@/components/site/year-accordion";
 import { listCourseCategories, listCourses, listGrades } from "@/lib/services/catalog.service";
 
-export const revalidate = 60;
+/* force-dynamic, like the course page: with ISR the response had already
+   started when the body ran, so a missing year answered 200 with the not-found
+   screen even after the check moved into generateMetadata. */
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function generateMetadata({ params }: { params: Promise<{ grade: string }> }): Promise<Metadata> {
   const { grade } = await params;
   const grades = await listGrades();
   const g = grades.find((x) => x.slug === grade);
-  return { title: g ? `كورسات ${g.name}` : "سنة دراسية غير موجودة" };
+  /* notFound() from the body runs after the response started streaming, so a
+     missing year answered 200 with the not-found screen. Metadata resolves
+     first, so the status is settled here — the same fix the course page uses. */
+  if (!g) notFound();
+  return { title: `كورسات ${g.name}` };
 }
 
 /**
