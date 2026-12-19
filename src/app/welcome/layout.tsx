@@ -10,13 +10,16 @@ import { isAdminRole } from "@/lib/rbac";
  */
 export default async function WelcomeLayout({ children }: { children: ReactNode }) {
   const user = await getSessionUser();
-  if (!user) redirect("/login?next=/welcome");
-  if (isAdminRole(user.role)) redirect("/admin");
-  if (user.role === "parent") redirect("/parent");
+  /* Public screen: a visitor can open it. Only staff and parents are sent on. */
+  if (user && isAdminRole(user.role)) redirect("/admin");
+  if (user?.role === "parent") redirect("/parent");
 
   return (
     <div className="min-h-screen bg-bg">
-      <main className="mx-auto w-full max-w-2xl space-y-6 p-4 sm:p-6 lg:p-8">{children}</main>
+      {/* pt clears the fixed site header, which used to cover the page title. */}
+      <main className="mx-auto w-full max-w-2xl space-y-6 px-4 pb-8 pt-24 sm:px-6 sm:pt-28 lg:px-8">
+        {children}
+      </main>
     </div>
   );
 }

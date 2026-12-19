@@ -103,7 +103,9 @@ export function OnboardingStepper({ firstName }: { firstName: string }) {
 
       <Card className="space-y-5 p-6">
         <div className="space-y-1 text-center">
-          <h2 className="type-section-heading text-ink">{current.title}</h2>
+          {/* No leading rule here: on this screen the accent bar read as a
+              stray dash before the step title. */}
+          <h2 className="type-section-heading text-ink before:hidden">{current.title}</h2>
           <p className="text-base leading-relaxed text-muted">{current.subtitle}</p>
         </div>
 
