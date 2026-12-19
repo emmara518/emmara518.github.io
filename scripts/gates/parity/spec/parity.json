@@ -224,7 +224,51 @@
             "تأكيد كلمة السر"
           ],
           "verified": true,
-          "source": "owner decision 2026-12-19: the email is the sign-in so it is not optional, and the guardian phone is optional (server already treated it so). Deliberate difference from the reference, recorded in reference/README.md."
+          "source": "reference /register labels in DOM order (2026-12-18 22:28) · استثناءات موثقة 2026-12-19 (f619bea): البريد إلزامي، تليفون الطالب وولي الأمر اختياري، + المحافظة والصف",
+          "labels_reference": [
+            "الاسم الأول",
+            "الاسم الأخير",
+            "رقم الهاتف",
+            "رقم هاتف ولي الأمر",
+            "العنوان بالتفصيل",
+            "البريد الإلكتروني",
+            "كلمة السر",
+            "تأكيد كلمة السر"
+          ],
+          "exceptions": [
+            {
+              "field": "البريد الإلكتروني",
+              "reference": "البريد الإلكتروني - أختياري",
+              "ours": "البريد الإلكتروني",
+              "reason": "البريد هو وسيلة الدخول عندنا، فإلزامي. لو رجع اختياري الطالب يتسجل ولا يقدر يدخل تاني.",
+              "commit": "f619bea",
+              "kind": "permanent"
+            },
+            {
+              "field": "رقم الهاتف",
+              "reference": "رقم الهاتف",
+              "ours": "رقم الهاتف (اختياري)",
+              "reason": "الحساب يتعمل بلا موبايل، والتحقق ييجي بعدين.",
+              "commit": "f619bea",
+              "kind": "permanent"
+            },
+            {
+              "field": "رقم هاتف ولي الأمر",
+              "reference": "رقم هاتف ولي الأمر",
+              "ours": "رقم هاتف ولي الأمر (اختياري — تقدر تضيفه بعدين)",
+              "reason": "ولي الأمر بيدخل رقمه بعد التسجيل من تاب الأمان؛ الإجبار عند التسجيل بيقفل التسجيل على طالب مش عنده رقم دلوقتي.",
+              "commit": "f619bea",
+              "kind": "permanent"
+            },
+            {
+              "field": "المحافظة والصف الدراسي",
+              "reference": "غير موجودين",
+              "ours": "اختر محافظتك · اختر الصف الدراسي",
+              "reason": "المنصة بتقسّم بالصفوف والمواد، والحقلين وظيفيين مش زينة.",
+              "commit": "f619bea",
+              "kind": "permanent"
+            }
+          ]
         }
       ]
     },
