@@ -337,5 +337,12 @@ await withPage(async (page) => {
   }
 });
 
-console.log(`\n${fail === 0 ? "parity verification passed" : `parity verification FAILED (${fail})`}`);
+/* A run that checked nothing is not a pass: an unset BASE, a wrong ONLY or a
+   sign-in that never landed used to print "parity verification passed" with no
+   lines above it. */
+if (results.length === 0) {
+  console.log("\nparity verification FAILED: 0 checks ran");
+  process.exit(1);
+}
+console.log(`\n${fail === 0 ? `parity verification passed (${results.length} checks)` : `parity verification FAILED (${fail} of ${results.length})`}`);
 process.exit(fail === 0 ? 0 : 1);
