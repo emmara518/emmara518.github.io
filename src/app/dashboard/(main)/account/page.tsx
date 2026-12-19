@@ -44,12 +44,20 @@ export default async function AccountPage() {
         <p className="text-sm text-muted">
           لتعديل بياناتك أو تفضيلات المنصة، استخدم صفحة الإعدادات.
         </p>
-        <Link
-          href="/dashboard/settings?tab=profile"
-          className="rounded-[6px] bg-[#3B82F6] px-4 py-2 text-sm font-bold text-white"
-        >
-          الإعدادات
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/dashboard/phone"
+            className="rounded-[6px] border border-line px-4 py-2 text-sm font-bold text-ink"
+          >
+            تعديل الهاتف
+          </Link>
+          <Link
+            href="/dashboard/settings?tab=profile"
+            className="rounded-[6px] bg-[#3B82F6] px-4 py-2 text-sm font-bold text-white"
+          >
+            الإعدادات
+          </Link>
+        </div>
       </div>
     </div>
   );

@@ -18,6 +18,13 @@ export function CenterCodeForm() {
   const [done, setDone] = useState<{ courseTitle: string; courseSlug: string } | null>(null);
 
   async function submit() {
+    /* The button stays solid in its default state: a faded primary reads as a
+       broken control. An incomplete code is answered with the message instead
+       of a disabled button. */
+    if (code.length !== 11) {
+      setError("اكتب الكود المكون من ١١ رقم");
+      return;
+    }
     setBusy(true);
     setError(null);
     setDone(null);
@@ -71,7 +78,7 @@ export function CenterCodeForm() {
             of a guessed blue that the component would override anyway. */}
         <Button
           onClick={() => void submit()}
-          disabled={busy || code.length !== 11}
+          disabled={busy}
           className="h-[44px] shrink-0 px-4"
         >
           {busy ? <Loader2 size={15} className="animate-spin" /> : <BadgeCheck size={15} />}
