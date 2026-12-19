@@ -63,6 +63,7 @@ import {
 import { Badge, Button, Card, FileField, Input, Select, Textarea } from "./ui";
 import { Field } from "./ui-field";
 import { invoicesLabel } from "@/lib/format";
+import { useArabicValidation } from "@/lib/use-arabic-validation";
 import { CATEGORIES, findSubFeature, type CategoryId } from "./admin/nav-config";
 import { useAdminNav } from "./admin/admin-nav-context";
 import { ROLE_LABELS, isAdminRole, type Role } from "@/lib/rbac";
@@ -402,6 +403,7 @@ export function AdminConsole({
 }) {
   const router = useRouter();
   const { toasts, push: pushToast, dismiss: dismissToast } = useToasts();
+  useArabicValidation();
 
   /* Server data mirrored locally for optimistic updates; re-synced whenever
      the server responds with fresh props after router.refresh(). */
@@ -1028,6 +1030,10 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
     const req = paymentRequests.find((r) => r.id === id);
     const kind = prIssueKind[id] ?? "wallet_balance";
     const requestAmount = req?.amountEgp ?? 0;
+    if (kind === "course_access" && !prIssueCourse[id]) {
+      pushToast("err", "اختار الكورس الأول — كود التفعيل لازم يبقى لكورس محدد");
+      return;
+    }
     const amountNow = Number(prIssueAmount[id] ?? requestAmount) || 0;
     const courseName = localCourses.find((c) => c.id === prIssueCourse[id])?.title ?? "—";
     setConfirmReq({
@@ -1194,6 +1200,10 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
     const amount = Number(walletAdjustAmount);
     if (isNaN(amount) || amount === 0) {
       pushToast("err", "يرجى تحديد مبلغ صالح للتعديل");
+      return;
+    }
+    if (!walletAdjustReason.trim()) {
+      pushToast("err", "اكتب سبب التعديل — بيظهر في سجل العمليات");
       return;
     }
     /* Money never moves on one press: name, direction and amount first. */
@@ -6613,7 +6623,10 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 />
               </Field>
               <Field label="سبب التعديل">
-                <Input required value={walletAdjustReason} onChange={(e) => setWalletAdjustReason(e.target.value)} placeholder="مكافأة أو شحن يدوي بالسنتر" />
+                {/* no `required`: the browser answers a missing value with
+                    "Please fill out this field" in English, inside an Arabic
+                    screen. The check below says it in Arabic. */}
+                <Input value={walletAdjustReason} onChange={(e) => setWalletAdjustReason(e.target.value)} placeholder="مكافأة أو شحن يدوي بالسنتر" />
               </Field>
               <div className="flex items-center gap-2 pt-2">
                 <Button type="submit" disabled={busy} variant="primary" className="flex-1">
