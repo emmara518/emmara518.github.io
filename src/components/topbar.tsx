@@ -269,7 +269,7 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
             onClick={() => setMenuOpen((v) => !v)}
             aria-haspopup="menu"
             aria-expanded={menuOpen}
-            aria-label="Open user menu"
+            aria-label="افتح قائمة الحساب"
             className="flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-surface2 px-2 py-1.5 text-muted transition-colors hover:border-brand hover:text-ink sm:min-h-11 sm:px-2.5"
           >
             <Avatar name={user.name} src={user.avatarUrl} size="sm" />
@@ -285,7 +285,7 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
               />
               <div
                 role="menu"
-                aria-label="Open user menu"
+                aria-label="افتح قائمة الحساب"
                 className="absolute end-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-xl border border-line bg-surface shadow-lift"
               >
                 <div className="border-b border-line px-3 py-2.5">

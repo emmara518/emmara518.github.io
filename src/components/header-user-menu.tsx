@@ -133,7 +133,7 @@ export function HeaderUserMenu({
             setMenuOpen((v) => !v);
             setBellOpen(false);
           }}
-          aria-label="Open user menu"
+          aria-label="افتح قائمة الحساب"
           aria-haspopup="menu"
           aria-expanded={menuOpen}
           className="grid size-9 cursor-pointer place-items-center rounded-full bg-sr-blush text-sm font-bold text-sr-on-primary sm:size-10"

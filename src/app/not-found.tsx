@@ -27,7 +27,7 @@ export default function NotFound() {
           <div className="w-full">
             <div className="flex w-full items-center justify-center gap-6">
               <span className="font-sr-display text-[32px] font-bold leading-[48px] tracking-widest text-sr-ink">
-                NOT FOUND
+                الصفحة غير موجودة
               </span>
               <span className="font-sr-display text-[64px] font-bold leading-[96px] text-sr-ink">4</span>
               <span aria-hidden className="grid size-[96px] place-items-center">

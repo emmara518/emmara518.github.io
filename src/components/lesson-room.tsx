@@ -376,9 +376,13 @@ export function LessonRoom({
                     <li key={f.id} className="flex items-center justify-between gap-3 rounded-[6px] bg-sr-surface2/60 px-3.5 py-2.5">
                       <span>{f.title}</span>
                       <span className="flex items-center gap-3">
-                        <span className="font-mono text-xs text-sr-muted">
-                          {(f.sizeBytes / 1_000_000).toFixed(1)}MB
-                        </span>
+                        {f.sizeBytes > 0 ? (
+                          <span className="font-mono text-xs text-sr-muted">
+                            {f.sizeBytes >= 1_000_000
+                              ? `${(f.sizeBytes / 1_000_000).toFixed(1)} ميجا`
+                              : `${Math.max(1, Math.round(f.sizeBytes / 1000))} كيلو`}
+                          </span>
+                        ) : null}
                         {/* The row used to be a label with no way to open the file. */}
                         <a
                           href={`/api/v1/files/${f.id}`}
@@ -400,7 +404,7 @@ export function LessonRoom({
           <div ref={playlistRef} className="scroll-mt-20 lg:sticky lg:top-24">
           <Card className="h-fit max-h-[72vh] overflow-y-auto">
             <div className="border-b border-[#cbd5e1] p-4">
-              <p className="type-subhead-roman">PLAYLIST · {room.course.teacherName}</p>
+              <p className="type-subhead-roman">قائمة التشغيل · {room.course.teacherName}</p>
             </div>
             <div className="divide-y divide-line">
               {room.lessons.map((lesson, li) => {
