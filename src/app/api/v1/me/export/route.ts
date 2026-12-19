@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
-import { listInvoices } from "@/lib/services/billing.service";
+import { getWalletSummary, listInvoices } from "@/lib/services/billing.service";
+import { listMyPaymentRequests } from "@/lib/services/payment-requests.service";
+import { TXN_KIND_LABELS } from "@/lib/format";
 import { listMyEnrollments, getRecentActivity } from "@/lib/services/dashboard.service";
 import { listMyAttempts } from "@/lib/services/exams.service";
 import { buildXlsx, type Cell } from "@/lib/xlsx";
@@ -14,13 +16,21 @@ import { buildXlsx, type Cell } from "@/lib/xlsx";
  */
 export const dynamic = "force-dynamic";
 
-type Kind = "invoices" | "exams" | "activity" | "subscriptions";
+type Kind = "invoices" | "exams" | "activity" | "subscriptions" | "wallet" | "requests";
 
 const TITLES: Record<Kind, { file: string; sheet: string }> = {
   invoices: { file: "فواتيري", sheet: "الفواتير" },
   exams: { file: "نتائج-الامتحانات", sheet: "نتائج الامتحانات" },
   activity: { file: "تفاصيل-المشاهدات", sheet: "تفاصيل المشاهدات" },
   subscriptions: { file: "الاشتراكات", sheet: "الاشتراكات" },
+  wallet: { file: "حركات-المحفظة", sheet: "حركات المحفظة" },
+  requests: { file: "طلبات-الشحن", sheet: "طلبات الشحن" },
+};
+
+const REQUEST_STATUS: Record<string, string> = {
+  pending: "قيد المراجعة",
+  approved: "مقبول",
+  rejected: "مرفوض",
 };
 
 const STATUS: Record<string, string> = {
@@ -73,6 +83,27 @@ export async function GET(request: Request) {
     const items = await getRecentActivity(user, 500);
     header = ["النشاط", "التفاصيل", "التاريخ"];
     rows = items.map((item) => [item.title, item.meta ?? "", stamp(item.at)]);
+  } else if (kind === "wallet") {
+    const wallet = await getWalletSummary(user.id);
+    header = ["النوع", "المبلغ (ج.م)", "ملاحظة", "التاريخ"];
+    rows = wallet.transactions.map((t) => [
+      TXN_KIND_LABELS[t.kind] ?? t.kind,
+      Math.round(t.amountCents) / 100,
+      t.note ?? "",
+      stamp(t.createdAt),
+    ]);
+  } else if (kind === "requests") {
+    const requests = await listMyPaymentRequests(user.id);
+    header = ["المبلغ (ج.م)", "الطريقة", "الحالة", "ملاحظة الإدارة", "الكود", "تاريخ الطلب", "تاريخ المراجعة"];
+    rows = requests.map((r) => [
+      r.amountEgp,
+      r.method,
+      REQUEST_STATUS[r.status] ?? r.status,
+      r.adminNote ?? "",
+      r.issuedCode ?? "",
+      stamp(r.createdAt),
+      stamp(r.reviewedAt),
+    ]);
   } else {
     const enrollments = await listMyEnrollments(user);
     header = ["الكورس", "التقدم", "إجمالي الدروس", "الدروس المكتملة", "تاريخ الاشتراك"];

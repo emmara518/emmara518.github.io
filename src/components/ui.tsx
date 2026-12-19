@@ -62,14 +62,17 @@ export function Card({
   children,
   hover = false,
   pad = "md",
+  id,
 }: {
   className?: string;
   children: ReactNode;
   hover?: boolean;
   pad?: "none" | "sm" | "md";
+  id?: string;
 }) {
   return (
     <div
+      id={id}
       className={cn(
         "rounded-xl border border-line bg-surface shadow-card",
         // One padding scale for every card: compact on phones, roomier above.

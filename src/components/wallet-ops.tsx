@@ -206,6 +206,50 @@ export function WalletOps({
   }
 
   return (
+    <div className="space-y-6">
+      {/* The reference's top-up block: an amount field and one button. Under it
+          runs our own flow — the button fills the amount and takes the student
+          to the transfer request, which an admin confirms. The line below says
+          so; the button never claims an instant charge. */}
+      <Card className="p-5">
+        {/* Reference geometry (measured on their DOM at a 1600px window): the
+            button «شحن المحفظة !» is 126x68, rgb(71,85,105), radius 6px, and it
+            sits at the end of the row with the amount field beside it. */}
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <Button
+            onClick={() => {
+              setReqError(null);
+              document.getElementById("topup-transfer")?.scrollIntoView({ behavior: "smooth", block: "center" });
+            }}
+            style={{ backgroundColor: "#475569", borderRadius: "6px", fontSize: "16px" }}
+            className="h-[68px] w-[126px] shrink-0 text-white"
+          >
+            شحن المحفظة !
+          </Button>
+          <div className="min-w-[200px] flex-1">
+            <label htmlFor="topup-amount" className="text-sm text-muted">
+              المبلغ الذي تريد شحنه
+            </label>
+            <Input
+              id="topup-amount"
+              type="number"
+              min={50}
+              placeholder="0"
+              value={reqAmount}
+              onChange={(e) => {
+                setReqAmount(e.target.value);
+                setReqError(null);
+              }}
+              className="mt-1"
+            />
+          </div>
+        </div>
+        <p className="mt-2 text-xs leading-6 text-muted">
+          ده طلب شحن: بتحوّل المبلغ على أحد الأرقام وترفع الإيصال، والإدارة بتراجعه وتبعت الكود في الإشعارات — مش خصم
+          فوري من كارت.
+        </p>
+      </Card>
+
     <div className="grid items-start gap-6 lg:grid-cols-2 [&>*]:min-w-0">
       {/* ── charging column (mobile: order-2 / desktop: order-1) ── */}
       <div className="order-2 space-y-6 lg:order-1">
@@ -240,6 +284,11 @@ export function WalletOps({
               </Button>
             </div>
           </Field>
+
+          {/* The reference's own instruction for the card code. */}
+          <p className="text-xs leading-6 text-muted">
+            اكتب الكود المكون من ١١ رقم على الكارت بتاعك هنا عشان تشحنه على الأكونت بتاعك.
+          </p>
 
           {result?.type === "wallet" ? (
             <div className="flex items-center gap-2 rounded-xl border border-success/30 bg-success/10 px-3.5 py-2.5">
@@ -278,10 +327,31 @@ export function WalletOps({
             الكود يوصلك داخل الإشعارات بعد تأكيد الإدارة للتحويل — أكواد الرصيد تُضاف فورًا، وأكواد الاكسس تفتح الكورس
             كامل.
           </p>
+
+          {/* Reference geometry: a teal «تحميل ملف اكسيل» (160x44, rgb(20,184,166),
+              radius 6px) with the table's state beside it — «لا توجد بيانات»
+              exactly as their screen shows when the table is empty. Both files
+              are real exports of this student's own rows. */}
+          {[
+            { href: "/api/v1/me/export?type=wallet", count: transactions.length },
+            { href: "/api/v1/me/export?type=requests", count: requests.length },
+          ].map((row) => (
+            <div key={row.href} className="flex items-center justify-between gap-3 border-t border-line pt-3">
+              <a
+                href={row.href}
+                download
+                style={{ backgroundColor: "#14B8A6", borderRadius: "6px", fontSize: "16px" }}
+                className="inline-flex h-[44px] w-[160px] shrink-0 items-center justify-center text-white"
+              >
+                تحميل ملف اكسيل
+              </a>
+              <p className="text-base font-bold text-ink">{row.count === 0 ? "لا توجد بيانات" : "جاهز للتحميل"}</p>
+            </div>
+          ))}
         </Card>
 
         {/* transfer request */}
-        <Card className="space-y-4 p-5">
+        <Card id="topup-transfer" className="space-y-4 p-5">
           <h2 className="inline-flex items-center gap-2 text-base font-black text-ink">
             <ReceiptText size={15} className="text-brand" />
             شحن بالتحويل (إنستاباي / محافظ رقمية)
@@ -446,6 +516,7 @@ export function WalletOps({
           )}
         </Card>
       </div>
+    </div>
     </div>
   );
 }
