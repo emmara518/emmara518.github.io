@@ -442,6 +442,12 @@ html:not(.dark) {
   border-radius: 1px;        /* was 1.5px */
 }
 
+/* Opt-out for the accent rule above (the welcome step title read it as a stray
+   dash). Declared here, after the rule, so it wins the cascade. */
+.type-section-heading.no-rule::before {
+  display: none;
+}
+
 /* 1.7 — Card heading. Quiet-pass: 17px, weight 700. */
 .type-card-heading {
   display: inline-flex;
