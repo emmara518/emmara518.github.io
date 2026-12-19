@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, Loader2, Search, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Loader2, Search, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui";
 import { Input } from "@/components/ui";
 
@@ -78,9 +78,40 @@ export function ExamQuestionsModal({
 
   async function detach(questionId: string) {
     setBusy(true);
+    /* Drop it from the list first: the total in the header is derived from this
+       array, so it has to fall on the same click, not one round trip later. */
+    setAttached((prev) => prev.filter((q) => q.questionId !== questionId));
     try {
-      await fetch(`/api/v1/admin/exams/${examId}/questions?questionId=${questionId}`, { method: "DELETE" });
+      const r = await fetch(`/api/v1/admin/exams/${examId}/questions?questionId=${questionId}`, { method: "DELETE" });
+      if (!r.ok) {
+        setError("مقدرناش نحذف السؤال — جرّب تاني");
+        await load();
+        return;
+      }
       await load();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** Move one question up or down and persist the whole order. */
+  async function move(index: number, delta: number) {
+    const next = [...attached];
+    const to = index + delta;
+    if (to < 0 || to >= next.length) return;
+    [next[index], next[to]] = [next[to], next[index]];
+    setAttached(next);
+    setBusy(true);
+    try {
+      const r = await fetch(`/api/v1/admin/exams/${examId}/questions`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ questionIds: next.map((q) => q.questionId) }),
+      });
+      if (!r.ok) {
+        setError("مقدرناش نحفظ الترتيب — جرّب تاني");
+        await load();
+      }
     } finally {
       setBusy(false);
     }
@@ -119,6 +150,28 @@ export function ExamQuestionsModal({
                   </span>
                   <p className="min-w-0 flex-1 text-xs leading-6 text-ink">{q.prompt}</p>
                   <span className="shrink-0 text-[11px] tabular-nums text-muted">{q.marks} د</span>
+                  <span className="flex shrink-0 flex-col">
+                    <button
+                      type="button"
+                      disabled={busy || i === 0}
+                      onClick={() => void move(i, -1)}
+                      aria-label={`حرّك السؤال ${i + 1} لأعلى`}
+                      title="لأعلى"
+                      className="rounded p-0.5 text-muted hover:bg-surface2 hover:text-ink disabled:opacity-25"
+                    >
+                      <ChevronUp size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy || i === attached.length - 1}
+                      onClick={() => void move(i, 1)}
+                      aria-label={`حرّك السؤال ${i + 1} لأسفل`}
+                      title="لأسفل"
+                      className="rounded p-0.5 text-muted hover:bg-surface2 hover:text-ink disabled:opacity-25"
+                    >
+                      <ChevronDown size={13} />
+                    </button>
+                  </span>
                   <button
                     type="button"
                     disabled={busy}
