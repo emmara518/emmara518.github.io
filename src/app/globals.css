@@ -1395,9 +1395,16 @@ html[data-motion="paused"] .pipeline-marquee-track {
   --sr-blush: #ffccd7;
   --sr-on-primary: #33000b;
   --sr-cta: #7c3aed;
-  --sr-teal: #14b8a6;
+  /* White on #14b8a6 is 2.49:1 — the wallet's «تحميل ملف اكسيل» and the catalog
+     price were unreadable at AA. #0f766e is 5.47:1 with white text. */
+  --sr-teal: #0f766e;
   --sr-ink: #111827;
-  --sr-muted: #6b7280;
+  /* AA on every surface the student skin paints: #6b7280 measured 4.39:1 on the
+     tinted panels (the QA contrast sweep found ~25 elements under 4.5). #5f6b7a
+     is 5.11 on #f7f8fa, 5.43 on white, 4.93 on #f3f4f6 — the smallest step that
+     clears AA everywhere. This diverges from the reference's own grey, which
+     fails AA; the decision was accessibility over parity. */
+  --sr-muted: #5f6b7a;
   --sr-surface: #ffffff;
   --sr-surface2: #f3f4f6;
   --sr-line: #cbd5e1;
