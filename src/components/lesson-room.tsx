@@ -413,7 +413,16 @@ export function LessonRoom({
                   <div key={lesson.id}>
                     <button
                       type="button"
-                      onClick={() => setOpenLessonId(isOpen ? null : lesson.id)}
+                      /* A locked lesson opened to an empty list — the row read as
+                         a dead button. It answers with the reason instead. */
+                      onClick={() => {
+                        if (!lesson.unlocked) {
+                          setBlockedNotice(`«${lesson.title}» — اشترك لفتح الدرس ده`);
+                          return;
+                        }
+                        setBlockedNotice(null);
+                        setOpenLessonId(isOpen ? null : lesson.id);
+                      }}
                       aria-expanded={isOpen}
                       className="flex w-full items-center gap-2 bg-sr-surface2/50 px-4 py-3 text-start hover:bg-sr-surface2"
                     >
