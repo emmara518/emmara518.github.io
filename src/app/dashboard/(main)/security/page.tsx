@@ -53,6 +53,18 @@ export default async function SecurityPage() {
       now - new Date(r.expiresAt).getTime() < DAY,
   ).length;
 
+  /* The reference repeats the same pair for the week («خلال الاسبوع»). */
+  const WEEK = DAY * 7;
+  const manualLogoutsWeek = all.filter(
+    (r) => r.revokedAt && now - new Date(r.revokedAt).getTime() < WEEK,
+  ).length;
+  const automaticLogoutsWeek = all.filter(
+    (r) =>
+      !r.revokedAt &&
+      new Date(r.expiresAt).getTime() < now &&
+      now - new Date(r.expiresAt).getTime() < WEEK,
+  ).length;
+
   const dateFmt = new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium", timeStyle: "short" });
 
   /* The raw user-agent is stored as the browser sent it; the split into
@@ -104,6 +116,17 @@ export default async function SecurityPage() {
         <div className="rounded-[6px] border border-[#cbd5e1] bg-sr-panel p-5">
           <p className="text-sm font-bold text-sr-muted">تلقائي من خلال التسجيل في جهاز آخر</p>
           <p className="mt-2 text-3xl font-bold text-sr-ink">{automaticLogoutsToday}</p>
+        </div>
+        <div className="rounded-[6px] border border-[#cbd5e1] bg-sr-panel p-5">
+          <p className="text-sm font-bold text-sr-muted">عدد مرات تسجيل الخروج خلال الاسبوع</p>
+          <p className="mt-2 text-3xl font-bold text-sr-ink">{manualLogoutsWeek}</p>
+          {manualLogoutsWeek === 0 ? (
+            <p className="mt-1 text-xs text-sr-muted">لم يتم تسجيل الخروج بواسطة المستخدم خلال الاسبوع</p>
+          ) : null}
+        </div>
+        <div className="rounded-[6px] border border-[#cbd5e1] bg-sr-panel p-5">
+          <p className="text-sm font-bold text-sr-muted">تلقائي من خلال التسجيل في جهاز آخر</p>
+          <p className="mt-2 text-3xl font-bold text-sr-ink">{automaticLogoutsWeek}</p>
         </div>
       </div>
 
