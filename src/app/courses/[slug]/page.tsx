@@ -158,7 +158,7 @@ export default async function CourseDetailPage({
             <div className="flex flex-col gap-1 text-[12px] sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 sm:text-[13px]">
               <span className="inline-flex items-center gap-1.5">
                 <CalendarDays size={13} aria-hidden />
-                <span className="font-bold underline">تاريخ إنشاء الكورس</span>
+                <span className="font-bold underline">تاريخ انشاء الكورس</span>
                 <span className="rounded-full bg-[#60A5FA] px-3 py-0.5 text-[#0F172A] opacity-90">
                   {AR_DATE.format(course.createdAt)}
                 </span>

@@ -114,14 +114,14 @@ export function LoginForm({ authDisabled = false }: { authDisabled?: boolean }) 
 
       <p className="pt-2 text-center text-sm">
         <Link href="/forgot-password" className="font-bold text-brand hover:underline">
-          نسيت كلمة السر؟
+          هل نسيت كلمة السر؟ اضغط هنا
         </Link>
       </p>
 
       <p className="pt-2 text-center text-sm text-muted">
-        ليس لديك حساب؟{" "}
+        لا يوجد لديك حساب؟{" "}
         <Link href="/register" className="font-bold text-brand hover:underline">
-          أنشئ حسابك مجانًا
+          انشئ حسابك الآن !
         </Link>
         <span className="mx-1.5 text-line">|</span>
         <Link href="/register-parent" className="font-bold text-[var(--gold-ink)] hover:underline">
@@ -253,12 +253,12 @@ export function RegisterForm() {
         className="w-full"
       >
         {loading ? <Loader2 size={17} className="animate-spin" /> : <UserPlus size={17} />}
-        إنشاء الحساب
+        انشئ الحساب !
       </Button>
       <p className="pt-2 text-center text-sm text-muted">
-        لديك حساب بالفعل؟{" "}
+        يوجد لديك حساب بالفعل؟{" "}
         <Link href="/login" className="font-bold text-brand hover:underline">
-          تسجيل الدخول
+          ادخل إلى حسابك الآن !
         </Link>
       </p>
     </form>

@@ -6,7 +6,7 @@ import { getSessionUser } from "@/lib/auth";
 import { isAdminRole } from "@/lib/rbac";
 import { PageHeader } from "@/components/page-header";
 
-export const metadata: Metadata = { title: "محاضرات واكواد السنتر" };
+export const metadata: Metadata = { title: "محاضرات و اكواد السنتر" };
 
 /** Reference screen. Nothing in our schema records centre lectures or the
  *  codes handed out with them, so the screen renders its empty state. */
@@ -18,7 +18,7 @@ export default async function CenterCodesPage() {
   return (
     <div className="space-y-5 pb-12">
       <PageHeader
-        title="محاضرات واكواد السنتر"
+        title="محاضرات و اكواد السنتر"
         subtitle="الاكواد اللي بتتاخد من السنتر لتشغيل المحاضرات."
         overline="السنتر"
       />

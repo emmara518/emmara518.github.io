@@ -50,7 +50,8 @@ export function SiteFooter() {
         </div>
 
         <p className="mt-8 text-xs text-white/70">
-          © {new Date().getFullYear()} دروس ماث — جميع الحقوق محفوظة
+          <span>Developed By Omar,Emad</span>
+          <span>{" "}All Copy Rights Reserved @2026</span>
         </p>
       </div>
     </footer>
