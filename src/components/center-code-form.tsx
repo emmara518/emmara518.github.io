@@ -66,10 +66,13 @@ export function CenterCodeForm() {
           maxLength={11}
           className="min-w-0 flex-1 font-mono tracking-widest"
         />
+        {/* No colour override here on purpose: the reference's centre-code
+            button was not measured, so this stays the app's own button instead
+            of a guessed blue that the component would override anyway. */}
         <Button
           onClick={() => void submit()}
           disabled={busy || code.length !== 11}
-          className="h-[44px] shrink-0 rounded-[6px] bg-[#2563EB] px-4 text-white"
+          className="h-[44px] shrink-0 px-4"
         >
           {busy ? <Loader2 size={15} className="animate-spin" /> : <BadgeCheck size={15} />}
           تفعيل الكود
