@@ -138,7 +138,7 @@ export function LoginForm({ authDisabled = false }: { authDisabled?: boolean }) 
       <p className="pt-2 text-center text-sm text-muted">
         لا يوجد لديك حساب؟{" "}
         <Link href="/register" className="font-bold text-brand hover:underline">
-          انشئ حسابك الآن !
+          أنشئ حسابك الآن
         </Link>
         <span className="mx-1.5 text-line">|</span>
         <Link href="/register-parent" className="font-bold text-[var(--gold-ink)] hover:underline">
