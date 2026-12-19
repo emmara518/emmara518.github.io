@@ -7,7 +7,7 @@ import { Badge, Button, Card, buttonStyles } from "./ui";
 import { MathText } from "./math-text";
 import { ExamResultView, type ExamResultRow } from "./exam-result";
 import { cn } from "@/lib/utils";
-import { marksLabel } from "@/lib/format";
+import { marksLabel, questionsLabel } from "@/lib/format";
 
 export type ExamRoomData = {
   exam: {
@@ -279,7 +279,7 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
         <div className="min-w-0 space-y-0.5">
           <h1 className="truncate text-sm font-black text-sr-ink sm:type-headline-display">{room.exam.title}</h1>
           <p className="hidden truncate font-mono text-xs text-sr-muted sm:block">
-            {room.exam.courseTitle} · {room.questions.length} سؤال · {marksLabel(room.exam.totalMarks)}
+            {room.exam.courseTitle} · {questionsLabel(room.questions.length)} · {marksLabel(room.exam.totalMarks)}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">

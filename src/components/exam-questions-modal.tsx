@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, ChevronDown, ChevronUp, Loader2, Search, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui";
 import { Input } from "@/components/ui";
-import { marksLabel } from "@/lib/format";
+import { marksLabel, questionsLabel } from "@/lib/format";
 
 type Attached = { id: string; questionId: string; sortOrder: number; prompt: string; marks: number };
 type Bank = { id: string; prompt: string; subjectName?: string; topic?: string; difficulty?: string; marks?: number };
@@ -105,16 +105,16 @@ export function ExamQuestionsModal({
   }
 
   /** Set this question's marks inside this exam, saved on blur. */
-  async function commitMarks(questionId: string, current: number) {
+  async function commitMarks(questionId: string, current: number): Promise<boolean> {
     const typed = draftMarks[questionId];
-    if (typed === undefined) return;
+    if (typed === undefined) return true;
     const next = typed === "" ? 0 : Math.min(1000, Number(typed));
     setDraftMarks((d) => {
       const copy = { ...d };
       delete copy[questionId];
       return copy;
     });
-    if (next === current) return;
+    if (next === current) return true;
     setBusy(true);
     try {
       const r = await fetch(`/api/v1/admin/exams/${examId}/questions`, {
@@ -125,14 +125,43 @@ export function ExamQuestionsModal({
       if (!r.ok) {
         setError("مقدرناش نحفظ الدرجة — جرّب تاني");
         await load();
-        return;
+        return false;
       }
       setAttached((prev) => prev.map((q) => (q.questionId === questionId ? { ...q, marks: next } : q)));
+      return true;
     } catch {
       setError("مشكلة في الاتصال — الدرجة ماتحفظتش");
       await load();
+      return false;
     } finally {
       setBusy(false);
+    }
+  }
+
+  /** Save every typed-but-unsaved mark, then close. A failed save keeps the
+      dialog open with the reason: a close that drops a number in silence is
+      the same broken promise as a dead button. */
+  async function requestClose() {
+    const pending = Object.keys(draftMarks);
+    if (pending.length === 0) {
+      onClose();
+      return;
+    }
+    setBusy(true);
+    let ok = true;
+    for (const questionId of pending) {
+      const current = attached.find((q) => q.questionId === questionId)?.marks ?? 0;
+      const saved = await commitMarks(questionId, current);
+      if (!saved) {
+        ok = false;
+        break;
+      }
+    }
+    setBusy(false);
+    if (ok) {
+      onClose();
+    } else {
+      setError("فيه درجة مش اتحفظت — النافذة فضلت مفتوحة، جرّب الإغلاق تاني.");
     }
   }
 
@@ -160,16 +189,27 @@ export function ExamQuestionsModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-3" role="dialog" aria-modal="true" aria-label={`أسئلة ${examTitle}`}>
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-3"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`أسئلة ${examTitle}`}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.stopPropagation();
+          void requestClose();
+        }
+      }}
+    >
       <div className="my-2 flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-line bg-surface">
         <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3">
           <div className="min-w-0">
             <p className="truncate text-base font-black text-ink">أسئلة: {examTitle}</p>
             <p className="text-xs text-muted">
-              {attached.length} سؤال · إجمالي {marksLabel(totalMarks)}
+              {questionsLabel(attached.length)} · إجمالي {marksLabel(totalMarks)}
             </p>
           </div>
-          <button type="button" onClick={onClose} aria-label="إغلاق" className="rounded-lg p-2 text-muted hover:bg-surface2 hover:text-ink">
+          <button type="button" onClick={() => void requestClose()} aria-label="إغلاق" className="rounded-lg p-2 text-muted hover:bg-surface2 hover:text-ink">
             <X size={16} />
           </button>
         </div>

@@ -78,3 +78,14 @@ export function marksLabel(n: number): string {
   if (n >= 3 && n <= 10) return `${n} درجات`;
   return `${n} درجة`;
 }
+
+/**
+ * Arabic plural for a count of questions: 1 «سؤال» · 2 «سؤالان» · 3–10
+ * «أسئلة» · 11+ «سؤالًا». The header used to say «5 سؤال».
+ */
+export function questionsLabel(n: number): string {
+  if (n === 1) return "1 سؤال";
+  if (n === 2) return "سؤالان";
+  if (n >= 3 && n <= 10) return `${n} أسئلة`;
+  return `${n} سؤالًا`;
+}

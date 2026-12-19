@@ -36,6 +36,9 @@ export function ConfirmDialog({
   const textRef = useRef<HTMLInputElement>(null);
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
+  /* Set when someone presses the confirm button before typing the word: a
+     disabled button that swallows the click reads as "the button is broken". */
+  const [gateHint, setGateHint] = useState<string | null>(null);
 
   // Reset transient state whenever a new request arrives — official
   // "adjust state during render" pattern (no effect needed).
@@ -44,6 +47,7 @@ export function ConfirmDialog({
     setPrevRequest(request);
     setTyped("");
     setBusy(false);
+    setGateHint(null);
   }
 
   // Initial focus + body scroll lock
@@ -100,7 +104,13 @@ export function ConfirmDialog({
   const unlocked = !req.requireText || typed.trim() === req.requireText;
 
   async function handleConfirm() {
-    if (!unlocked || busy) return;
+    if (busy) return;
+    if (!unlocked) {
+      setGateHint(`اكتب «${req.requireText}» في الخانة الأول — ده اللي بيفتح زر ${req.confirmLabel ?? "التأكيد"}.`);
+      textRef.current?.focus();
+      return;
+    }
+    setGateHint(null);
     setBusy(true);
     try {
       await req.onConfirm();
@@ -155,6 +165,17 @@ export function ConfirmDialog({
             dir="rtl"
           />
         ) : null}
+        {request.requireText ? (
+          <p className="text-xs text-muted">
+            للتأكيد اكتب كلمة «{request.requireText}» في الخانة — الزر مش هيشتغل من غيرها.
+          </p>
+        ) : null}
+
+        {gateHint ? (
+          <p role="alert" className="rounded-lg bg-danger/10 px-3 py-2 text-xs font-bold text-danger">
+            {gateHint}
+          </p>
+        ) : null}
 
         <div className="flex items-center justify-end gap-2 pt-1">
           <button type="button" onClick={cancel} disabled={busy} className={buttonStyles("ghost")}>
@@ -164,7 +185,8 @@ export function ConfirmDialog({
             ref={confirmRef}
             type="button"
             onClick={handleConfirm}
-            disabled={!unlocked || busy}
+            disabled={busy}
+            aria-disabled={!unlocked || busy}
             className={cn(
               buttonStyles(),
               tone === "danger"

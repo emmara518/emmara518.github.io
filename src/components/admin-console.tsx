@@ -6726,7 +6726,22 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                           <div className="flex flex-wrap gap-1.5">
                             <Button size="sm" variant="outline" onClick={() => { setCenterEditId(c.id); setCenterForm({ name: c.name, phone: c.phone ?? "", address: c.address ?? "", managerName: c.managerName ?? "", discountPercent: String(c.discountPercent), notes: c.notes }); }}>تعديل</Button>
                             <Button size="sm" variant="outline" onClick={() => void toggleCenter(c)}>{c.isActive ? "تعطيل" : "تفعيل"}</Button>
-                            <Button size="sm" variant="ghost" onClick={() => void removeCenter(c)}>حذف</Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() =>
+                                setConfirmReq({
+                                  title: `حذف سنتر «${c.name}»؟`,
+                                  description:
+                                    "السنتر ومجموعاته هيختفوا من الجداول. الحذف نهائي — لو فيه طلبة أو كروت شغالة، عطّله بدل ما تحذفه.",
+                                  confirmLabel: "حذف السنتر",
+                                  tone: "danger",
+                                  onConfirm: () => removeCenter(c),
+                                })
+                              }
+                            >
+                              حذف
+                            </Button>
                           </div>
                         </td>
                       </tr>
@@ -6787,7 +6802,22 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                         <td className="p-3">
                           <div className="flex flex-wrap gap-1.5">
                             <Button size="sm" variant="outline" onClick={() => { setGroupEditId(g.id); setGroupForm({ centerId: g.centerId, name: g.name, gradeId: g.gradeId ?? "", teacherName: g.teacherName ?? "", scheduleNote: g.scheduleNote ?? "", capacity: String(g.capacity) }); }}>تعديل</Button>
-                            <Button size="sm" variant="ghost" onClick={() => { if (confirm(`حذف مجموعة «${g.name}»؟ طلبة المجموعة هيفضلوا في السنتر، بس المجموعة نفسها هتتشال.`)) void removeGroup(g); }}>حذف</Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() =>
+                                setConfirmReq({
+                                  title: `حذف مجموعة «${g.name}»؟`,
+                                  description:
+                                    "طلبة المجموعة هيفضلوا في السنتر، بس المجموعة نفسها هتتشال. الحذف نهائي.",
+                                  confirmLabel: "حذف المجموعة",
+                                  tone: "danger",
+                                  onConfirm: () => removeGroup(g),
+                                })
+                              }
+                            >
+                              حذف
+                            </Button>
                           </div>
                         </td>
                       </tr>
