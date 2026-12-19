@@ -111,13 +111,13 @@ export function SidebarNav({ user, className, onCloseMobile }: SidebarProps) {
               className={cn(
                 "relative flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold transition-colors",
                 isActive
-                  ? "bg-[#1d4ed8] text-white"
+                  ? "bg-neon-lime-soft text-brand"
                   : "text-muted hover:bg-surface2 hover:text-ink active:bg-surface2/80",
                 isRail && "justify-center",
               )}
             >
               {isActive && (
-                <span className="absolute inset-y-2 start-0 w-0.5 rounded-full bg-[#bfdbfe]" aria-hidden />
+                <span className="absolute inset-y-2 start-0 w-0.5 rounded-full bg-brand" aria-hidden />
               )}
               <Icon size={17} strokeWidth={isActive ? 2.4 : 2} />
               {!isRail ? <span>{item.label}</span> : null}

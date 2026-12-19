@@ -1758,22 +1758,23 @@ html[data-theme="dark"] .student-skin .type-eyebrow-display {
   border-radius: 0.9rem;
 }
 
-/* The active student-nav item is blue in the reference, not the brand red.
-   Measured after the change: rgb(29, 78, 216) text on a #1d4ed8 pill. */
+/* The active student-nav item is the reference crimson, not blue: their sheet
+   ships `.bg-[#CD1818]` (rgb(205, 24, 24)) and that is the identity colour.
+   Measured after the change: white text on a #CD1818 pill. */
 .student-skin aside nav a[aria-current="page"] {
-  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+  background: linear-gradient(135deg, var(--sk-primary) 0%, var(--sk-primary-dark) 100%);
   color: #fff;
-  box-shadow: -3px 4px 12px rgba(29, 78, 216, 0.26);
+  box-shadow: -3px 4px 12px rgba(153, 0, 32, 0.28);
 }
 
 .student-skin aside nav a[aria-current="page"]:hover {
-  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+  background: linear-gradient(135deg, var(--sk-primary) 0%, var(--sk-primary-dark) 100%);
   color: #fff;
 }
 
 /* The little edge bar the sidebar paints for the active item. */
 .student-skin aside nav a[aria-current="page"] > span[aria-hidden] {
-  background: #bfdbfe;
+  background: var(--sk-blush);
 }
 
 .student-skin header.sticky {
