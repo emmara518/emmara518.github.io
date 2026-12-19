@@ -126,7 +126,10 @@ export default async function HomePage() {
                 </h2>
                 <p className="mt-6 text-base leading-9 text-sr-ink sm:text-lg">
                   م.محمد سعيد وفرلك منصه متكاملة لطلاب الثانوية اولي وتانيه عشان نأسس طالبنا صح ونكمل معاهم
-                  الرحلة — الماث مش صعب، بس محتاجة طريقة .. والطريقة عندنا سجل وشوف.
+                  الرحلة
+                </p>
+                <p className="mt-2 text-base leading-9 text-sr-ink sm:text-lg">
+                  الماث مش صعب، بس محتاجة طريقة .. والطريقة عندنا سجل وشوف
                 </p>
                 <Link
                   href="/register"
