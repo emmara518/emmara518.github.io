@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     const student = studentRows[0];
 
     const courseRows = await db
-      .select({ id: courses.id, title: courses.title, priceCents: courses.priceCents })
+      .select({ id: courses.id, title: courses.title, priceCents: courses.priceCents, status: courses.status })
       .from(courses)
       .where(eq(courses.id, parsed.data.courseId))
       .limit(1);
@@ -45,6 +45,18 @@ export async function POST(request: Request) {
       return err(404, "COURSE_NOT_FOUND", "المقرر المطلوب غير موجود");
     }
     const course = courseRows[0];
+
+    /* Activating an archived course used to answer 201 «تم التفعيل بنجاح» while
+       the student's course list — which filters archived courses — still showed
+       nothing. Refuse and say why, instead of promising a result the student
+       cannot see. */
+    if (course.status === "archived") {
+      return err(
+        409,
+        "COURSE_ARCHIVED",
+        `الكورس «${course.title}» مؤرشف — انشره الأول من جدول الكورسات وبعدها فعّل الاشتراك`,
+      );
+    }
 
     const amountCents = Math.round(parsed.data.amountEgp * 100);
 
