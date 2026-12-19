@@ -240,8 +240,16 @@ export async function purchaseCourse(userId: string, courseId: string, couponCod
     });
 
     const year = new Date().getFullYear();
-    const [{ value: seq }] = await tx.select({ value: sql<number>`count(*)::int` }).from(invoices);
-    const invoiceNumber = `INV-${year}-${(1001 + Number(seq)).toString()}`;
+    /* Invoice numbers came from count(*), so the first deleted invoice made the
+       next purchase reuse a number that already existed — a unique violation
+       that surfaced as a bare 500 on checkout. Take the highest number actually
+       used instead of how many rows are left. */
+    const [{ value: seq }] = await tx
+      .select({
+        value: sql<number>`coalesce(max(nullif(split_part(${invoices.number}, '-', 3), '')::int), 1000) + 1`,
+      })
+      .from(invoices);
+    const invoiceNumber = `INV-${year}-${Number(seq)}`;
     await tx.insert(invoices).values({ orderId: order.id, number: invoiceNumber, totalCents });
 
     await tx.insert(subscriptions).values({
