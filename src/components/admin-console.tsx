@@ -6747,7 +6747,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                         <td className="p-3">
                           <div className="flex flex-wrap gap-1.5">
                             <Button size="sm" variant="outline" onClick={() => { setGroupEditId(g.id); setGroupForm({ centerId: g.centerId, name: g.name, gradeId: g.gradeId ?? "", teacherName: g.teacherName ?? "", scheduleNote: g.scheduleNote ?? "", capacity: String(g.capacity) }); }}>تعديل</Button>
-                            <Button size="sm" variant="ghost" onClick={() => void removeGroup(g)}>حذف</Button>
+                            <Button size="sm" variant="ghost" onClick={() => { if (confirm(`حذف مجموعة «${g.name}»؟ طلبة المجموعة هيفضلوا في السنتر، بس المجموعة نفسها هتتشال.`)) void removeGroup(g); }}>حذف</Button>
                           </div>
                         </td>
                       </tr>

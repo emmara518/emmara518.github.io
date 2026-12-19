@@ -135,7 +135,18 @@ export function WalletOps({
 
   async function redeem() {
     const clean = code.trim().toUpperCase();
-    if (clean.length < 3 || redeeming) return;
+    /* A faded button reads as a broken control, so the button stays solid and
+       an empty press is answered in words — the same rule the centre-code
+       field follows. */
+    if (!clean) {
+      setError("اكتب كود الشحن الأول");
+      return;
+    }
+    if (clean.length < 3) {
+      setError("الكود قصير — راجع الكود اللي وصلك");
+      return;
+    }
+    if (redeeming) return;
     setRedeeming(true);
     setResult(null);
     setError(null);
@@ -278,7 +289,7 @@ export function WalletOps({
                 maxLength={32}
                 className="min-w-0 flex-1 font-mono tracking-wider"
               />
-              <Button onClick={() => void redeem()} disabled={redeeming || code.trim().length < 3} className="shrink-0">
+              <Button onClick={() => void redeem()} disabled={redeeming} className="shrink-0">
                 {redeeming ? <Loader2 size={15} className="animate-spin" /> : <BadgeCheck size={15} />}
                 تفعيل
               </Button>
