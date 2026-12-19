@@ -1,15 +1,19 @@
 import Image from "next/image";
 import Link from "next/link";
 
+/* The reference's DOM order, character for character: facebook, instagram,
+   tiktok, youtube. Its page is RTL, so the first item lands on the right and the
+   row reads youtube -> tiktok -> instagram -> facebook from left to right. No
+   `dir=ltr` and no `flex-row-reverse`: both would mirror it. */
 const SOCIALS = [
-  { href: "https://www.youtube.com/@droosmath", icon: "/brand/social-youtube.svg", label: "يوتيوب" },
-  { href: "https://www.tiktok.com/@droosmath", icon: "/brand/social-tiktok.svg", label: "تيك توك" },
-  { href: "https://www.instagram.com/droos_math", icon: "/brand/social-instagram.svg", label: "إنستجرام" },
   {
     href: "https://www.facebook.com/profile.php?id=100064878153452",
     icon: "/brand/social-facebook.svg",
     label: "فيسبوك",
   },
+  { href: "https://www.instagram.com/droos_math", icon: "/brand/social-instagram.svg", label: "إنستجرام" },
+  { href: "https://www.tiktok.com/@droosmath", icon: "/brand/social-tiktok.svg", label: "تيك توك" },
+  { href: "https://www.youtube.com/@droosmath", icon: "/brand/social-youtube.svg", label: "يوتيوب" },
 ];
 
 /**
@@ -40,9 +44,7 @@ export function SiteFooter() {
           اتأسس و افهمها صح
         </p>
 
-        {/* dir=ltr keeps the reference's left-to-right order: youtube, tiktok,
-            instagram, facebook. The page is RTL, so without it the row mirrors. */}
-        <div dir="ltr" className="mt-2 flex items-center gap-4">
+        <div className="mt-2 flex items-center gap-4">
           {SOCIALS.map((s) => (
             <a
               key={s.href}

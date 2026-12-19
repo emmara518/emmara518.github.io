@@ -15,7 +15,9 @@ import { withPage } from "./lib/browser.mjs";
 
 const BASE = process.env.BASE || "http://localhost:3000";
 const PAGES = ["/", "/courses", "/login"];
-const BRAND_FACES = new Set(["almarai", "el messiri"]);
+/* Comfortaa is allowed too: the reference sets its own footer credit
+ * («Developed By») in Comfortaa, measured on mr-mohamed-saeed.com on 2026-12-19. */
+const BRAND_FACES = new Set(["almarai", "el messiri", "comfortaa"]);
 let fail = 0;
 const check = (name, ok, detail) => {
   console.log(`${ok ? "ok  " : "FAIL"} ${name}${detail ? " — " + detail : ""}`);
