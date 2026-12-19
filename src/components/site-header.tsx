@@ -37,7 +37,7 @@ function ThemePill() {
     <button
       type="button"
       onClick={toggle}
-      aria-label={dark ? "الوضع النهاري" : "الوضع الليلي"}
+      aria-label={dark ? "Enable dark mode" : "Disable dark mode"}
       aria-pressed={dark}
       className={cn(
         "inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2 transition-colors",

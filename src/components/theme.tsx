@@ -111,8 +111,8 @@ export function ThemeToggle({ className }: { className?: string; showLabel?: boo
       type="button"
       onClick={toggle}
       aria-pressed={dark}
-      aria-label={dark ? "الوضع النهاري" : "الوضع الليلي"}
-      title={dark ? "الوضع النهاري" : "الوضع الليلي"}
+      aria-label={dark ? "Enable dark mode" : "Disable dark mode"}
+      title={dark ? "Enable dark mode" : "Disable dark mode"}
       className={cn(
         "grid place-items-center rounded-xl border border-line bg-surface2 text-muted transition-colors hover:border-brand hover:text-ink",
         className,
