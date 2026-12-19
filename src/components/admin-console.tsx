@@ -107,6 +107,7 @@ import type {
   VideoRow,
 } from "./admin/types";
 import { UserProfileScreen } from "@/components/admin/user-profile-screen";
+import { CommunityGroupsTableScreen, ExamGroupsTableScreen } from "@/components/admin/groups-tables";
 import { CouponsManageScreen } from "@/components/admin/coupons-manage";
 import { CourseCategoriesScreen, CourseSectionsScreen } from "@/components/admin/course-structure";
 import { EssayReviewScreen, EssayScheduleScreen, PrepaidLessonsScreen, SessionRevocationScreen } from "@/components/admin/essay-admin";
@@ -4281,6 +4282,10 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       )}
 
       {/* ═══ 3. EXAMS & QUESTION BANK ═══ */}
+      {activeCategory === "exams" && activeSubFeature === "exam_groups_list" && (
+        <ExamGroupsTableScreen />
+      )}
+
       {activeCategory === "exams" && activeSubFeature === "exam_groups_table" && (
         <Card className="space-y-4 p-6">
           <SectionHeader
@@ -5637,6 +5642,10 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
 
       {activeCategory === "academic" && activeSubFeature === "course_sections_move" && (
         <CourseSectionsScreen mode="move" />
+      )}
+
+      {activeCategory === "communications" && activeSubFeature === "community_groups_table" && (
+        <CommunityGroupsTableScreen />
       )}
 
       {activeCategory === "communications" && activeSubFeature === "forum_admin_published" && (

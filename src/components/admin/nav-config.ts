@@ -137,6 +137,7 @@ export const CATEGORIES: CategoryDef[] = [
     subFeatures: [
       { id: "exams_manage", label: "اضافة وتعديل الامتحانات", icon: FilePlus2 },
       { id: "exam_groups_table", label: "اضافة وتعديل مجاميع الأسئلة", icon: Layers },
+      { id: "exam_groups_list", label: "جدول مجموعات الاسئلة", icon: Layers },
       { id: "questions_manage", label: "اضافة وتعديل الأسئلة", icon: HelpCircle },
       { id: "bulk_questions_add", label: "اضافة اكثر من سؤال", icon: ListPlus },
       { id: "exams_table", label: "جدول الامتحانات", icon: ClipboardList },
@@ -168,6 +169,7 @@ export const CATEGORIES: CategoryDef[] = [
     subFeatures: [
       { id: "sms_messages", label: "رسائل SMS", icon: Send },
       { id: "community_groups", label: "اضافة و تعديل مجموعات المنتدى", icon: Users },
+      { id: "community_groups_table", label: "جدول مجموعات المتدى", icon: MessagesSquare },
       { id: "forum_admin_published", label: "مواضيع الأدمن المنشوره", icon: MessageSquare },
       { id: "forum_admin_deleted", label: "مواضيع اللي حذفها الأدمن", icon: Trash2 },
       { id: "forum_admin_approved", label: "مواضيع اللي قبلها الأدمن", icon: CheckCircle2 },
