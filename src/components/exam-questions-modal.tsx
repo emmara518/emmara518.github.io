@@ -150,16 +150,18 @@ export function ExamQuestionsModal({
                   </span>
                   <p className="min-w-0 flex-1 text-xs leading-6 text-ink">{q.prompt}</p>
                   <span className="shrink-0 text-[11px] tabular-nums text-muted">{q.marks} د</span>
-                  <span className="flex shrink-0 flex-col">
+                  {/* Side by side, 32px each: stacked 17px arrows were a
+                      mis-tap waiting to happen on a 390 phone. */}
+                  <span className="flex shrink-0 items-center gap-1">
                     <button
                       type="button"
                       disabled={busy || i === 0}
                       onClick={() => void move(i, -1)}
                       aria-label={`حرّك السؤال ${i + 1} لأعلى`}
                       title="لأعلى"
-                      className="rounded p-0.5 text-muted hover:bg-surface2 hover:text-ink disabled:opacity-25"
+                      className="grid size-8 touch-manipulation place-items-center rounded-lg text-muted transition-colors hover:bg-surface2 hover:text-ink disabled:opacity-25"
                     >
-                      <ChevronUp size={13} />
+                      <ChevronUp size={14} />
                     </button>
                     <button
                       type="button"
@@ -167,9 +169,9 @@ export function ExamQuestionsModal({
                       onClick={() => void move(i, 1)}
                       aria-label={`حرّك السؤال ${i + 1} لأسفل`}
                       title="لأسفل"
-                      className="rounded p-0.5 text-muted hover:bg-surface2 hover:text-ink disabled:opacity-25"
+                      className="grid size-8 touch-manipulation place-items-center rounded-lg text-muted transition-colors hover:bg-surface2 hover:text-ink disabled:opacity-25"
                     >
-                      <ChevronDown size={13} />
+                      <ChevronDown size={14} />
                     </button>
                   </span>
                   <button
