@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { AlertTriangle, Loader2, X } from "lucide-react";
 import { buttonStyles } from "../ui";
 import { cn } from "@/lib/utils";
 
@@ -133,8 +133,19 @@ export function ConfirmDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
-        className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-lift space-y-4 animate-in fade-in zoom-in-95"
+        className="relative w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-lift space-y-4 animate-in fade-in zoom-in-95"
       >
+        {/* Every admin dialog gets the same close affordance — «إلغاء» works,
+            but people look for the × in the corner first. */}
+        <button
+          type="button"
+          onClick={cancel}
+          disabled={busy}
+          aria-label="إغلاق"
+          className="absolute end-3 top-3 grid size-8 place-items-center rounded-lg text-muted transition-colors hover:bg-surface2 hover:text-ink disabled:opacity-50"
+        >
+          <X size={16} />
+        </button>
         <div className="flex items-start gap-3">
           <span
             className={cn(

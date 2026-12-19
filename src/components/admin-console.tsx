@@ -1042,8 +1042,31 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
   }
 
   /* ── Handlers ── */
-  async function handleBatchGenerateCodes(e: FormEvent) {
+  /* Generating codes writes rows straight into the coupons table and hands the
+     admin a list they cannot un-see; it used to fire on the submit press. Now
+     the submit only opens a confirmation that spells out type, count and value,
+     and nothing reaches the API until the admin confirms. */
+  function handleBatchGenerateCodes(e: FormEvent) {
     e.preventDefault();
+    const count = Math.min(100, Math.max(1, Number(codeCount) || 10));
+    const kindLabel =
+      codeKind === "wallet_balance" ? "شحن محفظة" : codeKind === "course_percent" ? "خصم بنسبة" : "دخول كورس";
+    const valueLabel =
+      codeKind === "wallet_balance"
+        ? `${formatEGP((Number(codeAmount) || 0) * 100)} رصيد`
+        : codeKind === "course_percent"
+          ? `${Number(codePercent) || 100}% خصم`
+          : localCourses.find((c) => c.id === codeCourseId)?.title ?? "من غير كورس محدد";
+    setConfirmReq({
+      title: "تأكيد توليد الأكواد؟",
+      description: `هيتولّد ويتخزّن ${count} كود — النوع: ${kindLabel}، القيمة: ${valueLabel}، أقصى استخدامات ${Number(codeMaxUses) || 1}، صالحة ${Number(codeDaysValid) || 30} يوم.`,
+      confirmLabel: "ولّد الأكواد",
+      tone: "primary",
+      onConfirm: generateCodesConfirmed,
+    });
+  }
+
+  async function generateCodesConfirmed() {
     const data = await api("/api/v1/admin/coupons/batch", {
       method: "POST",
       body: JSON.stringify({
