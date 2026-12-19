@@ -99,11 +99,7 @@ export default async function SecurityPage() {
 
   return (
     <div className="space-y-5 pb-12">
-      <PageHeader
-        title="الآمان و تاريخ تسجيل الدخول"
-        subtitle="كل جلسة مفتوحة على حسابك وتاريخها."
-        overline="الآمان"
-      />
+      <PageHeader title="الآمان و تاريخ تسجيل الدخول" overline="الآمان" />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-[6px] border border-[#cbd5e1] bg-sr-panel p-5">
@@ -175,9 +171,6 @@ export default async function SecurityPage() {
         </div>
       </div>
 
-      <p className="text-xs text-sr-muted">
-        الجلسات القديمة اتسجلت قبل ما نخزّن بيانات المتصفح، فخاناتها «—»؛ الجلسات الجديدة بتتسجّل كاملة.
-      </p>
     </div>
   );
 }
