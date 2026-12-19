@@ -38,14 +38,31 @@ await withPage(
         brandText: brandArea?.innerText ?? "",
         hasTaglineInShell: /ENGLISH MATH/.test((header?.innerText ?? "") + (aside?.innerText ?? "")),
         hasTaglineAnywhere: /ENGLISH MATH · MR\. MOHAMED SAEED/.test(document.body.innerText),
-        hasUserName: /student|سارة|أشرف|Audit/i.test(header?.innerText ?? ""),
-        hasRole: /طالب/.test(header?.innerText ?? ""),
+        hasUserMenu: Boolean(header?.querySelector('button[aria-label*="user menu" i], button[aria-label*="قائمة المستخدم"], button[aria-label*="الحساب"]')),
       };
     });
     check("the dashboard bar no longer shows the tagline", !shell.hasTaglineInShell, shell.hasTaglineInShell ? "tagline still in shell" : "absent");
     check("the tagline is gone from the whole dashboard page", !shell.hasTaglineAnywhere);
-    check("the user's name is still in the topbar", shell.hasUserName, shell.headerText.replace(/\n+/g, " | ").slice(0, 60));
-    check("the role label is still in the topbar", shell.hasRole);
+    /* The reference student header prints the avatar initials and a badge, not
+       the name; the name and role live in the user menu. So open the menu and
+       read them there — a bar redesign is not a defect while the account menu
+       still identifies the user. */
+    check("the dashboard bar carries a user menu", shell.hasUserMenu, shell.headerText.replace(/\n+/g, " | ").slice(0, 60));
+    const menuClicked = await page.evaluate(() => {
+      const btn = document.querySelector('button[aria-label*="user menu" i], button[aria-label*="قائمة المستخدم"], button[aria-label*="الحساب"]');
+      btn?.click();
+      return Boolean(btn);
+    });
+    await new Promise((r) => setTimeout(r, 900));
+    const menuText = await page.evaluate(() => {
+      const panels = [...document.querySelectorAll("[role=menu], [role=dialog], [aria-modal=true], [data-state=open], .absolute")]
+        .filter((e) => e.getBoundingClientRect().width > 40)
+        .sort((a, b) => b.getBoundingClientRect().width - a.getBoundingClientRect().width);
+      return (panels[0]?.innerText || "").replace(/\s+/g, " ").trim().slice(0, 120);
+    });
+    check("the user menu opens", menuClicked && menuText.length > 0, menuText);
+    check("it names the user", /سارة|أشرف|student|Audit|بوابات/i.test(menuText), menuText);
+    check("it states the role", /طالب|أدمن|مسؤول|admin/i.test(menuText), menuText);
 
     const desktop = await page.evaluate(() => {
       const h = document.querySelector("header");
