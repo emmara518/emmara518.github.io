@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { forwardRef, useEffect, useRef, useState } from "react";
-import { Bell, CheckCheck, Home, LogOut, Menu, X } from "lucide-react";
+import { Bell, CheckCheck, ChevronDown, Home, LogOut, Menu, UserRound, X } from "lucide-react";
 import { ThemeToggle } from "./theme";
+import { LogoMark } from "@/components/logo";
 import type { ShellNotification, ShellUser } from "./dashboard-shell";
 import { Avatar } from "@/components/avatar";
 import { timeAgo } from "@/lib/format";
@@ -47,6 +48,8 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
   const [unread, setUnread] = useState(unreadCount);
   const [marking, setMarking] = useState(false);
   const bellRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   // Sync prop changes into local state — avoid setting state during render.
   useEffect(() => {
@@ -80,6 +83,22 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
       window.removeEventListener("resize", onResize);
     };
   }, [bellOpen]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onClick(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setMenuOpen(false);
+    }
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
 
   async function markAllRead() {
     setMarking(true);
@@ -123,24 +142,14 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
         </button>
       )}
 
-      {/* User identity + role — hidden when the drawer is open on mobile
-          so the topbar's avatar/name don't visually collide with the
-          drawer's brand area. The drawer carries the user's identity
-          separately (inside SidebarNav). */}
-      <Link
-        href={identityHref}
-        aria-label="حسابي"
-        className={cn(
-          "flex min-w-0 flex-1 items-center gap-2.5",
-          mobileMenuOpen && "lg:flex hidden",
-        )}
-      >
-        <Avatar name={user.name} src={user.avatarUrl} size="sm" />
-        <div className="min-w-0 leading-tight">
-          <p className="truncate text-sm font-extrabold text-ink sm:text-base">{user.name}</p>
-          <p className="hidden text-xs font-semibold uppercase tracking-tag text-muted sm:block">{roleLabel}</p>
-        </div>
+      {/* Brand — the reference puts the mark at the start of the bar. */}
+      <Link href="/dashboard" aria-label="دروس ماث — لوحة الطالب" className="ms-1 shrink-0">
+        <LogoMark size={30} />
       </Link>
+
+      {/* Spacer — the identity now lives in the user menu, so the bar is
+          brand · actions only, like the reference. */}
+      <div className="flex-1" />
 
       {/* Actions — hidden on mobile when the drawer is open, so the topbar
           doesn't cover the drawer's close button / brand area. On lg+ the
@@ -151,6 +160,8 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
           mobileMenuOpen && "lg:flex hidden",
         )}
       >
+        <ThemeToggle className="size-10 rounded-xl sm:size-11" />
+
         {/* Notifications */}
         <div className="relative" ref={bellRef}>
           <button
@@ -235,25 +246,71 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
           )}
         </div>
 
-        <ThemeToggle className="size-10 rounded-xl sm:size-11" />
 
-        <button
-          onClick={logout}
-          className="grid size-10 place-items-center rounded-xl border border-line bg-surface2 text-muted transition-colors hover:border-danger hover:text-danger sm:size-11"
-          aria-label="تسجيل الخروج"
-          title="تسجيل الخروج"
-        >
-          <LogOut size={16} className="-scale-x-100" />
-        </button>
-
-        <Link
-          href="/"
-          className="hidden items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold text-muted/80 hover:text-ink sm:inline-flex"
-        >
-          <span className="overline-glyph">▸</span>
-          <Home size={14} />
-          الرئيسية العامة
-        </Link>
+        {/* User menu — the logout control lives here now, not in the sidebar. */}
+        <div className="relative" ref={menuRef}>
+          <button
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            aria-label="قائمة المستخدم"
+            className="flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-surface2 px-2 py-1.5 text-muted transition-colors hover:border-brand hover:text-ink sm:min-h-11 sm:px-2.5"
+          >
+            <Avatar name={user.name} src={user.avatarUrl} size="sm" />
+            <ChevronDown size={14} className={cn("transition-transform", menuOpen && "rotate-180")} />
+          </button>
+          {menuOpen && (
+            <>
+              <button
+                type="button"
+                aria-label="إغلاق قائمة المستخدم"
+                onClick={() => setMenuOpen(false)}
+                className="fixed inset-0 z-40 cursor-default bg-black/20 sm:hidden"
+              />
+              <div
+                role="menu"
+                aria-label="قائمة المستخدم"
+                className="absolute end-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-xl border border-line bg-surface shadow-lift"
+              >
+                <div className="border-b border-line px-3 py-2.5">
+                  <p className="truncate text-sm font-extrabold text-ink">{user.name}</p>
+                  <p className="text-xs font-semibold text-muted">{roleLabel}</p>
+                </div>
+                <Link
+                  href={identityHref}
+                  role="menuitem"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex min-h-11 items-center gap-2 px-3 text-sm font-bold text-ink hover:bg-surface2"
+                >
+                  <UserRound size={15} />
+                  حسابي
+                </Link>
+                <Link
+                  href="/"
+                  role="menuitem"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex min-h-11 items-center gap-2 px-3 text-sm font-bold text-ink hover:bg-surface2"
+                >
+                  <Home size={15} />
+                  الرئيسية العامة
+                </Link>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    void logout();
+                  }}
+                  className="flex min-h-11 w-full items-center gap-2 border-t border-line px-3 text-start text-sm font-bold text-danger hover:bg-surface2"
+                >
+                  <LogOut size={15} className="-scale-x-100" />
+                  تسجيل الخروج
+                </button>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </header>
   );

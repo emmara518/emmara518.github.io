@@ -12,6 +12,7 @@ import {
   ProgressStrip,
 } from "@/components/dashboard-widgets";
 import { ActivityCard } from "@/components/activity-card";
+import { StudentOverview } from "@/components/student-overview";
 import { WalletCard } from "@/components/wallet-card";
 import { EmptyState } from "@/components/ui";
 import { PageHeader } from "@/components/page-header";
@@ -77,6 +78,13 @@ export default async function StudentDashboardPage({
             </span>
           </>
         }
+      />
+
+      {/* 0. IDENTITY + COURSE RINGS + PLATFORM NUMBERS (reference order) */}
+      <StudentOverview
+        identity={data.identity}
+        courses={data.enrollments.map((e) => ({ id: e.courseId, title: e.title, progress: e.progress }))}
+        stats={data.stats}
       />
 
       {/* 1. NEXT ACTION */}

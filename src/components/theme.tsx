@@ -1,7 +1,7 @@
 "use client";
 
 import { Moon, Sun, Sparkles } from "lucide-react";
-import { useState, useCallback, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 
 const THEME_STORAGE_KEY = "dros-theme";
@@ -74,8 +74,51 @@ export function applyThemeDirectly(isDark: boolean) {
  * High-fidelity theme toggle button that explicitly toggles the `.dark` class
  * on document.documentElement with smooth rotation and fade transition animations.
  */
-export function ThemeToggle(_props: { className?: string; showLabel?: boolean; variant?: string }) {
-  // The platform ships one theme: light. The control is gone and nothing
-  // persists a theme choice any more.
-  return null;
+export function ThemeToggle({ className }: { className?: string; showLabel?: boolean; variant?: string }) {
+  // The reference student header carries a dark-mode switch. The dark tokens
+  // for the student workspace already exist (html.dark .student-skin) and the
+  // boot script in the root layout applies a stored choice before paint, so
+  // this control only has to flip the class and remember it.
+  const mounted = useIsMounted();
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    try {
+      setDark(document.documentElement.classList.contains("dark"));
+    } catch {
+      /* no document */
+    }
+  }, []);
+
+  function toggle() {
+    const next = !dark;
+    setDark(next);
+    applyThemeDirectly(next);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next ? "dark" : "light");
+    } catch {
+      /* storage unavailable */
+    }
+    window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+  }
+
+  if (!mounted) {
+    return <span className={cn("size-10 rounded-xl sm:size-11", className)} aria-hidden />;
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-pressed={dark}
+      aria-label={dark ? "الوضع النهاري" : "الوضع الليلي"}
+      title={dark ? "الوضع النهاري" : "الوضع الليلي"}
+      className={cn(
+        "grid place-items-center rounded-xl border border-line bg-surface2 text-muted transition-colors hover:border-brand hover:text-ink",
+        className,
+      )}
+    >
+      {dark ? <Sun size={17} /> : <Moon size={17} />}
+    </button>
+  );
 }

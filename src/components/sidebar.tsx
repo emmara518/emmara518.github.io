@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { LogOut, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { LogoWordmark } from "./logo";
 import { STUDENT_NAV } from "@/lib/nav";
-import { Avatar } from "@/components/avatar";
 import type { ShellUser } from "./dashboard-shell";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +19,6 @@ const COLLAPSE_KEY = "student-sidebar-collapsed";
 
 export function SidebarNav({ user, className, onCloseMobile }: SidebarProps) {
   const pathname = usePathname();
-  const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
 
   // Restore collapsed preference after mount (avoids SSR mismatch).
@@ -45,13 +43,6 @@ export function SidebarNav({ user, className, onCloseMobile }: SidebarProps) {
       }
       return next;
     });
-  }
-
-  async function logout() {
-    await fetch("/api/v1/auth/logout", { method: "POST" });
-    onCloseMobile?.();
-    router.push("/");
-    router.refresh();
   }
 
   const isRail = collapsed;
@@ -120,13 +111,13 @@ export function SidebarNav({ user, className, onCloseMobile }: SidebarProps) {
               className={cn(
                 "relative flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold transition-colors",
                 isActive
-                  ? "bg-neon-lime-soft text-brand"
+                  ? "bg-[#1d4ed8] text-white"
                   : "text-muted hover:bg-surface2 hover:text-ink active:bg-surface2/80",
                 isRail && "justify-center",
               )}
             >
               {isActive && (
-                <span className="absolute inset-y-2 start-0 w-0.5 rounded-full bg-brand" aria-hidden />
+                <span className="absolute inset-y-2 start-0 w-0.5 rounded-full bg-[#bfdbfe]" aria-hidden />
               )}
               <Icon size={17} strokeWidth={isActive ? 2.4 : 2} />
               {!isRail ? <span>{item.label}</span> : null}
@@ -135,35 +126,8 @@ export function SidebarNav({ user, className, onCloseMobile }: SidebarProps) {
         })}
       </nav>
 
-      {/* Student identity + logout */}
-      <div className="mt-auto shrink-0 space-y-2 border-t border-line pt-4">
-        {user ? (
-          <div
-            className={cn(
-              "flex items-center gap-3 rounded-xl bg-surface2/60 px-3 py-2.5 type-corner-mark",
-              isRail && "justify-center px-2",
-            )}
-          >
-            <Avatar name={user.name} src={user.avatarUrl} size="md" />
-            {!isRail ? (
-              <div className="min-w-0 leading-tight">
-                <p className="truncate text-base font-extrabold text-ink">{user.name}</p>
-                <p className="text-xs font-semibold text-muted">الإعدادات</p>
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-        <button
-          onClick={logout}
-          aria-label="تسجيل الخروج"
-          className={cn(
-            "flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-line px-3 py-2.5 text-sm font-extrabold text-muted transition-colors hover:border-danger hover:text-danger",
-          )}
-        >
-          <LogOut size={14} className="-scale-x-100" />
-          {!isRail ? "تسجيل الخروج" : null}
-        </button>
-      </div>
+      {/* The student identity and the logout control live in the topbar's
+          user menu (reference layout). The sidebar keeps navigation only. */}
     </aside>
   );
 }

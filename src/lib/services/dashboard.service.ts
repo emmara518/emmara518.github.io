@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
+  users,
   courses,
   grades,
   subjects,
@@ -337,7 +338,7 @@ export async function getStudentDashboard(user: SessionUser) {
   const progressByCourse = new Map<string, { total: number; completed: number }>();
   for (const e of enrollments) progressByCourse.set(e.courseId, e.progress);
 
-  const [wallet, invoiceRows, attempts, notifs, upcomingExams] = await Promise.all([
+  const [wallet, invoiceRows, attempts, notifs, upcomingExams, identityRow] = await Promise.all([
     getWalletSummary(user.id),
     listInvoices(user.id, 6),
     listMyAttempts(user.id),
@@ -370,6 +371,7 @@ export async function getStudentDashboard(user: SessionUser) {
           .orderBy(asc(exams.sortOrder), desc(exams.createdAt))
           .limit(6)
       : Promise.resolve([]),
+    db.select({ phone: users.phone }).from(users).where(eq(users.id, user.id)).limit(1),
   ]);
 
   // Real attempt status per listed exam (few rows per student — aggregate in JS).
@@ -433,6 +435,14 @@ export async function getStudentDashboard(user: SessionUser) {
     })),
     nextAction,
     recentActivity,
+    /* The identity card needs the phone number, which SessionUser does not
+       carry — read from the same users row the session points at. */
+    identity: {
+      name: user.name,
+      email: user.email,
+      phone: identityRow[0]?.phone ?? null,
+      avatarUrl: user.avatarUrl,
+    },
     stats: {
       coursesCount: enrollments.length,
       videosCompleted: totals.completed,
