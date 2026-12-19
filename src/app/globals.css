@@ -57,6 +57,9 @@ html:not(.dark) {
   --neon-lime-soft: #F4E7DC;
 
   --brand: #1E4F91;
+  /* Focus rings belong to interactive controls, so they follow the CTA violet,
+     never the crimson brand: a red ring around a valid field reads as an error. */
+  --focus-ring: #7C3AED;
   --brand-ink: #1A457F;
   --brand-strong: #163B6D;
   --brand-soft: #E4EDF9;
@@ -638,7 +641,7 @@ h1, h2, h3 {
 }
 
 :focus-visible {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -1504,6 +1507,7 @@ html.dark body:has(.site-ref) { background-color: #080c14 !important; }
 
 .student-skin {
   /* ── reference palette ── */
+  --focus-ring: var(--gold);
   --sk-primary: #cd1818;
   --sk-primary-dark: #990020;
   --sk-blush: #ffccd7;
@@ -1989,7 +1993,7 @@ html[data-theme="dark"] .student-skin .skin-option[aria-checked="true"] {
 }
 
 .student-skin :focus-visible {
-  outline: 2px solid var(--sk-primary);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 

@@ -19,7 +19,7 @@ export default async function AssignmentResultsPage() {
     <div className="space-y-5 pb-12">
       <PageHeader title="نتائج الواجب" subtitle="درجات الواجبات اللي سلّمتها." overline="الواجبات" />
       <p className="rounded-[6px] border border-dashed border-sr-line bg-sr-panel px-6 py-12 text-center text-sm text-sr-muted">
-        لسه مفيش واجبات متصححة.
+        لا توجد بيانات
       </p>
     </div>
   );

@@ -46,6 +46,12 @@ export default async function AccountPage() {
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <Link
+            href="/dashboard/name"
+            className="rounded-[6px] border border-line px-4 py-2 text-sm font-bold text-ink"
+          >
+            تعديل الاسم
+          </Link>
+          <Link
             href="/dashboard/phone"
             className="rounded-[6px] border border-line px-4 py-2 text-sm font-bold text-ink"
           >
