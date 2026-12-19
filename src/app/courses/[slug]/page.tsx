@@ -192,11 +192,8 @@ export default async function CourseDetailPage({
           <section className="rounded-[1rem] bg-sr-card p-6 shadow-[var(--sr-shadow)]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-sr-display text-xl font-bold text-sr-ink">المحتوى</h2>
-              <span className="text-xs text-sr-muted">
-                {sectionsLabel(curriculum.lessons.length)} · {formatDuration(totalSeconds)}
-                {/* a zero question count is noise, same rule as the pills */}
-                {stats.questionsCount > 0 ? <> · اجمالي الاسئلة {stats.questionsCount}</> : null}
-              </span>
+              {/* The section/duration line was removed: the pills above already
+                  carry the counts, and the reference has no line here. */}
             </div>
 
             <div className="mt-4 divide-y divide-sr-line overflow-hidden rounded-[6px] border border-[#cbd5e1]">
@@ -252,8 +249,8 @@ export default async function CourseDetailPage({
 
           {/* An empty section with "coming soon" is a promise, not content:
               when both lists are empty the whole row disappears. */}
-          {curriculum.exams.length > 0 || curriculum.files.length > 0 ? (
-          <section className="grid gap-5 md:grid-cols-2">
+          {curriculum.exams.length > 0 ? (
+          <section className="grid gap-5 md:grid-cols-1">
             {curriculum.exams.length > 0 ? (
             <div className="rounded-[1rem] bg-sr-card p-6 shadow-[var(--sr-shadow)]">
               <h2 className="inline-flex items-center gap-2 font-sr-display text-lg font-bold text-sr-ink">
@@ -269,48 +266,6 @@ export default async function CourseDetailPage({
                       </span>
                     </li>
                   ))
-                )}
-              </ul>
-            </div>
-            ) : null}
-
-            {curriculum.files.length > 0 ? (
-            <div className="rounded-[1rem] bg-sr-card p-6 shadow-[var(--sr-shadow)]">
-              <h2 className="inline-flex items-center gap-2 font-sr-display text-lg font-bold text-sr-ink">
-                <FileText size={18} className="text-sr-primary" /> ملفات الكورس
-              </h2>
-              <ul className="mt-4 space-y-2.5 text-sm">
-                {(
-                  curriculum.files.map((f) => {
-                    const visible = owned || f.isFreePreview;
-                    /* The list used to be text only: the memo was named on the page
-                       and could not be opened. Delivery stays gated by
-                       /api/v1/files/:id (free preview, subscription or staff). */
-                    return (
-                      <li key={f.id} className="rounded-xl bg-sr-surface2">
-                        {visible ? (
-                          <a
-                            href={`/api/v1/files/${f.id}`}
-                            download
-                            className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:text-sr-primary"
-                          >
-                            <span className="inline-flex items-center gap-2 text-sr-ink">
-                              <Download size={15} className="shrink-0 text-sr-primary" />
-                              {f.title}
-                            </span>
-                            <span className="font-mono text-xs text-sr-muted">
-                              {(f.sizeBytes / 1_000_000).toFixed(1)}MB PDF
-                            </span>
-                          </a>
-                        ) : (
-                          <div className="flex items-center justify-between gap-3 px-4 py-3">
-                            <span className="text-sr-ink">{f.title}</span>
-                            <span className="font-mono text-xs text-sr-muted">للمشتركين</span>
-                          </div>
-                        )}
-                      </li>
-                    );
-                  })
                 )}
               </ul>
             </div>
@@ -380,15 +335,6 @@ export default async function CourseDetailPage({
             </div>
           </div>
 
-          <div className="flex items-center gap-4 rounded-[1rem] bg-sr-card p-5 shadow-[var(--sr-shadow)]">
-            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-sr-primary text-lg font-extrabold text-white">
-              م
-            </span>
-            <div>
-              <p className="text-sm font-bold text-sr-ink">{course.teacherName}</p>
-              <p className="text-xs text-sr-muted">معلم الرياضيات — الإعدادية والثانوية</p>
-            </div>
-          </div>
         </aside>
       </div>
 
