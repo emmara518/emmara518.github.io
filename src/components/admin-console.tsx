@@ -6644,6 +6644,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                   required
                   type="number"
                   dir="ltr"
+                  aria-label="المبلغ"
                   value={walletAdjustAmount}
                   onChange={(e) => setWalletAdjustAmount(e.target.value)}
                   placeholder="50 أو -50"
