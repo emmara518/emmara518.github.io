@@ -69,7 +69,15 @@ await withPage(async (page) => {
       P.check({ screen: label(screen), element: `قائمة ${screen.nav}`, ok: false, expected: navDef.selector, actual: "مفيش عنصر بالـselector", note: "القائمة نفسها مش موجودة في الصفحة" });
       continue;
     }
-    const got = actual.map(norm);
+    /* Declared extras: an item we add on purpose, recorded in the spec with a
+       reason (owner decision). The comparison stays literal for everything the
+       reference has; an undeclared extra is still a defect. */
+    const extras = (navDef.ours_extra || []).map((e) => norm(e.item || e));
+    const got = actual.map(norm).filter((t) => !extras.includes(t));
+    if (extras.length) {
+      const present = actual.map(norm).filter((t) => extras.includes(t));
+      console.log(`info ${label(screen)} · استثناءات معلنة: ${present.join(" · ") || "مفيش"} (${(navDef.ours_extra || []).map((e) => e.why || "").filter(Boolean).join(" | ")})`);
+    }
     const ok = got.length === expected.length && got.every((t, i) => t === expected[i]);
     P.check({
       screen: label(screen),

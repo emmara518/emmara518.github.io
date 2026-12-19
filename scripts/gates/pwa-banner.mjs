@@ -61,8 +61,12 @@ await withPage(async (page) => {
   if (res.noFooter) {
     check("في فوتر في الصفحة", false, PATH);
   } else if (!res.banner) {
-    console.log(`warn مفيش بانر تثبيت ظاهر على ${PATH} عند ٣٩٠ (مش تغطية)`);
-    check("مفيش بانر = مفيش تغطية", true, "بلا بانر");
+    /* Not a pass on coverage — the banner was simply absent, which is the
+       normal case in headless Chrome (no beforeinstallprompt). Read this as
+       «لم يُقَس» and use the geometric measurement for the real answer. */
+    console.log(`warn النتيجة: «مفيش بانر» — مش «مفيش تغطية». البانر مش ظاهر على ${PATH} عند ٣٩٠،`);
+    console.log("warn فالبوابة ما قاستش تغطية أصلًا. ده مش دليل إن البانر مش بيغطي؛ القياس الهندسي هو الدليل.");
+    check("مفيش بانر — البوابة لم تقس تغطية", true, "بلا بانر: النتيجة غير مقيسة");
   } else {
     check(
       "بانر التثبيت مش بيغطي أي نص ظاهر في الفوتر",

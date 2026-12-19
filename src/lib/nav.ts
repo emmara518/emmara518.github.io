@@ -26,8 +26,14 @@ export type NavItem = {
 
 /** Sidebar nav for the student workspace shell — the reference's ten items,
  *  same order and same names. Items with no data behind them yet still show
- *  (the screen renders an empty state) because the reference is the target. */
+ *  (the screen renders an empty state) because the reference is the target.
+ *
+ *  «الرئيسية» is ours, not the reference's (owner decision 2026-12-19). Without
+ *  it `/dashboard` had no active item at all: the student's own home screen was
+ *  the one page where the sidebar could not say where they were. Recorded as a
+ *  documented exception in reference/README.md. */
 export const STUDENT_NAV: NavItem[] = [
+  { href: "/dashboard", label: "الرئيسية", icon: Home, exact: true },
   { href: "/dashboard/account", label: "ملف المستخدم", icon: UserRound, match: ["/dashboard/settings"] },
   { href: "/dashboard/wallet", label: "شحن كود", icon: Ticket },
   { href: "/dashboard/center-codes", label: "محاضرات و اكواد السنتر", icon: BookOpen },

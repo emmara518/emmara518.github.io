@@ -32,6 +32,14 @@ from our own database.
   would let anyone who knows it open a guardian account and read their grades.
   Do not reopen this to match the reference.
 
+- **The student sidebar carries one item the reference does not: «الرئيسية».**
+  Added 2026-12-19 by owner decision. Without it `/dashboard` — the student's
+  own home — had **no active item at all** (`aria-current` count 0 on the
+  page), so the sidebar could not say where the student was. It sits first and
+  points at `/dashboard` with an exact match, so sub-pages still highlight their
+  own item (`/dashboard/courses` highlights «كورساتي»). Literal parity does not
+  beat a broken wayfinding state.
+
 - **Three colour tokens are darker than the reference's, for AA.** The
   reference's own values fail WCAG AA, and the owner decided accessibility wins
   over literal parity (2026-12-19): the reference's own mistakes are not ours to
