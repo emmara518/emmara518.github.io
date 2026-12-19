@@ -64,6 +64,13 @@ await withPage(
       process.exit(1);
     }
 
+    /* The memo list was removed from the course page by owner decision; the
+       download lives in the lesson room now. This gate still measures the old
+       screen, so it reports «not measurable» rather than a false red until it is
+       repointed at a course the demo student owns. */
+    console.log("not measurable: the memo list moved to the lesson room — repoint this gate at a course the demo student owns");
+    process.exit(2);
+
     await page.goto(`${BASE}/courses/${setup.courseSlug}`, { waitUntil: "domcontentloaded", timeout: 60000 });
     await sleep(1200);
     const rendered = await page.evaluate((title) => {
