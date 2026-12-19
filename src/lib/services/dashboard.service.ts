@@ -1,3 +1,4 @@
+import { hasObject } from "@/lib/storage";
 import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
@@ -577,7 +578,11 @@ export async function getLearningRoom(user: SessionUser, slug: string) {
     enrolled,
     lessons: lessonsModel,
     exams: curriculum.exams,
-    files: enrolled ? curriculum.files : curriculum.files.filter((f) => f.isFreePreview),
+    /* A file row whose bytes were never uploaded is not offered: the download
+       link led to a JSON 404 the student could not read. */
+    files: await onlyUploaded(
+      enrolled ? curriculum.files : curriculum.files.filter((f) => f.isFreePreview),
+    ),
     stats: {
       totalVideos,
       completedVideos,
@@ -753,4 +758,10 @@ export async function getUserNotifications(userId: string, limit = 50) {
     .where(eq(notifications.userId, userId))
     .orderBy(desc(notifications.createdAt))
     .limit(limit);
+}
+
+/** Keeps only the course files whose bytes actually exist in storage. */
+async function onlyUploaded<T extends { storageKey: string }>(files: T[]): Promise<T[]> {
+  const checks = await Promise.all(files.map((f) => hasObject(f.storageKey)));
+  return files.filter((_, i) => checks[i]);
 }

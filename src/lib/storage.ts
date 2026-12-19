@@ -76,6 +76,30 @@ export async function getObject(key: string): Promise<StoredObject | null> {
   }
 }
 
+/**
+ * True when the object's bytes are actually stored. The catalog can list a file
+ * row whose bytes were never uploaded, and the gated route answered that with a
+ * JSON 404 the student could not read — so the screen asks this before it draws
+ * a download link.
+ */
+export async function hasObject(key: string): Promise<boolean> {
+  if (!key || !key.startsWith("/uploads/")) return false;
+  if (DRIVER === "disk") {
+    try {
+      await fsp.access(diskPath(key));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  try {
+    const rows = await db.select({ key: storedFiles.key }).from(storedFiles).where(eq(storedFiles.key, key)).limit(1);
+    return rows.length > 0;
+  } catch {
+    return false;
+  }
+}
+
 export async function deleteObject(key: string): Promise<void> {
   if (DRIVER === "disk") {
     try {

@@ -3,19 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  ChevronDown,
-  ChevronLeft,
-  CircleCheckBig as CircleOkIcon,
-  CirclePlay,
-  ClipboardList,
-  EyeOff,
-  FileText,
-  Link2,
-  ListVideo,
-  LoaderCircle as Loader2,
-  Lock,
-} from "lucide-react";
+import { ChevronDown, ChevronLeft, CircleCheckBig as CircleOkIcon, CirclePlay, ClipboardList, Download, EyeOff, FileText, Link2, ListVideo, LoaderCircle as Loader2, Lock } from "lucide-react";
 import { Badge, Card, Progress, buttonStyles } from "./ui";
 
 /** The seed ships YouTube's public demo clip; a lesson still pointing at it has no real video. */
@@ -378,21 +366,33 @@ export function LessonRoom({
                   ))}
                 </ul>
               </Card>
+              {room.files.length > 0 ? (
               <Card className="space-y-3 p-5">
                 <h3 className="type-card-heading">
                   <FileText size={16} className="text-sr-primary" /> الملفات والمذكرات
                 </h3>
                 <ul className="space-y-2 text-base">
                   {room.files.map((f) => (
-                    <li key={f.id} className="flex items-center justify-between rounded-[6px] bg-sr-surface2/60 px-3.5 py-2.5">
+                    <li key={f.id} className="flex items-center justify-between gap-3 rounded-[6px] bg-sr-surface2/60 px-3.5 py-2.5">
                       <span>{f.title}</span>
-                      <span className="font-mono text-xs text-sr-muted">
-                        {(f.sizeBytes / 1_000_000).toFixed(1)}MB
+                      <span className="flex items-center gap-3">
+                        <span className="font-mono text-xs text-sr-muted">
+                          {(f.sizeBytes / 1_000_000).toFixed(1)}MB
+                        </span>
+                        {/* The row used to be a label with no way to open the file. */}
+                        <a
+                          href={`/api/v1/files/${f.id}`}
+                          download
+                          className="inline-flex items-center gap-1 rounded-[4px] border border-sr-line px-2 py-1 text-xs font-bold text-sr-primary hover:bg-sr-surface2"
+                        >
+                          <Download size={13} aria-hidden /> تحميل
+                        </a>
                       </span>
                     </li>
                   ))}
                 </ul>
               </Card>
+              ) : null}
             </div>
           </div>
 
