@@ -6,7 +6,9 @@ import { SectionHeader } from "@/components/admin/primitives";
 import { MobileList, MobileRow } from "@/components/admin/mobile-list";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { MessagesSquare, Layers } from "lucide-react";
+import { MessagesSquare, Layers, RotateCcw, EyeOff } from "lucide-react";
+import { ConfirmDialog, type ConfirmRequest } from "@/components/admin/confirm-dialog";
+import { ToastViewport, useToasts } from "@/components/admin/toast";
 
 /* جدول مجموعات المنتدى + جدول مجموعات الاسئلة — table-only screens that read the
    same admin lists their editing screens use. */
@@ -46,7 +48,7 @@ function useList(url: string) {
     }
   }, [url]);
   useEffect(() => { void load(); }, [load]);
-  return { rows, loading, error };
+  return { rows, loading, error, reload: load };
 }
 
 export function CommunityGroupsTableScreen() {
@@ -113,8 +115,44 @@ export function CommunityGroupsTableScreen() {
 }
 
 export function ExamGroupsTableScreen() {
-  const { rows, loading, error } = useList("/api/v1/admin/exam-groups");
+  const { rows, loading, error, reload } = useList("/api/v1/admin/exam-groups");
   const groups = rows as ExamGroup[];
+  const [confirmReq, setConfirmReq] = useState<ConfirmRequest | null>(null);
+  const [pending, setPending] = useState<string | null>(null);
+  const { toasts, push: pushToast, dismiss: dismissToast } = useToasts();
+
+  /* The API could archive a group but the screen had no button either way, so a
+     group switched off by any other path had no way back from the UI. Both
+     directions live here: تعطيل and استرجاع, each behind a confirm. */
+  function requestToggle(g: ExamGroup, next: boolean) {
+    setConfirmReq({
+      title: next ? `استرجاع مجموعة «${g.name}» من الأرشيف؟` : `تعطيل مجموعة «${g.name}»؟`,
+      description: next
+        ? "هترجع تظهر في غرفة الكورس، والامتحانات اللي جواها بتفضل زي ما هي."
+        : "هتتشال من غرفة الكورس، لكن الامتحانات اللي جواها والمحاولات بتتحفظ زي ما هي، وتقدر ترجّعها في أي وقت.",
+      confirmLabel: next ? "استرجاع" : "تعطيل",
+      tone: next ? "primary" : "danger",
+      onConfirm: async () => {
+        setPending(g.id);
+        try {
+          const res = await fetch(`/api/v1/admin/exam-groups/${g.id}`, {
+            method: "PATCH",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ isActive: next }),
+          });
+          const json = await res.json().catch(() => null);
+          if (!res.ok) throw new Error(json?.error?.message ?? "تعذر الحفظ");
+          pushToast("ok", next ? `اترجعت المجموعة «${g.name}».` : `اتعطّلت المجموعة «${g.name}» — تقدر ترجّعها من نفس الزرار.`);
+          await reload();
+        } catch (e) {
+          pushToast("err", e instanceof Error ? e.message : "تعذر الحفظ");
+        } finally {
+          setPending(null);
+        }
+      },
+    });
+  }
+
   return (
     <Card className="space-y-4 p-6">
       <SectionHeader icon={Layers} title="جدول مجموعات الاسئلة" count={groups.length} hint="كل مجموعة أسئلة بالكورس اللي تتبعها وعدد امتحاناتها" />
@@ -137,6 +175,27 @@ export function ExamGroupsTableScreen() {
                   { label: "عدد الامتحانات", value: g.examsCount ?? 0 },
                   { label: "الترتيب", value: g.sortOrder },
                 ]}
+                actions={
+                  g.isActive === false ? (
+                    <button
+                      type="button"
+                      disabled={pending === g.id}
+                      onClick={() => requestToggle(g, true)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1.5 text-xs text-muted disabled:opacity-50"
+                    >
+                      <RotateCcw size={14} /> استرجاع من الأرشيف
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={pending === g.id}
+                      onClick={() => requestToggle(g, false)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1.5 text-xs text-muted disabled:opacity-50"
+                    >
+                      <EyeOff size={14} /> تعطيل
+                    </button>
+                  )
+                }
               />
             )}
           />
@@ -158,7 +217,34 @@ export function ExamGroupsTableScreen() {
                     <td className={cn(td, "text-muted")}>{g.courseTitle ?? "—"}</td>
                     <td className={cn(td, "tabular-nums")}>{g.examsCount ?? 0}</td>
                     <td className={cn(td, "tabular-nums text-muted")}>{g.sortOrder}</td>
-                    <td className={td}><Badge tone={g.isActive === false ? "muted" : "success"}>{g.isActive === false ? "معطّلة" : "مفعّلة"}</Badge></td>
+                    <td className={td}>
+                      <div className="flex items-center gap-2">
+                        <Badge tone={g.isActive === false ? "muted" : "success"}>{g.isActive === false ? "معطّلة" : "مفعّلة"}</Badge>
+                        {g.isActive === false ? (
+                          <button
+                            type="button"
+                            disabled={pending === g.id}
+                            onClick={() => requestToggle(g, true)}
+                            aria-label={`استرجاع ${g.name} من الأرشيف`}
+                            title="استرجاع من الأرشيف"
+                            className="inline-flex items-center rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:border-brand/50 hover:text-brand cursor-pointer disabled:opacity-50"
+                          >
+                            <RotateCcw size={14} />
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={pending === g.id}
+                            onClick={() => requestToggle(g, false)}
+                            aria-label={`تعطيل ${g.name}`}
+                            title="تعطيل"
+                            className="inline-flex items-center rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:border-danger/50 hover:text-danger cursor-pointer disabled:opacity-50"
+                          >
+                            <EyeOff size={14} />
+                          </button>
+                        )}
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -166,6 +252,8 @@ export function ExamGroupsTableScreen() {
           </div>
         </>
       )}
+      <ConfirmDialog request={confirmReq} onDone={() => setConfirmReq(null)} />
+      <ToastViewport toasts={toasts} onDismiss={dismissToast} />
     </Card>
   );
 }
