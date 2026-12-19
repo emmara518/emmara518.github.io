@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Copy, RefreshCw, ShieldCheck } from "lucide-react";
-import { Button, Card } from "@/components/ui";
+import { Copy, RefreshCw, ShieldCheck, Phone } from "lucide-react";
+import { Button, Card, Input } from "@/components/ui";
 
 /**
  * The student's parent-link invite code. It is derived on the server from the
@@ -72,6 +72,75 @@ export function ParentInviteCard({ initialCode }: { initialCode: string }) {
       </div>
       <p aria-live="polite" className="min-h-5 text-sm font-bold text-brand">
         {note ?? ""}
+      </p>
+    </Card>
+  );
+}
+
+/**
+ * The guardian's mobile number, editable at any time.
+ *
+ * The register form makes it optional, so a student who skipped it could never
+ * hand their parent access: the parent-link code only matches a guardian phone
+ * stored on the student. This card is that missing door.
+ */
+export function GuardianPhoneCard({ initialPhone }: { initialPhone: string }) {
+  const [phone, setPhone] = useState(initialPhone);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true); setNote(null); setErr(null);
+    try {
+      const res = await fetch("/api/v1/me/profile", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ guardianPhone: phone.trim() }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) {
+        setErr(json?.error?.message ?? "تعذر الحفظ");
+        return;
+      }
+      setNote(phone.trim() ? "اتحفظ — ولي أمرك يقدر يسجّل بالرقم ده + الكود فوق." : "اتشال الرقم — مفيش ولي أمر هيتلاقى بالحساب.");
+    } catch {
+      setErr("مشكلة في الاتصال — حاول مرة أخرى");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card className="space-y-3 p-6">
+      <h2 className="inline-flex items-center gap-2 text-base font-black text-ink">
+        <Phone size={17} className="text-brand" aria-hidden />
+        رقم ولي الأمر
+      </h2>
+      <p className="text-xs leading-6 text-muted">
+        الرقم اللي ولي أمرك هيسجّل بيه. تقدر تضيفه أو تغيّره في أي وقت — من غير ما تحتاج تعمل حساب جديد.
+      </p>
+      <form onSubmit={save} className="flex flex-wrap items-end gap-2">
+        <label className="flex-1">
+          <span className="mb-1 block text-xs font-bold text-muted">رقم موبايل ولي الأمر</span>
+          <Input
+            dir="ltr"
+            inputMode="numeric"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="01xxxxxxxxx"
+            pattern="01[0-9]{9}"
+            title="11 رقمًا يبدأ بـ 01"
+            aria-label="رقم موبايل ولي الأمر"
+          />
+        </label>
+        <Button type="submit" variant="primary" disabled={busy} aria-busy={busy}>
+          {busy ? "بيحفظ…" : "حفظ الرقم"}
+        </Button>
+      </form>
+      <p aria-live="polite" className="min-h-5 text-sm font-bold">
+        {err ? <span className="text-danger">{err}</span> : <span className="text-brand">{note ?? ""}</span>}
       </p>
     </Card>
   );

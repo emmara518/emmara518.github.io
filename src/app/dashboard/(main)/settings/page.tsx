@@ -76,6 +76,7 @@ export default async function SettingsPage({
           name: data.profile.name,
           email: data.profile.email,
           phone: data.profile.phone,
+          guardianPhone: data.profile.guardianPhone ?? null,
           avatarUrl: data.profile.avatarUrl,
           gradeName: data.profile.gradeName,
           createdAt: data.profile.createdAt,

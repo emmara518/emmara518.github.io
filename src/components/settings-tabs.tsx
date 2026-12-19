@@ -8,7 +8,7 @@ import { SettingsProfileForm, type ProfileShape } from "@/components/settings-pr
 import { SettingsSessionsList, type SessionRow } from "@/components/settings-sessions-list";
 import { SettingsNotificationsForm } from "@/components/settings-notifications-form";
 import { SettingsAppearanceForm } from "@/components/settings-appearance-form";
-import { ParentInviteCard } from "@/components/parent-invite-card";
+import { ParentInviteCard, GuardianPhoneCard } from "@/components/parent-invite-card";
 import Link from "next/link";
 import { buttonStyles, Card, EmptyState } from "@/components/ui";
 import { formatDate } from "@/lib/format";
@@ -135,8 +135,12 @@ export function SettingsTabs({
         {active === "profile" ? <ProfileTab profile={profile} /> : null}
         {active === "security" ? (
           <div className="space-y-8">
-            <SecurityTab sessions={sessions} />
+            {/* The link code and the guardian number come first: they sat under
+                ten session rows, so the code read as missing to anyone who did
+                not scroll past them. */}
             {parentInviteCode ? <ParentInviteCard initialCode={parentInviteCode} /> : null}
+            {parentInviteCode ? <GuardianPhoneCard initialPhone={profile.guardianPhone ?? ""} /> : null}
+            <SecurityTab sessions={sessions} />
             {!parentInviteCode && parentInviteError ? (
               <Card className="space-y-2 p-5">
                 <p className="text-sm font-black text-ink">كود ربط ولي الأمر غير متاح الآن</p>

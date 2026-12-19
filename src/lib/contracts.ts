@@ -49,6 +49,13 @@ export const profileUpdateSchema = z
       .regex(EGYPT_PHONE_REGEX, "رقم الموبايل المصري غير صالح")
       .optional()
       .or(z.literal("")),
+    /** رقم ولي الأمر — يتعدّل من الإعدادات في أي وقت، وفاضي يعني «شيله» */
+    guardianPhone: z
+      .string()
+      .trim()
+      .regex(EGYPT_PHONE_REGEX, "رقم موبايل ولي الأمر المصري غير صالح")
+      .optional()
+      .or(z.literal("")),
   })
   .strict()
   .refine((v) => Object.keys(v).length > 0, { message: "مفيش أي بيانات للتحديث" });

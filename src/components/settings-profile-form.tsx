@@ -12,6 +12,7 @@ export type ProfileShape = {
   name: string;
   email: string;
   phone: string | null;
+  guardianPhone?: string | null;
   avatarUrl: string | null;
   gradeName: string | null;
   createdAt: Date | string;

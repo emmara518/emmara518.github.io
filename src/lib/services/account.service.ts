@@ -17,6 +17,7 @@ export async function getAccountOverview(userId: string, currentToken: string | 
         name: users.name,
         email: users.email,
         phone: users.phone,
+        guardianPhone: users.guardianPhone,
         role: users.role,
         avatarUrl: users.avatarUrl,
         createdAt: users.createdAt,
@@ -75,7 +76,7 @@ export async function destroyOtherSessions(userId: string, currentToken: string)
   return { revoked: rows.length };
 }
 
-export type ProfileUpdate = { name?: string; email?: string; phone?: string };
+export type ProfileUpdate = { name?: string; email?: string; phone?: string; guardianPhone?: string };
 
 /** The signed-in user's own row, the same shape the settings screen edits. */
 export async function getOwnProfile(userId: string) {
@@ -85,6 +86,7 @@ export async function getOwnProfile(userId: string) {
       name: users.name,
       email: users.email,
       phone: users.phone,
+      guardianPhone: users.guardianPhone,
       role: users.role,
       createdAt: users.createdAt,
     })
@@ -105,7 +107,7 @@ export async function getOwnProfile(userId: string) {
  * phone) are checked for collisions before they are written.
  */
 export async function updateOwnProfile(userId: string, input: ProfileUpdate) {
-  const patch: { name?: string; email?: string; phone?: string | null } = {};
+  const patch: { name?: string; email?: string; phone?: string | null; guardianPhone?: string | null } = {};
 
   if (input.name !== undefined) patch.name = input.name.trim();
 
@@ -133,6 +135,14 @@ export async function updateOwnProfile(userId: string, input: ProfileUpdate) {
       if (taken[0]) throw new ServiceError(409, "PHONE_TAKEN", "رقم الموبايل ده مستخدم في حساب تاني");
       patch.phone = phone;
     }
+  }
+
+  /* The guardian phone is what links a parent account to this student, and the
+     register form makes it optional. Without this the only moment to set it was
+     signup: a student who skipped it could never give their parent access. */
+  if (input.guardianPhone !== undefined) {
+    const guardian = input.guardianPhone.trim();
+    patch.guardianPhone = guardian === "" ? null : guardian;
   }
 
   if (Object.keys(patch).length === 0) {
