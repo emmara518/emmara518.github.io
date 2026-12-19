@@ -29,7 +29,10 @@ export function buttonStyles(variant: ButtonVariant = "primary", size: ButtonSiz
   return cn(
     "inline-flex items-center justify-center gap-2 rounded-xl font-semibold select-none",
     "transition-[background-color,color,box-shadow,transform] duration-150",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
+    /* One colour for interactive controls: the CTA violet. The crimson brand
+       stays for identity and errors, so a focused control never reads as an
+       error (that was the red ring around a valid field). */
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
     "active:translate-y-px active:brightness-95",
     "disabled:opacity-50 disabled:pointer-events-none disabled:active:translate-y-0",
     variant === "primary" &&
@@ -118,7 +121,7 @@ export function Badge({
 /* ── form controls ── */
 export const inputStyles = cn(
   "h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm text-ink sm:h-10",
-  "placeholder:text-muted/70 transition-colors focus:border-brand outline-none",
+  "placeholder:text-muted/70 transition-colors focus:border-gold outline-none",
   "aria-[invalid=true]:border-danger aria-[invalid=true]:focus:border-danger",
 );
 

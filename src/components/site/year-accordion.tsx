@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { formatEGP } from "@/lib/format";
+import { formatEGPRef } from "@/lib/format";
 import type { CategoryGroup } from "@/lib/services/catalog.service";
 
 /**
@@ -87,7 +87,7 @@ export function YearAccordion({
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       <span className="rounded-full bg-sr-blush px-3 py-1 text-xs font-bold text-sr-on-primary">
-                        {formatEGP(c.priceCents)}
+                        {formatEGPRef(c.priceCents)}
                       </span>
                       <Link
                         href={`/courses/${c.slug}`}

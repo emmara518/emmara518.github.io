@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { formatEGP } from "@/lib/format";
+import { formatEGPRef } from "@/lib/format";
 import { courseCover } from "@/lib/cover";
 
 /* ─────────────────────────────────────────────────────────────
@@ -134,11 +134,11 @@ export function CourseCard({
         <div className="mt-3 flex items-center gap-2 border-t border-sr-line pt-3">
           {priceBeforeDiscountCents && priceBeforeDiscountCents > priceCents ? (
             <span className="text-[11px] text-sr-muted line-through">
-              {formatEGP(priceBeforeDiscountCents)}
+              {formatEGPRef(priceBeforeDiscountCents)}
             </span>
           ) : null}
           <span className="rounded-full bg-sr-teal px-3 py-1 text-xs font-bold text-white">
-            {formatEGP(priceCents)}
+            {formatEGPRef(priceCents)}
           </span>
         </div>
       </div>

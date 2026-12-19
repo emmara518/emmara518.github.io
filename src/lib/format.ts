@@ -6,6 +6,14 @@ export function formatEGP(cents: number): string {
   return `${egp % 1 === 0 ? egp.toLocaleString("en-US", { maximumFractionDigits: 0 }) : egp.toFixed(2)} ج.م`;
 }
 
+/**
+ * The reference's own money shape on course surfaces: two decimals then
+ * «جنيهًا» («400.00 جنيهًا»). Internal screens keep formatEGP.
+ */
+export function formatEGPRef(cents: number): string {
+  return `${(cents / 100).toFixed(2)} جنيهًا`;
+}
+
 export function formatDuration(totalSeconds: number): string {
   const minutes = Math.round(totalSeconds / 60);
   if (minutes < 60) return `${minutes} دقيقة`;

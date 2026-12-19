@@ -162,7 +162,7 @@ export function EnrollPanel({
 
       <Button onClick={() => setOpen(true)} disabled={loading} size="lg" className="w-full">
         {loading ? <Loader2 size={17} className="animate-spin" /> : <CreditCard size={17} />}
-        {`اشترك الآن · ${formatEGP(total)}`}
+        اشترك الآن !
       </Button>
 
       {error ? (
