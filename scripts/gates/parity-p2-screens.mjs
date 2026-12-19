@@ -98,6 +98,35 @@ await withPage(async (page) => {
       await judge(path, role);
     }
   }
+  /* ── Critical texts ──────────────────────────────────────────────────────
+     A line that was fixed once must not come back. On 2026-12-19 a merge
+     resolution restored an older version of a page twice in one day
+     («أحدث الكورسات» and «شوف اشتراكاتك»), so the exact words the reference
+     uses are checked here, on the page and with the role that sees them. */
+  const CRITICAL_TEXTS = [
+    { path: "/years/sec-2", role: "student", texts: ["أحدث الكورسات", "شوف اشتراكاتك"] },
+    { path: "/register", role: "guest", texts: ["أنشئ حسابك الآن"] },
+  ];
+  for (const entry of CRITICAL_TEXTS) {
+    const opened = await openScreen(page, { path: entry.path, role: entry.role }, { console: consoleWatch });
+    if (opened.missingLogin) {
+      P.unmeasured({ screen: entry.path, element: "نصوص حرجة", note: `دخول ${entry.role} مش متاح` });
+      continue;
+    }
+    const text = await page.evaluate(() => (document.body.innerText || "").replace(/\s+/g, " "));
+    for (const wanted of entry.texts) {
+      const found = text.includes(wanted);
+      P.check({
+        screen: entry.path,
+        element: `نص حرج «${wanted}» (${entry.role})`,
+        ok: found,
+        expected: wanted,
+        actual: found ? "موجود" : "مفقود — رجع لنسخة قديمة",
+        note: found ? undefined : "سطر اتصلح قبل كده ورجع؛ ده اللي البوابة دي بتمنعه",
+      });
+    }
+  }
+
   consoleWatch.stop();
 }, { width: 1440, height: 900 });
 
