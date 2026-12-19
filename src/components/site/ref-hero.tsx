@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { HeroGeometry } from "./hero-geometry";
 
 /** The reference site's hero: photo cut-out on one side, the name, tagline and
  *  the violet CTA on the other. Measured on their page — 900 tall at 1440
@@ -26,19 +26,14 @@ export function RefHero() {
             </Link>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[520px] max-lg:aspect-[374/499]">
-            <div
-              aria-hidden
-              className="absolute inset-x-6 bottom-0 top-10 rounded-[45%_55%_60%_40%/50%] bg-sr-primary/90"
-            />
-            <Image
-              src="/brand/teacher.webp"
-              alt="م/ محمد سعيد"
-              width={988}
-              height={1163}
-              priority
-              className="relative z-10 h-auto w-full drop-shadow-[0_18px_40px_rgba(0,0,0,0.18)]"
-            />
+          {/* One SVG, exactly as the reference draws it: the teacher photo as an
+              <image> at their transform, the red blob, and 82 line paths that
+              draw themselves in. Art box measured on their page: 457x523. */}
+          <div
+            className="relative mx-auto w-[457px] max-w-full"
+            style={{ aspectRatio: "457 / 523" }}
+          >
+            <HeroGeometry />
           </div>
         </div>
       </section>

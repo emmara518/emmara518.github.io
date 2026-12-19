@@ -2162,3 +2162,12 @@ html[data-theme="dark"] .student-skin .skin-option[aria-checked="true"] {
     grid-area: link;
   }
 }
+
+/* Reference hero motion — honour the user's reduced-motion setting even though
+   the reference does not. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-geometry .geometric_forms path {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}

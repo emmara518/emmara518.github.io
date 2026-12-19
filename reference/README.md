@@ -76,3 +76,7 @@ from our own database.
   price pill and the course stat pill («واجبات», 16px). `parity-p6-styles` must
   compare **after** these three exceptions; a gate that fails on an
   accessibility fix has the defect.
+
+## بوابة التكافؤ p2/p6 على `algebra-1sec-term1`
+
+`parity:p2` و`parity:p6` بيحمرّوا على أي داتابيز محلية فيها الكورس `algebra-1sec-term1` **غير منشور** — البوابة بتفتح صفحة كورس مش موجودة، فالبندين («يرندر» و«زر الشراء الأساسي») بيفشلوا. ده **بيانات تست، مش عيب كود**: نفس البوابتين خضرا على البرودكشن وعلى أي داتابيز الكورس فيها منشور. لو شفتهم أحمر محليًا، انشر الكورس في الداتابيز المحلية أو تجاهلهم — متصلحش كود عشانهم. (مسجّل 2026-12-19.)
