@@ -129,7 +129,12 @@ export function CourseCard({
           ) : null}
         </div>
 
-        <p className="mt-2 line-clamp-2 text-xs leading-6 text-sr-muted">{summary}</p>
+        {/* Imported courses carry the source id where the summary belongs: the
+            card printed a bare number («47878») as if it were a description.
+            A summary that is only digits is not text — render nothing. */}
+        {/^\d+$/.test((summary ?? "").trim()) ? null : (
+          <p className="mt-2 line-clamp-2 text-xs leading-6 text-sr-muted">{summary}</p>
+        )}
 
         <div className="mt-3 flex items-center gap-2 border-t border-sr-line pt-3">
           {priceBeforeDiscountCents && priceBeforeDiscountCents > priceCents ? (
