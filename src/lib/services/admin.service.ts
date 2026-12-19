@@ -1,4 +1,4 @@
-import { desc, eq, sql, and, isNotNull } from "drizzle-orm";
+import { desc, eq, sql, and, isNotNull, isNull, gt } from "drizzle-orm";
 import { db } from "@/db";
 import {
   users,
@@ -866,6 +866,9 @@ export async function listCommunityPostsAdmin() {
 /* ── session & login audit ── */
 
 export async function listActiveSessionsAdmin(limit = 100) {
+  /* "Active" has to mean active. The list used to return every session row,
+     revoked and expired included, so a revoked session still looked live and
+     the count never went down after a revoke. */
   return db
     .select({
       id: sessions.id,
@@ -878,6 +881,7 @@ export async function listActiveSessionsAdmin(limit = 100) {
     })
     .from(sessions)
     .innerJoin(users, eq(sessions.userId, users.id))
+    .where(and(isNull(sessions.revokedAt), gt(sessions.expiresAt, new Date())))
     .orderBy(desc(sessions.createdAt))
     .limit(limit);
 }
