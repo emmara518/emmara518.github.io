@@ -19,21 +19,48 @@ const check = (name, ok, detail) => {
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+const DEMO_EMAIL = process.env.DEMO_EMAIL || "student@dros-math.com";
+const DEMO_PASS = process.env.DEMO_USER_PASSWORD || "StudentDros!2026";
+
+async function signIn(page, email, password) {
+  await page.goto(BASE + "/api/v1/auth/logout", { waitUntil: "domcontentloaded", timeout: 60000 }).catch(() => {});
+  await page.goto(BASE + "/login", { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.type('input[type="email"], input[autocomplete="username"]', email);
+  await page.type('input[type="password"]', password);
+  await Promise.all([
+    page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 60000 }).catch(() => {}),
+    page.click('button[type="submit"]'),
+  ]);
+}
+
 await withPage(
   async (page) => {
-    await page.goto(BASE + "/login", { waitUntil: "domcontentloaded", timeout: 60000 });
-    await page.type('input[type="email"], input[autocomplete="username"]', ADMIN);
-    await page.type('input[type="password"]', PASS);
-    await Promise.all([
-      page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 60000 }).catch(() => {}),
-      page.click('button[type="submit"]'),
-    ]);
+    /* The memo list lives in the lesson room, so the gate has to measure a
+       course the demo student actually owns: it asks that student first. */
+    await signIn(page, DEMO_EMAIL, DEMO_PASS);
+    await page.goto(BASE + "/dashboard/courses", { waitUntil: "domcontentloaded", timeout: 60000 });
+    await sleep(1500);
+    const ownedSlug = await page.evaluate(() => {
+      const hrefs = [...document.querySelectorAll('a[href*="/courses/"]')].map((a) => a.getAttribute("href") || "");
+      for (const h of hrefs) {
+        const parts = h.split("?")[0].split("/").filter(Boolean);
+        const i = parts.indexOf("courses");
+        if (i >= 0 && parts[i + 1] && !parts[i + 1].startsWith("?")) return parts[i + 1];
+      }
+      return null;
+    });
+    check("the demo student owns a course", Boolean(ownedSlug), ownedSlug ?? "none");
+    if (!ownedSlug) {
+      console.log(`course file download verification failed (${fail})`);
+      process.exit(1);
+    }
+    await signIn(page, ADMIN, PASS);
     await page.goto(BASE + "/admin", { waitUntil: "domcontentloaded", timeout: 60000 });
     await page.waitForFunction(() => document.body.innerText.includes("الكورسات"), { timeout: 40000 }).catch(() => {});
     await sleep(2000);
 
     const title = "مذكرة بوابة التحميل 1218";
-    const setup = await page.evaluate(async (title) => {
+    const setup = await page.evaluate(async ({ title, ownedSlug }) => {
       let courses = [];
       for (let i = 0; i < 6 && courses.length === 0; i++) {
         const res = await fetch("/api/v1/admin/courses");
@@ -41,7 +68,7 @@ await withPage(
         courses = json?.data?.courses ?? [];
         if (courses.length === 0) await new Promise((r) => setTimeout(r, 800));
       }
-      const course = courses.find((c) => c.status === "published") ?? courses[0];
+      const course = courses.find((c) => c.slug === ownedSlug) ?? courses.find((c) => c.status === "published") ?? courses[0];
       if (!course) return { error: "no course" };
       const form = new FormData();
       form.append("courseId", course.id);
@@ -57,21 +84,17 @@ await withPage(
         fileId: upJson?.data?.file?.id ?? null,
         uploadError: upJson?.error?.code ?? null,
       };
-    }, title);
+    }, { title, ownedSlug });
     check("a memo can be uploaded for a course", setup.uploadStatus === 201 && Boolean(setup.fileId), JSON.stringify(setup));
     if (!setup.fileId) {
       console.log(`course file download verification failed (${fail})`);
       process.exit(1);
     }
 
-    /* The memo list was removed from the course page by owner decision; the
-       download lives in the lesson room now. This gate still measures the old
-       screen, so it reports «not measurable» rather than a false red until it is
-       repointed at a course the demo student owns. */
-    console.log("not measurable: the memo list moved to the lesson room — repoint this gate at a course the demo student owns");
-    process.exit(2);
-
-    await page.goto(`${BASE}/courses/${setup.courseSlug}`, { waitUntil: "domcontentloaded", timeout: 60000 });
+    /* The memo list moved off the course page by owner decision: it is measured
+       in the lesson room now, signed in as the student who owns the course. */
+    await signIn(page, DEMO_EMAIL, DEMO_PASS);
+    await page.goto(`${BASE}/dashboard/courses/${setup.courseSlug}?lesson=1`, { waitUntil: "domcontentloaded", timeout: 60000 });
     await sleep(1200);
     const rendered = await page.evaluate((title) => {
       const rows = [...document.querySelectorAll("li")];
@@ -79,7 +102,7 @@ await withPage(
       const link = row?.querySelector('a[href^="/api/v1/files/"]');
       return { rowFound: Boolean(row), href: link?.getAttribute("href") ?? null };
     }, title);
-    check("the course page shows the memo", rendered.rowFound);
+    check("the lesson room shows the memo", rendered.rowFound);
     check("the memo row is a download link", Boolean(rendered.href), rendered.href ?? "no link");
 
     if (rendered.href) {
@@ -92,6 +115,8 @@ await withPage(
       check("the download arrives as an attachment", String(dl.disposition || "").includes("attachment"), String(dl.disposition));
     }
 
+    await signIn(page, ADMIN, PASS);
+    await page.goto(BASE + "/admin", { waitUntil: "domcontentloaded", timeout: 60000 }).catch(() => {});
     const cleanup = await page.evaluate(async (id) => {
       const res = await fetch(`/api/v1/admin/course-files/${id}`, { method: "DELETE" });
       return res.status;
