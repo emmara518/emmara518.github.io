@@ -1386,7 +1386,9 @@ html[data-motion="paused"] .pipeline-marquee-track {
   --sr-line: #cbd5e1;
   --sr-card: #ffffff;
   --sr-panel: #f3f4f6;
-  --sr-footer: #1f2937;
+  /* The reference's footer is the same teal in light and dark (measured on
+     their DOM in both themes): rgb(20, 61, 79). */
+  --sr-footer: #143d4f;
   --sr-dark-0: #080c14;
   --sr-dark-1: #111827;
   --sr-dark-2: #1f2937;
@@ -1416,7 +1418,7 @@ html.dark {
   --sr-line: #1f2937;
   --sr-card: #111827;
   --sr-panel: #1c1b1f;
-  --sr-footer: #111827;
+  --sr-footer: #143d4f;
   --sr-blush: #990020;
   --sr-on-primary: #ffccd7;
   --sr-shadow: -5px 5px 20px rgba(0, 0, 0, 0.65);
