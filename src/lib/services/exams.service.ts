@@ -415,6 +415,7 @@ export async function submitAttempt(
     questionId: q.id,
     choiceIndex: chosenMap.get(q.id) ?? null,
     correct: chosenMap.get(q.id) === q.correctIndex,
+    marks: q.marks,
   }));
 
   const [attempt] = open
@@ -575,6 +576,11 @@ export async function getExamResultForStudent(
     : [];
   const byId = new Map(bank.map((q) => [q.id, q]));
   const chosenBy = new Map((latest.answers ?? []).map((a) => [a.questionId, a.choiceIndex]));
+  /* The marks recorded with the attempt win over today's exam marks, so the
+     chips add up to the total the student was actually given. */
+  const recordedMarks = new Map(
+    (latest.answers ?? []).flatMap((a) => (typeof a.marks === "number" ? [[a.questionId, a.marks] as const] : []))
+  );
 
   const results = ids.flatMap((id) => {
     const q = byId.get(id);
@@ -589,7 +595,7 @@ export async function getExamResultForStudent(
         correctIndex: q.correctIndex,
         correct: chosen !== null && chosen === q.correctIndex,
         explanation: q.explanation,
-        marks: q.marks,
+        marks: recordedMarks.get(q.id) ?? q.marks,
       },
     ];
   });

@@ -361,7 +361,9 @@ export const examAttempts = pgTable(
     score: integer("score").notNull().default(0),
     totalMarks: integer("total_marks").notNull().default(0),
     answers: jsonb("answers")
-      .$type<{ questionId: string; choiceIndex: number | null; correct: boolean }[]>()
+      /* marks is what the question was worth when the attempt was submitted:
+         an old attempt must keep its own total after the teacher edits marks. */
+      .$type<{ questionId: string; choiceIndex: number | null; correct: boolean; marks?: number }[]>()
       .notNull(),
     /** When the student pressed "ابدأ" — written by the server, never the client. */
     startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
