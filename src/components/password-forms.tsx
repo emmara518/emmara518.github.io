@@ -20,8 +20,15 @@ export function ForgotPasswordForm() {
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
-    setBusy(true);
     setError(null);
+    /* The button used to be disabled until four characters were typed, with no
+       word about why: pressing it did nothing at all — no request, no message —
+       which read as a dead form. It stays pressable and answers in words. */
+    if (identifier.trim().length < 4) {
+      setError("اكتب الإيميل أو رقم الموبايل الأول (٤ حروف على الأقل)");
+      return;
+    }
+    setBusy(true);
     try {
       const res = await fetch("/api/v1/auth/forgot-password", {
         method: "POST",
@@ -58,7 +65,11 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    /* noValidate: the field is `required`, so the browser's own check fired
+       first and showed its English bubble ("Please fill out this field") — the
+       form's submit never ran, which is why a press produced no request and no
+       message at all. Our Arabic message answers instead. */
+    <form onSubmit={submit} noValidate className="space-y-4">
       <Field label="الإيميل أو رقم الموبايل">
         <Input
           id="forgot-identifier"
@@ -74,7 +85,7 @@ export function ForgotPasswordForm() {
           {error}
         </p>
       ) : null}
-      <Button type="submit" size="lg" className="w-full" disabled={busy || identifier.trim().length < 4}>
+      <Button type="submit" size="lg" className="w-full" disabled={busy}>
         {busy ? <Loader2 size={16} className="animate-spin" /> : null} ابعت طلب الاستعادة
       </Button>
       <p className="text-center text-xs leading-6 text-muted">
