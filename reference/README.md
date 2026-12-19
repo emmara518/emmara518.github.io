@@ -31,3 +31,18 @@ from our own database.
   owner on 2026-12-19: a student's number is not a secret, so the number alone
   would let anyone who knows it open a guardian account and read their grades.
   Do not reopen this to match the reference.
+
+- **Two colour tokens are darker than the reference's, for AA.** The reference's
+  own values fail WCAG AA, and the owner decided accessibility wins over literal
+  parity (2026-12-19): the reference's own mistakes are not ours to copy.
+
+  | token | reference | ours | contrast before to after |
+  |---|---|---|---|
+  | `--sr-muted` | `#6b7280` | `#5f6b7a` | 4.39:1 to **5.11:1** on `#f7f8fa` (5.43 on white, 4.93 on `#f3f4f6`) |
+  | `--sr-teal` | `#14b8a6` | `#0f766e` | white text 2.49:1 to **5.47:1** |
+
+  Why: `--sr-muted` carried about 25 small texts (empty states, meta, counters,
+  the course count) under AA; `--sr-teal` carries white text on the wallet's
+  Excel download and the catalog price («299.00 جنيهًا», 12px) — a purchase
+  figure the student decides on. `parity-p6-styles` must compare **after** these
+  two exceptions; a gate that fails on an accessibility fix has the defect.
