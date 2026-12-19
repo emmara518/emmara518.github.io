@@ -7,7 +7,14 @@ import { WhatsAppFab } from "@/components/site/ref-parts";
 import { YearAccordion } from "@/components/site/year-accordion";
 import { listCourseCategories, listCourses, listGrades } from "@/lib/services/catalog.service";
 
-export const revalidate = 60;
+// Rendered per request, never from a prerendered copy. The page used to be
+// ISR with `revalidate = 60`, and Vercel answers a stale entry with
+// `stale-while-revalidate` for up to a year: a fetch or a link preview could
+// get an older build's HTML while a browser got the current one. The catalog
+// is a single indexed query, so serving it fresh costs little and the header
+// now tells the truth (`no-store`).
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function generateMetadata({ params }: { params: Promise<{ grade: string }> }): Promise<Metadata> {
   const { grade } = await params;

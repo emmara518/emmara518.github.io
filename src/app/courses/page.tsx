@@ -9,7 +9,14 @@ import { listCourses, listGrades, listSubjects } from "@/lib/services/catalog.se
    course card. The admin table and the course page are immediate. Do not drop
    this cache to make the card tick instantly — it would put a database query on
    every catalogue visit. */
-export const revalidate = 60;
+// Rendered per request, never from a prerendered copy. The page used to be
+// ISR with `revalidate = 60`, and Vercel answers a stale entry with
+// `stale-while-revalidate` for up to a year: a fetch or a link preview could
+// get an older build's HTML while a browser got the current one. The catalog
+// is a single indexed query, so serving it fresh costs little and the header
+// now tells the truth (`no-store`).
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export const metadata: Metadata = { title: "الكورسات" };
 
