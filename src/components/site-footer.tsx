@@ -25,7 +25,11 @@ const SOCIALS = [
 export function SiteFooter() {
   return (
     <footer className="relative z-10 font-sr-body bg-sr-footer text-white">
-      <div className="mx-auto flex max-w-[1320px] flex-col items-center gap-5 px-4 py-[80px] text-center sm:px-8">
+      {/* On a phone the PWA install card is a fixed overlay at the bottom of the
+          screen (bottom-3, ~76px tall with its padding). The footer keeps room
+          for it so the credit line is never covered: 88px plus the device's
+          safe area on small screens, the reference's 80px from lg up. */}
+      <div className="mx-auto flex max-w-[1320px] flex-col items-center gap-5 px-4 pb-[calc(88px+env(safe-area-inset-bottom))] pt-[80px] text-center sm:px-8 lg:pb-[80px]">
         <Link href="/" aria-label="دروس ماث — الرئيسية">
           <Image
             src="/brand/logo.svg"
