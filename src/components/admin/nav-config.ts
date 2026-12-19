@@ -41,6 +41,7 @@ import {
   Trophy,
   UserPlus,
   UserSearch,
+  UserRound,
   Users,
   Wallet,
 } from "lucide-react";
@@ -154,6 +155,7 @@ export const CATEGORIES: CategoryDef[] = [
       { id: "add_student", label: "اضافة طالب", icon: UserPlus },
       { id: "manage_admin", label: "اضافه وتعديل مسؤول", icon: ShieldCheck },
       { id: "users_table", label: "جدول المستخدمين", icon: Users },
+      { id: "user_profile", label: "ملف المستخدم", icon: UserRound },
       { id: "users_stats", label: "احصائيات المستخدمين", icon: BarChart3 },
     ],
   },

@@ -106,6 +106,7 @@ import type {
   UserRow,
   VideoRow,
 } from "./admin/types";
+import { UserProfileScreen } from "@/components/admin/user-profile-screen";
 import { CouponsManageScreen } from "@/components/admin/coupons-manage";
 import { CourseCategoriesScreen, CourseSectionsScreen } from "@/components/admin/course-structure";
 import { EssayReviewScreen, EssayScheduleScreen, PrepaidLessonsScreen, SessionRevocationScreen } from "@/components/admin/essay-admin";
@@ -5373,6 +5374,10 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             )}
           </div>
         </Card>
+      )}
+
+      {activeCategory === "users" && activeSubFeature === "user_profile" && (
+        <UserProfileScreen users={users} subscriptions={subscriptions} orders={orders} />
       )}
 
       {activeCategory === "users" && activeSubFeature === "users_stats" && (
