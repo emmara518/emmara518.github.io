@@ -129,10 +129,15 @@ export function StudentOverview({
           <UserRound size={16} className="text-brand" />
           <h2 className="type-card-heading">احصائيات كورساتك</h2>
         </div>
+        {/* 1–3 rings share the row evenly and sit centred in whatever space is
+            left, so a single course does not leave the card lopsided. */}
         {rings.length === 0 ? (
           <p className="py-6 text-center text-sm font-semibold text-muted">مشترك في كورس لسه؟ هتلاقي تقدمك هنا.</p>
         ) : (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+          <div
+            className="grid grid-cols-1 justify-items-center gap-6 sm:grid-cols-3"
+            style={{ gridTemplateColumns: rings.length < 3 ? `repeat(${rings.length}, minmax(0, 1fr))` : undefined }}
+          >
             {rings.map((ring) => (
               <Ring key={ring.id} pct={ring.pct} label={ring.title} caption={ring.caption} />
             ))}

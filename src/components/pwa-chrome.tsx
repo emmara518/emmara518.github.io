@@ -125,7 +125,10 @@ export function PwaChrome() {
       {showInstall ? (
         <div
           className={cn(
-            "pointer-events-auto flex w-full max-w-sm items-center gap-2.5 rounded-2xl border border-brand/30 bg-surface/95 px-3.5 py-2.5 shadow-lift backdrop-blur",
+            /* The install prompt is a phone affordance. On desktop the browser
+               carries its own install control and this fixed card sat on top of
+               the page content, so it stays below lg only. */
+            "pointer-events-auto flex w-full max-w-sm items-center gap-2.5 rounded-2xl border border-brand/30 bg-surface/95 px-3.5 py-2.5 shadow-lift backdrop-blur lg:hidden",
             showOffline && "hidden",
           )}
         >
