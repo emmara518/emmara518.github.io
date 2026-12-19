@@ -49,8 +49,17 @@ export default async function LearningRoomPage({
   /* The URL may name a lesson this student cannot open. The room then opens the
      first free lesson, and it has to say so: before, ?lesson=3 quietly showed
      lesson 1 with no word about the lock. */
-  const lockedLesson =
-    requested && !requested.unlocked ? { title: requested.title, number: lessonIndex } : null;
+  /* Two ways a URL can name a lesson the student cannot open: the lesson exists
+     but is locked, or the number is past the end of the course. Both have to
+     answer — a number past the end used to fall through silently and show the
+     free lesson as if it were the one asked for. */
+  const lockedLesson = !requested
+    ? lessonIndex >= 1
+      ? { title: "", number: lessonIndex, missing: true }
+      : null
+    : !requested.unlocked
+      ? { title: requested.title, number: lessonIndex, missing: false }
+      : null;
   let shownLesson: number | null = null;
   if (requested?.unlocked && requested.videos[0]?.youtubeVideoId) {
     initialVideoId = requested.videos[0].id;

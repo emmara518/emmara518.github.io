@@ -69,13 +69,16 @@ export function LessonRoom({
   room: LearningRoomData;
   initialVideoId: string | null;
   /** A lesson the URL asked for that this student cannot open. */
-  lockedLesson?: { title: string; number: number } | null;
+  lockedLesson?: { title: string; number: number; missing?: boolean } | null;
   /** The lesson the room actually opened, so the address bar can stop lying. */
   shownLesson?: number | null;
   courseSlug?: string;
 }) {
   const router = useRouter();
   const [currentId, setCurrentId] = useState<string | null>(initialVideoId);
+  /* A locked video used to be a dead row: disabled, no words, nothing happened.
+     The press now answers with the same notice the lesson banner uses. */
+  const [blockedNotice, setBlockedNotice] = useState<string | null>(null);
   const [completedIds, setCompletedIds] = useState<Set<string>>(
     () => new Set(room.lessons.flatMap((l) => l.videos.filter((v) => v.completed).map((v) => v.id))),
   );
@@ -194,13 +197,33 @@ export function LessonRoom({
           className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-sr-primary/40 bg-sr-blush/40 px-4 py-3 text-sm text-sr-ink"
         >
           <p className="leading-7">
-            الدرس اللي طلبته «<b>{lockedLesson.title}</b>» للمشتركين — بتشوف الدرس المجاني دلوقتي.
+            {lockedLesson.missing ? (
+              <>الدرس رقم <b>{lockedLesson.number}</b> مش موجود في الكورس — بتشوف الدرس المجاني دلوقتي.</>
+            ) : (
+              <>الدرس اللي طلبته «<b>{lockedLesson.title}</b>» للمشتركين — بتشوف الدرس المجاني دلوقتي.</>
+            )}
           </p>
           {courseSlug ? (
             <Link href={`/courses/${courseSlug}`} className={buttonStyles("primary", "sm")}>
               اشترك للفتح
             </Link>
           ) : null}
+        </div>
+      ) : null}
+
+      {blockedNotice ? (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-sr-primary/40 bg-sr-blush/40 px-4 py-3 text-sm text-sr-ink"
+        >
+          <p className="leading-7">{blockedNotice}</p>
+          <button
+            type="button"
+            onClick={() => setBlockedNotice(null)}
+            className={buttonStyles("outline", "sm")}
+          >
+            تمام
+          </button>
         </div>
       ) : null}
 
@@ -409,13 +432,20 @@ export function LessonRoom({
                           return (
                             <button
                               key={v.id}
-                              disabled={!playable}
-                              onClick={() => setCurrentId(v.id)}
+                              aria-disabled={!playable}
+                              onClick={() => {
+                                if (!playable) {
+                                  setBlockedNotice(`«${v.title}» — ${lockLabel(v)}`);
+                                  return;
+                                }
+                                setBlockedNotice(null);
+                                setCurrentId(v.id);
+                              }}
                               title={!playable ? lockLabel(v) : v.title}
                               className={cn(
                                 "flex w-full items-center gap-3 px-4 py-3 text-start transition-colors",
                                 isCurrent ? "bg-[var(--brand-soft)]" : "hover:bg-sr-surface2/60",
-                                !playable && "cursor-not-allowed opacity-50",
+                                !playable && "cursor-pointer opacity-60",
                               )}
                             >
                               {done ? (
