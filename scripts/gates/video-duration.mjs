@@ -46,15 +46,23 @@ await withPage(
       return b ? (b.textContent || "").replace(/\s+/g, " ").trim().slice(0, 40) : null;
     }, titles);
     check("a course card opens the content manager", Boolean(card), card ?? `no card matching ${titles.slice(0, 2).join(" / ")}`);
-    await sleep(2500);
-
+    /* Wait for the lesson panel itself instead of a fixed sleep: the manager is
+       client-rendered and a slow mount used to be read as a missing button. */
+    const panelReady = await page
+      .waitForFunction(() => document.body.innerText.includes("إضافة فيديو للدرس"), { timeout: 20000, polling: 250 })
+      .then(() => true)
+      .catch(() => false);
     const opened = await page.evaluate(() => {
       const b = [...document.querySelectorAll("button")].find((n) => n.textContent.includes("إضافة فيديو للدرس"));
       b?.scrollIntoView({ block: "center" });
       b?.click();
       return Boolean(b);
     });
-    check("a lesson offers an add-video form", opened);
+    check(
+      "a lesson offers an add-video form",
+      panelReady && opened,
+      panelReady ? `الزر ${opened ? "اتضغط" : "مش موجود بعد ما اللوحة ظهرت"}` : "لوحة الدرس ما ظهرتش في 20 ثانية",
+    );
     await page.waitForFunction(() => document.body.innerText.includes("YouTube ID"), { timeout: 15000 }).catch(() => {});
     if (!opened) {
       console.log(`video duration verification failed (${fail})`);
@@ -103,9 +111,16 @@ await withPage(
     check("the typed 5 minutes is stored as 300 seconds", body?.durationSec === 300, JSON.stringify(body));
     check("the video is saved", saved);
 
-    await sleep(1500);
-    const listed = await page.evaluate((t) => document.body.innerText.includes(t), title);
-    check("the new video shows in the lesson", listed);
+    const listed = await page
+      .waitForFunction((t) => document.body.innerText.includes(t), { timeout: 20000, polling: 250 }, title)
+      .then(() => true)
+      .catch(() => false);
+    const listingNow = await page.evaluate(() => document.body.innerText.replace(/\s+/g, " ").slice(0, 200));
+    check(
+      "the new video shows in the lesson",
+      listed,
+      listed ? `«${title}» ظاهر` : `«${title}» مش ظاهر بعد 20 ثانية — أول الشاشة: ${listingNow.slice(0, 120)}`,
+    );
   },
   { width: 1440, height: 1000 },
 );
