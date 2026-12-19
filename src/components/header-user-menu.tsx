@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Bell, LogOut, Settings, UserRound } from "lucide-react";
+import { Bell, BookOpen, Home, LogOut, MessagesSquare, Settings, Ticket, UserRound } from "lucide-react";
 
 /**
  * The reference's public header for a signed-in visitor: a bell with its
@@ -147,9 +147,39 @@ export function HeaderUserMenu({
             className="absolute end-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-[6px] border border-line bg-surface shadow-lift"
           >
             <div className="border-b border-line px-4 py-3">
-              <p className="truncate text-sm font-bold text-ink">{name}</p>
+              <p className="truncate text-sm font-bold text-ink">اهلًا {name}</p>
               <p className="mt-0.5 text-xs text-muted">{roleLabel}</p>
             </div>
+            {/* The reference's menu, in its order: home, forum, code top-up,
+                my courses, my account, sign out. */}
+            <Link
+              href="/"
+              role="menuitem"
+              className="flex items-center gap-2 px-4 py-2.5 text-sm text-ink hover:bg-surface2"
+            >
+              <Home size={15} /> الصفحة الرئيسية
+            </Link>
+            <Link
+              href="/dashboard/community"
+              role="menuitem"
+              className="flex items-center gap-2 px-4 py-2.5 text-sm text-ink hover:bg-surface2"
+            >
+              <MessagesSquare size={15} /> منتدى الطلبة
+            </Link>
+            <Link
+              href="/dashboard/wallet"
+              role="menuitem"
+              className="flex items-center gap-2 px-4 py-2.5 text-sm text-ink hover:bg-surface2"
+            >
+              <Ticket size={15} /> شحن كود
+            </Link>
+            <Link
+              href="/dashboard/courses"
+              role="menuitem"
+              className="flex items-center gap-2 px-4 py-2.5 text-sm text-ink hover:bg-surface2"
+            >
+              <BookOpen size={15} /> كورساتي
+            </Link>
             <Link
               href={dashboardHref}
               role="menuitem"
