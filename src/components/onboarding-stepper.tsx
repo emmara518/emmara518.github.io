@@ -57,7 +57,7 @@ type Goal = (typeof GOALS)[number]["value"];
  * in this v1 (per spec). The "preview" link points at `/courses?welcome=1`
  * as an analytics hint; the always-visible "skip" goes straight to /dashboard.
  */
-export function OnboardingStepper({ firstName }: { firstName: string }) {
+export function OnboardingStepper({ firstName }: { firstName: string | null }) {
   const router = useRouter();
   const [index, setIndex] = useState(0);
   const [stage, setStage] = useState<Stage | null>(null);
@@ -84,7 +84,7 @@ export function OnboardingStepper({ firstName }: { firstName: string }) {
       <header className="space-y-1 text-center">
         <p className="inline-flex items-center gap-1.5 text-xs font-bold text-brand">
           <PartyPopper size={14} />
-          أهلاً {firstName}!
+          {firstName ? `أهلاً ${firstName}!` : "أهلاً بيك!"}
         </p>
         <h1 className="type-headline-display text-ink">خلّينا نعدّي دلوقتي على خطوات سريعة</h1>
         <div className="type-flourish" aria-hidden />

@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "أهلاً بيك" };
 
 export default async function WelcomePage() {
   const user = await getSessionUser();
-  const firstName = user?.name?.split(/\s+/)[0] ?? "يا طالب";
+  const firstName = user?.name?.split(/\s+/)[0] ?? null;
 
   return <OnboardingStepper firstName={firstName} />;
 }
