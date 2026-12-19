@@ -6,6 +6,7 @@ import Link from "next/link";
 import { LoaderCircle as Loader2, LogIn, UserPlus } from "lucide-react";
 import { Button, Input } from "./ui";
 import { Field, PasswordInput } from "./ui-field";
+import { ForgotPasswordForm } from "./password-forms";
 import { isAdminRole, type Role } from "@/lib/rbac";
 import { safeNext } from "@/lib/safe-next";
 
@@ -17,6 +18,7 @@ function ErrorNote({ message }: { message: string | null }) {
 }
 
 export function LoginForm({ authDisabled = false }: { authDisabled?: boolean }) {
+  const [showReset, setShowReset] = useState(false);
   const router = useRouter();
   const search = useSearchParams();
   const next = safeNext(search.get("next"));
@@ -113,11 +115,25 @@ export function LoginForm({ authDisabled = false }: { authDisabled?: boolean }) 
         تسجيل الدخول
       </Button>
 
+      {/* The reference opens the reset inside the login screen instead of
+          sending the student to a separate page. */}
       <p className="pt-2 text-center text-sm">
-        <Link href="/forgot-password" className="font-bold text-brand hover:underline">
+        <button
+          type="button"
+          onClick={() => setShowReset((v) => !v)}
+          aria-expanded={showReset}
+          aria-controls="login-reset-panel"
+          className="font-bold text-brand hover:underline"
+        >
           هل نسيت كلمة السر؟ اضغط هنا
-        </Link>
+        </button>
       </p>
+
+      {showReset ? (
+        <div id="login-reset-panel" className="rounded-xl border border-line bg-surface2/60 p-4">
+          <ForgotPasswordForm />
+        </div>
+      ) : null}
 
       <p className="pt-2 text-center text-sm text-muted">
         لا يوجد لديك حساب؟{" "}
