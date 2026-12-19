@@ -24,6 +24,15 @@ from our own database.
 
 ## Deliberate differences from the reference (decided, not defects)
 
+- **The footer credit names the client, not the reference's developers.** The
+  reference line reads `<Developed By>Omar,Emad<All Copy Rights Reserved @2026>`
+  — the two names are the reference site's own developers. The owner's decision
+  (2026-12-19 21:12): «لا سلمها كوبي رايت بتاعت محمد سعيد أكاديمي». The line now
+  reads `<Developed By>Mohamed Saeed Academy<All Copy Rights Reserved @2026>`,
+  same structure, same Comfortaa face, same `dir="ltr"`; only the name changed.
+  Shipping another site's developers' names on the client's platform is not
+  parity, it is a mistake the client would have to explain.
+
 - **Parent portal (`/register-parent`).** The texts are the reference's own
   («لوحة متابعة ولي الأمر», its line, «رقم هاتفك», «ابدأ المتابعة»). The flow
   is not: the reference links a guardian by two phone numbers alone, ours also

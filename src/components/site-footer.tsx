@@ -73,7 +73,10 @@ export function SiteFooter() {
           style={{ fontFamily: "var(--font-comfortaa), ui-sans-serif, sans-serif" }}
         >
           <span className="inline-flex items-center gap-1 font-bold"><span className="text-[#F9B39F]">{"<"}</span><span className="text-[#F7987E]">Developed By</span><span className="text-[#F9B39F]">{">"}</span></span>
-          <span><a href="https://www.facebook.com/Om4rS4Ieh/" target="_blank" rel="noopener noreferrer" className="px-2 font-bold text-[#E1EAE9] hover:opacity-80">Omar</a><span>,</span><a href="https://www.facebook.com/emad.sharf.16" target="_blank" rel="noopener noreferrer" className="px-3 font-bold text-[#E1EAE9] hover:opacity-80">Emad</a></span>
+          {/* Owner decision 2026-12-19 21:12: the platform cannot ship another
+              site's developers' names. Same structure, same face, same ltr line —
+              only the name changed. Recorded as a deliberate difference. */}
+          <span className="px-2 font-bold text-[#E1EAE9]">Mohamed Saeed Academy</span>
           <span className="inline-flex items-center gap-1 font-bold"><span className="text-[#F9B39F]">{"<"}</span><span className="text-[#F7987E]">All Copy Rights Reserved @2026</span><span className="text-[#F9B39F]">{">"}</span></span>
         </div>
       </div>
