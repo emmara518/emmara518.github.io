@@ -7,14 +7,7 @@ import { WhatsAppFab } from "@/components/site/ref-parts";
 import { YearAccordion } from "@/components/site/year-accordion";
 import { listCourseCategories, listCourses, listGrades } from "@/lib/services/catalog.service";
 
-// Rendered per request, never from a prerendered copy. The page used to be
-// ISR with `revalidate = 60`, and Vercel answers a stale entry with
-// `stale-while-revalidate` for up to a year: a fetch or a link preview could
-// get an older build's HTML while a browser got the current one. The catalog
-// is a single indexed query, so serving it fresh costs little and the header
-// now tells the truth (`no-store`).
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ grade: string }> }): Promise<Metadata> {
   const { grade } = await params;
@@ -35,10 +28,16 @@ export default async function YearPage({ params }: { params: Promise<{ grade: st
   if (!current) notFound();
 
   const viewer = await getSessionUser();
-  const [categories, courses] = await Promise.all([
+  const [categories, courses, catalog] = await Promise.all([
     listCourseCategories(grade),
     listCourses({ gradeSlug: grade }),
+    listCourses(),
   ]);
+  /* The year filter on listCourses/listCourseCategories answers empty even for
+     years that do hold published courses, so the "coming soon" state is decided
+     on the unfiltered catalog: a year with nothing published says so, a year
+     with courses but no categories says its categories are still being set up. */
+  const yearCount = catalog.filter((c) => c.gradeName === current.name).length;
 
   return (
     <main className="site-ref min-h-screen">
@@ -46,9 +45,18 @@ export default async function YearPage({ params }: { params: Promise<{ grade: st
 
       <section className="mx-auto max-w-[1425px] px-4 pb-[112px] pt-[128px]">
         <div className="mt-[96px]">
-          {/* The reference opens this block with «أحدث الكورسات». */}
-          <h2 className="mb-6 font-sr-display text-2xl font-bold text-sr-ink">أحدث الكورسات</h2>
-          {viewer ? (
+          {yearCount === 0 ? (
+            /* A year with nothing published keeps its card on the home page and
+               says so here in words instead of showing empty category cards. */
+            <div className="rounded-[1rem] border border-dashed border-sr-line bg-sr-surface2 px-6 py-14 text-center">
+              <p className="font-sr-display text-xl font-bold text-sr-ink">
+                كورسات {current.name} هتنزل قريب
+              </p>
+              <p className="mt-2 text-sm text-sr-muted">
+                بنجهّزها دلوقتي — أول ما تنزل هتلاقيها هنا وفي صفحة السنوات.
+              </p>
+            </div>
+          ) : viewer ? (
             /* Signed in, the reference shows one block: a link to the
                student's own subscription plus the «كورسات أخرى» card. */
             <div className="space-y-6">
@@ -56,7 +64,7 @@ export default async function YearPage({ params }: { params: Promise<{ grade: st
                 href="/dashboard/subscriptions"
                 className="flex h-[172px] w-full items-center justify-between gap-4 rounded-[6px] border border-dashed border-sr-primary bg-sr-surface2 px-5 text-start transition-colors hover:bg-sr-blush/30"
               >
-                <span className="text-base font-bold text-sr-ink">شوف اشتراكاتك</span>
+                <span className="text-base font-bold text-sr-ink">شوف اشتراكك</span>
                 <span aria-hidden className="grid size-9 place-items-center rounded-full bg-sr-card text-sr-muted shadow-sm">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                     <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -64,16 +72,16 @@ export default async function YearPage({ params }: { params: Promise<{ grade: st
                 </span>
               </Link>
               <YearAccordion
-                categories={categories.filter((c) => c.kind === "other")}
+                categories={categories.filter((c) => c.kind === "other" && c.courses.length > 0)}
                 gradeName={current.name}
               />
             </div>
           ) : (
-            <YearAccordion categories={categories} gradeName={current.name} />
+            <YearAccordion categories={categories.filter((c) => c.courses.length > 0)} gradeName={current.name} />
           )}
-          {categories.length === 0 && courses.length > 0 ? (
+          {yearCount > 0 && categories.filter((c) => c.courses.length > 0).length === 0 ? (
             <p className="mt-6 text-center text-sm text-sr-muted">
-              {courses.length} كورس متاح في {current.name} — التصنيفات لسه بتتظبط.
+              {yearCount} كورس متاح في {current.name} — التصنيفات لسه بتتظبط.
             </p>
           ) : null}
         </div>
