@@ -124,6 +124,7 @@ export const CATEGORIES: CategoryDef[] = [
       { id: "course_sections_move", label: "نقل مجموعات الكورس", icon: ArrowRightLeft },
       { id: "videos_manage", label: "اضافة وتعديل الفيديوهات", icon: MonitorPlay },
       { id: "videos_table", label: "جدول الفيديوهات", icon: Film },
+      { id: "video_stats", label: "احصائيات الفيديوهات", icon: BarChart3 },
       { id: "booklets_manage", label: "اضافة وتعديل المذكرات", icon: Notebook },
       { id: "courses_table", label: "جدول الكورسات", icon: ListVideo },
     ],
@@ -142,7 +143,9 @@ export const CATEGORIES: CategoryDef[] = [
       { id: "bulk_questions_add", label: "اضافة اكثر من سؤال", icon: ListPlus },
       { id: "exams_table", label: "جدول الامتحانات", icon: ClipboardList },
       { id: "questions_table", label: "جدول الاسئلة", icon: Database },
+      { id: "exam_stats", label: "احصائيات الامتحانات", icon: BarChart3 },
       { id: "exam_results_table", label: "جدول نتائج الامتحانات", icon: Trophy },
+      { id: "assignment_results", label: "جدول نتائج الواجبات", icon: ClipboardCheck },
     ],
   },
   {

@@ -1,0 +1,139 @@
+import { desc, eq, sql } from "drizzle-orm";
+import { db } from "@/db";
+import {
+  assignmentSubmissions,
+  assignments,
+  courses,
+  examAttempts,
+  exams,
+  lessons,
+  studentProgress,
+  users,
+  videos,
+} from "@/db/schema";
+
+/**
+ * The three statistics screens the reference keeps: video statistics, exam
+ * statistics and homework results. Every column here is computed from a column
+ * that exists — no placeholder metrics.
+ */
+
+export interface VideoStatRow {
+  id: string;
+  title: string;
+  courseTitle: string;
+  lessonTitle: string;
+  durationSec: number;
+  viewers: number;
+  views: number;
+  completed: number;
+  avgWatchedSec: number;
+  completionRate: number | null;
+  lastViewedAt: string | null;
+}
+
+export async function listVideoStatsAdmin(): Promise<VideoStatRow[]> {
+  const rows = await db
+    .select({
+      id: videos.id,
+      title: videos.title,
+      courseTitle: courses.title,
+      lessonTitle: lessons.title,
+      durationSec: videos.durationSec,
+      viewers: sql<number>`(SELECT count(DISTINCT p.user_id)::int FROM ${studentProgress} p WHERE p.video_id = ${videos.id})`,
+      views: sql<number>`(SELECT COALESCE(sum(p.view_count), 0)::int FROM ${studentProgress} p WHERE p.video_id = ${videos.id})`,
+      completed: sql<number>`(SELECT count(*)::int FROM ${studentProgress} p WHERE p.video_id = ${videos.id} AND p.completed_at IS NOT NULL)`,
+      avgWatched: sql<number>`(SELECT COALESCE(round(avg(p.watched_seconds)), 0)::int FROM ${studentProgress} p WHERE p.video_id = ${videos.id})`,
+      lastViewedAt: sql<string | null>`(SELECT max(p.last_viewed_at)::text FROM ${studentProgress} p WHERE p.video_id = ${videos.id})`,
+    })
+    .from(videos)
+    .innerJoin(lessons, eq(videos.lessonId, lessons.id))
+    .innerJoin(courses, eq(lessons.courseId, courses.id))
+    .orderBy(videos.title)
+    .limit(300);
+
+  return rows.map((r) => ({
+    id: r.id,
+    title: r.title,
+    courseTitle: r.courseTitle,
+    lessonTitle: r.lessonTitle,
+    durationSec: r.durationSec,
+    viewers: r.viewers,
+    views: r.views,
+    completed: r.completed,
+    avgWatchedSec: r.avgWatched,
+    completionRate: r.viewers > 0 ? Math.round((r.completed / r.viewers) * 100) : null,
+    lastViewedAt: r.lastViewedAt,
+  }));
+}
+
+export interface ExamStatRow {
+  id: string;
+  title: string;
+  courseTitle: string;
+  attemptsCount: number;
+  studentsCount: number;
+  passedCount: number;
+  passRate: number | null;
+  avgPercent: number | null;
+}
+
+export async function listExamStatsAdmin(): Promise<ExamStatRow[]> {
+  const rows = await db
+    .select({
+      id: exams.id,
+      title: exams.title,
+      courseTitle: courses.title,
+      attemptsCount: sql<number>`(SELECT count(*)::int FROM ${examAttempts} a WHERE a.exam_id = ${exams.id})`,
+      studentsCount: sql<number>`(SELECT count(DISTINCT a.user_id)::int FROM ${examAttempts} a WHERE a.exam_id = ${exams.id})`,
+      passedCount: sql<number>`(SELECT count(*)::int FROM ${examAttempts} a WHERE a.exam_id = ${exams.id} AND a.total_marks > 0 AND (a.score::numeric / a.total_marks) >= 0.6)`,
+      avgPercent: sql<number | null>`(SELECT round(avg(a.score::numeric / NULLIF(a.total_marks,0) * 100))::int FROM ${examAttempts} a WHERE a.exam_id = ${exams.id})`,
+    })
+    .from(exams)
+    .innerJoin(courses, eq(exams.courseId, courses.id))
+    .orderBy(desc(exams.createdAt))
+    .limit(200);
+
+  return rows.map((r) => ({
+    ...r,
+    passRate: r.attemptsCount > 0 ? Math.round((r.passedCount / r.attemptsCount) * 100) : null,
+  }));
+}
+
+export interface AssignmentResultRow {
+  id: string;
+  assignmentTitle: string;
+  courseTitle: string;
+  studentName: string;
+  studentEmail: string;
+  score: number | null;
+  maxScore: number;
+  graded: boolean;
+  submittedAt: string;
+}
+
+export async function listAssignmentResultsAdmin(): Promise<AssignmentResultRow[]> {
+  const rows = await db
+    .select({
+      id: assignmentSubmissions.id,
+      assignmentTitle: assignments.title,
+      courseTitle: courses.title,
+      studentName: users.name,
+      studentEmail: users.email,
+      score: assignmentSubmissions.score,
+      maxScore: assignments.maxScore,
+      submittedAt: assignmentSubmissions.submittedAt,
+    })
+    .from(assignmentSubmissions)
+    .innerJoin(assignments, eq(assignmentSubmissions.assignmentId, assignments.id))
+    .innerJoin(courses, eq(assignments.courseId, courses.id))
+    .innerJoin(users, eq(assignmentSubmissions.userId, users.id))
+    .orderBy(desc(assignmentSubmissions.submittedAt))
+    .limit(300);
+
+  return rows.map((r) => ({
+    ...r,
+    graded: r.score !== null,
+    submittedAt: r.submittedAt.toISOString(),
+  }));
+}

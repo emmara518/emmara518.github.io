@@ -23,6 +23,11 @@ import {
   listStagesAdmin,
 } from "@/lib/services/admin.service";
 import { listGrades, listSubjects } from "@/lib/services/catalog.service";
+import {
+  listAssignmentResultsAdmin,
+  listExamStatsAdmin,
+  listVideoStatsAdmin,
+} from "@/lib/services/admin-analytics.service";
 import { AdminConsole } from "@/components/admin-console";
 import {
   listCentersAdmin,
@@ -145,6 +150,12 @@ export default async function AdminPage() {
     safe("center_stats", [], centerSubscriberStats()),
   ]);
 
+  const [videoStats, examStats, assignmentResults] = await Promise.all([
+    safe("video_stats", [] as Awaited<ReturnType<typeof listVideoStatsAdmin>>, listVideoStatsAdmin()),
+    safe("exam_stats", [] as Awaited<ReturnType<typeof listExamStatsAdmin>>, listExamStatsAdmin()),
+    safe("assignment_results", [] as Awaited<ReturnType<typeof listAssignmentResultsAdmin>>, listAssignmentResultsAdmin()),
+  ]);
+
   return (
     <AdminConsole
       actor={{ name: user.name, role: user.role }}
@@ -180,6 +191,9 @@ export default async function AdminPage() {
       centerGroups={centerGroupRows}
       centerStudents={centerStudentRows}
       centerStats={centerStatRows}
+      videoStats={videoStats}
+      examStats={examStats}
+      assignmentResults={assignmentResults}
       fetchErrors={fetchErrors}
     />
   );

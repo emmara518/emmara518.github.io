@@ -112,6 +112,16 @@ import { CouponsManageScreen } from "@/components/admin/coupons-manage";
 import { CourseCategoriesScreen, CourseSectionsScreen } from "@/components/admin/course-structure";
 import { EssayReviewScreen, EssayScheduleScreen, PrepaidLessonsScreen, SessionRevocationScreen } from "@/components/admin/essay-admin";
 import { ForumCommentsScreen, ForumNotificationsScreen, ForumPostsScreen } from "@/components/admin/forum-admin";
+import {
+  AssignmentResultsScreen,
+  ExamStatsScreen,
+  VideoStatsScreen,
+} from "@/components/admin/analytics-tables";
+import type {
+  AssignmentResultRow,
+  ExamStatRow,
+  VideoStatRow,
+} from "@/lib/services/admin-analytics.service";
 import type {
   CenterRow,
   CenterGroupRow,
@@ -353,6 +363,9 @@ export function AdminConsole({
   invoices,
   communityPosts,
   stages,
+  videoStats = [],
+  examStats = [],
+  assignmentResults = [],
   fetchErrors = [],
 }: {
   actor: { name: string; role: Role };
@@ -374,6 +387,9 @@ export function AdminConsole({
   invoices: InvoiceRow[];
   communityPosts: PostRow[];
   stages: StageRow[];
+  videoStats?: VideoStatRow[];
+  examStats?: ExamStatRow[];
+  assignmentResults?: AssignmentResultRow[];
   /** Optional list of sections whose server fetch failed. The
    *  console surfaces them in a single inline banner so the operator
    *  is never silently looking at empty tables. */
@@ -4282,6 +4298,18 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       )}
 
       {/* ═══ 3. EXAMS & QUESTION BANK ═══ */}
+      {activeCategory === "academic" && activeSubFeature === "video_stats" && (
+        <VideoStatsScreen rows={videoStats} />
+      )}
+
+      {activeCategory === "exams" && activeSubFeature === "exam_stats" && (
+        <ExamStatsScreen rows={examStats} />
+      )}
+
+      {activeCategory === "exams" && activeSubFeature === "assignment_results" && (
+        <AssignmentResultsScreen rows={assignmentResults} />
+      )}
+
       {activeCategory === "exams" && activeSubFeature === "exam_groups_list" && (
         <ExamGroupsTableScreen />
       )}
