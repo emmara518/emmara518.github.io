@@ -32,13 +32,21 @@ from our own database.
   would let anyone who knows it open a guardian account and read their grades.
   Do not reopen this to match the reference.
 
-- **The student sidebar carries one item the reference does not: «الرئيسية».**
-  Added 2026-12-19 by owner decision. Without it `/dashboard` — the student's
-  own home — had **no active item at all** (`aria-current` count 0 on the
-  page), so the sidebar could not say where the student was. It sits first and
-  points at `/dashboard` with an exact match, so sub-pages still highlight their
-  own item (`/dashboard/courses` highlights «كورساتي»). Literal parity does not
-  beat a broken wayfinding state.
+- **«الرئيسية» was added to the student sidebar and then removed.** Added
+  2026-12-19 so `/dashboard` would have an active item, removed the same day by
+  the owner after a side-by-side read: the sidebar showed eleven items against
+  the reference's ten, and the reference starts at «ملف المستخدم». Parity wins
+  here — the home screen stays reachable by pressing the logo, which is
+  standard. Consequence kept on purpose: `/dashboard` has no highlighted item
+  again. Do not re-add it.
+
+- **Empty blocks are not rendered.** The course page used to print «0 امتحان
+  إلكتروني», «0 ملف مرفق», «0 واجب», «تُضاف الاختبارات قريبًا.» and «لا توجد
+  ملفات بعد.». The owner's rule (2026-12-19): a block that counts zero, or
+  promises something later, is not shown at all; a block that carries a real
+  feature the student uses stays even when the reference has nothing like it
+  (wallet and transfers, charge codes, the parent portal and its invite code,
+  «ماذا أفعل الآن؟» and «اختباراتي», notifications, settings).
 
 - **Three colour tokens are darker than the reference's, for AA.** The
   reference's own values fail WCAG AA, and the owner decided accessibility wins

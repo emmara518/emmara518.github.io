@@ -138,11 +138,12 @@ export default async function CourseDetailPage({
           />
 
           <div className="relative z-10 space-y-6">
+            {/* Zero pills are noise — the same rule as the stats rows below. */}
             <div className="flex flex-wrap gap-2 sm:gap-3">
-              <Pill icon={<PlayCircle size={14} />} value={videosCount} label="فيديوهات" tone="cyan" />
-              <Pill icon={<ClipboardList size={14} />} value={stats.examsCount} label="امتحانات" tone="yellow" />
-              <Pill icon={<BookOpen size={14} />} value={stats.assignmentsCount} label="واجبات" tone="blue" />
-              <Pill icon={<FileText size={14} />} value={stats.filesCount} label="ملفات" tone="files" />
+              {videosCount > 0 ? <Pill icon={<PlayCircle size={14} />} value={videosCount} label="فيديوهات" tone="cyan" /> : null}
+              {stats.examsCount > 0 ? <Pill icon={<ClipboardList size={14} />} value={stats.examsCount} label="امتحانات" tone="yellow" /> : null}
+              {stats.assignmentsCount > 0 ? <Pill icon={<BookOpen size={14} />} value={stats.assignmentsCount} label="واجبات" tone="blue" /> : null}
+              {stats.filesCount > 0 ? <Pill icon={<FileText size={14} />} value={stats.filesCount} label="ملفات" tone="files" /> : null}
             </div>
 
             <h1 className="font-sr-display text-2xl font-bold leading-normal sm:text-[32px] sm:leading-12">
@@ -256,15 +257,17 @@ export default async function CourseDetailPage({
             </div>
           </section>
 
+          {/* An empty section with "coming soon" is a promise, not content:
+              when both lists are empty the whole row disappears. */}
+          {curriculum.exams.length > 0 || curriculum.files.length > 0 ? (
           <section className="grid gap-5 md:grid-cols-2">
+            {curriculum.exams.length > 0 ? (
             <div className="rounded-[1rem] bg-sr-card p-6 shadow-[var(--sr-shadow)]">
               <h2 className="inline-flex items-center gap-2 font-sr-display text-lg font-bold text-sr-ink">
                 <ClipboardList size={18} className="text-sr-primary" /> الاختبارات
               </h2>
               <ul className="mt-4 space-y-2 text-sm">
-                {curriculum.exams.length === 0 ? (
-                  <li className="text-sr-muted">تُضاف الاختبارات قريبًا.</li>
-                ) : (
+                {(
                   curriculum.exams.map((e) => (
                     <li key={e.id} className="flex items-center justify-between gap-3 rounded-xl bg-sr-surface2 px-4 py-3">
                       <span className="text-sr-ink">{e.title}</span>
@@ -276,15 +279,15 @@ export default async function CourseDetailPage({
                 )}
               </ul>
             </div>
+            ) : null}
 
+            {curriculum.files.length > 0 ? (
             <div className="rounded-[1rem] bg-sr-card p-6 shadow-[var(--sr-shadow)]">
               <h2 className="inline-flex items-center gap-2 font-sr-display text-lg font-bold text-sr-ink">
                 <FileText size={18} className="text-sr-primary" /> ملفات الكورس
               </h2>
               <ul className="mt-4 space-y-2.5 text-sm">
-                {curriculum.files.length === 0 ? (
-                  <li className="text-sr-muted">لا توجد ملفات بعد.</li>
-                ) : (
+                {(
                   curriculum.files.map((f) => {
                     const visible = owned || f.isFreePreview;
                     /* The list used to be text only: the memo was named on the page
@@ -318,7 +321,9 @@ export default async function CourseDetailPage({
                 )}
               </ul>
             </div>
+            ) : null}
           </section>
+          ) : null}
         </div>
 
         {/* ── Purchase card ─────────────────────────────────────── */}
@@ -354,19 +359,29 @@ export default async function CourseDetailPage({
                 loggedIn={Boolean(user)}
               />
 
+              {/* A row that counts zero is noise, not information: the course
+                  page shows only what the course actually has. */}
               <ul className="space-y-2 border-t border-sr-line pt-4 text-xs text-sr-muted">
-                <li className="flex items-center gap-2">
-                  <PlayCircle size={14} className="text-sr-teal" /> {videosCount} فيديو · {formatDuration(totalSeconds)}
-                </li>
-                <li className="flex items-center gap-2">
-                  <ClipboardList size={14} className="text-sr-teal" /> {stats.examsCount} امتحان إلكتروني
-                </li>
-                <li className="flex items-center gap-2">
-                  <FileText size={14} className="text-sr-teal" /> {stats.filesCount} ملف مرفق
-                </li>
-                <li className="flex items-center gap-2">
-                  <BookOpen size={14} className="text-sr-teal" /> {stats.assignmentsCount} واجب
-                </li>
+                {videosCount > 0 ? (
+                  <li className="flex items-center gap-2">
+                    <PlayCircle size={14} className="text-sr-teal" /> {videosCount} فيديو · {formatDuration(totalSeconds)}
+                  </li>
+                ) : null}
+                {stats.examsCount > 0 ? (
+                  <li className="flex items-center gap-2">
+                    <ClipboardList size={14} className="text-sr-teal" /> {stats.examsCount} امتحان إلكتروني
+                  </li>
+                ) : null}
+                {stats.filesCount > 0 ? (
+                  <li className="flex items-center gap-2">
+                    <FileText size={14} className="text-sr-teal" /> {stats.filesCount} ملف مرفق
+                  </li>
+                ) : null}
+                {stats.assignmentsCount > 0 ? (
+                  <li className="flex items-center gap-2">
+                    <BookOpen size={14} className="text-sr-teal" /> {stats.assignmentsCount} واجب
+                  </li>
+                ) : null}
               </ul>
             </div>
           </div>
