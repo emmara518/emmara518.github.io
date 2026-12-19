@@ -7,6 +7,7 @@ import { formatEGP } from "@/lib/format";
 import { MobileList, MobileRow } from "@/components/admin/mobile-list";
 import { cn } from "@/lib/utils";
 import { FolderTree, Layers, ArrowRightLeft, Pencil } from "lucide-react";
+import { ConfirmDialog, type ConfirmRequest } from "@/components/admin/confirm-dialog";
 
 /**
  * Course structure screens, matching the reference panel:
@@ -204,6 +205,7 @@ export function CourseSectionsScreen({ mode }: { mode: "manage" | "edit" | "move
   const [moveMode, setMoveMode] = useState<"move" | "copy">("move");
   const [form, setForm] = useState({ name: "", description: "", sortOrder: "0" });
   const [drafts, setDrafts] = useState<Record<string, { name: string; sortOrder: string }>>({});
+  const [confirmReq, setConfirmReq] = useState<ConfirmRequest | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -254,10 +256,21 @@ export function CourseSectionsScreen({ mode }: { mode: "manage" | "edit" | "move
     await load();
   }
 
-  async function removeRow(s: Section) {
-    const res = await fetch(`/api/v1/admin/course-sections/${s.id}`, { method: "DELETE" });
-    setNote(res.ok ? `تم حذف «${s.name}»` : "تعذر الحذف");
-    await load();
+  /* Deleting a group used to fire on one click with no way back. It stays a
+     hard delete, so the press now asks first and points at تعطيل, which is the
+     reversible way to take the group off the course. */
+  function removeRow(s: Section) {
+    setConfirmReq({
+      title: `حذف مجموعة «${s.name}»؟`,
+      description: "الحذف نهائي ومفيش استرجاع. لو عايز تشيلها من الكورس مؤقتًا استخدم «تعطيل» بدل الحذف.",
+      confirmLabel: "حذف نهائي",
+      tone: "danger",
+      onConfirm: async () => {
+        const res = await fetch(`/api/v1/admin/course-sections/${s.id}`, { method: "DELETE" });
+        setNote(res.ok ? `تم حذف «${s.name}»` : "تعذر الحذف");
+        await load();
+      },
+    });
   }
 
   async function doMove() {
@@ -391,7 +404,7 @@ export function CourseSectionsScreen({ mode }: { mode: "manage" | "edit" | "move
                         {s.isActive ? "تعطيل" : "تفعيل"}
                       </Button>
                       {mode === "edit" && (
-                        <Button type="button" variant="outline" size="sm" className="h-9 text-xs" onClick={() => void removeRow(s)}>حذف</Button>
+                        <Button type="button" variant="outline" size="sm" className="h-9 text-xs" onClick={() => removeRow(s)}>حذف</Button>
                       )}
                     </>
                   }
@@ -444,7 +457,7 @@ export function CourseSectionsScreen({ mode }: { mode: "manage" | "edit" | "move
                             {s.isActive ? "تعطيل" : "تفعيل"}
                           </Button>
                           {mode === "edit" && (
-                            <Button type="button" variant="outline" size="sm" className="h-9 text-xs" onClick={() => void removeRow(s)}>حذف</Button>
+                            <Button type="button" variant="outline" size="sm" className="h-9 text-xs" onClick={() => removeRow(s)}>حذف</Button>
                           )}
                         </div>
                       </td>
@@ -457,6 +470,7 @@ export function CourseSectionsScreen({ mode }: { mode: "manage" | "edit" | "move
           </>
         )}
       </Card>
+      <ConfirmDialog request={confirmReq} onDone={() => setConfirmReq(null)} />
     </div>
   );
 }
