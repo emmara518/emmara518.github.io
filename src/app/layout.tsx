@@ -126,7 +126,7 @@ export const viewport: Viewport = {
 };
 
 /**
- * The font variables sit on <html>, not <body><ArabicValidationBoot />: the :root token stacks resolve
+ * The font variables sit on <html>, not <body>: the :root token stacks resolve
  * against them, so anything that inherits from the root (the default body text)
  * gets Cairo instead of the browser's serif default.
  */
@@ -164,6 +164,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         `}</style>
       </head>
       <body className="min-h-screen font-sans antialiased bg-bg text-ink">
+        <ArabicValidationBoot />
         <PwaRegister />
         <PwaChrome />
         <DashboardChromeGate>
