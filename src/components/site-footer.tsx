@@ -68,15 +68,18 @@ export function SiteFooter() {
             blocks (its `space-x-2` is the only gap), the two names link to their
             Facebook profiles, and the whole line is Comfortaa at 16px. */}
         {/* Arabic inside an ltr block set in Comfortaa (a Latin-only face)
-            rendered as scrambled glyphs — «تطوير» came out unreadable. The line
-            is rtl, and only the two names keep the Latin face. */}
+            rendered as scrambled glyphs, and the angle brackets the reference
+            uses read as leftover HTML on an Arabic page. The line is rtl, the
+            Arabic sits in the site face, and the blocks are split by a dot. */}
         <div
           dir="rtl"
-          className="mt-[60px] flex flex-wrap items-center justify-center gap-x-2 px-5 text-center text-base opacity-90"
+          className="mt-[60px] flex flex-wrap items-center justify-center gap-x-3 px-5 text-center text-base opacity-90"
         >
-          <span className="inline-flex items-center gap-1 font-bold"><span className="text-[#F9B39F]">{"<"}</span><span className="text-[#F7987E]">تطوير</span><span className="text-[#F9B39F]">{">"}</span></span>
-          <span><a href="https://www.facebook.com/Om4rS4Ieh/" target="_blank" rel="noopener noreferrer" className="px-2 font-bold text-[#E1EAE9] hover:opacity-80" style={{ fontFamily: "var(--font-comfortaa), ui-sans-serif, sans-serif" }}>Omar</a><span>,</span><a href="https://www.facebook.com/emad.sharf.16" target="_blank" rel="noopener noreferrer" className="px-3 font-bold text-[#E1EAE9] hover:opacity-80" style={{ fontFamily: "var(--font-comfortaa), ui-sans-serif, sans-serif" }}>Emad</a></span>
-          <span className="inline-flex items-center gap-1 font-bold"><span className="text-[#F9B39F]">{"<"}</span><span className="text-[#F7987E]">جميع الحقوق محفوظة © ٢٠٢٦</span><span className="text-[#F9B39F]">{">"}</span></span>
+          <span className="font-bold text-[#F7987E]">تطوير</span>
+          <span className="text-[#F9B39F]" aria-hidden>·</span>
+          <span><a href="https://www.facebook.com/Om4rS4Ieh/" target="_blank" rel="noopener noreferrer" className="px-1 font-bold text-[#E1EAE9] hover:opacity-80" style={{ fontFamily: "var(--font-comfortaa), ui-sans-serif, sans-serif" }}>Omar</a><span>,</span><a href="https://www.facebook.com/emad.sharf.16" target="_blank" rel="noopener noreferrer" className="px-1 font-bold text-[#E1EAE9] hover:opacity-80" style={{ fontFamily: "var(--font-comfortaa), ui-sans-serif, sans-serif" }}>Emad</a></span>
+          <span className="text-[#F9B39F]" aria-hidden>·</span>
+          <span className="font-bold text-[#F7987E]">جميع الحقوق محفوظة © ٢٠٢٦</span>
         </div>
       </div>
     </footer>

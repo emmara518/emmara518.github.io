@@ -9,6 +9,7 @@ import { CosmicFluidBackground } from "@/components/cosmic-fluid-background";
 import { DashboardChromeGate } from "@/components/chrome-gate";
 import { PwaRegister } from "@/components/pwa-register";
 import { PwaChrome } from "@/components/pwa-chrome";
+import { ArabicValidationBoot } from "@/components/arabic-validation-boot";
 
 const graphikArabic = localFont({
   src: [
@@ -125,7 +126,7 @@ export const viewport: Viewport = {
 };
 
 /**
- * The font variables sit on <html>, not <body>: the :root token stacks resolve
+ * The font variables sit on <html>, not <body><ArabicValidationBoot />: the :root token stacks resolve
  * against them, so anything that inherits from the root (the default body text)
  * gets Cairo instead of the browser's serif default.
  */
