@@ -426,10 +426,12 @@ export async function getStudentDashboard(user: SessionUser) {
   const [watchAgg, openAgg, doneAgg] = await Promise.all([
     db
       .select({
-        minutes: sql<number>`coalesce(floor(sum(${studentProgress.watchedSeconds}) / 60), 0)::int`,
+        /* Sum of real positions, each capped by the video it belongs to. */
+        minutes: sql<number>`coalesce(floor(sum(least(${studentProgress.watchedSeconds}, ${videos.durationSec})) / 60), 0)::int`,
         views: sql<number>`coalesce(sum(${studentProgress.viewCount}), 0)::int`,
       })
       .from(studentProgress)
+      .innerJoin(videos, eq(videos.id, studentProgress.videoId))
       .where(eq(studentProgress.userId, user.id)),
     db.select({ n: sql<number>`count(*)::int` }).from(examOpens).where(eq(examOpens.userId, user.id)),
     db
@@ -595,6 +597,7 @@ export async function markVideoProgress(
       id: videos.id,
       courseId: lessons.courseId,
       isFreePreview: lessons.isFreePreview,
+      durationSec: videos.durationSec,
     })
     .from(videos)
     .innerJoin(lessons, eq(videos.lessonId, lessons.id))
@@ -608,24 +611,50 @@ export async function markVideoProgress(
     if (!enrolled) throw new ServiceError(403, "NOT_ENROLLED", "اشترك في الكورس لمتابعة هذا الدرس");
   }
 
+  /* The watched time is the student's real position in the video, so it can
+     never exceed the video itself. Without this clamp a client could report
+     (or a seed could carry) more seconds than the video is long — the 39-minute
+     reading on the statistics screen came from a row holding 900s of a 720s
+     video. It never goes backwards either: a later partial report must not
+     erase what was already watched. */
+  const reported = Math.max(0, Math.round(Number(watchedSeconds) || 0));
+  const capped = video.durationSec > 0 ? Math.min(reported, video.durationSec) : reported;
+
+  const before = await db
+    .select({ watchedSeconds: studentProgress.watchedSeconds })
+    .from(studentProgress)
+    .where(and(eq(studentProgress.userId, userId), eq(studentProgress.videoId, videoId)))
+    .limit(1);
+
   await db
     .insert(studentProgress)
     .values({
       userId,
       courseId: video.courseId,
       videoId,
-      watchedSeconds,
+      watchedSeconds: capped,
       completedAt: completed ? new Date() : null,
       updatedAt: new Date(),
     })
     .onConflictDoUpdate({
       target: [studentProgress.userId, studentProgress.videoId],
       set: {
-        watchedSeconds,
+        watchedSeconds: sql`greatest(${studentProgress.watchedSeconds}, ${capped})`,
         completedAt: completed ? new Date() : undefined,
         updatedAt: new Date(),
       },
     });
+
+  const delta = Math.max(0, capped - (before[0]?.watchedSeconds ?? 0));
+  if (delta > 0) {
+    await db.insert(watchEvents).values({
+      userId,
+      videoId,
+      courseId: video.courseId,
+      kind: completed ? "complete" : "progress",
+      watchedSeconds: delta,
+    });
+  }
 
   return { videoId, completed };
 }
