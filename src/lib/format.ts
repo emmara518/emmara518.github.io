@@ -97,3 +97,19 @@ export function invoicesLabel(n: number): string {
   if (n >= 3 && n <= 10) return `${n} فواتير`;
   return `${n} فاتورة`;
 }
+
+/** Arabic plural for a count of course sections: 1 قسم · 2 قسمان · 3–10 أقسام · 11+ قسمًا. */
+export function sectionsLabel(n: number): string {
+  if (n === 1) return "قسم واحد";
+  if (n === 2) return "قسمان";
+  if (n >= 3 && n <= 10) return `${n} أقسام`;
+  return `${n} قسمًا`;
+}
+
+/** Arabic plural for a count of videos: 1 فيديو · 2 فيديوهان · 3–10 فيديوهات · 11+ فيديو. */
+export function videosLabel(n: number): string {
+  if (n === 1) return "فيديو واحد";
+  if (n === 2) return "فيديوهان";
+  if (n >= 3 && n <= 10) return `${n} فيديوهات`;
+  return `${n} فيديو`;
+}

@@ -232,7 +232,7 @@ export function LessonRoom({
         <span className="font-mono text-base font-bold text-sr-primary">{pct}%</span>
         <Progress value={pct} className="min-w-40 flex-1" />
         <span className="font-mono text-sm text-sr-muted">
-          أكملت <span className="tabular-nums">{doneCount}</span> من <span className="tabular-nums">{total}</span> درس
+          أكملت <span className="tabular-nums">{doneCount}</span> من <span className="tabular-nums">{total}</span> فيديو
         </span>
       </Card>
 

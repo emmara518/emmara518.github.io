@@ -8,7 +8,7 @@ import { getSessionUser } from "@/lib/auth";
 import { courseStats, getCourseBySlug, getCourseCurriculum } from "@/lib/services/catalog.service";
 import { hasActiveSubscription } from "@/lib/services/billing.service";
 import { courseCover } from "@/lib/cover";
-import { formatDuration, formatEGP } from "@/lib/format";
+import { formatDuration, formatEGP, sectionsLabel } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -193,7 +193,7 @@ export default async function CourseDetailPage({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-sr-display text-xl font-bold text-sr-ink">المحتوى</h2>
               <span className="text-xs text-sr-muted">
-                {curriculum.lessons.length} درسًا · {formatDuration(totalSeconds)}
+                {sectionsLabel(curriculum.lessons.length)} · {formatDuration(totalSeconds)}
                 {/* a zero question count is noise, same rule as the pills */}
                 {stats.questionsCount > 0 ? <> · اجمالي الاسئلة {stats.questionsCount}</> : null}
               </span>
