@@ -202,7 +202,7 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
                 <div
                   role="dialog"
                   aria-label="قائمة الإشعارات"
-                  className="absolute end-0 top-full z-50 mt-[11px] w-48 rounded-[6px] bg-[#F3F4F6] py-3 text-center text-base text-[#6B7280] dark:bg-[#111827] dark:text-white max-sm:mt-[10px] max-sm:text-[15px]"
+                  className="absolute end-0 top-full z-50 mt-[11px] w-48 rounded-[6px] bg-[#F3F4F6] py-3 text-center text-base leading-6 text-[#6B7280] dark:bg-[#111827] dark:text-white max-sm:mt-[10px] max-sm:text-[15px] max-sm:leading-[23px]"
                 >
                   لا توجد لديك اشعارات
                 </div>
