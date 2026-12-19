@@ -64,10 +64,14 @@ export function SidebarNav({ user, className, onCloseMobile }: SidebarProps) {
         )}
       >
         <div className="flex w-full min-w-0 flex-col">
+          {/* The logo is the student's way home now that the sidebar has no
+              «الرئيسية» item: it opens the dashboard home, not the public
+              marketing page — otherwise the dashboard had no route back to
+              itself. */}
           <Link
-            href="/"
+            href="/dashboard"
             onClick={onCloseMobile}
-            aria-label="دروس ماث"
+            aria-label="دروس ماث — الصفحة الرئيسية"
             className={cn(isRail ? "self-center" : "")}
           >
             <LogoWordmark showTagline={false} />
