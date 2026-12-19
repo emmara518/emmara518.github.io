@@ -31,6 +31,25 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     // Ensure wallet exists
     await db.insert(walletAccounts).values({ userId, balanceCents: 0 }).onConflictDoNothing();
 
+    /* A deduction larger than the balance used to be clamped to zero and still
+       answer «تم الخصم بنجاح»: the admin read success, the number never moved.
+       Refuse it and say the balance instead. */
+    if (amountCents < 0) {
+      const currentRows = await db
+        .select({ balanceCents: walletAccounts.balanceCents })
+        .from(walletAccounts)
+        .where(eq(walletAccounts.userId, userId))
+        .limit(1);
+      const current = currentRows[0]?.balanceCents ?? 0;
+      if (current < -amountCents) {
+        return err(
+          422,
+          "INSUFFICIENT_BALANCE",
+          `رصيد المحفظة ${(current / 100).toFixed(0)} ج.م — مش ممكن تخصم ${Math.abs(parsed.data.amountEgp)} ج.م`,
+        );
+      }
+    }
+
     // Update wallet balance
     const [updated] = await db
       .update(walletAccounts)

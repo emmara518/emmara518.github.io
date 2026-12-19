@@ -593,6 +593,7 @@ export function AdminConsole({
   const [walletAdjustAmount, setWalletAdjustAmount] = useState("50");
   // No pre-filled reason: every wallet adjustment must state its own cause.
   const [walletAdjustReason, setWalletAdjustReason] = useState("");
+  const [walletError, setWalletError] = useState<string | null>(null);
   const [printVouchersModal, setPrintVouchersModal] = useState<string[] | null>(null);
 
   /* Code generator */
@@ -1142,12 +1143,17 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
   function handleAdjustWallet(e: FormEvent) {
     e.preventDefault();
     if (!walletModalUser) return;
+    setWalletError(null);
     const amount = Number(walletAdjustAmount);
     if (isNaN(amount) || amount === 0) {
+      /* The toast alone sat behind the modal, so the press read as a dead
+         button. The reason now appears inside the dialog too. */
+      setWalletError("اكتب مبلغ صالح للتعديل (موجب للشحن، سالب للخصم)");
       pushToast("err", "يرجى تحديد مبلغ صالح للتعديل");
       return;
     }
     if (!walletAdjustReason.trim()) {
+      setWalletError("اكتب سبب التعديل — بيظهر في سجل العمليات");
       pushToast("err", "اكتب سبب التعديل — بيظهر في سجل العمليات");
       return;
     }
@@ -1168,16 +1174,27 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       body: JSON.stringify({ amountEgp: amount, reason: walletAdjustReason }),
     });
     if (done) {
+      /* The row now shows the balance the server returned, not a local guess:
+         a clamped deduction used to leave the screen saying one number and the
+         server holding another. */
+      const serverBalance =
+        typeof (done as { balanceCents?: number }).balanceCents === "number"
+          ? (done as { balanceCents: number }).balanceCents
+          : null;
       setLocalUsers((prev) =>
         prev.map((item) =>
           item.id === walletModalUser.id
-            ? { ...item, balanceCents: Math.max(0, item.balanceCents + amount * 100) }
+            ? {
+                ...item,
+                balanceCents:
+                  serverBalance ?? Math.max(0, item.balanceCents + amount * 100),
+              }
             : item
         )
       );
       pushToast(
         "ok",
-        `تم ${amount >= 0 ? "شحن" : "خصم"} ${Math.abs(amount)} ج.م لمحفظة الطالب «${walletModalUser.name}» بنجاح.`
+        `تم ${amount >= 0 ? "شحن" : "خصم"} ${Math.abs(amount)} ج.م لمحفظة الطالب «${walletModalUser.name}» — الرصيد بقى ${formatEGP(serverBalance ?? walletModalUser.balanceCents + amount * 100)}.`
       );
       setWalletModalUser(null);
     }
@@ -1356,8 +1373,12 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
   function requestCancelSubscription(s: SubscriptionRow) {
     setConfirmReq({
       title: `إلغاء اشتراك «${s.studentName}» في «${s.courseTitle}»؟`,
-      description: `المعرّف ينتهي بـ …${s.id.slice(-8)} · ${formatEGP(s.priceCents)}. سيتوقف وصول الطالب للمحتوى فوراً ويُسجَّل الإلغاء في سجل التدقيق.`,
-      confirmLabel: "إلغاء الاشتراك",
+      description: [
+        `الطالب: ${s.studentName} — الكورس: ${s.courseTitle} — المبلغ المدفوع: ${formatEGP(s.priceCents)}.`,
+        "الإلغاء بيمنع الطالب من الكورس فورًا، والفواتير القديمة بتفضل زي ما هي.",
+        s.priceCents > 0 ? "المبلغ المدفوع مش بيرجع للمحفظة." : "المبلغ المدفوع: 0 ج.م — مفيش مبلغ هيتأثر.",
+      ].join(" "),
+      confirmLabel: s.priceCents > 0 ? "تأكيد الإلغاء بدون استرداد" : "تأكيد الإلغاء",
       tone: "danger",
       onConfirm: async () => {
         const key = `sub-${s.id}`;
@@ -6571,7 +6592,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               </h3>
               <button
                 type="button"
-                onClick={() => setWalletModalUser(null)}
+                onClick={() => { setWalletModalUser(null); setWalletError(null); }}
                 aria-label="إغلاق"
                 className="cursor-pointer rounded-md p-1 text-muted transition-colors hover:text-ink"
               >
@@ -6621,6 +6642,11 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                     screen. The check below says it in Arabic. */}
                 <Input value={walletAdjustReason} onChange={(e) => setWalletAdjustReason(e.target.value)} placeholder="مكافأة أو شحن يدوي بالسنتر" />
               </Field>
+              {walletError ? (
+                <p role="alert" className="rounded-xl bg-danger/10 px-3 py-2 text-xs font-bold text-danger">
+                  {walletError}
+                </p>
+              ) : null}
               <div className="flex items-center gap-2 pt-2">
                 <Button type="submit" disabled={busy} variant="primary" className="flex-1">
                   {busy ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
@@ -7161,8 +7187,16 @@ function CancelSubscriptionSection({ subscriptions }: { subscriptions: Subscript
              course and how much before anything is cancelled. */
           setConfirmReq({
             title: "تأكيد إلغاء الاشتراك؟",
-            description: `الطالب: ${selected.studentName} — الكورس: ${selected.courseTitle} — المبلغ: ${formatEGP(selected.priceCents)}. الإلغاء بيمنع الطالب من الكورس فورًا، والفواتير القديمة بتفضل زي ما هي.`,
-            confirmLabel: "تأكيد الإلغاء",
+            description: [
+              `الطالب: ${selected.studentName} — الكورس: ${selected.courseTitle} — المبلغ المدفوع: ${formatEGP(selected.priceCents)}.`,
+              selected.priceCents > 0
+                ? "الإلغاء بيمنع الطالب من الكورس فورًا، والفواتير القديمة بتفضل زي ما هي."
+                : "الإلغاء بيمنع الطالب من الكورس فورًا، والفواتير القديمة بتفضل زي ما هي. المبلغ المدفوع: 0 ج.م — مفيش مبلغ هيتأثر.",
+              selected.priceCents > 0 ? "المبلغ المدفوع مش بيرجع للمحفظة." : "",
+            ]
+              .filter(Boolean)
+              .join(" "),
+            confirmLabel: selected.priceCents > 0 ? "تأكيد الإلغاء بدون استرداد" : "تأكيد الإلغاء",
             tone: "danger",
             onConfirm: async () => {
               setBusy(true);
