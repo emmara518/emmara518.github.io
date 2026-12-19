@@ -4,9 +4,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { LayoutDashboard, LogOut, Menu, Moon, ShieldCheck, Sun, X } from "lucide-react";
+import { Menu, Moon, Sun, X } from "lucide-react";
 import { applyThemeDirectly } from "./theme";
 import { isAdminRole, type Role } from "@/lib/rbac";
+import { HeaderUserMenu } from "./header-user-menu";
 import { cn } from "@/lib/utils";
 
 type HeaderUser = { name: string; role: Role } | null;
@@ -87,22 +88,13 @@ export function SiteHeader({ user, pending = false }: { user: HeaderUser; pendin
 
         <div className="flex min-w-0 items-center gap-2 sm:gap-4">
           {user ? (
-            <>
-              <Link
-                href={dashboardHref}
-                className="hidden items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-sr-ink transition-colors hover:text-sr-primary sm:inline-flex"
-              >
-                {isAdminRole(user.role) ? <ShieldCheck size={16} /> : <LayoutDashboard size={16} />}
-                <span className="max-w-32 truncate">{user.name}</span>
-              </Link>
-              <button
-                onClick={logout}
-                aria-label="تسجيل الخروج"
-                className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl border border-sr-line text-sr-muted transition-colors hover:border-sr-primary hover:text-sr-primary"
-              >
-                <LogOut size={16} />
-              </button>
-            </>
+            /* The reference puts a bell and the avatar in the public header and
+               keeps the name inside the user menu. */
+            <HeaderUserMenu
+              name={user.name}
+              roleLabel={isAdminRole(user.role) ? "لوحة الإدارة" : "طالب"}
+              dashboardHref={dashboardHref}
+            />
           ) : (
             <>
               <Link
