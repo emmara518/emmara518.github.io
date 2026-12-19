@@ -125,7 +125,7 @@ export function ForumPostsScreen({ view }: { view: keyof typeof VIEW_META }) {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json?.error?.message ?? "تعذر تنفيذ العملية");
-      setNote(`${action === "delete" ? "تم حذف المنشور" : "تم استرجاع المنشور"} — ${res.status}`);
+      setNote(res.ok ? (action === "delete" ? "تم حذف المنشور" : "تم استرجاع المنشور") : "تعذر تنفيذ الإجراء");
       await load();
     } catch (e) {
       setNote(e instanceof Error ? e.message : "تعذر تنفيذ العملية");
@@ -387,7 +387,7 @@ export function ForumNotificationsScreen() {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json?.error?.message ?? "تعذر إرسال الإشعار");
-      setNote(`تم الإرسال إلى ${json.data.sent} مستخدم — ${res.status}`);
+      setNote(`تم الإرسال إلى ${json.data.sent} مستخدم`);
       setTitle("");
       setBody("");
       await load();

@@ -78,7 +78,7 @@ export function CourseCategoriesScreen() {
     });
     const json = await res.json();
     if (!res.ok) { setNote(json?.error?.message ?? "تعذر حفظ الفئة"); return; }
-    setNote(`تمت إضافة الفئة — ${res.status}`);
+    setNote("تمت إضافة الفئة");
     setForm({ name: "", kind: "monthly", price: "0", sortOrder: "0", description: "" });
     await load();
   }
@@ -88,7 +88,7 @@ export function CourseCategoriesScreen() {
       method: "PATCH", headers: { "content-type": "application/json" },
       body: JSON.stringify({ isActive: !c.isActive }),
     });
-    setNote(`${c.isActive ? "تم تعطيل" : "تم تفعيل"} «${c.name}» — ${res.status}`);
+    setNote(res.ok ? `${c.isActive ? "تم تعطيل" : "تم تفعيل"} «${c.name}»` : "تعذر تحديث الفئة");
     await load();
   }
 
@@ -231,7 +231,7 @@ export function CourseSectionsScreen({ mode }: { mode: "manage" | "edit" | "move
       body: JSON.stringify({ courseId, name: form.name, description: form.description, sortOrder: Number(form.sortOrder) || 0 }),
     });
     const json = await res.json();
-    setNote(res.ok ? `تمت إضافة المجموعة — ${res.status}` : (json?.error?.message ?? "تعذر الحفظ"));
+    setNote(res.ok ? "تمت إضافة المجموعة" : (json?.error?.message ?? "تعذر الحفظ"));
     if (res.ok) { setForm({ name: "", description: "", sortOrder: "0" }); await load(); }
   }
 
@@ -241,7 +241,7 @@ export function CourseSectionsScreen({ mode }: { mode: "manage" | "edit" | "move
       method: "PATCH", headers: { "content-type": "application/json" },
       body: JSON.stringify({ name: draft?.name ?? s.name, sortOrder: Number(draft?.sortOrder ?? s.sortOrder) }),
     });
-    setNote(`تم حفظ «${draft?.name ?? s.name}» — ${res.status}`);
+    setNote(res.ok ? `تم حفظ «${draft?.name ?? s.name}»` : "تعذر الحفظ");
     await load();
   }
 
@@ -250,13 +250,13 @@ export function CourseSectionsScreen({ mode }: { mode: "manage" | "edit" | "move
       method: "PATCH", headers: { "content-type": "application/json" },
       body: JSON.stringify({ isActive: !s.isActive }),
     });
-    setNote(`${s.isActive ? "تم تعطيل" : "تم تفعيل"} «${s.name}» — ${res.status}`);
+    setNote(res.ok ? `${s.isActive ? "تم تعطيل" : "تم تفعيل"} «${s.name}»` : "تعذر التحديث");
     await load();
   }
 
   async function removeRow(s: Section) {
     const res = await fetch(`/api/v1/admin/course-sections/${s.id}`, { method: "DELETE" });
-    setNote(`تم حذف «${s.name}» — ${res.status}`);
+    setNote(res.ok ? `تم حذف «${s.name}»` : "تعذر الحذف");
     await load();
   }
 
@@ -270,7 +270,7 @@ export function CourseSectionsScreen({ mode }: { mode: "manage" | "edit" | "move
     if (!res.ok) { setNote(json?.error?.message ?? "تعذر النقل"); return; }
     const d = json.data as { moved: number; copied: number; skipped: string[] };
     setNote(
-      `${res.status} — ${moveMode === "move" ? "اتنقل" : "اتنسخ"} ${moveMode === "move" ? d.moved : d.copied} مجموعة` +
+      `${moveMode === "move" ? "اتنقل" : "اتنسخ"} ${moveMode === "move" ? d.moved : d.copied} مجموعة` +
         (d.skipped.length ? ` · اتجاهل ${d.skipped.length} (اسم مكرر): ${d.skipped.join("، ")}` : ""),
     );
     setPicked([]);

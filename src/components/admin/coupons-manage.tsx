@@ -71,7 +71,7 @@ export function CouponsManageScreen({ coupons, courses }: { coupons: Coupon[]; c
       setNote(json?.error?.message ?? "تعذر إنشاء الكوبون");
       return;
     }
-    setNote(`تم إنشاء الكوبون ${body.code} — ${res.status}`);
+    setNote(`تم إنشاء الكوبون ${body.code}`);
     setForm({ ...form, code: "", amountEgp: "" });
     router.refresh();
   }

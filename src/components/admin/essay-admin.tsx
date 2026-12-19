@@ -46,7 +46,7 @@ export function EssayScheduleScreen() {
       body: JSON.stringify({ prompt: form.prompt, maxScore: Number(form.maxScore) || 10, reviewDueAt: form.due ? new Date(form.due).toISOString() : null }),
     });
     const json = await res.json();
-    setNote(res.ok ? `تمت إضافة السؤال — ${res.status}` : (json?.error?.message ?? "تعذر الحفظ"));
+    setNote(res.ok ? "تمت إضافة السؤال" : (json?.error?.message ?? "تعذر الحفظ"));
     if (res.ok) { setForm({ prompt: "", maxScore: "10", due: "" }); await load(); }
   }
 
@@ -150,7 +150,7 @@ export function EssayReviewScreen() {
       body: JSON.stringify({ questionId: form.questionId, studentId: form.studentId, decision: form.decision, score: form.score === "" ? null : Number(form.score), note: form.note }),
     });
     const json = await res.json();
-    setNote(res.ok ? `تم تسجيل المراجعة — ${res.status}` : (json?.error?.message ?? "تعذر الحفظ"));
+    setNote(res.ok ? "تم تسجيل المراجعة" : (json?.error?.message ?? "تعذر الحفظ"));
     if (res.ok) { setForm({ ...form, score: "", note: "" }); await load(); }
   }
 
@@ -262,7 +262,7 @@ export function PrepaidLessonsScreen() {
       method: "PATCH", headers: { "content-type": "application/json" },
       body: JSON.stringify({ isPrepaid, prepaidPriceCents: Math.round(Number(price) * 100) || 0 }),
     });
-    setNote(`${isPrepaid ? "تفعيل" : "إلغاء"} الدفع المسبق لـ«${l.title}» — ${res.status}`);
+    setNote(res.ok ? `${isPrepaid ? "تفعيل" : "إلغاء"} الدفع المسبق لـ«${l.title}»` : "تعذر حفظ إعداد الدفع المسبق");
     await load();
   }
 
@@ -351,7 +351,7 @@ export function SessionRevocationScreen() {
 
   async function revoke(s: SessionRow) {
     const res = await fetch(`/api/v1/admin/sessions/${s.id}/revoke`, { method: "POST" });
-    setNote(`تم إنهاء جلسة ${s.userName} — ${res.status}`);
+    setNote(res.ok ? `تم إنهاء جلسة ${s.userName}` : "تعذر إنهاء الجلسة");
     await load();
   }
 
