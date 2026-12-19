@@ -39,7 +39,14 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   try {
     const updateData: Record<string, unknown> = {};
-    if (parsed.data.isPublished !== undefined) updateData.isPublished = parsed.data.isPublished;
+    if (parsed.data.isPublished !== undefined) {
+      updateData.isPublished = parsed.data.isPublished;
+      /* Archiving writes isPublished=false AND isActive=false, so publishing
+         from the status chip used to leave isActive=false behind: the row read
+         «منشور ومتاح» while students still could not see the exam. Publishing
+         now clears the archive flag too, so both paths end in the same state. */
+      if (parsed.data.isPublished) updateData.isActive = true;
+    }
     if (parsed.data.durationMin !== undefined) updateData.durationMin = parsed.data.durationMin;
     if (parsed.data.title !== undefined) updateData.title = parsed.data.title;
     if (parsed.data.description !== undefined) updateData.description = parsed.data.description ?? "";

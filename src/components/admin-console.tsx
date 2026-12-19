@@ -1238,21 +1238,33 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
     });
   }
 
-  async function handleToggleExamPublish(e: ExamRow) {
-    const key = `exam-${e.id}`;
+  /** The status chip changes what students see, so it asks first — the same
+      dialog the archive and delete paths use. */
+  function handleToggleExamPublish(e: ExamRow) {
     const nextVal = !e.isPublished;
-    markPending(key);
-    setLocalExams((prev) => prev.map((item) => (item.id === e.id ? { ...item, isPublished: nextVal } : item)));
-    const done = await api(`/api/v1/admin/exams/${e.id}`, {
-      method: "PATCH",
-      body: JSON.stringify({ isPublished: nextVal }),
+    setConfirmReq({
+      title: nextVal ? `نشر امتحان «${e.title}»؟` : `إخفاء امتحان «${e.title}» عن الطلبة؟`,
+      description: nextVal
+        ? "هيظهر للطلبة في غرفة الكورس على طول. لو الامتحان من غير أسئلة هيترفض بالنشر."
+        : "هيتشال من صفحة الطلاب وغرفة الكورس. المحاولات والنتائج بتتحفظ زي ما هي، وتقدر تنشره تاني في أي وقت.",
+      confirmLabel: nextVal ? "نشر" : "إخفاء",
+      tone: nextVal ? "primary" : "danger",
+      onConfirm: async () => {
+        const key = `exam-${e.id}`;
+        markPending(key);
+        setLocalExams((prev) => prev.map((item) => (item.id === e.id ? { ...item, isPublished: nextVal } : item)));
+        const done = await api(`/api/v1/admin/exams/${e.id}`, {
+          method: "PATCH",
+          body: JSON.stringify({ isPublished: nextVal }),
+        });
+        if (done) {
+          pushToast("ok", `تم ${nextVal ? "نشر" : "إخفاء"} الامتحان «${e.title}» بنجاح.`);
+        } else {
+          setLocalExams((prev) => prev.map((item) => (item.id === e.id ? { ...item, isPublished: e.isPublished } : item)));
+        }
+        unmarkPending(key);
+      },
     });
-    if (done) {
-      pushToast("ok", `تم ${nextVal ? "نشر" : "إخفاء"} الامتحان «${e.title}» بنجاح.`);
-    } else {
-      setLocalExams((prev) => prev.map((item) => (item.id === e.id ? { ...item, isPublished: e.isPublished } : item)));
-    }
-    unmarkPending(key);
   }
 
   /**
