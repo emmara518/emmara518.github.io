@@ -29,7 +29,11 @@ SRC = Path("public/icons")
 OUT = SRC / "crimson"
 
 NAVY_RANGE = (185, 255)
-GOLD_RANGE = (18, 62)
+GOLD_RANGE = (30, 62)
+# The gold in this art is fully saturated (S about 0.9). Skin sits in the same
+# hue band (about 20-30 degrees) but at S 0.1-0.35 — a face is not a brand
+# colour, so anything below this saturation keeps its own hue.
+MIN_GOLD_SATURATION = 0.60
 CRIMSON_HUE = 356 / 360
 VIOLET_HUE = 262 / 360
 MIN_SATURATION = 0.12
@@ -51,7 +55,7 @@ def remap(r: int, g: int, b: int) -> tuple[int, int, int]:
         h = CRIMSON_HUE
         v = min(1.0, v * (1 - CRIMSON_VALUE_LIFT) + CRIMSON_VALUE_LIFT)
         s = min(1.0, s * 1.05)
-    elif GOLD_RANGE[0] <= deg <= GOLD_RANGE[1]:
+    elif GOLD_RANGE[0] <= deg <= GOLD_RANGE[1] and s >= MIN_GOLD_SATURATION:
         h = VIOLET_HUE
         v = min(1.0, v * (1 - VIOLET_VALUE_LIFT) + VIOLET_VALUE_LIFT)
     else:
