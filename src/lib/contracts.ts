@@ -142,12 +142,13 @@ export const adminCoursePatchSchema = z.object({
 export const adminVideoPatchSchema = z.object({
   maxViews: z.number().int().min(1).max(999).nullable().optional(),
   title: z.string().trim().min(2, "العنوان قصير جداً").max(160).optional(),
+  /* Same rule as create: a YouTube id is exactly 11 characters. This schema
+     allowed 8-24, so the form said one thing (8-24), the create schema another
+     (11) and the edit accepted ids that render a dead player. */
   youtubeId: z
     .string()
     .trim()
-    .min(8, "معرف يوتيوب غير صالح")
-    .max(24)
-    .regex(/^[A-Za-z0-9_-]+$/, "معرف يوتيوب بحروف لاتينية وأرقام فقط")
+    .regex(/^[A-Za-z0-9_-]{11}$/, "معرّف يوتيوب لازم يكون ١١ حرف بالظبط (زي dQw4w9WgXcQ)")
     .optional(),
 });
 

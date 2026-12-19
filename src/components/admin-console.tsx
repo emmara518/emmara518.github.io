@@ -1652,9 +1652,9 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       }
     } else {
       const ytId = renameTarget.youtubeId.trim();
-      if (!/^[A-Za-z0-9_-]{8,24}$/.test(ytId)) {
+      if (!/^[A-Za-z0-9_-]{11}$/.test(ytId)) {
         setRenameBusy(false);
-        pushToast("err", "معرف يوتيوب غير صالح");
+        pushToast("err", "معرّف يوتيوب لازم يكون ١١ حرف بالظبط (زي dQw4w9WgXcQ)");
         return;
       }
       okDone = await api(`/api/v1/admin/videos/${renameTarget.id}`, {
@@ -1695,7 +1695,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
     const title = nvTitle.trim();
     const ytId = nvYoutubeId.trim();
     if (title.length < 2) { pushToast("err", "أدخل عنواناً"); return; }
-    if (!/^[A-Za-z0-9_-]{6,20}$/.test(ytId)) { pushToast("err", "معرف يوتيوب غير صالح (8-24 حرف)"); return; }
+    if (!/^[A-Za-z0-9_-]{11}$/.test(ytId)) { pushToast("err", "معرّف يوتيوب لازم يكون ١١ حرف بالظبط (زي dQw4w9WgXcQ)"); return; }
     setNvBusy(true);
     const data = await api("/api/v1/admin/videos", {
       method: "POST",
