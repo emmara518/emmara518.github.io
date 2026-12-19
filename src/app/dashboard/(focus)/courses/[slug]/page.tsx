@@ -46,18 +46,34 @@ export default async function LearningRoomPage({
 
   let initialVideoId: string | null = null;
   const requested = room.lessons[lessonIndex - 1];
+  /* The URL may name a lesson this student cannot open. The room then opens the
+     first free lesson, and it has to say so: before, ?lesson=3 quietly showed
+     lesson 1 with no word about the lock. */
+  const lockedLesson =
+    requested && !requested.unlocked ? { title: requested.title, number: lessonIndex } : null;
+  let shownLesson: number | null = null;
   if (requested?.unlocked && requested.videos[0]?.youtubeVideoId) {
     initialVideoId = requested.videos[0].id;
+    shownLesson = lessonIndex;
   }
   if (!initialVideoId) {
-    for (const l of room.lessons) {
+    room.lessons.forEach((l, i) => {
+      if (initialVideoId) return;
       const first = l.videos.find((v) => v.youtubeVideoId);
       if (l.unlocked && first) {
         initialVideoId = first.id;
-        break;
+        shownLesson = i + 1;
       }
-    }
+    });
   }
 
-  return <LessonRoom room={room} initialVideoId={initialVideoId} />;
+  return (
+    <LessonRoom
+      room={room}
+      initialVideoId={initialVideoId}
+      lockedLesson={lockedLesson}
+      shownLesson={lockedLesson ? shownLesson : null}
+      courseSlug={slug}
+    />
+  );
 }

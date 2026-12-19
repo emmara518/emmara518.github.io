@@ -59,7 +59,21 @@ export type LearningRoomData = {
   stats: { totalVideos: number; completedVideos: number; percent: number };
 };
 
-export function LessonRoom({ room, initialVideoId }: { room: LearningRoomData; initialVideoId: string | null }) {
+export function LessonRoom({
+  room,
+  initialVideoId,
+  lockedLesson = null,
+  shownLesson = null,
+  courseSlug = "",
+}: {
+  room: LearningRoomData;
+  initialVideoId: string | null;
+  /** A lesson the URL asked for that this student cannot open. */
+  lockedLesson?: { title: string; number: number } | null;
+  /** The lesson the room actually opened, so the address bar can stop lying. */
+  shownLesson?: number | null;
+  courseSlug?: string;
+}) {
   const router = useRouter();
   const [currentId, setCurrentId] = useState<string | null>(initialVideoId);
   const [completedIds, setCompletedIds] = useState<Set<string>>(
@@ -83,6 +97,17 @@ export function LessonRoom({ room, initialVideoId }: { room: LearningRoomData; i
   function scrollToPlaylist() {
     playlistRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
+
+  /* The URL asked for a lesson this student cannot open; the room opened the
+     free one instead, so the address bar is corrected to match what is on
+     screen (it used to keep lesson=3 while showing lesson 1). */
+  useEffect(() => {
+    if (!lockedLesson || !shownLesson) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("lesson") === String(shownLesson)) return;
+    url.searchParams.set("lesson", String(shownLesson));
+    window.history.replaceState(null, "", url.toString());
+  }, [lockedLesson, shownLesson]);
 
   /* Count one view each time a video is opened; refresh if the limit is hit. */
   useEffect(() => {
@@ -162,6 +187,22 @@ export function LessonRoom({ room, initialVideoId }: { room: LearningRoomData; i
           ← عودة للوحة
         </Link>
       </div>
+
+      {lockedLesson ? (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-sr-primary/40 bg-sr-blush/40 px-4 py-3 text-sm text-sr-ink"
+        >
+          <p className="leading-7">
+            الدرس اللي طلبته «<b>{lockedLesson.title}</b>» للمشتركين — بتشوف الدرس المجاني دلوقتي.
+          </p>
+          {courseSlug ? (
+            <Link href={`/courses/${courseSlug}`} className={buttonStyles("primary", "sm")}>
+              اشترك للفتح
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
 
       {/* progress strip */}
       <Card className="type-corner-mark flex flex-wrap items-center gap-4 p-4">
