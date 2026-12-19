@@ -10,6 +10,7 @@ import {
   notifications,
 } from "@/db/schema";
 import { ServiceError } from "../errors";
+import { isUuid } from "../http";
 import { hasActiveSubscription } from "./billing.service";
 
 /**
@@ -18,6 +19,11 @@ import { hasActiveSubscription } from "./billing.service";
  */
 
 export async function getExamRoom(examId: string, userId: string) {
+  /* A URL that is not an exam id (a stale link, a typed path like
+     /dashboard/exams/results) must answer "not found", not crash: the id went
+     straight into a uuid comparison and Postgres raised 22P02, which surfaced
+     as a 500 and took the page down. */
+  if (!isUuid(examId)) throw new ServiceError(404, "EXAM_NOT_FOUND", "الامتحان غير موجود");
   const examRows = await db
     .select({
       id: exams.id,

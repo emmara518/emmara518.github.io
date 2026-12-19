@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Lock } from "lucide-react";
 import { getSessionUser } from "@/lib/auth";
 import { getExamResultForStudent, getExamRoom } from "@/lib/services/exams.service";
@@ -81,6 +81,9 @@ export default async function ExamPage({ params }: { params: Promise<{ id: strin
         );
       }
     }
+    /* A missing exam is a 404, like a missing course page, instead of a card
+       that answers 200 for a URL that does not exist. */
+    if (error.code === "EXAM_NOT_FOUND") notFound();
     return <ExamError code={error.code} message={error.message} />;
   }
 
