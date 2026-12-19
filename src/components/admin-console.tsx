@@ -4,62 +4,7 @@ import { cairoWallClockToIso } from "@/lib/cairo-time";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import {
-  Building2,
-  ArrowDown,
-  ArrowUp,
-  Ban,
-  Banknote,
-  BarChart3,
-  BookOpen,
-  Check,
-  CheckCircle2,
-  CheckCheck,
-  Clock,
-  Copy,
-  CreditCard,
-  Download,
-  ExternalLink,
-  Eye,
-  EyeOff,
-  FileText,
-  Film,
-  GraduationCap,
-  GripVertical,
-  HelpCircle,
-  Hourglass,
-  Image as ImageIcon,
-  ImagePlus,
-  KeyRound,
-  Layers,
-  Link2,
-  ListChecks,
-  Loader2,
-  MessageSquare,
-  MessagesSquare,
-  Paperclip,
-  Pencil,
-  Plus,
-  PlusCircle,
-  Printer,
-  Receipt,
-  RefreshCw,
-  Search,
-  SlidersHorizontal,
-  Send,
-  ShieldCheck,
-  Sparkles,
-  Timer,
-  Ticket,
-  Trash2,
-  Upload,
-  UserCheck,
-  UserPlus,
-  Users,
-  Wallet,
-  X,
-  Zap,
-} from "lucide-react";
+import { ArrowDown, ArrowUp, Ban, Banknote, BarChart3, BookOpen, Building2, Check, CheckCheck, CheckCircle2, Clock, Copy, CreditCard, Download, ExternalLink, Eye, EyeOff, FileText, Film, GraduationCap, GripVertical, HelpCircle, Hourglass, Image as ImageIcon, ImagePlus, KeyRound, Layers, Link2, ListChecks, Loader2, MessageSquare, MessagesSquare, Paperclip, Pencil, Plus, PlusCircle, Printer, Receipt, RefreshCw, RotateCcw, Search, Send, ShieldCheck, SlidersHorizontal, Sparkles, Ticket, Timer, Trash2, Upload, UserCheck, UserPlus, Users, Wallet, X, Zap } from "lucide-react";
 import { Badge, Button, Card, FileField, Input, Select, Textarea } from "./ui";
 import { Field } from "./ui-field";
 import { invoicesLabel } from "@/lib/format";
@@ -1331,6 +1276,30 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             prev.map((item) => (item.id === ex.id ? { ...item, isPublished: false, isActive: false } : item)),
           );
           pushToast("ok", `اتأرشف الامتحان «${ex.title}» — النتائج محفوظة.`);
+        }
+        unmarkPending(key);
+      },
+    });
+  }
+
+  /** Put an archived exam back. Archiving used to be one-way: the row stayed
+      archived with no button anywhere to undo it. */
+  function requestRestoreExam(ex: ExamRow) {
+    setConfirmReq({
+      title: `استرجاع امتحان «${ex.title}» من الأرشيف؟`,
+      description: "هيرجع يظهر للطلبة في غرفة الكورس، والمحاولات القديمة بتفضل زي ما هي.",
+      confirmLabel: "استرجاع",
+      tone: "primary",
+      onConfirm: async () => {
+        const key = `exam-${ex.id}`;
+        markPending(key);
+        const done = await api(`/api/v1/admin/exams/${ex.id}`, {
+          method: "PATCH",
+          body: JSON.stringify({ isActive: true }),
+        });
+        if (done) {
+          setLocalExams((prev) => prev.map((item) => (item.id === ex.id ? { ...item, isActive: true } : item)));
+          pushToast("ok", `رجع الامتحان «${ex.title}» من الأرشيف.`);
         }
         unmarkPending(key);
       },
@@ -2785,15 +2754,27 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             <Pencil size={14} />
             <span className="hidden sm:inline">تعديل</span>
           </button>
-          <button
-            type="button"
-            onClick={() => requestDeleteExam(e)}
-            aria-label={`أرشفة ${e.title}`}
-            title="أرشفة"
-            className="inline-flex items-center rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:border-danger/50 hover:text-danger cursor-pointer"
-          >
-            <Trash2 size={14} />
-          </button>
+          {e.isActive === false ? (
+            <button
+              type="button"
+              onClick={() => requestRestoreExam(e)}
+              aria-label={`استرجاع ${e.title} من الأرشيف`}
+              title="استرجاع من الأرشيف"
+              className="inline-flex items-center rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:border-brand/50 hover:text-brand cursor-pointer"
+            >
+              <RotateCcw size={14} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => requestDeleteExam(e)}
+              aria-label={`أرشفة ${e.title}`}
+              title="أرشفة"
+              className="inline-flex items-center rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:border-danger/50 hover:text-danger cursor-pointer"
+            >
+              <Trash2 size={14} />
+            </button>
+          )}
         </div>
       ),
     },

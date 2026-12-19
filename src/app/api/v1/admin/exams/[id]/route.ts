@@ -23,6 +23,9 @@ const patchExamSchema = z.object({
   showResultsImmediately: z.boolean().optional(),
   availableFrom: z.string().datetime().optional().nullable(),
   availableUntil: z.string().datetime().optional().nullable(),
+  /* Archiving an exam used to be one-way: nothing in this schema could put it
+     back, so a mis-click ended the exam for good. */
+  isActive: z.boolean().optional(),
 });
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -50,6 +53,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (parsed.data.availableFrom !== undefined) {
       updateData.availableFrom = parsed.data.availableFrom ? new Date(parsed.data.availableFrom) : null;
     }
+    if (parsed.data.isActive !== undefined) updateData.isActive = parsed.data.isActive;
     if (parsed.data.availableUntil !== undefined) {
       updateData.availableUntil = parsed.data.availableUntil ? new Date(parsed.data.availableUntil) : null;
     }
