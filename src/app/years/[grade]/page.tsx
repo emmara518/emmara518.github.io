@@ -46,6 +46,8 @@ export default async function YearPage({ params }: { params: Promise<{ grade: st
 
       <section className="mx-auto max-w-[1425px] px-4 pb-[112px] pt-[128px]">
         <div className="mt-[96px]">
+          {/* The reference opens this block with «أحدث الكورسات». */}
+          <h2 className="mb-6 font-sr-display text-2xl font-bold text-sr-ink">أحدث الكورسات</h2>
           {viewer ? (
             /* Signed in, the reference shows one block: a link to the
                student's own subscription plus the «كورسات أخرى» card. */

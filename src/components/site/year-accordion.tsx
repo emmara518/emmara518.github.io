@@ -20,7 +20,11 @@ export function YearAccordion({
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
 
-  if (categories.length === 0) {
+  /* A category with no published course is not shown: the reference only lists
+     categories that hold courses, and «0 كورس» reads as an empty shelf. */
+  const filled = categories.filter((c) => c.courses.length > 0);
+
+  if (filled.length === 0) {
     return (
       <p className="rounded-[1rem] border border-dashed border-sr-line bg-sr-surface2 px-6 py-12 text-center text-sm text-sr-muted">
         لسه مفيش كورسات منشورة في السنة دي — تابعنا قريبًا.
@@ -30,7 +34,7 @@ export function YearAccordion({
 
   return (
     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {categories.map((cat) => {
+      {filled.map((cat) => {
         const open = openId === cat.id;
         return (
           <div key={cat.id} className={open ? "sm:col-span-2 lg:col-span-3" : ""}>

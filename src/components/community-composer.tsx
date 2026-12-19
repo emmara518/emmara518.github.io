@@ -54,7 +54,7 @@ export function CommunityComposer({
       <Card className="space-y-2 p-5 text-center">
         <p className="text-base font-bold">مجتمع الطلاب</p>
         <p className="text-sm leading-relaxed text-muted">
-          اشترك في أي كورس لتستطيع طرح أسئلتك على مستر محمد سعيد وفريق المساعدين.
+          هنا هتلاقي أسئلة زمايلك وردود فريق المساعدين.
         </p>
       </Card>
     );
