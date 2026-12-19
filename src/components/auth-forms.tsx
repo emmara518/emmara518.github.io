@@ -216,11 +216,10 @@ export function RegisterForm() {
           autoComplete="tel"
         />
       </Field>
-      <Field label="رقم هاتف ولي الأمر (مطلوب لمتابعة درجاتك)">
+      <Field label="رقم هاتف ولي الأمر (اختياري — تقدر تضيفه بعدين)">
         <Input
           dir="ltr"
           inputMode="numeric"
-          required
           pattern="01[0-9]{9}"
           title="11 رقمًا يبدأ بـ 01"
           {...arValidity("اكتب رقم موبايل صحيح: 11 رقمًا يبدأ بـ 01")}
