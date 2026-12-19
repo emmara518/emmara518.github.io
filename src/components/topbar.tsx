@@ -193,6 +193,20 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
                   toward the viewport center in RTL. Below sm it becomes a
                   fixed sheet under the header: a 320px dropdown cannot fit
                   beside its trigger on a 375px viewport. sm+ unchanged. */}
+              {notifications.length === 0 ? (
+                /* The reference's empty panel, measured on their header: 192px
+                   wide whatever the viewport, radius 6px, gray-100 in light and
+                   gray-900 in dark, one centred line, 16px at 1440 and 15px at
+                   390, 11px under the bell (10px at 390). Their bell is
+                   right-aligned with the panel's right edge. */
+                <div
+                  role="dialog"
+                  aria-label="قائمة الإشعارات"
+                  className="absolute end-0 top-full z-50 mt-[11px] w-48 rounded-[6px] bg-[#F3F4F6] py-3 text-center text-base text-[#6B7280] dark:bg-[#111827] dark:text-white max-sm:mt-[10px] max-sm:text-[15px]"
+                >
+                  لا توجد لديك اشعارات
+                </div>
+              ) : (
               <div
                 role="dialog"
                 aria-label="قائمة الإشعارات"
@@ -242,6 +256,7 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
                 </div>
               ) : null}
               </div>
+              )}
             </>
           )}
         </div>

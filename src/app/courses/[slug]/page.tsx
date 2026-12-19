@@ -178,10 +178,12 @@ export default async function CourseDetailPage({
       {/* ── Body ─────────────────────────────────────────────────
           The reference's cover block is not in the banner: it is a 407×229
           poster at x=49, y=693 — 191px above the section that starts under the
-          banner, so it overlaps the banner's bottom by 151px. */}
-      <div className="mx-auto w-full max-w-[1425px] px-2 sm:px-10 lg:px-4">
-        <div className="relative ms-auto -mt-[191px] h-[229px] w-[407px] max-w-full overflow-hidden rounded-md bg-sr-card shadow-[var(--sr-shadow)] sm:me-[25px]">
-          {course.coverImageUrl ? (
+          banner, so it overlaps the banner's bottom by 151px. With no cover the
+          block is not rendered at all: an empty white rectangle reads as a
+          broken element, not as parity. */}
+      {course.coverImageUrl ? (
+        <div className="mx-auto w-full max-w-[1425px] px-2 sm:px-10 lg:px-4">
+          <div className="relative ms-auto -mt-[191px] h-[229px] w-[407px] max-w-full overflow-hidden rounded-md bg-sr-card shadow-[var(--sr-shadow)] sm:me-[25px]">
             <Image
               src={coverImage}
               alt={course.title}
@@ -189,9 +191,9 @@ export default async function CourseDetailPage({
               sizes="407px"
               className="object-cover"
             />
-          ) : null}
+          </div>
         </div>
-      </div>
+      ) : null}
 
       <div className="mx-auto grid max-w-[1425px] gap-8 px-2 pb-10 pt-10 lg:grid-cols-[440px_1fr]">
         <div className="space-y-8">
