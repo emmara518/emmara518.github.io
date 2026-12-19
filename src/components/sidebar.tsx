@@ -118,7 +118,7 @@ export function SidebarNav({ user, className, onCloseMobile }: SidebarProps) {
               className={cn(
                 "relative flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold transition-colors",
                 isActive
-                  ? "bg-[#3B82F6] text-white"
+                  ? "bg-[#2563EB] text-white"
                   : "text-muted hover:bg-surface2 hover:text-ink active:bg-surface2/80",
                 isRail && "justify-center",
               )}

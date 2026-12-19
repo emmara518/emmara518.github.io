@@ -1808,16 +1808,19 @@ html[data-theme="dark"] .student-skin .type-eyebrow-display {
    own dashboard DOM (two screens, both themes, 1440): `bg-blue-500`
    rgb(59, 130, 246), radius 6px, white text, item width 289px. The crimson
    identity colour stays on the brand surfaces; it is not the nav state.
-   The admin sidebar is a different shell and is not covered by this rule. */
+   The admin sidebar is a different shell and is not covered by this rule.
+   AA exception (2026-12-19, owner decision): white on the reference's
+   rgb(59,130,246) is 3.68:1 — under AA for 14px bold. Ours is blue-600
+   #2563eb, the same hue one step down: white on it is 5.17:1. */
 .student-skin aside nav a[aria-current="page"] {
-  background: #3b82f6;
+  background: #2563eb;
   color: #fff;
   border-radius: 6px;
   box-shadow: none;
 }
 
 .student-skin aside nav a[aria-current="page"]:hover {
-  background: #3b82f6;
+  background: #2563eb;
   color: #fff;
 }
 
