@@ -5,6 +5,7 @@ import { CircleCheckBig, CircleHelp, CircleX } from "lucide-react";
 import { Card } from "./ui";
 import { MathText } from "./math-text";
 import { cn } from "@/lib/utils";
+import { marksLabel } from "@/lib/format";
 
 export type ExamResultRow = {
   questionId: string;
@@ -74,7 +75,7 @@ export function ExamResultView({
           </h1>
           <p className="mt-2 text-sr-muted">
             حصلت على <b className="font-mono text-sr-ink">{score}</b> من{" "}
-            <b className="font-mono text-sr-ink">{totalMarks}</b> درجة في «{title}»
+            <b className="font-mono text-sr-ink">{marksLabel(totalMarks)}</b> في «{title}»
           </p>
           {note}
         </div>
@@ -100,7 +101,7 @@ export function ExamResultView({
                 {/* What the question was worth: "7 من 7" is not a number the
                     student can check without it. */}
                 <span className="shrink-0 rounded-full bg-surface2 px-2.5 py-0.5 text-xs font-bold tabular-nums text-muted">
-                  {r.marks === 1 ? "درجة واحدة" : r.marks === 2 ? "درجتان" : r.marks <= 10 ? `${r.marks} درجات` : `${r.marks} درجة`}
+                  {marksLabel(r.marks)}
                 </span>
                 {/* The per-question verdict, so a wrong answer is not a colour the
                     student has to decode from the option list. */}

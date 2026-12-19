@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, ChevronDown, ChevronUp, Loader2, Search, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui";
 import { Input } from "@/components/ui";
+import { marksLabel } from "@/lib/format";
 
 type Attached = { id: string; questionId: string; sortOrder: number; prompt: string; marks: number };
 type Bank = { id: string; prompt: string; subjectName?: string; topic?: string; difficulty?: string; marks?: number };
@@ -165,7 +166,7 @@ export function ExamQuestionsModal({
           <div className="min-w-0">
             <p className="truncate text-base font-black text-ink">أسئلة: {examTitle}</p>
             <p className="text-xs text-muted">
-              {attached.length} سؤال · إجمالي {totalMarks} درجة
+              {attached.length} سؤال · إجمالي {marksLabel(totalMarks)}
             </p>
           </div>
           <button type="button" onClick={onClose} aria-label="إغلاق" className="rounded-lg p-2 text-muted hover:bg-surface2 hover:text-ink">

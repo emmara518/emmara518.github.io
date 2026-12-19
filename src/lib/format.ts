@@ -67,3 +67,14 @@ export function hueFromId(id: string): number {
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 360;
   return h;
 }
+
+/**
+ * Arabic plural for a mark count: 1 «درجة واحدة» · 2 «درجتان» · 3–10 «درجات» ·
+ * 11+ «درجة». «7 درجة» reads as broken Arabic on a header the teacher sees.
+ */
+export function marksLabel(n: number): string {
+  if (n === 1) return "درجة واحدة";
+  if (n === 2) return "درجتان";
+  if (n >= 3 && n <= 10) return `${n} درجات`;
+  return `${n} درجة`;
+}
