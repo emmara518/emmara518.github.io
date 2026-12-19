@@ -45,8 +45,9 @@ export function LoginForm({ authDisabled = false }: { authDisabled?: boolean }) 
         // Map known server codes to the most useful field. Unknown
         // codes still surface in the form-level note.
         if (code === "BAD_CREDENTIALS") {
-          setEmailError("بيانات الدخول غير صحيحة");
-          setPasswordError("بيانات الدخول غير صحيحة");
+          /* One line, not three: the review found the same sentence under both
+             fields and in the form note. */
+          setError("بيانات الدخول غير صحيحة");
         } else if (code === "EMAIL_TAKEN" /* not for login, but kept for future */) {
           setEmailError(msg);
         } else {
@@ -203,10 +204,10 @@ export function RegisterForm() {
         />
       </Field>
 
-<Field label="المحافظة">
+<Field label="اختر محافظتك">
         <Input value={governorate} onChange={(e) => setGovernorate(e.target.value)} placeholder="مثال: المنوفية" />
       </Field>
-<Field label="الصف الدراسي">
+<Field label="اختر الصف الدراسي">
         <Input value={gradeLabel} onChange={(e) => setGradeLabel(e.target.value)} placeholder="مثال: الصف الأول الثانوي" />
       </Field>
 <Field label="العنوان بالتفصيل">
