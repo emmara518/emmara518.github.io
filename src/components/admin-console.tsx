@@ -62,6 +62,7 @@ import {
 } from "lucide-react";
 import { Badge, Button, Card, FileField, Input, Select, Textarea } from "./ui";
 import { Field } from "./ui-field";
+import { invoicesLabel } from "@/lib/format";
 import { CATEGORIES, findSubFeature, type CategoryId } from "./admin/nav-config";
 import { useAdminNav } from "./admin/admin-nav-context";
 import { ROLE_LABELS, isAdminRole, type Role } from "@/lib/rbac";
@@ -5347,7 +5348,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
 
       {activeCategory === "billing_codes" && activeSubFeature === "invoices_table" && (
         <Card className="space-y-4 p-6">
-          <SectionHeader icon={Receipt} title="الفواتير والإيصالات المالية" count={invoices.length} />
+          <SectionHeader icon={Receipt} title="الفواتير والإيصالات المالية" count={invoices.length} countLabel={invoicesLabel(invoices.length)} />
           <AdminTable
             columns={invoiceColumns}
             rows={invoices}

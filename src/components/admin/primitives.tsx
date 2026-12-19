@@ -292,12 +292,15 @@ export function SectionHeader({
   hint,
   actions,
   count,
+  countLabel,
 }: {
   icon: LucideIcon;
   title: string;
   hint?: string;
   actions?: ReactNode;
   count?: number;
+  /** Replaces the bare number, e.g. "35 فاتورة" instead of "(35)". */
+  countLabel?: string;
 }) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -305,7 +308,11 @@ export function SectionHeader({
         <h3 className="inline-flex items-center gap-2 type-card-heading text-ink">
           <Icon size={18} className="shrink-0 text-brand" />
           {title}
-          {typeof count === "number" ? <span className="tabular-nums text-muted">({count})</span> : null}
+          {countLabel ? (
+            <span className="tabular-nums text-muted">({countLabel})</span>
+          ) : typeof count === "number" ? (
+            <span className="tabular-nums text-muted">({count})</span>
+          ) : null}
         </h3>
         {hint ? <p className="mt-0.5 text-xs leading-relaxed text-muted">{hint}</p> : null}
       </div>

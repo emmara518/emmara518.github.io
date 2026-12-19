@@ -31,7 +31,7 @@ import { ServiceError } from "../errors";
 import type { SessionUser } from "../auth";
 import type { Role } from "../rbac";
 import type { AdminCourseInput, CouponInput } from "../contracts";
-import { TEST_ACCOUNT_IDS } from "./admin-analytics.service";
+import { TEST_ACCOUNT_IDS } from "@/lib/test-accounts";
 
 /** Admin operations — every mutation writes an audit trail. */
 

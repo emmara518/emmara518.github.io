@@ -89,3 +89,11 @@ export function questionsLabel(n: number): string {
   if (n >= 3 && n <= 10) return `${n} أسئلة`;
   return `${n} سؤالًا`;
 }
+
+/** Arabic plural for a count of invoices: 1 فاتورة · 2 فاتورتان · 3–10 فواتير · 11+ فاتورة. */
+export function invoicesLabel(n: number): string {
+  if (n === 1) return "فاتورة واحدة";
+  if (n === 2) return "فاتورتان";
+  if (n >= 3 && n <= 10) return `${n} فواتير`;
+  return `${n} فاتورة`;
+}
