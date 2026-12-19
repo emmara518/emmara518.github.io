@@ -92,7 +92,7 @@ export function CommunityFeed({ posts }: { posts: FeedPost[] }) {
     return (
       <EmptyState
         icon={<MessagesSquare size={22} />}
-        title="لا توجد منشورات بعد"
+        title="لا توجد بيانات"
         hint="كن أول من يطرح سؤالاً — اكتبه في نموذج «اسأل» وسيظهر هنا بعد المراجعة."
       />
     );

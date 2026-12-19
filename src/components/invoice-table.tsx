@@ -37,7 +37,16 @@ export function InvoiceTable({
   empty?: React.ReactNode;
   compact?: boolean;
 }) {
-  if (invoices.length === 0) return <>{empty}</>;
+  if (invoices.length === 0)
+    return (
+      <>
+        {empty ?? (
+          <p className="rounded-[6px] border border-[#cbd5e1] bg-sr-panel px-4 py-10 text-center text-sm font-semibold text-sr-muted">
+            لا توجد بيانات
+          </p>
+        )}
+      </>
+    );
   return (
     <div
       className={cn(

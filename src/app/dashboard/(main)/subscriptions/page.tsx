@@ -7,6 +7,7 @@ import { getSessionUser } from "@/lib/auth";
 import { isAdminRole } from "@/lib/rbac";
 import { listMyEnrollments } from "@/lib/services/dashboard.service";
 import { PageHeader } from "@/components/page-header";
+import { ExcelDownload } from "@/components/excel-download";
 
 export const metadata: Metadata = { title: "الاشتراكات" };
 
@@ -22,7 +23,12 @@ export default async function SubscriptionsPage() {
 
   return (
     <div className="space-y-5 pb-12">
-      <PageHeader title="الاشتراكات" subtitle={`${enrollments.length} اشتراك`} overline="الاشتراكات" />
+      <PageHeader
+        title="الاشتراكات"
+        subtitle={`${enrollments.length} اشتراك`}
+        overline="الاشتراكات"
+        actions={<ExcelDownload type="subscriptions" />}
+      />
 
       <div className="skin-subs overflow-hidden rounded-[6px] border border-[#cbd5e1]">
         <div className="overflow-x-auto">
@@ -40,7 +46,7 @@ export default async function SubscriptionsPage() {
               {enrollments.length === 0 ? (
                 <tr>
                   <td colSpan={4} className="px-4 py-10 text-center text-sr-muted">
-                    لسه مشترك في أي كورس.
+                    لا توجد بيانات
                   </td>
                 </tr>
               ) : (

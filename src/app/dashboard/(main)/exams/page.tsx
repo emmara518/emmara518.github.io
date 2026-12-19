@@ -9,6 +9,7 @@ import { isAdminRole } from "@/lib/rbac";
 import { getStudentDashboard } from "@/lib/services/dashboard.service";
 import { Badge, Card, EmptyState, buttonStyles } from "@/components/ui";
 import { PageHeader } from "@/components/page-header";
+import { ExcelDownload } from "@/components/excel-download";
 
 export const metadata: Metadata = { title: "اختباراتي" };
 
@@ -22,15 +23,16 @@ export default async function StudentExamsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="اختباراتي"
+        title="نتائج الامتحانات"
         subtitle="الاختبارات المتاحة لكورساتك المشترك بها"
         overline="الاختبارات"
+        actions={<ExcelDownload type="exams" />}
       />
 
       {data.upcomingExams.length === 0 ? (
         <EmptyState
           icon={<ClipboardList size={22} />}
-          title="لا توجد اختبارات قريبة."
+          title="لا توجد بيانات"
           hint="ستظهر هنا اختبارات الكورسات التي اشتركت بها."
           action={
             data.enrollments.length === 0 ? (

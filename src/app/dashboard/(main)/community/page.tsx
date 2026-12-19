@@ -30,9 +30,9 @@ export default async function CommunityPage() {
   return (
     <div className="space-y-6 pb-12">
       <PageHeader
-        title="مجتمع الطلاب"
+        title="مجتمع دروس ماث"
         subtitle="اطرح سؤالك — يجيبك فريق المساعدين بحل نصي أو صورة أو فيديو"
-        overline="مجتمع الطلاب"
+        overline="مجتمع دروس ماث"
       />
 
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_340px]">
