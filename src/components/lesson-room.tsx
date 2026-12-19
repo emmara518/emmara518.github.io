@@ -214,14 +214,40 @@ export function LessonRoom({
       </Card>
 
       {flat.length === 0 || unlockedFlat.length === 0 ? (
+        /* Three different situations used to print one sentence — «هذا الكورس
+           مقفل» — so a student with a paid subscription opened a course with no
+           videos yet and was told to subscribe. The room now says which of the
+           three it is, and only asks for money when money is the reason. */
         <Card className="type-corner-mark grid place-items-center gap-4 p-14 text-center">
           <Lock size={26} className="text-sr-muted" />
           <div className="type-flourish" aria-hidden />
-          <p className="font-bold">هذا الكورس مقفل</p>
-          <p className="max-w-md text-base leading-7 text-sr-muted">اشترك في الكورس للوصول إلى جميع الدروس والفيديوهات والاختبارات.</p>
-          <Link href={`/courses/${room.course.slug}`} className={buttonStyles("primary", "md")}>
-            الاشتراك في الكورس
-          </Link>
+          {flat.length === 0 ? (
+            <>
+              <p className="font-bold">الكورس لسه مفيهوش دروس</p>
+              <p className="max-w-md text-base leading-7 text-sr-muted">
+                {room.enrolled
+                  ? "اشتراكك محفوظ — الدروس هتظهر هنا أول ما المستر يضيفها."
+                  : "المستر لسه بيجهّز دروس الكورس ده."}
+              </p>
+            </>
+          ) : room.enrolled ? (
+            <>
+              <p className="font-bold">فيديوهات الكورس لسه مش مرفوعة</p>
+              <p className="max-w-md text-base leading-7 text-sr-muted">
+                اشتراكك شغال — الفيديوهات هتشتغل أول ما تترفع.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="font-bold">هذا الكورس مقفل</p>
+              <p className="max-w-md text-base leading-7 text-sr-muted">اشترك في الكورس للوصول إلى جميع الدروس والفيديوهات والاختبارات.</p>
+            </>
+          )}
+          {room.enrolled ? null : (
+            <Link href={`/courses/${room.course.slug}`} className={buttonStyles("primary", "md")}>
+              الاشتراك في الكورس
+            </Link>
+          )}
         </Card>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
