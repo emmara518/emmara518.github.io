@@ -133,6 +133,16 @@ export function LoginForm({ authDisabled = false }: { authDisabled?: boolean }) 
   );
 }
 
+/**
+ * Arabic messages for the browser's own required/pattern checks, so an empty
+ * submit answers in words under the field instead of the browser's English
+ * bubble. Cleared as soon as the student types.
+ */
+const arValidity = (message: string) => ({
+  onInvalid: (e: React.FormEvent<HTMLInputElement>) => e.currentTarget.setCustomValidity(message),
+  onInput: (e: React.FormEvent<HTMLInputElement>) => e.currentTarget.setCustomValidity(""),
+});
+
 export function RegisterForm() {
   const router = useRouter();
   const [name, setName] = useState("");
@@ -175,10 +185,10 @@ export function RegisterForm() {
   return (
     <form onSubmit={submit} className="space-y-4">
 <Field label="الاسم الأول">
-        <Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="اسم الطالب" autoComplete="given-name" />
+        <Input required {...arValidity("اكتب اسم الطالب")} value={name} onChange={(e) => setName(e.target.value)} placeholder="اسم الطالب" autoComplete="given-name" />
       </Field>
 <Field label="الاسم الأخير">
-        <Input required value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="اسم العائلة" autoComplete="family-name" />
+        <Input required {...arValidity("اكتب اسم العائلة")} value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="اسم العائلة" autoComplete="family-name" />
       </Field>
 <Field label="رقم الهاتف">
         <Input
@@ -197,6 +207,7 @@ export function RegisterForm() {
           required
           pattern="01[0-9]{9}"
           title="11 رقمًا يبدأ بـ 01"
+          {...arValidity("اكتب رقم موبايل صحيح: 11 رقمًا يبدأ بـ 01")}
           value={guardianPhone}
           onChange={(e) => setGuardianPhone(e.target.value)}
           placeholder="01xxxxxxxxx"
@@ -218,6 +229,7 @@ export function RegisterForm() {
           type="email"
           dir="ltr"
           required
+          {...arValidity("اكتب بريد إلكتروني صحيح")}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
@@ -229,6 +241,7 @@ export function RegisterForm() {
           dir="ltr"
           required
           minLength={8}
+          {...arValidity("كلمة السر 8 أحرف على الأقل")}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="••••••••"
@@ -240,6 +253,7 @@ export function RegisterForm() {
           dir="ltr"
           required
           minLength={8}
+          {...arValidity("أكد كلمة السر (8 أحرف على الأقل)")}
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
           placeholder="••••••••"
