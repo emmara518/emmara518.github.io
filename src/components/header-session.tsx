@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { SiteHeader } from "./site-header";
 
 type HeaderUser = { name: string; role: string } | null;
@@ -14,7 +15,13 @@ type HeaderUser = { name: string; role: string } | null;
  * HTML, even before JS runs) and swaps to the account links once the session
  * resolves in the browser.
  */
+/* Routes that render their own shell (DashboardShell / ParentShell / the admin
+   console) must not also get the public header — /notifications was stacking
+   both, one on top of the other. */
+const SHELL_ROUTES = ["/dashboard", "/parent", "/admin", "/notifications"];
+
 export function HeaderSession() {
+  const pathname = usePathname();
   const [user, setUser] = useState<HeaderUser>(null);
   const [pending, setPending] = useState(true);
   useEffect(() => {
@@ -32,6 +39,8 @@ export function HeaderSession() {
       alive = false;
     };
   }, []);
+
+  if (SHELL_ROUTES.some((r) => pathname === r || pathname.startsWith(r + "/"))) return null;
 
   return <SiteHeader user={user as never} pending={pending} />;
 }

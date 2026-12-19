@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { useRouter } from "next/navigation";
 import { forwardRef, useEffect, useRef, useState } from "react";
 import { Bell, CheckCheck, ChevronDown, Home, LogOut, Menu, UserRound, X } from "lucide-react";
@@ -113,10 +114,17 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
     }
   }
 
-  async function logout() {
-    // The logout control sits next to the theme and notification icons in the
-    // header, so a mis-tap used to end the session instantly. Ask first.
-    if (typeof window !== "undefined" && !window.confirm("تسجيل الخروج من حسابك؟")) return;
+  /* The logout control sits next to the theme and notification icons in the
+     header, so a mis-tap used to end the session instantly. It asked through
+     window.confirm — a browser box that ignores the rest of the UI; it asks
+     through the same styled dialog as every other admin/student action now. */
+  const [confirmLogout, setConfirmLogout] = useState(false);
+
+  function logout() {
+    setConfirmLogout(true);
+  }
+
+  async function doLogout() {
     await fetch("/api/v1/auth/logout", { method: "POST" });
     router.push("/");
     router.refresh();
@@ -327,6 +335,20 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
           )}
         </div>
       </div>
+      <ConfirmDialog
+        request={
+          confirmLogout
+            ? {
+                title: "تسجيل الخروج من حسابك؟",
+                description: "هترجع لصفحة الدخول، وهتحتاج تكتب بياناتك تاني عشان ترجع للوحة.",
+                confirmLabel: "اخرج من الحساب",
+                tone: "danger",
+                onConfirm: doLogout,
+              }
+            : null
+        }
+        onDone={() => setConfirmLogout(false)}
+      />
     </header>
   );
 });
