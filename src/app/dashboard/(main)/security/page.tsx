@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { and, desc, eq, gte } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { sessions } from "@/db/schema";
 import { getSessionUser } from "@/lib/auth";
@@ -25,19 +25,33 @@ export default async function SecurityPage() {
   if (isAdminRole(user.role)) redirect("/admin");
 
   const now = Date.now();
-  const rows = await db
+  /* The reference counts sign-outs, not sign-ins: «عدد مرات تسجيل الخروج خلال
+     اليوم» and «تلقائي من خلال التسجيل في جهاز آخر». A session row already
+     carries both answers — `revokedAt` is a deliberate sign-out, and a row that
+     expired without it is an automatic one — so the numbers are read from the
+     same table the list uses instead of being inferred. */
+  const all = await db
     .select({
       id: sessions.id,
       createdAt: sessions.createdAt,
       expiresAt: sessions.expiresAt,
+      revokedAt: sessions.revokedAt,
       userAgent: sessions.userAgent,
     })
     .from(sessions)
-    .where(and(eq(sessions.userId, user.id), gte(sessions.expiresAt, new Date(now))))
+    .where(eq(sessions.userId, user.id))
     .orderBy(desc(sessions.createdAt));
 
-  const day = rows.filter((r) => now - new Date(r.createdAt).getTime() < DAY).length;
-  const week = rows.filter((r) => now - new Date(r.createdAt).getTime() < 7 * DAY).length;
+  const rows = all.filter((r) => !r.revokedAt && new Date(r.expiresAt).getTime() >= now);
+  const manualLogoutsToday = all.filter(
+    (r) => r.revokedAt && now - new Date(r.revokedAt).getTime() < DAY,
+  ).length;
+  const automaticLogoutsToday = all.filter(
+    (r) =>
+      !r.revokedAt &&
+      new Date(r.expiresAt).getTime() < now &&
+      now - new Date(r.expiresAt).getTime() < DAY,
+  ).length;
 
   const dateFmt = new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium", timeStyle: "short" });
 
@@ -81,12 +95,15 @@ export default async function SecurityPage() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-[6px] border border-[#cbd5e1] bg-sr-panel p-5">
-          <p className="text-sm font-bold text-sr-muted">تسجيل الدخول خلال اليوم</p>
-          <p className="mt-2 text-3xl font-bold text-sr-ink">{day}</p>
+          <p className="text-sm font-bold text-sr-muted">عدد مرات تسجيل الخروج خلال اليوم</p>
+          <p className="mt-2 text-3xl font-bold text-sr-ink">{manualLogoutsToday}</p>
+          {manualLogoutsToday === 0 ? (
+            <p className="mt-1 text-xs text-sr-muted">لم يتم تسجيل الخروج بواسطة المستخدم اليوم</p>
+          ) : null}
         </div>
         <div className="rounded-[6px] border border-[#cbd5e1] bg-sr-panel p-5">
-          <p className="text-sm font-bold text-sr-muted">تسجيل الدخول خلال الأسبوع</p>
-          <p className="mt-2 text-3xl font-bold text-sr-ink">{week}</p>
+          <p className="text-sm font-bold text-sr-muted">تلقائي من خلال التسجيل في جهاز آخر</p>
+          <p className="mt-2 text-3xl font-bold text-sr-ink">{automaticLogoutsToday}</p>
         </div>
       </div>
 

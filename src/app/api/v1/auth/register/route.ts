@@ -35,12 +35,9 @@ export async function POST(request: Request) {
     .returning({ id: users.id, name: users.name, email: users.email, role: users.role });
 
   await db.insert(walletAccounts).values({ userId: user.id, balanceCents: 0 }).onConflictDoNothing();
-  await db.insert(notifications).values({
-    userId: user.id,
-    title: "أهلًا بك في دروس ماث",
-    body: "أنشأنا حسابك بنجاح. تصفح الكورسات وابدأ أول درس مجاني.",
-    kind: "system",
-  });
+  /* No welcome notification: the reference's bell shows its empty state on a
+     fresh account, and a seeded notice meant a new student never saw it. Any
+     welcome belongs on the dashboard, not in the bell. */
 
   // Auto-link: any parent account already registered with this guardian mobile
   // instantly gains access to this student's results.
