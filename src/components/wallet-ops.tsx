@@ -14,7 +14,7 @@ import {
   Send,
   Ticket,
 } from "lucide-react";
-import { Button, Card, Input, Select } from "./ui";
+import { Button, Card, FileField, Input, Select } from "./ui";
 import { Field } from "./ui-field";
 import { formatEGP, timeAgo, TXN_KIND_LABELS } from "@/lib/format";
 import type { WalletTxnView } from "./wallet-card";
@@ -434,15 +434,15 @@ export function WalletOps({
                 maxLength={120}
                 aria-label="اسم المحوّل"
               />
-              <input
+              <FileField
                 ref={fileRef}
-                type="file"
+                label="اختر صورة"
+                fileName={reqFile?.name}
                 accept="image/png,image/jpeg,image/webp"
                 onChange={(e) => {
                   setReqFile(e.target.files?.[0] ?? null);
                   setReqError(null);
                 }}
-                className="block w-full cursor-pointer rounded-xl border border-line bg-surface text-xs text-muted file:me-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white hover:file:bg-brand-strong"
                 aria-label="صورة إيصال التحويل"
               />
               {reqFile ? (

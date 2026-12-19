@@ -60,7 +60,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { Badge, Button, Card, Input, Select, Textarea } from "./ui";
+import { Badge, Button, Card, FileField, Input, Select, Textarea } from "./ui";
 import { Field } from "./ui-field";
 import { CATEGORIES, findSubFeature, type CategoryId } from "./admin/nav-config";
 import { useAdminNav } from "./admin/admin-nav-context";
@@ -5896,14 +5896,14 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                             </Select>
                             {draft.mediaKind !== "none" && (
                               <>
-                                <input
-                                  type="file"
+                                <FileField
+                                  label="اختر مرفق"
+                                  fileName={draft.file?.name}
                                   accept={draft.mediaKind === "image" ? "image/*" : draft.mediaKind === "video" ? "video/mp4,video/webm,video/quicktime" : ".pdf,.doc,.docx,.zip"}
                                   onChange={(e) => updateReplyDraft(p.id, { file: e.target.files?.[0] ?? null })}
                                   aria-label="اختيار ملف المرفق"
-                                  className="text-xs text-muted file:cursor-pointer file:rounded-lg file:border file:border-line file:bg-surface2 file:px-2 file:py-1 file:text-xs file:font-semibold"
+                                  className="max-w-64"
                                 />
-                                {draft.file && <span className="max-w-40 truncate text-xs text-muted">{draft.file.name}</span>}
                               </>
                             )}
                             <Button
@@ -6184,10 +6184,11 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                           <option value="attachment">مرفق عام</option>
                         </Select>
                       </div>
-                      <input
-                        type="file"
+                      <FileField
+                        label="اختر ملف"
+                        fileName={nfFile?.name}
                         onChange={(e) => setNfFile(e.target.files?.[0] ?? null)}
-                        className="block w-full cursor-pointer rounded-xl border border-line bg-surface text-xs text-muted file:me-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white"
+                        aria-label="ملف الملزمة"
                       />
                       <label className="flex items-center gap-2 text-xs font-semibold text-ink">
                         <input

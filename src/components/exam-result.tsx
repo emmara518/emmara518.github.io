@@ -97,6 +97,11 @@ export function ExamResultView({
                 <p className="min-w-0 flex-1 font-bold leading-7">
                   {i + 1}. <MathText>{r.prompt}</MathText>
                 </p>
+                {/* What the question was worth: "7 من 7" is not a number the
+                    student can check without it. */}
+                <span className="shrink-0 rounded-full bg-surface2 px-2.5 py-0.5 text-xs font-bold tabular-nums text-muted">
+                  {r.marks === 1 ? "درجة واحدة" : r.marks === 2 ? "درجتان" : r.marks <= 10 ? `${r.marks} درجات` : `${r.marks} درجة`}
+                </span>
                 {/* The per-question verdict, so a wrong answer is not a colour the
                     student has to decode from the option list. */}
                 <span

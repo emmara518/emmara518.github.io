@@ -3,6 +3,7 @@ import type {
   ButtonHTMLAttributes,
   InputHTMLAttributes,
   ReactNode,
+  Ref,
   SelectHTMLAttributes,
   TextareaHTMLAttributes,
 } from "react";
@@ -132,6 +133,40 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
 export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <textarea className={cn(inputStyles, "h-auto min-h-24 py-2.5 resize-y", className)} {...props} />
+  );
+}
+
+/**
+ * A file input that speaks Arabic. The native control prints "Choose File" and
+ * "No file chosen" in English inside an Arabic screen, and no CSS can change
+ * that text — so the input itself is hidden and the label is ours.
+ */
+export function FileField({
+  label = "اختر ملف",
+  emptyLabel = "مفيش ملف مختار",
+  fileName,
+  className,
+  ref,
+  ...props
+}: Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
+  label?: string;
+  emptyLabel?: string;
+  fileName?: string | null;
+  ref?: Ref<HTMLInputElement>;
+}) {
+  return (
+    <label
+      className={cn(
+        "flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-xs hover:border-brand/50",
+        className,
+      )}
+    >
+      <span className="shrink-0 rounded-lg bg-brand px-3 py-1.5 text-xs font-bold text-white">{label}</span>
+      <span className={cn("min-w-0 flex-1 truncate", fileName ? "text-ink" : "text-muted")} dir="auto">
+        {fileName || emptyLabel}
+      </span>
+      <input type="file" ref={ref} className="sr-only" {...props} />
+    </label>
   );
 }
 
