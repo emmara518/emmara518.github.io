@@ -1917,22 +1917,35 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
     }
   }
 
-  async function handleManualEnroll(e: FormEvent) {
+  /* Activating a student by hand writes an order, an invoice and a
+     subscription — three money rows — and it used to fire on the submit press
+     with no confirmation. */
+  function handleManualEnroll(e: FormEvent) {
     e.preventDefault();
-    const done = await api("/api/v1/admin/billing/manual-enroll", {
-      method: "POST",
-      body: JSON.stringify({
-        studentEmail: mpStudentEmail,
-        courseId: mpCourseId,
-        method: mpMethod,
-        amountEgp: Number(mpAmount) || 0,
-      }),
+    const amount = Number(mpAmount) || 0;
+    const course = localCourses.find((c) => c.id === mpCourseId);
+    setConfirmReq({
+      title: "تأكيد التفعيل اليدوي؟",
+      description: `هيتعمل اشتراك للطالب ${mpStudentEmail} في «${course?.title ?? "الكورس المختار"}» بمبلغ ${formatEGP(amount * 100)}، وهيتسجل أوردر وفاتورة بالاسم ده.`,
+      confirmLabel: "فعّل الاشتراك",
+      tone: "primary",
+      onConfirm: async () => {
+        const done = await api("/api/v1/admin/billing/manual-enroll", {
+          method: "POST",
+          body: JSON.stringify({
+            studentEmail: mpStudentEmail,
+            courseId: mpCourseId,
+            method: mpMethod,
+            amountEgp: amount,
+          }),
+        });
+        if (done) {
+          pushToast("ok", `تم تفعيل اشتراك الطالب (${mpStudentEmail}) بنجاح وإصدار الفاتورة.`);
+          setMpStudentEmail("");
+          setActiveSubFeature("subscriptions_table");
+        }
+      },
     });
-    if (done) {
-      pushToast("ok", `تم تفعيل اشتراك الطالب (${mpStudentEmail}) بنجاح وإصدار الفاتورة.`);
-      setMpStudentEmail("");
-      setActiveSubFeature("subscriptions_table");
-    }
   }
 
   /* A broadcast reaches every student in the audience and cannot be taken back,
