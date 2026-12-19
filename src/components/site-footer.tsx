@@ -12,9 +12,15 @@ const SOCIALS = [
   },
 ];
 
+/**
+ * `relative z-10` is not decoration: the app paints a fixed background layer at
+ * z-0 (CosmicFluidBackground) that sits after this element in the DOM, and a
+ * positioned element paints above static content. Without it the footer's own
+ * colour never reached the screen — the pattern showed through it.
+ */
 export function SiteFooter() {
   return (
-    <footer className="font-sr-body bg-sr-footer text-white">
+    <footer className="relative z-10 font-sr-body bg-sr-footer text-white">
       <div className="mx-auto flex max-w-[1320px] flex-col items-center gap-5 px-4 py-[80px] text-center sm:px-8">
         <Link href="/" aria-label="دروس ماث — الرئيسية">
           <Image
@@ -34,7 +40,9 @@ export function SiteFooter() {
           اتأسس و افهمها صح
         </p>
 
-        <div className="mt-2 flex items-center gap-4">
+        {/* dir=ltr keeps the reference's left-to-right order: youtube, tiktok,
+            instagram, facebook. The page is RTL, so without it the row mirrors. */}
+        <div dir="ltr" className="mt-2 flex items-center gap-4">
           {SOCIALS.map((s) => (
             <a
               key={s.href}
