@@ -105,8 +105,9 @@ export function EnrollPanel({
   if (!loggedIn) {
     return (
       <div className="space-y-3">
+        {/* The reference shows the same CTA to a visitor; it leads to sign-in. */}
         <Link href={`/login?next=/courses/${slug}`} className={cn(buttonStyles("primary", "lg"), "w-full")}>
-          سجّل الدخول للاشتراك
+          اشترك الآن !
         </Link>
         <p className="text-center text-xs text-muted">الدفع من رصيد المحفظة</p>
       </div>

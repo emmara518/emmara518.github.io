@@ -198,33 +198,10 @@ export default async function CourseDetailPage({
       <div className="mx-auto grid max-w-[1425px] gap-8 px-2 pb-10 pt-10 lg:grid-cols-[440px_1fr]">
         <div className="space-y-8">
           <section className="rounded-[1rem] bg-sr-card p-6 shadow-[var(--sr-shadow)]">
-            <h2 className="font-sr-display text-xl font-bold text-sr-ink">عن هذا الكورس</h2>
-            {description ? (
-              <p className="mt-3 text-sm leading-8 text-sr-muted">{description}</p>
-            ) : null}
-            <div className="mt-5 flex flex-wrap gap-4 border-t border-sr-line pt-4 text-xs text-sr-muted">
-              <span className="inline-flex items-center gap-1.5">
-                <User size={14} className="text-sr-primary" /> {course.teacherName}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Clock size={14} className="text-sr-primary" /> {formatDuration(totalSeconds)} إجمالي المحتوى
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <ClipboardList size={14} className="text-sr-primary" /> {stats.questionsCount} سؤال في بنك الأسئلة
-              </span>
-              {course.haveCertificate ? (
-                <span className="inline-flex items-center gap-1.5">
-                  <Award size={14} className="text-sr-primary" /> شهادة إتمام
-                </span>
-              ) : null}
-            </div>
-          </section>
-
-          <section className="rounded-[1rem] bg-sr-card p-6 shadow-[var(--sr-shadow)]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-sr-display text-xl font-bold text-sr-ink">المحتوى</h2>
               <span className="text-xs text-sr-muted">
-                {curriculum.lessons.length} درسًا · {formatDuration(totalSeconds)}
+                {curriculum.lessons.length} درسًا · {formatDuration(totalSeconds)} · اجمالي الاسئلة {stats.questionsCount}
               </span>
             </div>
 
