@@ -2,19 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  Award,
-  BookOpen,
-  CalendarDays,
-  ChevronDown,
-  ClipboardList,
-  Clock,
-  Download,
-  FileText,
-  Lock,
-  PlayCircle,
-  User,
-} from "lucide-react";
+import { Award, BookOpen, CalendarDays, ChevronDown, ClipboardList, Clock, Download, FileText, HelpCircle, Lock, PlayCircle, User } from "lucide-react";
 import { EnrollPanel } from "@/components/enroll-panel";
 import { getSessionUser } from "@/lib/auth";
 import { courseStats, getCourseBySlug, getCourseCurriculum } from "@/lib/services/catalog.service";
@@ -60,13 +48,14 @@ function Pill({
   icon: React.ReactNode;
   value: number | string;
   label: string;
-  tone: "cyan" | "yellow" | "blue" | "files";
+  tone: "cyan" | "yellow" | "blue" | "files" | "violet";
 }) {
   const tones = {
     cyan: "bg-[#22D3EE] text-[#0F172A]",
     yellow: "bg-[#FDE047] text-[#0F172A]",
     blue: "bg-[#2563EB] text-[#F1F5F9]",
     files: "bg-[#22D3EE] text-[#0F172A]",
+    violet: "bg-[#A78BFA] text-[#0F172A]",
   } as const;
   return (
     <span
@@ -141,6 +130,8 @@ export default async function CourseDetailPage({
             {/* Zero pills are noise — the same rule as the stats rows below. */}
             <div className="flex flex-wrap gap-2 sm:gap-3">
               {videosCount > 0 ? <Pill icon={<PlayCircle size={14} />} value={videosCount} label="فيديوهات" tone="cyan" /> : null}
+              {totalSeconds > 0 ? <Pill icon={<Clock size={14} />} value={formatDuration(totalSeconds)} label="ساعات" tone="violet" /> : null}
+              {stats.questionsCount > 0 ? <Pill icon={<HelpCircle size={14} />} value={stats.questionsCount} label="اجمالي الاسئلة" tone="blue" /> : null}
               {stats.examsCount > 0 ? <Pill icon={<ClipboardList size={14} />} value={stats.examsCount} label="امتحانات" tone="yellow" /> : null}
               {stats.assignmentsCount > 0 ? <Pill icon={<BookOpen size={14} />} value={stats.assignmentsCount} label="واجبات" tone="blue" /> : null}
               {stats.filesCount > 0 ? <Pill icon={<FileText size={14} />} value={stats.filesCount} label="ملفات" tone="files" /> : null}
@@ -212,7 +203,7 @@ export default async function CourseDetailPage({
               {curriculum.lessons.map((lesson, i) => {
                 const unlocked = owned || lesson.isFreePreview;
                 return (
-                  <details key={lesson.id} className="group bg-sr-surface" open={i === 0 && unlocked}>
+                  <details key={lesson.id} className="group bg-sr-surface">
                     <summary className="flex min-h-[107.5px] cursor-pointer list-none items-center gap-3 px-5 py-4 text-sm">
                       <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-sr-surface2 text-xs font-bold text-sr-muted">
                         {String(i + 1).padStart(2, "0")}
@@ -361,9 +352,10 @@ export default async function CourseDetailPage({
                 loggedIn={Boolean(user)}
               />
 
-              {/* A row that counts zero is noise, not information: the course
-                  page shows only what the course actually has. */}
-              <ul className="space-y-2 border-t border-sr-line pt-4 text-xs text-sr-muted">
+              {/* Removed: this list repeated the pills above the title
+                  («8 فيديو · 2 س 46 د / 2 ملف مرفق») right next to the price.
+                  The pills already carry the same counts. */}
+              <ul className="hidden space-y-2 border-t border-sr-line pt-4 text-xs text-sr-muted">
                 {videosCount > 0 ? (
                   <li className="flex items-center gap-2">
                     <PlayCircle size={14} className="text-sr-teal" /> {videosCount} فيديو · {formatDuration(totalSeconds)}

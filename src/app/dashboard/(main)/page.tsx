@@ -68,7 +68,6 @@ export default async function StudentDashboardPage({
       {/* Greeting — student is the center */}
       <PageHeader
         title={`أهلاً، ${firstName}`}
-        overline="DROS MATH · مساحة الطالب"
         backHref=""
         actions={
           <>
