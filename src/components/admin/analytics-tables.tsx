@@ -3,7 +3,6 @@
 import { Badge, Card } from "@/components/ui";
 import { SectionHeader } from "@/components/admin/primitives";
 import { MobileList, MobileRow } from "@/components/admin/mobile-list";
-import { formatDateTime } from "@/lib/format";
 import { BarChart3, FileSpreadsheet, PlayCircle } from "lucide-react";
 import type {
   AssignmentResultRow,
@@ -26,6 +25,30 @@ function mins(sec: number): string {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
+/* ar-EG joins the day and month without a space in some runtimes
+   ("١٨ديسمبر ٢٠٢٦"); build the stamp from parts so it always reads with spaces. */
+function stamp(date: string | null): string {
+  if (!date) return "—";
+  const d = new Date(date);
+  const parts = new Intl.DateTimeFormat("ar-EG", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).formatToParts(d);
+  return parts.map((p) => p.value).join("").replace(/\s+/g, " ").trim();
+}
+
+/* "9 / 10" in an RTL row renders as "10 / 9"; the fraction is pinned LTR. */
+function score(scoreValue: number | null, max: number) {
+  return (
+    <span dir="ltr" className="inline-block">
+      {scoreValue === null ? "—" : scoreValue} / {max}
+    </span>
+  );
+}
+
 function Stat({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
   return (
     <div className="rounded-xl border border-line bg-surface px-3 py-2.5">
@@ -40,10 +63,12 @@ function Stat({ label, value, hint }: { label: string; value: string | number; h
 export function VideoStatsScreen({ rows }: { rows: VideoStatRow[] }) {
   const totalViews = rows.reduce((a, r) => a + r.views, 0);
   const watched = rows.filter((r) => r.viewers > 0);
+  /* No views at all means no average — a 0/0 here used to print "100%". */
+  const rated = rows.filter((r) => r.views > 0 && r.completionRate !== null);
   const avgCompletion =
-    watched.length > 0
-      ? Math.round(watched.reduce((a, r) => a + (r.completionRate ?? 0), 0) / watched.length)
-      : 0;
+    totalViews === 0 || rated.length === 0
+      ? null
+      : Math.round(rated.reduce((a, r) => a + (r.completionRate ?? 0), 0) / rated.length);
 
   return (
     <div className="space-y-4">
@@ -57,7 +82,11 @@ export function VideoStatsScreen({ rows }: { rows: VideoStatRow[] }) {
         <Stat label="عدد الفيديوهات" value={rows.length} />
         <Stat label="فيديوهات اتشاهدت" value={watched.length} />
         <Stat label="إجمالي المشاهدات" value={totalViews} />
-        <Stat label="متوسط نسبة الإكمال" value={`${avgCompletion}%`} hint="للفيديوهات اللي اتشاهدت" />
+        <Stat
+          label="متوسط نسبة الإكمال"
+          value={avgCompletion === null ? "—" : `${avgCompletion}%`}
+          hint="للفيديوهات اللي اتشاهدت"
+        />
       </div>
       {rows.length === 0 ? (
         <p className="py-10 text-center text-base text-muted">لا توجد فيديوهات بعد.</p>
@@ -77,7 +106,7 @@ export function VideoStatsScreen({ rows }: { rows: VideoStatRow[] }) {
                   { label: "مشاهدون", value: r.viewers },
                   { label: "نسبة الإكمال", value: r.completionRate === null ? "—" : `${r.completionRate}%` },
                   { label: "متوسط المشاهدة", value: mins(r.avgWatchedSec) },
-                  { label: "آخر مشاهدة", value: r.lastViewedAt ? formatDateTime(r.lastViewedAt) : "—" },
+                  { label: "آخر مشاهدة", value: stamp(r.lastViewedAt) },
                 ]}
               />
             )}
@@ -109,7 +138,7 @@ export function VideoStatsScreen({ rows }: { rows: VideoStatRow[] }) {
                     <td className={td}>{r.completionRate === null ? "—" : `${r.completionRate}%`}</td>
                     <td className={td}>{mins(r.avgWatchedSec)}</td>
                     <td className={`${td} whitespace-nowrap text-xs text-muted`}>
-                      {r.lastViewedAt ? formatDateTime(r.lastViewedAt) : "—"}
+                      {stamp(r.lastViewedAt)}
                     </td>
                   </tr>
                 ))}
@@ -241,8 +270,8 @@ export function AssignmentResultsScreen({ rows }: { rows: AssignmentResultRow[] 
                 meta={[
                   { label: "الواجب", value: r.assignmentTitle },
                   { label: "الكورس", value: r.courseTitle },
-                  { label: "الدرجة", value: r.graded ? `${r.score} / ${r.maxScore}` : `— / ${r.maxScore}` },
-                  { label: "تاريخ التسليم", value: formatDateTime(r.submittedAt) },
+                  { label: "الدرجة", value: score(r.score, r.maxScore) },
+                  { label: "تاريخ التسليم", value: stamp(r.submittedAt) },
                 ]}
               />
             )}
@@ -268,11 +297,11 @@ export function AssignmentResultsScreen({ rows }: { rows: AssignmentResultRow[] 
                       <div className="font-semibold">{r.studentName}</div>
                       <div className="text-xs text-muted">{r.studentEmail}</div>
                     </td>
-                    <td className={td}>{r.graded ? `${r.score} / ${r.maxScore}` : `— / ${r.maxScore}`}</td>
+                    <td className={td}>{score(r.score, r.maxScore)}</td>
                     <td className={td}>
                       <Badge tone={r.graded ? "success" : "gold"}>{r.graded ? "مصحّح" : "بانتظار التصحيح"}</Badge>
                     </td>
-                    <td className={`${td} whitespace-nowrap text-xs text-muted`}>{formatDateTime(r.submittedAt)}</td>
+                    <td className={`${td} whitespace-nowrap text-xs text-muted`}>{stamp(r.submittedAt)}</td>
                   </tr>
                 ))}
               </tbody>
