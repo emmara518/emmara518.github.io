@@ -288,7 +288,24 @@ export async function listCourseCategories(gradeSlug: string): Promise<CategoryG
     .where(eq(courseCategories.isActive, true))
     .orderBy(courseCategories.sortOrder);
 
-  // Every active category shows, like the reference — a category with no
-  // published course in this grade still appears, just with a zero count.
-  return rows.map((c) => ({ ...c, courses: all.filter((x) => x.categoryId === c.id) }));
+  const grouped = rows.map((c) => ({ ...c, courses: all.filter((x) => x.categoryId === c.id) }));
+
+  /* A course that sits in no active category is not lost: it goes under
+     «كورسات أخرى», the bucket the reference has too. Without this the year page
+     rendered a single empty card while six published courses existed. */
+  const known = new Set(rows.map((r) => r.id));
+  const loose = all.filter((x) => !x.categoryId || !known.has(x.categoryId));
+  if (loose.length > 0) {
+    grouped.push({
+      id: "other",
+      name: "كورسات أخرى",
+      slug: "other",
+      kind: "other",
+      priceCents: null,
+      sortOrder: 9_999,
+      courses: loose,
+    });
+  }
+
+  return grouped;
 }
