@@ -23,6 +23,28 @@ const argOf = (name, fallback) => {
   return i === -1 ? fallback : args[i + 1];
 };
 const only = (argOf("only", "") || "").split(",").map((s) => s.trim()).filter(Boolean);
+
+/* Several gates write: they upload a memo, adjust a wallet, cancel a
+   subscription, then clean up. Against production those writes land on real
+   students' rows for as long as the gate runs, so the runner refuses any BASE
+   that is not this machine. Override only for a throwaway database. */
+const BASE_URL = process.env.BASE || "http://localhost:3000";
+const baseHost = (() => {
+  try {
+    return new URL(BASE_URL).hostname;
+  } catch {
+    return "";
+  }
+})();
+const localHost = baseHost === "localhost" || baseHost === "127.0.0.1" || baseHost === "::1";
+if (!localHost && process.env.ALLOW_REMOTE_GATES !== "yes") {
+  console.error(
+    `refused: BASE=${BASE_URL} is not this machine. These gates write to the database ` +
+      `(uploads, wallet adjustments, cancellations). Run them against a local build, or set ` +
+      `ALLOW_REMOTE_GATES=yes for a throwaway database.`,
+  );
+  process.exit(2);
+}
 const skip = (argOf("skip", "") || "").split(",").map((s) => s.trim()).filter(Boolean);
 const PORT = Number(argOf("port", process.env.ALLGATES_PORT || 3311));
 let BASE = (argOf("base", process.env.BASE || "") || "").replace(/\/+$/, "");
