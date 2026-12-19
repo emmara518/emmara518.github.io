@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import localFont from "next/font/local";
-import { Baloo_Bhaijaan_2, Cairo, IBM_Plex_Mono } from "next/font/google";
+import { Baloo_Bhaijaan_2, Cairo, Comfortaa, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { HeaderSession } from "@/components/header-session";
 import { SiteFooter } from "@/components/site-footer";
@@ -50,6 +50,16 @@ const baloo = Baloo_Bhaijaan_2({
   subsets: ["arabic", "latin"],
   weight: ["400", "500", "600", "700", "800"],
   variable: "--font-baloo",
+  display: "swap",
+});
+
+/* The reference's footer line is set in Comfortaa; the rest of the page is
+   Almarai/El Messiri. Same two weights it uses (400 for the comma, 700 for the
+   links and the bracketed words). */
+const comfortaa = Comfortaa({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-comfortaa",
   display: "swap",
 });
 
@@ -127,7 +137,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       dir="rtl"
       data-theme="light"
       suppressHydrationWarning
-      className={`${graphikArabic.variable} ${cairo.variable} ${baloo.variable} ${plexMono.variable}`}
+      className={`${graphikArabic.variable} ${cairo.variable} ${baloo.variable} ${plexMono.variable} ${comfortaa.variable}`}
     >
       <head>
         {/* Applies a stored public-site theme before first paint so a dark-mode

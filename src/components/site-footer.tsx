@@ -49,12 +49,19 @@ export function SiteFooter() {
           ))}
         </div>
 
-        {/* The reference puts 80px between the social row and the copyright: its
-            footer is py-20 with a gap-20 before this line. */}
-        <p className="mt-[60px] text-xs text-white/70">
-          <span>Developed By Omar,Emad</span>
-          <span>{" "}All Copy Rights Reserved @2026</span>
-        </p>
+        {/* The reference's own line, character for character: the angle brackets
+            are visible text, there are no literal spaces between the three
+            blocks (its `space-x-2` is the only gap), the two names link to their
+            Facebook profiles, and the whole line is Comfortaa at 16px. */}
+        <div
+          dir="ltr"
+          className="mt-[60px] flex flex-wrap items-center justify-center gap-x-2 px-5 text-center text-base opacity-90"
+          style={{ fontFamily: "var(--font-comfortaa), ui-sans-serif, sans-serif" }}
+        >
+          <span className="font-bold"><span className="text-[#F9B39F]">{"<"}</span><span className="text-[#F7987E]">Developed By</span><span className="text-[#F9B39F]">{">"}</span></span>
+          <span><a href="https://www.facebook.com/Om4rS4Ieh/" target="_blank" rel="noopener noreferrer" className="px-2 font-bold text-[#E1EAE9] hover:opacity-80">Omar</a><span>,</span><a href="https://www.facebook.com/emad.sharf.16" target="_blank" rel="noopener noreferrer" className="px-3 font-bold text-[#E1EAE9] hover:opacity-80">Emad</a></span>
+          <span className="font-bold"><span className="text-[#F9B39F]">{"<"}</span><span className="text-[#F7987E]">All Copy Rights Reserved @2026</span><span className="text-[#F9B39F]">{">"}</span></span>
+        </div>
       </div>
     </footer>
   );
