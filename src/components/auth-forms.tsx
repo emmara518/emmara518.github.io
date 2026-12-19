@@ -206,7 +206,7 @@ export function RegisterForm() {
 <Field label="الاسم الأخير">
         <Input required {...arValidity("اكتب اسم العائلة")} value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="اسم العائلة" autoComplete="family-name" />
       </Field>
-<Field label="رقم الهاتف">
+<Field label="رقم الهاتف (اختياري)">
         <Input
           dir="ltr"
           inputMode="numeric"
@@ -216,7 +216,7 @@ export function RegisterForm() {
           autoComplete="tel"
         />
       </Field>
-      <Field label="رقم هاتف ولي الأمر">
+      <Field label="رقم هاتف ولي الأمر (مطلوب لمتابعة درجاتك)">
         <Input
           dir="ltr"
           inputMode="numeric"
@@ -240,7 +240,7 @@ export function RegisterForm() {
 <Field label="العنوان بالتفصيل">
         <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="الشارع، المدينة" autoComplete="street-address" />
       </Field>
-<Field label="البريد الإلكتروني - أختياري">
+<Field label="البريد الإلكتروني">
         <Input
           type="email"
           dir="ltr"
