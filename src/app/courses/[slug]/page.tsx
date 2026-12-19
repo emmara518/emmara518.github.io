@@ -175,8 +175,25 @@ export default async function CourseDetailPage({
         </div>
       </section>
 
-      {/* ── Body ───────────────────────────────────────────────── */}
-      <div className="mx-auto grid max-w-[1425px] gap-8 px-2 pb-10 pt-[80px] lg:grid-cols-[440px_1fr]">
+      {/* ── Body ─────────────────────────────────────────────────
+          The reference's cover block is not in the banner: it is a 407×229
+          poster at x=49, y=693 — 191px above the section that starts under the
+          banner, so it overlaps the banner's bottom by 151px. */}
+      <div className="mx-auto w-full max-w-[1425px] px-2 sm:px-10 lg:px-4">
+        <div className="relative ms-auto -mt-[191px] h-[229px] w-[407px] max-w-full overflow-hidden rounded-md bg-sr-card shadow-[var(--sr-shadow)] sm:me-[25px]">
+          {course.coverImageUrl ? (
+            <Image
+              src={coverImage}
+              alt={course.title}
+              fill
+              sizes="407px"
+              className="object-cover"
+            />
+          ) : null}
+        </div>
+      </div>
+
+      <div className="mx-auto grid max-w-[1425px] gap-8 px-2 pb-10 pt-10 lg:grid-cols-[440px_1fr]">
         <div className="space-y-8">
           <section className="rounded-[1rem] bg-sr-card p-6 shadow-[var(--sr-shadow)]">
             <h2 className="font-sr-display text-xl font-bold text-sr-ink">عن هذا الكورس</h2>
@@ -328,21 +345,6 @@ export default async function CourseDetailPage({
         {/* ── Purchase card ─────────────────────────────────────── */}
         <aside id="enroll" className="h-fit space-y-5 lg:sticky lg:top-24">
           <div className="overflow-hidden rounded-[1rem] bg-sr-card shadow-[var(--sr-shadow)]">
-            {/* The poster block keeps the reference's box whether or not the
-                course has an image: dropping it moved every row below up and
-                let the banner clip. With no cover the box stays empty rather
-                than showing artwork the reference never shows. */}
-            <div className="relative aspect-[16/10]">
-              {course.coverImageUrl ? (
-                <Image
-                  src={coverImage}
-                  alt={course.title}
-                  fill
-                  sizes="360px"
-                  className="object-cover"
-                />
-              ) : null}
-            </div>
             {/* their enroll CTA is the violet accent, not the crimson brand */}
             <div
               className="space-y-4 p-5"
