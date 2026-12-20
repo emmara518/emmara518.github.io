@@ -1463,7 +1463,9 @@ html.dark .text-sr-teal {
 /* The navy brand (#1E4F91) is unreadable as text on #080c14 (2.41:1) — links
    like «عرض الكل» and «+ كورس جديد» use it. Text only; solid brand buttons keep
    their own token. */
-html.dark .text-brand {
+html.dark .text-brand,
+html.dark a.text-brand,
+html.dark button.text-brand {
   color: #ff8b90;
 }
 /* «تحميل ملف اكسيل» is a white card on the light theme; in dark it stayed

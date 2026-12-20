@@ -6,12 +6,16 @@
  *   - YouTube embeds and other third-party origins: ignored.
  *
  * Caches:
- *   - dros-static-v1  : static assets, fonts, icons
- *   - dros-shell-v1   : offline fallback for the root route
+ *   - dros-static-<BUILD> : static assets, fonts, icons
+ *   - dros-shell-<BUILD>  : offline fallback for the root route
+ * <BUILD> is the deploy's commit sha, injected by src/app/sw.js/route.ts, so a
+ * new deploy gets new cache names and the activate handler drops every cache
+ * from an older build.
  */
 
-const CACHE_STATIC = "dros-static-v1";
-const CACHE_SHELL = "dros-shell-v1";
+const BUILD = "__BUILD__";
+const CACHE_STATIC = `dros-static-${BUILD}`;
+const CACHE_SHELL = `dros-shell-${BUILD}`;
 const SHELL_URL = "/";
 const SHELL_FALLBACK =
   "<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\">" +
@@ -38,9 +42,17 @@ self.addEventListener("install", (event) => {
   );
 });
 
+/* The page asks the waiting worker to take over; without this listener the
+   postMessage went nowhere and a tab kept running the previous build. */
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+});
+
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
+      /* Every cache that is not the current pair goes, including the previous
+         version's — a stale shell is how a deploy looks like it never landed. */
       const keys = await caches.keys();
       await Promise.all(
         keys

@@ -13,10 +13,23 @@ export function PwaRegister() {
     if (!("serviceWorker" in navigator)) return;
     if (process.env.NODE_ENV !== "production") return;
 
+    /* A new worker taking control means the page is running the previous
+       build's JavaScript. Reload once so the first visit after a deploy lands
+       on the new build instead of asking the user to do it. */
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (reloaded) return;
+      reloaded = true;
+      window.location.reload();
+    });
+
     const onLoad = () => {
       navigator.serviceWorker
         .register("/sw.js", { scope: "/" })
         .then((reg) => {
+          /* Ask for a fresh sw.js on every visit; browsers otherwise wait up
+             to a day before checking. */
+          void reg.update().catch(() => {});
           // Promote a new waiting worker as soon as it appears.
           if (reg.waiting) {
             reg.waiting.postMessage({ type: "SKIP_WAITING" });
