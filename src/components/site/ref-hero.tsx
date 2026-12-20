@@ -7,7 +7,10 @@ import { HeroGeometry } from "./hero-geometry";
 export function RefHero() {
   return (
       <section className="relative flex items-center overflow-hidden bg-white pb-10 pt-[128px] dark:bg-[#080c14] lg:min-h-screen lg:pb-0 lg:pt-[6px]">
-        <div className="grid w-full items-center gap-10 px-2 sm:px-8 lg:w-[1166px] lg:grid-cols-[544px_506px] lg:gap-[116px] lg:px-0 lg:ms-[107px]">
+        {/* minmax(0,1fr) on phones: the art column is 457px wide, and an auto
+          column took that as its width, so the text column was centred inside
+          457px instead of the screen — h1 at x 34 instead of 75. */}
+        <div className="grid w-full grid-cols-[minmax(0,1fr)] items-center gap-10 px-2 sm:px-8 lg:w-[1166px] lg:grid-cols-[544px_506px] lg:gap-[116px] lg:px-0 lg:ms-[107px]">
           <div className="pt-6 text-center lg:pt-0 lg:text-start">
             <h1 className="mx-auto max-w-[240px] font-sr-body text-[64px] font-bold leading-[88px] text-sr-ink sm:text-7xl lg:mx-0 lg:max-w-none lg:text-[80px] lg:leading-[120px]">
               م/ محمد <span className="text-sr-primary">سعيد</span>
@@ -23,7 +26,7 @@ export function RefHero() {
 
             <Link
               href="/register"
-              className="mt-24 inline-flex items-center gap-2 rounded-xl bg-sr-cta px-8 py-3 lg:py-4 font-sr-display text-[18px] font-bold leading-7 lg:text-xl text-white shadow-[0_3px_8px_rgba(17,17,26,0.25),0_12px_36px_rgba(0,0,0,0.1)] transition-transform hover:-translate-y-0.5 sm:text-xl"
+              className="mt-24 inline-flex items-center gap-2 rounded-xl bg-sr-cta px-[41px] py-3 lg:px-[49px] lg:py-4 font-sr-display text-[18px] font-bold leading-7 lg:text-xl text-white shadow-[0_3px_8px_rgba(17,17,26,0.25),0_12px_36px_rgba(0,0,0,0.1)] transition-transform hover:-translate-y-0.5 sm:text-xl"
             >
               اشترك دلوقتي
             </Link>
