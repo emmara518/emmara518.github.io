@@ -1448,6 +1448,19 @@ html.dark {
   --sr-shadow: -5px 5px 20px rgba(0, 0, 0, 0.65);
 }
 
+/* Dark-mode contrast. The crimson and teal tokens were chosen against white
+   (5.6:1 and 4.9:1 there) and drop to 3.16:1 and 3.58:1 on the dark surfaces,
+   under the 4.5:1 a 12px label needs. Overriding the text utilities only —
+   not the tokens — keeps solid backgrounds and the measured light theme
+   exactly as they are. Measured: #ff8b90 7.90:1 on #111827, #2dd4bf 10.51:1
+   on #080c14. */
+html.dark .text-sr-primary {
+  color: #ff8b90;
+}
+html.dark .text-sr-teal {
+  color: #2dd4bf;
+}
+
 @theme inline {
   --color-sr-primary: var(--sr-primary);
   --color-sr-primary-dark: var(--sr-primary-dark);
@@ -1695,7 +1708,8 @@ html[data-theme="dark"] .student-skin {
   --danger: #f87171;
   --warning: #fbbf24;
 
-  --sk-cta: #8b5cf6;
+  /* white on #8b5cf6 measured 4.23:1; #7c3aed is 5.70:1 */
+  --sk-cta: #7c3aed;
   --sk-cta-dark: #7c3aed;
   --sk-cta-soft: rgba(139, 92, 246, 0.18);
   --sk-blush-soft: rgba(239, 68, 68, 0.14);
