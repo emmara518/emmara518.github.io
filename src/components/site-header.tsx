@@ -97,9 +97,15 @@ export function SiteHeader({ user, pending = false }: { user: HeaderUser; pendin
     >
       {/* flex-row-reverse: the brand sits on the left of the RTL page, the
           account actions on the right, exactly as the reference nav does. */}
-      <div className="mx-auto flex h-full max-w-[1320px] flex-row-reverse items-center justify-between gap-3 px-4 sm:px-8 lg:max-w-none lg:px-[105px]">
+      <div className="relative mx-auto flex h-full max-w-[1320px] flex-row-reverse items-center justify-between gap-3 px-4 sm:px-8 lg:max-w-none lg:px-[105px]">
         <div className="flex min-w-0 flex-row-reverse items-center gap-2 sm:gap-4">
-          <Link href="/" aria-label="دروس ماث — الرئيسية" className="shrink-0">
+          <Link
+            href="/"
+            aria-label="دروس ماث — الرئيسية"
+            /* Phone: the reference centres the logo on the bar (x 156 of 390),
+               so it leaves the flex row and sits on the centre line. */
+            className="shrink-0 max-sm:absolute max-sm:left-1/2 max-sm:top-1/2 max-sm:-translate-x-1/2 max-sm:-translate-y-1/2"
+          >
             <Image
               src="/brand/logo.svg"
               alt="دروس ماث"
