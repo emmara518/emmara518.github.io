@@ -97,7 +97,7 @@ export function SiteHeader({ user, pending = false }: { user: HeaderUser; pendin
     >
       {/* flex-row-reverse: the brand sits on the left of the RTL page, the
           account actions on the right, exactly as the reference nav does. */}
-      <div className="mx-auto flex h-full max-w-[1320px] flex-row-reverse items-center justify-between gap-3 px-4 sm:px-8">
+      <div className="mx-auto flex h-full max-w-[1320px] flex-row-reverse items-center justify-between gap-3 px-4 sm:px-8 lg:max-w-none lg:px-[105px]">
         <div className="flex min-w-0 flex-row-reverse items-center gap-2 sm:gap-4">
           <Link href="/" aria-label="دروس ماث — الرئيسية" className="shrink-0">
             <Image
@@ -125,7 +125,7 @@ export function SiteHeader({ user, pending = false }: { user: HeaderUser; pendin
             <>
               <Link
                 href="/register"
-                className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-sr-primary px-4 py-2.5 font-sr-display text-sm font-medium text-white transition-transform hover:brightness-110"
+                className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-sr-primary px-[18px] py-2.5 font-sr-display text-sm font-medium text-white transition-transform hover:brightness-110"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
                   <path
@@ -139,7 +139,7 @@ export function SiteHeader({ user, pending = false }: { user: HeaderUser; pendin
               </Link>
               <Link
                 href="/login"
-                className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap px-2 py-2 text-sm font-medium text-sr-ink transition-colors hover:text-sr-primary sm:inline-flex"
+                className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap px-[16px] py-2 text-sm font-medium text-sr-ink transition-colors hover:text-sr-primary sm:inline-flex"
               >
                 تسجيل دخولك
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -159,7 +159,7 @@ export function SiteHeader({ user, pending = false }: { user: HeaderUser; pendin
             onClick={() => setOpen((v) => !v)}
             aria-label="القائمة"
             aria-expanded={open}
-            className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl border border-sr-line text-sr-ink md:hidden"
+            className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl border border-sr-line text-sr-ink md:hidden"
           >
             {open ? <X size={18} /> : <Menu size={18} />}
           </button>
