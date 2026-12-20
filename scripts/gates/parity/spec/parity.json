@@ -131,7 +131,19 @@
       },
       "only_on": [
         "feat/parity-redesign"
-      ]
+      ],
+      "exceptions": [
+        {
+          "rule": "P8 · 390 — مفيش عنصر بره الشاشة / مفيش محتوى مقصوص",
+          "scope": "القص جوّه حاوية overflow-hidden والصفحة scrollWidth == clientWidth (مفيش سكرول أفقي)",
+          "reference": "المرجع نفسه بيقص هيرو السنة عند ٣٩٠: div.relative.pb-20.flex.justify-center = 390/456",
+          "ours": "نفس البناء: section.relative.flex.items-center = 390/465، وعناصر من -75 إلى 382",
+          "reason": "المطابقة أولوية: لو صلّحنا الهيرو عندنا بس، بقى فيه فرق شكلي عن المرجع. القص نفسه عيب في المرجع، مسجّل في reference/README.md.",
+          "kind": "parity_exception",
+          "decided": "2026-12-20 (قرار الأب: استثناء موثق، والقاعدة تفضل)"
+        }
+      ],
+      "source": " · استثناء P8 390 موثق 2026-12-20 (قص الهيرو مطابق للمرجع)"
     },
     {
       "id": "courses",
