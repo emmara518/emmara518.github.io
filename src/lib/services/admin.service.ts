@@ -902,6 +902,9 @@ export async function listActiveSessionsAdmin(limit = 100) {
       userRole: users.role,
       expiresAt: sessions.expiresAt,
       createdAt: sessions.createdAt,
+      /* The raw string the browser sent: the console reads the device from it
+         instead of showing a row with no idea what signed in. */
+      userAgent: sessions.userAgent,
     })
     .from(sessions)
     .innerJoin(users, eq(sessions.userId, users.id))

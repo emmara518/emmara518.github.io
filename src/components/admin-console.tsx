@@ -4,7 +4,7 @@ import { cairoWallClockToIso } from "@/lib/cairo-time";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowDown, ArrowUp, Ban, Banknote, BarChart3, BookOpen, Building2, Check, CheckCheck, CheckCircle2, Clock, Copy, CreditCard, Download, ExternalLink, Eye, EyeOff, FileText, Film, GraduationCap, GripVertical, HelpCircle, Hourglass, Image as ImageIcon, ImagePlus, KeyRound, Layers, Link2, ListChecks, Loader2, MessageSquare, MessagesSquare, Paperclip, Pencil, Plus, PlusCircle, Printer, Receipt, RefreshCw, RotateCcw, Search, Send, ShieldCheck, SlidersHorizontal, Sparkles, Ticket, Timer, Trash2, Upload, UserCheck, UserPlus, Users, Wallet, X, Zap } from "lucide-react";
+import { ArrowDown, ArrowUp, Ban, ChevronLeft, ChevronRight, Banknote, BarChart3, BookOpen, Building2, Check, CheckCheck, CheckCircle2, Clock, Copy, CreditCard, Download, ExternalLink, Eye, EyeOff, FileText, Film, GraduationCap, GripVertical, HelpCircle, Hourglass, Image as ImageIcon, ImagePlus, KeyRound, Layers, Link2, ListChecks, Loader2, MessageSquare, MessagesSquare, Paperclip, Pencil, Plus, PlusCircle, Printer, Receipt, RefreshCw, RotateCcw, Search, Send, ShieldCheck, SlidersHorizontal, Sparkles, Ticket, Timer, Trash2, Upload, UserCheck, UserPlus, Users, Wallet, X, Zap } from "lucide-react";
 import { Badge, Button, Card, FileField, Input, Select, Textarea } from "./ui";
 import { Field } from "./ui-field";
 import { invoicesLabel } from "@/lib/format";
@@ -7224,37 +7224,130 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
 }
 
 /* ── Login sessions review (live session audit) ── */
+/* Device + browser from the raw user-agent, so a session row says what it is.
+   Deliberately coarse: the console needs "iPhone / Safari", not a parser. */
+function describeDevice(ua: string | null | undefined) {
+  const s = (ua ?? "").toLowerCase();
+  if (!s) return { device: "جهاز غير معروف", icon: "🖥", kind: "unknown" as const };
+  if (/ipad|tablet/.test(s)) return { device: "تابلت", icon: "▭", kind: "tablet" as const };
+  if (/iphone|android.*mobile|windows phone/.test(s)) return { device: "موبايل", icon: "▯", kind: "phone" as const };
+  if (/android/.test(s)) return { device: "تابلت أندرويد", icon: "▭", kind: "tablet" as const };
+  if (/mac os|macintosh/.test(s)) return { device: "ماك", icon: "▭", kind: "desktop" as const };
+  if (/windows/.test(s)) return { device: "ويندوز", icon: "▭", kind: "desktop" as const };
+  if (/linux/.test(s)) return { device: "لينكس", icon: "▭", kind: "desktop" as const };
+  return { device: "جهاز غير معروف", icon: "🖥", kind: "unknown" as const };
+}
+
+function describeBrowser(ua: string | null | undefined) {
+  const s = ua ?? "";
+  if (/Edg\//.test(s)) return "Edge";
+  if (/OPR\/|Opera/.test(s)) return "Opera";
+  if (/Chrome\//.test(s) && !/Chromium/.test(s)) return "Chrome";
+  if (/Firefox\//.test(s)) return "Firefox";
+  if (/Safari\//.test(s)) return "Safari";
+  return "—";
+}
+
+/* "منذ ٣ ساعات" without a date library: one unit, the biggest that fits. */
+function spanLabel(fromMs: number, toMs: number) {
+  const m = Math.max(0, Math.round((toMs - fromMs) / 60000));
+  if (m < 60) return `${m} دقيقة`;
+  const h = Math.round(m / 60);
+  if (h < 48) return `${h} ساعة`;
+  return `${Math.round(h / 24)} يوم`;
+}
+
+const SESSIONS_PER_PAGE = 20;
+
 function LoginSessionsSection() {
-  const [rows, setRows] = useState<Array<{ id: string; userId: string; userName: string; userEmail: string; userRole: string; expiresAt: string; createdAt: string }>>([]);
+  const [rows, setRows] = useState<Array<{ id: string; userId: string; userName: string; userEmail: string; userRole: string; expiresAt: string; createdAt: string; userAgent?: string | null }>>([]);
   const [busy, setBusy] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [loaded, setLoaded] = useState(false);
+  const [revokeError, setRevokeError] = useState<string | null>(null);
   useEffect(() => {
     const cookie = (typeof document !== "undefined" ? document.cookie.match(/dros_session=([^;]+)/)?.[1] ?? "" : "");
     fetch("/api/v1/admin/sessions", { headers: { cookie: "dros_session=" + cookie } })
       .then((r) => r.json())
       .then((j) => { if (j.ok) setRows(j.data.sessions || []); })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoaded(true));
   }, []);
+  const totalPages = Math.max(1, Math.ceil(rows.length / SESSIONS_PER_PAGE));
+  const current = Math.min(page, totalPages);
+  const pageRows = rows.slice((current - 1) * SESSIONS_PER_PAGE, current * SESSIONS_PER_PAGE);
   return (
-    <Card className="space-y-4 p-6">
-      <SectionHeader icon={Clock} title="جلسات الدخول النشطة" count={rows.length} hint="مراجعة الأجهزة النشطة — يمكنك إلغاء جلسة مشبوهة" />
-      {rows.length === 0 ? (
+    <Card className="space-y-4 p-4 sm:p-6">
+      <SectionHeader
+        icon={Clock}
+        title="جلسات الدخول النشطة"
+        count={rows.length}
+        hint="مراجعة الأجهزة النشطة — يمكنك إلغاء جلسة مشبوهة"
+        actions={
+          totalPages > 1 ? (
+            <div className="flex items-center gap-2 text-xs font-semibold text-muted">
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={current === 1}
+                aria-label="الصفحة السابقة"
+                className="grid size-9 cursor-pointer place-items-center rounded-lg border border-line text-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronRight size={15} />
+              </button>
+              <span className="tabular-nums">{current} / {totalPages}</span>
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={current === totalPages}
+                aria-label="الصفحة التالية"
+                className="grid size-9 cursor-pointer place-items-center rounded-lg border border-line text-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft size={15} />
+              </button>
+            </div>
+          ) : null
+        }
+      />
+      {revokeError ? (
+        <p role="status" className="rounded-xl border border-danger/30 bg-danger/10 px-3 py-2 text-xs font-bold text-danger">{revokeError}</p>
+      ) : null}
+      {loaded && rows.length === 0 ? (
         <p className="py-8 text-center text-base text-muted">لا توجد جلسات نشطة.</p>
       ) : (
         <div className="space-y-2">
-          {rows.map((r) => (
+          {pageRows.map((r) => {
+            const dev = describeDevice(r.userAgent);
+            const started = new Date(r.createdAt).getTime();
+            const now = Date.now();
+            return (
             <div key={r.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface2/40 p-3">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-bold text-ink">{r.userName}</p>
                 <p className="font-mono text-xs text-muted" dir="ltr">{r.userEmail} · {r.userRole}</p>
-                <p className="text-xs text-muted">بدأت: {new Date(r.createdAt).toLocaleString("ar-EG")} · تنتهي: {new Date(r.expiresAt).toLocaleString("ar-EG")}</p>
+                <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-surface px-1.5 py-0.5 font-semibold text-ink">
+                    <span aria-hidden>{dev.icon}</span>{dev.device}
+                  </span>
+                  <span className="rounded-md bg-surface px-1.5 py-0.5" dir="ltr">{describeBrowser(r.userAgent)}</span>
+                  <span>·</span>
+                  <span>بدأت منذ {spanLabel(started, now)}</span>
+                  <span>·</span>
+                  <span>متبقٍ {spanLabel(now, new Date(r.expiresAt).getTime())}</span>
+                </p>
+                <p className="mt-0.5 text-xs text-muted">بدأت: {new Date(r.createdAt).toLocaleString("ar-EG")} · تنتهي: {new Date(r.expiresAt).toLocaleString("ar-EG")}</p>
               </div>
               <Button
                 disabled={busy === r.id}
                 onClick={async () => {
                   setBusy(r.id);
+                  setRevokeError(null);
                   const res = await fetch(`/api/v1/admin/sessions/${r.id}`, { method: "DELETE", headers: { cookie: "dros_session=" + (document.cookie.match(/dros_session=([^;]+)/)?.[1] ?? "") } });
                   setBusy(null);
+                  /* The row leaves the list only when the server said it is gone:
+                     a card that disappears on a failed DELETE is a lie. */
                   if (res.ok) setRows((prev) => prev.filter((x) => x.id !== r.id));
+                  else setRevokeError("تعذّر إلغاء الجلسة — لم يتغيّر شيء على السيرفر. أعد المحاولة.");
                 }}
                 variant="outline"
                 size="sm"
@@ -7264,7 +7357,8 @@ function LoginSessionsSection() {
                 إلغاء الجلسة
               </Button>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </Card>
