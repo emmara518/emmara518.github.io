@@ -104,7 +104,7 @@ export function SiteHeader({ user, pending = false }: { user: HeaderUser; pendin
             aria-label="دروس ماث — الرئيسية"
             /* Phone: the reference centres the logo on the bar (x 156 of 390),
                so it leaves the flex row and sits on the centre line. */
-            className="shrink-0 max-sm:absolute max-sm:left-1/2 max-sm:top-1/2 max-sm:-translate-x-1/2 max-sm:-translate-y-1/2"
+            className="shrink-0 max-sm:pointer-events-none max-sm:absolute max-sm:left-1/2 max-sm:top-1/2 max-sm:-translate-x-1/2 max-sm:-translate-y-1/2"
           >
             <Image
               src="/brand/logo.svg"
@@ -131,7 +131,7 @@ export function SiteHeader({ user, pending = false }: { user: HeaderUser; pendin
             <>
               <Link
                 href="/register"
-                className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-sr-primary px-[18px] py-2.5 font-sr-display text-sm font-medium text-white transition-transform hover:brightness-110"
+                className="hidden shrink-0 items-center gap-2 rounded-xl bg-sr-primary px-[18px] py-2.5 font-sr-display text-sm font-medium text-white transition-transform hover:brightness-110 sm:inline-flex"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
                   <path

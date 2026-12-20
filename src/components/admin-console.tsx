@@ -3706,7 +3706,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           )}
         </div>
 
-        <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center sm:shrink-0">
+        <div className="flex w-full flex-row items-center gap-2 sm:w-auto sm:shrink-0">
           {activeCategory === "users" && (
             <Button
               onClick={() =>
@@ -3720,7 +3720,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               }
               variant="outline"
               size="sm"
-              className="w-full justify-center text-xs sm:w-auto"
+              className="shrink-0 justify-center text-xs"
             >
               <Download size={14} className="text-brand" />
               تصدير الطلاب
@@ -3751,7 +3751,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               }
               variant="outline"
               size="sm"
-              className="w-full justify-center text-xs sm:w-auto"
+              className="shrink-0 justify-center text-xs"
             >
               <Download size={14} className="text-brand" />
               تصدير الأكواد
@@ -3780,7 +3780,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               }
               variant="outline"
               size="sm"
-              className="w-full justify-center text-xs sm:w-auto"
+              className="shrink-0 justify-center text-xs"
             >
               <Download size={14} className="text-brand" />
               تصدير الكورسات
@@ -3813,7 +3813,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               }
               variant="outline"
               size="sm"
-              className="w-full justify-center text-xs sm:w-auto"
+              className="shrink-0 justify-center text-xs"
             >
               <Download size={14} className="text-brand" />
               تصدير النتائج
