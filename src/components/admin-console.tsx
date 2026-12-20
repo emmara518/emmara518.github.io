@@ -1872,6 +1872,15 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
        button published, so a new exam could never be created at all. */
     const intent = new FormData(e.currentTarget as HTMLFormElement).get("intent");
     const asDraft = intent === "draft";
+    /* The form marks its publish fields `required`, and the browser refuses to
+       submit — silently, with no request and no toast — while one is empty. A
+       draft does not need them, so its button carries formNoValidate; the title
+       is the one field a draft cannot do without, and it answers with a toast
+       instead of a dead click. */
+    if (asDraft && examTitle.trim().length < 3) {
+      pushToast("err", "اكتب عنوان الامتحان الأول — المسودة محتاجة عنوان.");
+      return;
+    }
     const body: Record<string, unknown> = {
       title: examTitle,
       courseId: examCourseId,
@@ -4711,7 +4720,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               نشر الامتحان فوراً للطلاب المشتركين في المقرر
             </label>
             <div className="grid gap-2 sm:grid-cols-2">
-              <Button type="submit" name="intent" value="draft" disabled={busy} variant="outline" className="w-full">
+              <Button type="submit" name="intent" value="draft" formNoValidate disabled={busy} variant="outline" className="w-full">
                 {busy ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
                 حفظ كمسودة
               </Button>
