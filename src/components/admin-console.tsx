@@ -3301,7 +3301,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             <option value="admin">مدير</option>
           </select>
         ) : (
-          <Badge tone="brand">{ROLE_LABELS[u.role]}</Badge>
+          <Badge tone="muted">{ROLE_LABELS[u.role]}</Badge>
         ),
     },
     {
@@ -3436,7 +3436,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
     {
       key: "role",
       header: "الرتبة",
-      render: (u) => <Badge tone={u.role === "student" ? "brand" : "gold"}>{ROLE_LABELS[u.role]}</Badge>,
+      render: (u) => <Badge tone="muted">{ROLE_LABELS[u.role]}</Badge>,
     },
     {
       key: "courses",
@@ -3569,7 +3569,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             className="inline-flex cursor-pointer items-center gap-2 rounded-[12px] border border-line bg-surface px-4 py-2 text-xs text-muted transition-colors hover:border-brand/50 hover:text-ink"
           >
             <Search size={14} className="text-muted" />
-            <span className="hidden lg:inline">أوامر سريعة</span>
+            <span>أوامر سريعة</span>
             <kbd className="rounded-[12px] border border-line bg-surface2 px-2 py-2 font-mono text-xs" dir="ltr">
               Ctrl K
             </kbd>
@@ -5678,7 +5678,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                       <p className="font-semibold text-ink">{admin.name}</p>
                       <p className="text-muted" dir="ltr">{admin.email}</p>
                     </div>
-                    <Badge tone="gold">{ROLE_LABELS[admin.role]}</Badge>
+                    <Badge tone="muted">{ROLE_LABELS[admin.role]}</Badge>
                   </div>
                 ))
             )}

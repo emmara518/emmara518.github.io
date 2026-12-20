@@ -72,7 +72,7 @@ export function NextActionCard({
           {action?.kind === "lesson" ? (
             <>
               <h2 className="type-card-heading text-[18px] text-ink sm:text-2xl">كمل درسك</h2>
-              <p className="truncate text-sm font-semibold text-muted">
+              <p className="line-clamp-2 break-words text-sm font-semibold text-muted">
                 {action.courseTitle} — {action.lessonTitle}
               </p>
               <div className="flex flex-wrap items-center gap-2 pt-1.5">
@@ -87,7 +87,7 @@ export function NextActionCard({
           ) : action?.kind === "exam" ? (
             <>
               <h2 className="type-card-heading text-[18px] text-ink sm:text-2xl">ابدأ الاختبار</h2>
-              <p className="truncate text-sm font-semibold text-muted">
+              <p className="line-clamp-2 break-words text-sm font-semibold text-muted">
                 {action.courseTitle} — {action.examTitle}
               </p>
               <div className="pt-1.5">
@@ -225,8 +225,8 @@ export function ExamsCard({ exams }: { exams: ExamItem[] }) {
                 className="flex flex-col gap-2 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-ink">{exam.title}</p>
-                  <p className="mt-0.5 truncate text-xs font-semibold text-muted">
+                  <p className="line-clamp-2 break-words text-sm font-bold text-ink">{exam.title}</p>
+                  <p className="mt-0.5 line-clamp-2 break-words text-xs font-semibold text-muted">
                     {exam.courseTitle}
                     <span className="mx-1.5 text-line-strong">·</span>
                     <Clock size={10} className="inline align-[-1px]" /> {exam.durationMin} د

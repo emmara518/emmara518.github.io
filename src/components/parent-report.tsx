@@ -121,6 +121,7 @@ export function ParentReport({
           <EmptyState icon={<BookOpen size={22} />} title="لا كورسات نشطة حاليًا." />
         ) : (
           <Card className="overflow-hidden print:border-0 print:shadow-none print:bg-transparent">
+            <div className="overflow-x-auto">
             <table className="w-full text-start text-sm">
               <thead>
                 <tr className="border-b border-line bg-surface2/60 text-xs font-bold text-muted print:bg-transparent">
@@ -132,8 +133,8 @@ export function ParentReport({
               <tbody>
                 {enrollments.map((e) => (
                   <tr key={e.courseId} className="border-b border-line/60 last:border-0">
-                    <td className="max-w-56 px-4 py-4.5">
-                      <p className="truncate font-bold text-ink">{e.title}</p>
+                    <td className="px-4 py-4.5">
+                      <p className="line-clamp-2 break-words font-bold text-ink">{e.title}</p>
                       <p className="mt-0.5 text-xs font-semibold text-muted">
                         أكمل {e.videosCompleted} من {e.videosTotal} فيديو
                       </p>
@@ -153,6 +154,7 @@ export function ParentReport({
                 ))}
               </tbody>
             </table>
+            </div>
           </Card>
         )}
       </section>
@@ -171,6 +173,7 @@ export function ParentReport({
           />
         ) : (
           <Card className="overflow-hidden print:border-0 print:shadow-none print:bg-transparent">
+            <div className="overflow-x-auto">
             <table className="w-full text-start text-sm">
               <thead>
                 <tr className="border-b border-line bg-surface2/60 text-xs font-bold text-muted print:bg-transparent">
@@ -186,8 +189,8 @@ export function ParentReport({
                   const percent = a.totalMarks > 0 ? Math.round((a.score / a.totalMarks) * 100) : 0;
                   return (
                     <tr key={`${a.examTitle}-${i}`} className="border-b border-line/60 last:border-0">
-                      <td className="max-w-56 truncate px-4 py-4.5 font-bold text-ink">{a.examTitle}</td>
-                      <td className="max-w-48 truncate px-4 py-4.5 text-sm font-semibold text-muted hidden md:table-cell">
+                      <td className="px-4 py-4.5 font-bold text-ink"><span className="line-clamp-2 break-words">{a.examTitle}</span></td>
+                      <td className="px-4 py-4.5 text-sm font-semibold text-muted hidden md:table-cell">
                         {a.courseTitle}
                       </td>
                       <td className="whitespace-nowrap px-4 py-4.5 font-mono text-sm font-bold text-ink">
@@ -204,6 +207,7 @@ export function ParentReport({
                 })}
               </tbody>
             </table>
+            </div>
           </Card>
         )}
       </section>

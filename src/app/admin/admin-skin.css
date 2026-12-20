@@ -468,8 +468,8 @@ body:has(.admin-skin) [role="status"] > div:has(> button[aria-label="إغلاق"
   scroll-padding-inline: 0.75rem;
   /* The strip scrolls sideways when a hub has more screens than fit. Fading
      both edges says so instead of slicing a chip in half with no hint. */
-  mask-image: linear-gradient(to left, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
-  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(to left, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
 }
 
 .admin-tabs::-webkit-scrollbar {
@@ -532,4 +532,10 @@ body:has(.admin-skin) [role="status"] > div:has(> button[aria-label="إغلاق"
 /* Count badges sit on a solid red with white text. */
 .admin-skin[data-theme="dark"] .bg-danger.text-white {
   background-color: var(--danger-solid);
+}
+
+/* KPI numbers: the value must never clip inside its card, at any width.
+   «398.25 ج.م» at 36px was wider than the card and got cut. */
+.admin-skin .kpi-value {
+  font-size: clamp(1.25rem, 0.85vw + 0.75rem, 1.75rem) !important;
 }

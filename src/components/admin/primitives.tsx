@@ -253,7 +253,7 @@ export function KpiCard({
   iconTone?: "brand" | "gold" | "success";
 }) {
   return (
-    <div className="flex items-center gap-4 rounded-[16px] border border-line bg-surface p-6 shadow-card">
+    <div className="flex flex-col items-start gap-3 rounded-[16px] border border-line bg-surface p-4 shadow-card sm:flex-row sm:items-center sm:gap-4 sm:p-6">
       {/* One icon treatment for every KPI: a neutral tile. Colour on the icon
           read as four different systems (beige, pink, mint) with no rule. */}
       <div className="grid size-12 shrink-0 place-items-center rounded-[12px] bg-surface2 text-muted">
@@ -263,7 +263,7 @@ export function KpiCard({
         <p className="type-overline text-muted">{label}</p>
         {/* The number is the only thing that should shout, and it stays one
             piece: «398.25 ج.م» never wraps into two lines. */}
-        <p className="mt-0.5 whitespace-nowrap type-stat-display tabular-nums text-ink">{value}</p>
+        <p className="kpi-value mt-0.5 whitespace-nowrap type-stat-display tabular-nums text-ink">{value}</p>
         {hint ? (
           <span
             className={cn(

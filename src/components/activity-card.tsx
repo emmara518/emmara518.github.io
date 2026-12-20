@@ -45,8 +45,8 @@ export function ActivityCard({
                   className={item.kind === "lesson" ? "mt-0.5 shrink-0 text-success" : "mt-0.5 shrink-0 text-muted"}
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold text-ink">{item.title}</p>
-                  {item.meta ? <p className="truncate text-xs text-muted">{item.meta}</p> : null}
+                  <p className="line-clamp-2 break-words text-sm font-bold text-ink">{item.title}</p>
+                  {item.meta ? <p className="line-clamp-2 break-words text-xs text-muted">{item.meta}</p> : null}
                 </div>
               </div>
             );
