@@ -110,7 +110,7 @@ export function LoginForm({ authDisabled = false }: { authDisabled?: boolean }) 
         {passwordError ? <p className="text-xs font-semibold text-danger">{passwordError}</p> : null}
       </div>
       <ErrorNote message={error} />
-      <Button type="submit" disabled={loading} size="lg" className="w-full">
+      <Button type="submit" disabled={loading} size="lg" className="w-fit min-w-[261px]">
         {loading ? <Loader2 size={17} className="animate-spin" /> : <LogIn size={17} />}
         تسجيل الدخول
       </Button>
@@ -375,7 +375,7 @@ export function ParentRegisterForm() {
         />
       </Field>
       <ErrorNote message={error} />
-      <Button type="submit" disabled={loading} size="lg" variant="gold" className="w-full">
+      <Button type="submit" disabled={loading} size="lg" variant="gold" className="w-fit min-w-[261px]">
         {loading ? <Loader2 size={17} className="animate-spin" /> : <UserPlus size={17} />}
         ابدأ المتابعة
       </Button>
