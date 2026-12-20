@@ -141,7 +141,7 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
         <button
           ref={hamburgerRef}
           onClick={onToggleMobileMenu}
-          className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-surface2 text-muted hover:text-ink sm:size-11 lg:hidden"
+          className="grid size-11 shrink-0 place-items-center rounded-xl border border-line bg-surface2 text-muted hover:text-ink lg:hidden"
           aria-label={mobileMenuOpen ? "إغلاق القائمة" : "فتح القائمة"}
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-nav-drawer"
@@ -168,15 +168,15 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
           mobileMenuOpen && "lg:flex hidden",
         )}
       >
-        <ThemeToggle className="size-10 rounded-xl sm:size-11" />
+        <ThemeToggle className="size-11 rounded-xl" />
 
         {/* Notifications — the wrapper keeps a wider gap on mobile so a
             three-digit pill can grow away from the bell without landing on
             the identity button beside it. */}
-        <div className="relative me-5 sm:me-4" ref={bellRef}>
+        <div className="relative me-4" ref={bellRef}>
           <button
             onClick={() => setBellOpen((v) => !v)}
-            className="relative grid size-10 place-items-center rounded-xl border border-line bg-surface2 text-muted transition-colors hover:border-brand hover:text-ink sm:size-11"
+            className="relative grid size-11 place-items-center rounded-xl border border-line bg-surface2 text-muted transition-colors hover:border-brand hover:text-ink"
             aria-label={`الإشعارات${unread > 0 ? ` (${unread} غير مقروءة)` : ""}`}
             aria-expanded={bellOpen}
             aria-haspopup="dialog"
@@ -193,7 +193,7 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
                    three-digit pill grows away from the bell instead of over
                    it. 31/35px put that edge 4.5px clear of the 17px glyph
                    inside a 40px (mobile) / 44px (sm+) button. */
-                className="absolute -top-0.5 start-[32px] grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 font-mono text-[10px] font-bold leading-none text-white ring-2 ring-surface sm:start-[35px]"
+                className="absolute -top-0.5 start-[35px] grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 font-mono text-[10px] font-bold leading-none text-white ring-2 ring-surface"
               >
                 {unread > 99 ? "+99" : unread > 9 ? "+9" : unread}
               </span>
