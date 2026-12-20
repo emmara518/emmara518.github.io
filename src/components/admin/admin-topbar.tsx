@@ -66,7 +66,9 @@ export function AdminTopbar({
       <nav
         aria-label="مسار التنقل"
         className={cn(
-          "flex min-w-0 items-center gap-2 text-sm font-semibold",
+          /* Phones: the tab strip below already names the screen, and the
+             breadcrumb only had room for one clipped word beside sign-out. */
+          "hidden min-w-0 items-center gap-2 text-sm font-semibold sm:flex",
           mobileOpen && "lg:flex hidden",
         )}
       >

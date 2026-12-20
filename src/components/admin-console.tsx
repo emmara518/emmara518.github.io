@@ -3539,7 +3539,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             <span className="text-xs font-semibold text-muted">· مرحبًا، {actor.name}</span>
           </div>
           {/* Phone: one compact line, so the tab content starts above the fold. */}
-          <h1 className="type-headline-display truncate text-[18px] leading-tight sm:text-[24px]">لوحة الإدارة الأكاديمية</h1>
+          <h1 className="type-headline-display hidden truncate text-[18px] leading-tight sm:block sm:text-[24px]">لوحة الإدارة الأكاديمية</h1>
           <p className="mt-1 hidden text-[18px] leading-relaxed text-muted sm:block">
             إدارة متكاملة لجميع محتويات المنصة، الطلاب، المقررات، الامتحانات، والعمليات المالية.
           </p>
