@@ -95,7 +95,10 @@ export default async function HomePage() {
           tall, with 80px below it. Measured on their page at 1440. */}
       <section className="relative flex justify-center">
         <div className="w-[98%] max-w-[1283px] rounded-[6px] border border-[#cbd5e1] bg-sr-panel px-5 py-12 shadow-[-5px_5px_20px_rgba(0,0,0,0.4)] sm:w-[90%] sm:px-10">
-          <h2 className="text-center font-sr-display text-3xl font-bold text-sr-primary-dark sm:text-[48px] sm:leading-[1.1]">
+          {/* The reference's heading box is 402px wide and centred (x 512 at
+              1440); ours filled the panel at 1201px. w-fit makes the box hug
+              the text so the two line up. */}
+          <h2 className="mx-auto w-fit text-center font-sr-display text-3xl font-bold text-sr-primary-dark sm:text-[48px] sm:leading-[1.1]">
             ليه تختار دروس ماث
           </h2>
 
