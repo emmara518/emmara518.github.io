@@ -1870,8 +1870,11 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
        after it, «حفظ ونشر» publishes it — and publishing an empty exam is refused
        by the API with a message that names the draft path. Before this the only
        button published, so a new exam could never be created at all. */
-    const intent = new FormData(e.currentTarget as HTMLFormElement).get("intent");
-    const asDraft = intent === "draft";
+    /* FormData does not carry the button that submitted the form, so reading
+       `intent` from it always came back null and every click published. The
+       submitter is on the native event. */
+    const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    const asDraft = submitter?.value === "draft";
     /* The form marks its publish fields `required`, and the browser refuses to
        submit — silently, with no request and no toast — while one is empty. A
        draft does not need them, so its button carries formNoValidate; the title
