@@ -123,7 +123,7 @@ export function LoginForm({ authDisabled = false }: { authDisabled?: boolean }) 
           onClick={() => setShowReset((v) => !v)}
           aria-expanded={showReset}
           aria-controls="login-reset-panel"
-          className="font-bold text-brand hover:underline"
+          className="inline-flex min-h-11 items-center px-2 font-bold text-brand hover:underline"
         >
           هل نسيت كلمة السر؟ اضغط هنا
         </button>
@@ -381,7 +381,7 @@ export function ParentRegisterForm() {
       </Button>
       <p className="pt-2 text-center text-sm text-muted">
         لديك حساب بالفعل؟{" "}
-        <Link href="/login" className="font-bold text-brand hover:underline">
+        <Link href="/login" className="inline-flex min-h-11 items-center px-2 font-bold text-brand hover:underline">
           سجّل الدخول برقم موبايلك
         </Link>
       </p>

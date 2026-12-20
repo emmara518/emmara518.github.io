@@ -147,7 +147,7 @@ export function SiteHeader({ user, pending = false }: { user: HeaderUser; pendin
               </Link>
               <Link
                 href="/login"
-                className="hidden shrink-0 items-center gap-2 whitespace-nowrap px-[22.5px] py-2 text-sm font-semibold text-sr-ink transition-colors hover:text-sr-primary sm:inline-flex"
+                className="hidden min-h-11 shrink-0 items-center gap-2 whitespace-nowrap px-[22.5px] py-2 text-sm font-semibold text-sr-ink transition-colors hover:text-sr-primary sm:inline-flex"
               >
                 تسجيل دخولك
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>

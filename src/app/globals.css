@@ -1406,6 +1406,9 @@ html[data-motion="paused"] .pipeline-marquee-track {
      clears AA everywhere. This diverges from the reference's own grey, which
      fails AA; the decision was accessibility over parity. */
   --sr-muted: #4b5563;   /* on the blush tint #5f6b7a measured 4.1:1; this is 5.6:1 */
+  /* The current-lesson row: light values, dark values live on html.dark */
+  --lesson-current-ink: #990020;
+  --lesson-current-muted: #4b5563;
   --sr-surface: #ffffff;
   --sr-surface2: #f3f4f6;
   --sr-line: #cbd5e1;
@@ -2284,4 +2287,15 @@ h3,
 .type-section-heading {
   line-height: 1.4;
   overflow: visible;
+}
+
+/* The highlighted lesson row inverts in dark mode: the card there is #351f2c,
+   so the light-mode crimson measured 1.72:1 and the grey 2.01:1. */
+html.dark {
+  --lesson-current-ink: #ffd6e0;
+  --lesson-current-muted: #9ca3af;
+}
+/* Muted text at 80% opacity dropped to 1.15:1 on the dark surface. */
+html.dark .text-muted\/80 {
+  color: #9ca3af;
 }

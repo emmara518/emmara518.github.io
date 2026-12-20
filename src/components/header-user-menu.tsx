@@ -87,7 +87,7 @@ export function HeaderUserMenu({
           aria-label="عرض الإشعارات"
           aria-haspopup="dialog"
           aria-expanded={bellOpen}
-          className="grid size-9 cursor-pointer place-items-center rounded-full text-sr-ink transition-colors hover:text-sr-primary sm:size-10"
+          className="grid size-11 cursor-pointer place-items-center rounded-full text-sr-ink transition-colors hover:text-sr-primary sm:size-11"
         >
           <Bell size={20} />
         </button>
