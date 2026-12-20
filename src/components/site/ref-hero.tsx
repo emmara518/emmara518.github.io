@@ -6,7 +6,7 @@ import { HeroGeometry } from "./hero-geometry";
  *  (min-h-screen, nav overlays it), 1083 at 390, text column 544/374 wide. */
 export function RefHero() {
   return (
-      <section className="relative flex items-center overflow-hidden pb-10 pt-[128px] lg:min-h-screen lg:pt-20">
+      <section className="relative flex items-center overflow-hidden bg-white pb-10 pt-[128px] dark:bg-[#080c14] lg:min-h-screen lg:pt-20">
         <div className="grid w-full items-center gap-10 px-2 sm:px-8 lg:w-[1166px] lg:grid-cols-[544px_506px] lg:gap-[116px] lg:px-0 lg:ms-[107px]">
           <div className="pt-6 text-center lg:pt-0 lg:text-start">
             <h1 className="mx-auto max-w-[240px] font-sr-body text-[64px] font-bold leading-[88px] text-sr-ink sm:text-7xl lg:mx-0 lg:max-w-none lg:text-[80px] lg:leading-[120px]">
@@ -15,7 +15,7 @@ export function RefHero() {
 
             <p className="mt-10 font-sr-body text-[20px] font-normal leading-[28px] text-sr-ink lg:text-[36px] lg:leading-[40px]">
               هتفهم <span className="text-sr-blush">✕</span>{" "}
-              <span className="text-sr-primary">هتتأسس = هتقفلها</span>
+              <span className="text-sr-primary dark:text-[#ef4444]">هتتأسس = هتقفلها</span>
             </p>
 
             <Link
