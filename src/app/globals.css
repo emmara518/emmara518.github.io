@@ -1776,7 +1776,7 @@ html[data-theme="dark"] .student-skin {
 .student-skin .type-headline-display {
   font-size: 2rem; /* --font-size-h1 */
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.4;   /* Arabic edges were clipped at 1.2 (measured 5–6px) */
   letter-spacing: 0;
   color: var(--ink);
 }
@@ -2272,4 +2272,16 @@ html[data-theme="dark"] .student-skin .skin-option[aria-checked="true"] {
 }
 .student-skin .skin-balance .text-muted {
   color: #cbd5e1;
+}
+
+/* Arabic ascenders and descenders need more than 1.2: measured 4–6px clipped
+   on /dashboard, /parent and the course room. One rule for every heading. */
+h1,
+h2,
+h3,
+.type-headline-display,
+.type-card-heading,
+.type-section-heading {
+  line-height: 1.4;
+  overflow: visible;
 }

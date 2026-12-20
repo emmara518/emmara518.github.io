@@ -497,7 +497,7 @@ body:has(.admin-skin) [role="status"] > div:has(> button[aria-label="إغلاق"
   border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;   /* 14px: the scale has no 13 */
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
