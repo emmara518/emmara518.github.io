@@ -6006,7 +6006,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             count={communityPosts.filter((p) => (p.status || "approved") === "pending").length}
             hint="اعتمد المنشورات لتظهر للطلاب، وردّ على أسئلة الطلاب بحل مصور أو فيديو يظهر كتعليق أسفل المنشور"
             actions={
-              <div className="flex items-center gap-2" role="group" aria-label="تصفية بالحالة">
+              <div className="flex flex-wrap items-center gap-2" role="group" aria-label="تصفية بالحالة">
                 {([
                   ["pending", "قيد المراجعة"],
                   ["approved", "معتمدة"],

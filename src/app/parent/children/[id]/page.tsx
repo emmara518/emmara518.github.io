@@ -82,7 +82,7 @@ export default async function ChildDetailPage({ params }: { params: Promise<{ id
                   <div className="min-w-0 space-y-0.5">
                     {/* Two lines, not one: a course title cut at the first
                         word boundary told the parent nothing. */}
-                    <p title={e.title} className="break-words text-[18px] font-bold leading-snug text-ink [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] overflow-hidden">{courseName(e.title)}</p>
+                    <p title={e.title} className="break-words text-[18px] font-bold leading-[1.6] text-ink [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] overflow-hidden">{courseName(e.title)}</p>
                     <p className="text-xs font-semibold text-muted">{e.gradeName}</p>
                   </div>
                   <span className="shrink-0 font-mono text-[18px] font-bold text-brand">{e.progressPercent}%</span>

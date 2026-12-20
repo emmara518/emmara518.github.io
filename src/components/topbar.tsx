@@ -151,8 +151,8 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
       )}
 
       {/* Brand — the reference puts the mark at the start of the bar. */}
-      <Link href="/dashboard" aria-label="دروس ماث — لوحة الطالب" className="ms-1 shrink-0">
-        <LogoMark size={30} />
+      <Link href="/dashboard" aria-label="دروس ماث — لوحة الطالب" className="ms-1 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center">
+        <LogoMark size={36} />
       </Link>
 
       {/* Spacer — the identity now lives in the user menu, so the bar is
