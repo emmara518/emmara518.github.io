@@ -718,7 +718,12 @@ export async function listInvoicesAdmin() {
     .from(invoices)
     .leftJoin(orders, eq(invoices.orderId, orders.id))
     .leftJoin(users, eq(orders.userId, users.id))
-    /* Test-account invoices stay in the database but out of the money table. */
+    /* Invoices raised for QA accounts are deliberately kept out of this table:
+       it is the owner's money view, and a test invoice must never be read as
+       revenue. The rows still exist in `invoices` and the student still sees
+       their own copy — only this admin table filters them, through the single
+       TEST_ACCOUNT_IDS list every money figure uses. An invoice that looks
+       "missing" here is almost always a test account, not a query bug. */
     .where(sql`(${orders.userId} IS NULL OR ${orders.userId} NOT IN ${TEST_ACCOUNT_IDS})`)
     .orderBy(desc(invoices.issuedAt))
     .limit(100);
