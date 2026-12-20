@@ -53,13 +53,24 @@ self.addEventListener("activate", (event) => {
     (async () => {
       /* Every cache that is not the current pair goes, including the previous
          version's — a stale shell is how a deploy looks like it never landed. */
-      const keys = await caches.keys();
-      await Promise.all(
-        keys
-          .filter((k) => k !== CACHE_STATIC && k !== CACHE_SHELL)
-          .map((k) => caches.delete(k))
-      );
+      const purge = async () => {
+        const keys = await caches.keys();
+        await Promise.all(
+          keys
+            .filter((k) => k !== CACHE_STATIC && k !== CACHE_SHELL)
+            .map((k) => caches.delete(k)),
+        );
+        return keys.filter((k) => k !== CACHE_STATIC && k !== CACHE_SHELL).length;
+      };
+      await purge();
+      /* The outgoing worker can still be running a fetch handler while this
+         one activates, and it writes to its own old caches (the legacy
+         dros-*-v1 pair is one). One purge after claim, a few seconds later,
+         catches whatever it re-created in that gap. */
       await self.clients.claim();
+      setTimeout(() => {
+        void purge();
+      }, 5000);
     })()
   );
 });
