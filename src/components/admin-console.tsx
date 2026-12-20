@@ -1866,12 +1866,18 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
 
   async function handleCreateExam(e: FormEvent) {
     e.preventDefault();
+    /* Two ways in: «حفظ كمسودة» creates the exam empty so questions can be added
+       after it, «حفظ ونشر» publishes it — and publishing an empty exam is refused
+       by the API with a message that names the draft path. Before this the only
+       button published, so a new exam could never be created at all. */
+    const intent = new FormData(e.currentTarget as HTMLFormElement).get("intent");
+    const asDraft = intent === "draft";
     const body: Record<string, unknown> = {
       title: examTitle,
       courseId: examCourseId,
       durationMin: Number(examDuration) || 60,
       type: examType,
-      isPublished: examIsPublished,
+      isPublished: asDraft ? false : examIsPublished,
       passingScore: Number(examPassingScore) || 50,
       shuffleQuestions: examShuffle,
       showResultsImmediately: examShowResults,
@@ -1891,7 +1897,12 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       body: JSON.stringify(body),
     });
     if (done) {
-      pushToast("ok", `تم إنشاء الامتحان «${examTitle}» بنجاح.`);
+      pushToast(
+        "ok",
+        asDraft
+          ? `اتحفظ الامتحان «${examTitle}» كمسودة — ضيف أسئلته من زر «الأسئلة» في الجدول، وبعدها انشره.`
+          : `تم إنشاء الامتحان «${examTitle}» بنجاح.`,
+      );
       setExamTitle("");
       setExamGroupId("");
       setExamMaxAttempts("");
@@ -4699,10 +4710,16 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               />
               نشر الامتحان فوراً للطلاب المشتركين في المقرر
             </label>
-            <Button type="submit" disabled={busy} variant="primary" className="w-full">
-              {busy ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
-              حفظ ونشر الامتحان
-            </Button>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <Button type="submit" name="intent" value="draft" disabled={busy} variant="outline" className="w-full">
+                {busy ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
+                حفظ كمسودة
+              </Button>
+              <Button type="submit" name="intent" value="publish" disabled={busy} variant="primary" className="w-full">
+                {busy ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
+                حفظ ونشر الامتحان
+              </Button>
+            </div>
           </form>
         </Card>
       )}

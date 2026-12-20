@@ -351,6 +351,17 @@ export async function createExamAdvanced(
     isPublished: boolean;
   }
 ) {
+  /* Publishing at creation skips the "no empty exam" rule that the PATCH path
+     enforces, so it is refused — but the refusal has to happen BEFORE the insert.
+     It used to run after it, which left an empty published exam in the table
+     behind a 422 the admin never expected. */
+  if (input.isPublished) {
+    throw new ServiceError(
+      422,
+      "EXAM_HAS_NO_QUESTIONS",
+      "الامتحان لسه من غير أسئلة — احفظه كمسودة، ضيف الأسئلة، وبعدها انشره",
+    );
+  }
   const [created] = await db
     .insert(exams)
     .values({
@@ -372,17 +383,6 @@ export async function createExamAdvanced(
       isActive: true,
     })
     .returning({ id: exams.id, title: exams.title });
-  /* An exam created with «نشر فورًا» has no questions yet, and the PATCH path
-     already refuses to publish an empty one. Publishing at creation skipped that
-     rule, so an empty exam went live and a student could open a blank paper with
-     a running clock. Same rule, both doors. */
-  if (input.isPublished) {
-    throw new ServiceError(
-      422,
-      "EXAM_HAS_NO_QUESTIONS",
-      "الامتحان من غير أي أسئلة — أنشئه كمسودة، ضيف الأسئلة، وبعدها انشره",
-    );
-  }
   await audit(actor, "exams.create", "exams", created.id, input);
   return created;
 }
