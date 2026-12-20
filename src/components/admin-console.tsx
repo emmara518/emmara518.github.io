@@ -3991,7 +3991,9 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
 
       {activeCategory === "overview" && activeSubFeature === "statistics" && (
         <div className="space-y-6">
-          <Card className="space-y-5 p-6">
+          {/* One number does not need a 1000px card: the box fits its content
+              so the empty half of the row stops looking like a mistake. */}
+          <Card className="space-y-4 p-6 lg:max-w-[520px]">
             <SectionHeader icon={BarChart3} title="نمو الإيرادات الشهرية" hint="مقارنة الإيرادات المحصلة عبر آخر الأشهر" />
             <RevenueChart data={overview.revenueByMonth} />
           </Card>
