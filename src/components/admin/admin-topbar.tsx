@@ -83,12 +83,13 @@ export function AdminTopbar({
         <button
           type="button"
           onClick={() => cat && setCategory(cat.id)}
-          className="cursor-pointer truncate rounded-[12px] px-2 py-2 text-muted transition-colors hover:bg-surface2 hover:text-ink"
+          title={cat?.label ?? ""}
+          className="hidden max-w-[30vw] cursor-pointer truncate whitespace-nowrap rounded-[12px] px-2 py-2 text-muted transition-colors hover:bg-surface2 hover:text-ink sm:block"
         >
           {cat?.label ?? ""}
         </button>
         <ChevronLeft size={13} className="text-muted" aria-hidden />
-        <span className="truncate rounded-[12px] px-2 py-2 type-subhead-roman text-brand">{sub?.sub.label ?? ""}</span>
+        <span title={sub?.sub.label ?? ""} className="min-w-0 max-w-[42vw] truncate whitespace-nowrap rounded-[12px] px-2 py-2 type-subhead-roman text-brand">{sub?.sub.label ?? ""}</span>
       </nav>
 
       <div
@@ -100,7 +101,7 @@ export function AdminTopbar({
         <button
           type="button"
           onClick={() => void signOut()}
-          className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-[12px] px-4 text-sm font-semibold text-muted transition-colors hover:bg-surface2 hover:text-danger"
+          className="inline-flex h-11 min-w-11 cursor-pointer items-center gap-2 rounded-[12px] px-4 text-sm font-semibold text-muted transition-colors hover:bg-surface2 hover:text-danger"
         >
           <LogOut size={15} className="-scale-x-100" />
           تسجيل خروج

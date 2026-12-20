@@ -3872,7 +3872,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             <KpiCard icon={GraduationCap} label="الاشتراكات الفعالة" value={overview.stats.activeSubscriptions} hint="وصول مباشر للمحتوى" />
           </div>
 
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
             <Card className="space-y-4 border-brand/20 bg-surface p-6">
               <div className="flex items-center gap-2 text-[18px] font-semibold text-brand">
                 <Sparkles size={18} /> تفعيل فوري سريع
@@ -4532,7 +4532,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               <p className="text-xs text-muted">استخدم النموذج أدناه لإنشاء أول مجموعة (مثلاً: تدريبي / تشخيصي / نهائي)</p>
             </div>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
               {examGroups
                 .filter((g) => !examCourseId || g.courseId === examCourseId)
                 .map((g) => {
@@ -4905,7 +4905,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 placeholder="إذا كانت س + ص = 10 و س² - ص² = 40، فما هي قيمة س - ص؟"
               />
             </Field>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-4">
               <Field label="الخيار الأول (1)">
                 <Input required value={qOpt1} onChange={(e) => setQOpt1(e.target.value)} placeholder="4" />
               </Field>
@@ -4974,7 +4974,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               ))}
             </Select>
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-4">
             <Field label="الفرع">
               <Select value={bulkSubjectId} onChange={(e) => setBulkSubjectId(e.target.value)}>
                 {subjects.map((s) => (
@@ -5732,7 +5732,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               onSubmit={createCommunityGroup}
               className="space-y-4 rounded-[12px] border border-brand/40 bg-brand/5 p-4"
             >
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-2 gap-4">
                 <Field label="اسم المجموعة">
                   <Input required value={cgName} onChange={(e) => setCgName(e.target.value)} placeholder="مثال: جروب الفائقين" />
                 </Field>
@@ -5773,7 +5773,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               <Field label="الوصف">
                 <Input value={cgDescription} onChange={(e) => setCgDescription(e.target.value)} placeholder="وصف مختصر للمجموعة" />
               </Field>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-2 gap-4">
                 <Field label="رابط صورة الغلاف (اختياري)">
                   <Input dir="ltr" value={cgCover} onChange={(e) => setCgCover(e.target.value)} placeholder="https://..." />
                 </Field>
