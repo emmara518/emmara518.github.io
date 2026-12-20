@@ -517,6 +517,6 @@ body:has(.admin-skin) [role="status"] > div:has(> button[aria-label="إغلاق"
 }
 
 /* Count badges sit on a solid red with white text. */
-[data-theme="dark"] .bg-danger.text-white {
+.admin-skin[data-theme="dark"] .bg-danger.text-white {
   background-color: var(--danger-solid);
 }

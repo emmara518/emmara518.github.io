@@ -550,3 +550,96 @@ export function EssayFollowupScreen() {
     </div>
   );
 }
+
+/**
+ * «مراجعة الاسئلة المقالي - بالتواريخ» — the same reviews as the review screen,
+ * but read as a dated log: newest first, a date on every row, and a range
+ * filter. The reference keeps the two apart, so this one carries no grading
+ * form.
+ */
+export function EssayReviewByDateScreen() {
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      const json = await fetch("/api/v1/admin/essay-reviews").then((r) => r.json()).catch(() => null);
+      setReviews((json?.data?.reviews ?? []) as Review[]);
+      setLoading(false);
+    })();
+  }, []);
+
+  const fromTs = from ? new Date(`${from}T00:00:00`).getTime() : null;
+  const toTs = to ? new Date(`${to}T23:59:59`).getTime() : null;
+  const rows = reviews
+    .filter((r) => {
+      const at = new Date(r.reviewedAt).getTime();
+      if (fromTs !== null && at < fromTs) return false;
+      if (toTs !== null && at > toTs) return false;
+      return true;
+    })
+    .sort((a, b) => new Date(b.reviewedAt).getTime() - new Date(a.reviewedAt).getTime());
+
+  return (
+    <Card className="space-y-4 p-6">
+      <SectionHeader
+        icon={ClipboardCheck}
+        title="مراجعة الاسئلة المقالي - بالتواريخ"
+        count={rows.length}
+        hint="كل مراجعة بتاريخها، الأحدث الأول — للقراءة فقط"
+      />
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="block space-y-1">
+          <span className={lbl}>من تاريخ</span>
+          <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={field} />
+        </label>
+        <label className="block space-y-1">
+          <span className={lbl}>إلى تاريخ</span>
+          <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={field} />
+        </label>
+        {(from || to) && (
+          <Button type="button" variant="outline" size="sm" onClick={() => { setFrom(""); setTo(""); }}>
+            مسح الفلتر
+          </Button>
+        )}
+      </div>
+      {loading ? (
+        <p className="py-10 text-center text-sm text-muted">جارِ التحميل…</p>
+      ) : rows.length === 0 ? (
+        <p className="py-10 text-center text-base text-muted">مفيش مراجعات في الفترة دي.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[40rem] border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-line">
+                <th className={th}>التاريخ</th>
+                <th className={th}>السؤال</th>
+                <th className={th}>الطالب</th>
+                <th className={th}>المسؤول</th>
+                <th className={th}>القرار</th>
+                <th className={th}>الدرجة</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => {
+                const d = DECISION[r.decision] ?? { label: r.decision, tone: "muted" as const };
+                return (
+                  <tr key={r.id} className="border-b border-line/60">
+                    <td className={cn(td, "whitespace-nowrap tabular-nums text-muted")}>{formatDate(r.reviewedAt)}</td>
+                    <td className={td}>{r.questionPrompt.slice(0, 50)}</td>
+                    <td className={td}>{r.studentName}</td>
+                    <td className={td}>{r.reviewerName ?? "—"}</td>
+                    <td className={td}><Badge tone={d.tone}>{d.label}</Badge></td>
+                    <td className={cn(td, "tabular-nums")}>{r.score ?? "—"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Card>
+  );
+}

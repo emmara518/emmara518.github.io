@@ -193,6 +193,7 @@ export const CATEGORIES: CategoryDef[] = [
     subFeatures: [
       { id: "users_advanced", label: "بحث الطلاب المتقدم", icon: UserSearch },
       { id: "essay_review_daily_target", label: "مواعيد تصحيح المقالي", icon: CalendarClock },
+      { id: "essay_review_by_date", label: "مراجعة الاسئلة المقالي - بالتواريخ", icon: ClipboardCheck },
       { id: "essay_review_admin_followup", label: "متابعة مراجعة المسؤولين المقالي", icon: ClipboardCheck },
       { id: "essay_questions_review", label: "مراجعة الاسئلة المقالي", icon: ClipboardCheck },
       { id: "prepaid_lessons", label: "تعديل المحاضرات مسبقة الدفع", icon: Lock },
@@ -259,6 +260,7 @@ export const REFERENCE_GROUPS: readonly (readonly string[])[] = [
     "subscriptions_table",
     "invoices_table",
     "essay_review_daily_target",
+    "essay_review_by_date",
     "essay_review_admin_followup",
     "essay_questions_review",
   ],
@@ -278,7 +280,6 @@ export const REFERENCE_GROUPS: readonly (readonly string[])[] = [
 
 /** Reference screens we have no equivalent for yet. */
 export const MISSING_FROM_OURS: readonly string[] = [
-  "مراجعة الاسئلة المقالي - بالتواريخ",
 ];
 
 /** One sidebar group in render order, resolved to real sub-features. */

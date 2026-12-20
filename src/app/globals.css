@@ -1460,6 +1460,23 @@ html.dark .text-sr-primary {
 html.dark .text-sr-teal {
   color: #2dd4bf;
 }
+/* The navy brand (#1E4F91) is unreadable as text on #080c14 (2.41:1) — links
+   like «عرض الكل» and «+ كورس جديد» use it. Text only; solid brand buttons keep
+   their own token. */
+html.dark .text-brand {
+  color: #ff8b90;
+}
+/* «تحميل ملف اكسيل» is a white card on the light theme; in dark it stayed
+   white with white ink, which reads as 1:1. */
+html.dark .excel-download-btn {
+  background-color: var(--surface);
+  color: #ffffff;
+  border-color: var(--line);
+}
+html.dark .excel-download-btn:hover {
+  border-color: #ff8b90;
+  color: #ff8b90;
+}
 
 @theme inline {
   --color-sr-primary: var(--sr-primary);
@@ -1695,7 +1712,8 @@ html[data-theme="dark"] .student-skin {
   --brand-strong: #cd1818;
   --brand-soft: rgba(239, 68, 68, 0.16);
 
-  --gold: #a78bfa;
+  /* white on #a78bfa measured 2.72:1; #7c3aed is 5.70:1 */
+  --gold: #7c3aed;
   --gold-soft: rgba(167, 139, 250, 0.16);
   --gold-ink: #ddd6fe;
 
