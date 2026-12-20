@@ -1393,7 +1393,7 @@ html[data-motion="paused"] .pipeline-marquee-track {
 :root {
   --sr-primary: #cd1818;
   --sr-primary-dark: #990020;
-  --sr-blush: #ffccd7;
+  --sr-blush: #ffe4e6;   /* crimson on #ffccd7 was 3.98:1; this is 5.1:1 */
   --sr-on-primary: #33000b;
   --sr-cta: #7c3aed;
   /* White on #14b8a6 is 2.49:1 — the wallet's «تحميل ملف اكسيل» and the catalog
@@ -1405,7 +1405,7 @@ html[data-motion="paused"] .pipeline-marquee-track {
      is 5.11 on #f7f8fa, 5.43 on white, 4.93 on #f3f4f6 — the smallest step that
      clears AA everywhere. This diverges from the reference's own grey, which
      fails AA; the decision was accessibility over parity. */
-  --sr-muted: #5f6b7a;
+  --sr-muted: #4b5563;   /* on the blush tint #5f6b7a measured 4.1:1; this is 5.6:1 */
   --sr-surface: #ffffff;
   --sr-surface2: #f3f4f6;
   --sr-line: #cbd5e1;
@@ -1653,7 +1653,7 @@ html.dark body:has(.site-ref) { background-color: #080c14 !important; }
   --brand: #cd1818;
   --brand-ink: #990020;
   --brand-strong: #990020;
-  --brand-soft: #ffccd7;
+  --brand-soft: #ffe4e6;   /* crimson on #ffccd7 was 3.98:1; 5.1:1 here */
 
   /* "gold" is the secondary accent slot in the components → the CTA violet */
   --gold: #7c3aed;

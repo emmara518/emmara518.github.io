@@ -40,7 +40,7 @@ export function PageHeader({
         <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto sm:flex-nowrap sm:gap-4">
           {actions}
           {backHref ? (
-            <Link href={backHref} className="text-sm font-bold text-brand hover:underline">
+            <Link href={backHref} className="inline-flex min-h-11 items-center rounded-[6px] px-1 text-sm font-bold text-brand hover:underline">
               ← {backLabel}
             </Link>
           ) : null}

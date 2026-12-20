@@ -468,7 +468,7 @@ export function LessonRoom({
                               ) : (
                                 <Lock size={13} className="shrink-0 text-sr-muted" />
                               )}
-                              <span className={cn("flex-1 text-[18px] leading-6", isCurrent && "font-bold text-sr-primary")}>
+                              <span className={cn("flex-1 text-[18px] leading-6", isCurrent && "font-bold text-[#990020]")}>
                                 {v.title}
                                 {!playable && (
                                   <span className="mt-0.5 block text-xs font-semibold normal-case text-sr-muted">
@@ -477,7 +477,7 @@ export function LessonRoom({
                                 )}
                               </span>
                               {isSequenceLocked ? null : (
-                                <span className="font-mono text-xs text-sr-muted">{formatDuration(v.durationSec)}</span>
+                                <span className={cn("font-mono text-xs", isCurrent ? "text-[#4B5563]" : "text-sr-muted")}>{formatDuration(v.durationSec)}</span>
                               )}
                             </button>
                           );
