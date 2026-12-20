@@ -212,6 +212,13 @@
   --gold-ink: #fcd34d;
   --success: #34d399;
   --danger: #f87171;
+  /* The Tailwind utilities (.text-success, .bg-success/10) resolve
+     --color-success from :root, where it was already computed from the LIGHT
+     --success (#146B4A). Re-pointing the skin's --success alone never reached
+     them, so status text stayed at 2.73:1 on #111827. */
+  --color-success: #34d399;
+  --color-danger: #f87171;
+  --color-warning: #fbbf24;
   /* Solid danger backgrounds carry white text: white on #f87171 measured
      2.77:1, white on #b91c1c is 6.47:1. Text uses --danger unchanged. */
   --danger-solid: #b91c1c;

@@ -72,6 +72,7 @@ html:not(.dark) {
   --graphite: #6B7A90;
 
   --success: #146B4A;
+  --success-solid: #146B4A;
   --danger: #B3261E;
   --warning: #8A5A00;
 }
@@ -1446,6 +1447,18 @@ html.dark {
   --sr-blush: #990020;
   --sr-on-primary: #ffccd7;
   --sr-shadow: -5px 5px 20px rgba(0, 0, 0, 0.65);
+  /* Status colours were picked against white and drop under 4.5:1 on the
+     dark surfaces: #146B4A on #111827 is 2.73:1. These are the same hues,
+     lightened for text. Measured on #111827: #34d399 9.02:1, #f87171 6.28:1,
+     #fbbf24 9.87:1. */
+  --success: #34d399;
+  --danger: #f87171;
+  --warning: #fbbf24;
+  --color-success: #34d399;
+  --color-danger: #f87171;
+  --color-warning: #fbbf24;
+  /* the one solid green fill (a badge with white text) keeps the dark ink */
+  --success-solid: #0f766e;
 }
 
 /* Dark-mode contrast. The crimson and teal tokens were chosen against white

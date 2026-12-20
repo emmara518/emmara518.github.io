@@ -3559,8 +3559,8 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           )}
         </div>
 
-        <div className="relative flex shrink-0 items-center gap-2">
-          <div className="hidden items-center gap-2 sm:flex">
+        <div className="relative flex min-w-0 flex-wrap items-center justify-end gap-2">
+          <div className="hidden min-w-0 flex-wrap items-center gap-2 sm:flex">
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
@@ -3596,7 +3596,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           </span>
           <Link
             href="/courses"
-            className="hidden items-center gap-2 rounded-[12px] border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-surface2 sm:inline-flex"
+            className="hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-[12px] border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-surface2 sm:inline-flex"
           >
             <ExternalLink size={14} className="text-muted" />
             <span>عرض المنصة كطالب</span>
@@ -3717,8 +3717,8 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       {/* ── GLOBAL SEARCH & DATA EXPORT BAR ── */}
       <div
         className={cn(
-          "flex flex-row items-center gap-2 rounded-[16px] border border-line bg-surface p-2 shadow-xs",
-          "sm:gap-4 sm:p-4"
+          "flex flex-col items-stretch gap-2 rounded-[16px] border border-line bg-surface p-2 shadow-xs",
+          "sm:flex-row sm:items-center sm:gap-4 sm:p-4"
         )}
       >
         <div className="relative w-full flex-1">
@@ -3874,8 +3874,8 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
 
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
             <Card className="space-y-4 border-brand/20 bg-surface p-6">
-              <div className="flex items-center gap-2 text-[18px] font-semibold text-brand">
-                <Sparkles size={18} /> تفعيل فوري سريع
+              <div className="flex items-center gap-2 text-[18px] font-semibold text-ink">
+                <Sparkles size={18} className="text-muted" /> تفعيل فوري سريع
               </div>
               <p className="text-xs leading-relaxed text-muted">
                 تفعيل اشتراك لطالب دفع نقداً في السنتر أو عبر فودافون كاش مباشرة دون انتظار.
