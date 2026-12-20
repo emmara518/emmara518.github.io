@@ -33,7 +33,7 @@ export function PasswordInput({
         onClick={() => setShown((s) => !s)}
         aria-label={shown ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
         aria-pressed={shown}
-        className="absolute end-1.5 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-[12px] text-muted transition-colors hover:text-ink"
+        className="absolute end-0.5 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-[12px] text-muted transition-colors hover:text-ink"
       >
         {shown ? <EyeOff size={16} /> : <Eye size={16} />}
       </button>

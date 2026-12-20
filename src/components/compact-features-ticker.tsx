@@ -97,7 +97,7 @@ export function CompactFeaturesSection() {
                   key={`${item.id}-${idx}`}
                   onMouseEnter={() => setActiveFeature(`${item.id}-${idx}`)}
                   onMouseLeave={() => setActiveFeature(null)}
-                  className={`group relative w-[270px] sm:w-[300px] shrink-0 rounded-[12px] border p-4.5 sm:p-4 transition-all duration-300 cursor-pointer select-none flex flex-col justify-between ${
+                  className={`group relative w-[270px] sm:w-[300px] shrink-0 rounded-[12px] border p-4 sm:p-4 transition-all duration-300 cursor-pointer select-none flex flex-col justify-between ${
                     isSelected
                       ? "border-neon-lime bg-surface shadow-[0_0_20px_rgba(255,196,0,0.18)] -translate-y-1"
                       : "border-line bg-surface hover:border-neon-lime/60 shadow-sm"

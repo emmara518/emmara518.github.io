@@ -337,7 +337,7 @@ export function HeroMath3DUniverse() {
       </div>
 
       {/* Dynamic Hover / Active Concept Inspector Card */}
-      <div className="mt-4 rounded-[16px] border border-line bg-surface p-4.5 shadow-lg transition-all">
+      <div className="mt-4 rounded-[16px] border border-line bg-surface p-4 shadow-lg transition-all">
         {hoveredSymbol ? (
           <div className="flex items-center justify-between gap-4 animate-fade-in">
             <div className="flex items-center gap-4">

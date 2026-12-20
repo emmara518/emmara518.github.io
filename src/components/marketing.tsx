@@ -100,7 +100,7 @@ export function EquationMarquee() {
   ];
   const row = [...eqs, ...eqs];
   return (
-    <div className="relative overflow-hidden border-y border-line bg-surface py-4.5" dir="ltr" aria-hidden>
+    <div className="relative overflow-hidden border-y border-line bg-surface py-4" dir="ltr" aria-hidden>
       <div className="marquee-track items-center gap-10">
         {row.map((e, i) => (
           <span key={i} className="flex items-center gap-10 font-mono text-xs font-semibold text-muted">

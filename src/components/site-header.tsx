@@ -40,7 +40,7 @@ function ThemePill() {
       aria-label={dark ? "تشغيل الوضع الداكن" : "إيقاف الوضع الداكن"}
       aria-pressed={dark}
       className={cn(
-        "inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-full px-2 transition-colors",
+        "inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full px-3 transition-colors",
         dark ? "bg-sr-surface2 text-white" : "bg-sr-blush text-sr-on-primary",
       )}
     >
@@ -106,7 +106,7 @@ export function SiteHeader({ user, pending = false }: { user: HeaderUser; pendin
                so it leaves the flex row and sits on the centre line. It stays
                a live link there — the menu button ends at x 330 and the logo at
                234, so there is no overlap left to shield. */
-            className="shrink-0 max-sm:absolute max-sm:left-1/2 max-sm:top-1/2 max-sm:-translate-x-1/2 max-sm:-translate-y-1/2"
+            className="inline-flex min-h-11 shrink-0 items-center max-sm:absolute max-sm:left-1/2 max-sm:top-1/2 max-sm:-translate-x-1/2 max-sm:-translate-y-1/2"
           >
             <Image
               src="/brand/logo.svg"

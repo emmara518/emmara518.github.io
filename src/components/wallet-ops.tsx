@@ -326,7 +326,7 @@ export function WalletOps({
           </p>
 
           {result?.type === "wallet" ? (
-            <div className="flex items-center gap-2 rounded-[12px] border border-success/30 bg-success/10 px-4.5 py-2">
+            <div className="flex items-center gap-2 rounded-[12px] border border-success/30 bg-success/10 px-4 py-2">
               <BadgeCheck size={16} className="shrink-0 text-success" />
               <p className="text-sm font-bold text-ink">
                 تم شحن {formatEGP(result.amountCents)} — رصيدك الآن{" "}
@@ -336,7 +336,7 @@ export function WalletOps({
           ) : null}
 
           {result?.type === "course" ? (
-            <div className="space-y-2 rounded-[12px] border border-success/30 bg-success/10 px-4.5 py-4">
+            <div className="space-y-2 rounded-[12px] border border-success/30 bg-success/10 px-4 py-4">
               <p className="flex items-center gap-2 text-sm font-bold text-ink">
                 <BadgeCheck size={16} className="shrink-0 text-success" />
                 تم فتح كورس «{result.courseTitle}» بالكامل
@@ -399,7 +399,7 @@ export function WalletOps({
           {channels.filter((ch) => ch.account && ch.account.trim()).length === 0 ? (
             // No channel is configured yet (launch decision): never show a
             // masked 010XXXXXXXX as if it were an account to transfer to.
-            <p className="rounded-[12px] border border-line bg-surface2/60 px-4.5 py-4 text-sm leading-7 text-ink">
+            <p className="rounded-[12px] border border-line bg-surface2/60 px-4 py-4 text-sm leading-7 text-ink">
               الشحن بالتحويل هيتفتح وقت الإطلاق. للشحن دلوقتي كلّم الإدارة وهيتم إضافته لمحفظتك.
             </p>
           ) : null}
@@ -438,7 +438,7 @@ export function WalletOps({
           ) : null}
 
           {reqDone ? (
-            <div className="flex items-center gap-2 rounded-[12px] border border-success/30 bg-success/10 px-4.5 py-2">
+            <div className="flex items-center gap-2 rounded-[12px] border border-success/30 bg-success/10 px-4 py-2">
               <BadgeCheck size={16} className="shrink-0 text-success" />
               <p className="text-sm font-bold text-ink">
                 وصل طلبك — هيتم مراجعة الإيصال وإرسال الكود في الإشعارات.
@@ -516,7 +516,7 @@ export function WalletOps({
               {requests.map((r) => {
                 const st = REQ_STATUS[r.status] ?? REQ_STATUS.pending;
                 return (
-                  <li key={r.id} className="space-y-1 rounded-[12px] border border-line/60 px-4.5 py-2">
+                  <li key={r.id} className="space-y-1 rounded-[12px] border border-line/60 px-4 py-2">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-bold text-ink">
                         {formatEGP(r.amountEgp * 100)} · {channelLabel(r.method)}

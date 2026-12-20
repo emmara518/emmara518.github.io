@@ -138,7 +138,7 @@ export function ExamResultView({
                     <li
                       key={oi}
                       className={cn(
-                        "flex items-center gap-2 rounded-[6px] border px-4.5 py-2 text-sm",
+                        "flex items-center gap-2 rounded-[6px] border px-4 py-2 text-sm",
                         isCorrect
                           ? "border-success/60 bg-success/10 font-bold text-success"
                           : isChosen

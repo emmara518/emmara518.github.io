@@ -190,7 +190,7 @@ export function ProgressStrip({ stats }: { stats: Stats }) {
       </div>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 [&>*]:min-w-0">
         {cells.map((c) => (
-          <Card key={c.label} className="px-4 py-4.5">
+          <Card key={c.label} className="px-4 py-4">
             <span className="block type-stat-display text-2xl">{c.value}</span>
             <span className="mt-0.5 block text-xs font-bold uppercase tracking-tag text-muted">{c.label}</span>
           </Card>

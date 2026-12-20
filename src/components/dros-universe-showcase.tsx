@@ -149,7 +149,7 @@ export function DrosUniverseShowcase() {
       {/* ─────────────────────────────────────────────────────────────
           1. EDITORIAL TOP NAVIGATION
          ───────────────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-[60] bg-bg/90 dark:bg-[#0F1413]/95 backdrop-blur-md border-b border-line px-4 sm:px-8 py-4.5 transition-colors">
+      <header className="sticky top-0 z-[60] bg-bg/90 dark:bg-[#0F1413]/95 backdrop-blur-md border-b border-line px-4 sm:px-8 py-4 transition-colors">
         <div className="mx-auto max-w-7xl flex min-w-0 items-center justify-between gap-2 sm:gap-4">
           
           {/* Brand Identity — compact mark below sm so brand + search +
@@ -242,7 +242,7 @@ export function DrosUniverseShowcase() {
           <div className="lg:col-span-6 text-start space-y-6 sm:space-y-7 order-2 lg:order-1">
             
             {/* Platform Identifier Badge */}
-            <div className="inline-flex items-center gap-2 px-4.5 py-2 rounded-[12px] bg-surface border border-line shadow-sm">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-[12px] bg-surface border border-line shadow-sm">
               <span className="size-1.5 rounded-full bg-neon-lime" />
               <span className="type-eyebrow-display font-bold">DROS MATH</span>
               <span className="text-line-strong">/</span>
@@ -269,7 +269,7 @@ export function DrosUniverseShowcase() {
             <div className="flex flex-wrap items-center gap-4.5 pt-1 font-ui">
               <Link
                 href="/register"
-                className="inline-flex items-center gap-2 rounded-[12px] bg-brand px-7 py-4.5 text-sm font-bold text-white hover:bg-brand-strong transition-all cursor-pointer shadow-[0_4px_12px_-4px_var(--brand)]"
+                className="inline-flex items-center gap-2 rounded-[12px] bg-brand px-7 py-4 text-sm font-bold text-white hover:bg-brand-strong transition-all cursor-pointer shadow-[0_4px_12px_-4px_var(--brand)]"
               >
                 <span>ابدأ رحلتك</span>
                 <ArrowLeft size={16} />
@@ -758,7 +758,7 @@ export function DrosUniverseShowcase() {
               </button>
             </div>
 
-            <div className="p-4.5 rounded-[12px] bg-surface2 border border-line math-medium text-center font-semibold text-[var(--gold-ink)] tracking-wider">
+            <div className="p-4 rounded-[12px] bg-surface2 border border-line math-medium text-center font-semibold text-[var(--gold-ink)] tracking-wider">
               {selectedSymbol.formula}
             </div>
 
@@ -843,7 +843,7 @@ export function DrosUniverseShowcase() {
             <div className="p-6 sm:p-7 space-y-6 max-h-[60vh] overflow-y-auto">
               
               {/* Quick Stats Grid */}
-              <div className="grid grid-cols-3 gap-4 p-4.5 rounded-[16px] bg-surface2 border border-line">
+              <div className="grid grid-cols-3 gap-4 p-4 rounded-[16px] bg-surface2 border border-line">
                 <div className="text-center space-y-1">
                   <span className="block text-xs font-semibold text-muted">المحاضرات</span>
                   <span className="num-anchor text-xs sm:text-sm text-[var(--gold-ink)]">{selectedStage.stats.lectures}</span>
@@ -902,7 +902,7 @@ export function DrosUniverseShowcase() {
                 <h4 className="text-xs font-ui font-semibold text-muted">مميزات المنهج والشرح مع مستر محمد سعيد</h4>
                 <div className="space-y-2">
                   {selectedStage.features.map((feature, fIdx) => (
-                    <div key={fIdx} className="flex items-start gap-2 p-2.5 rounded-[12px] bg-surface2/70 border border-line">
+                    <div key={fIdx} className="flex items-start gap-2 p-3 rounded-[12px] bg-surface2/70 border border-line">
                       <span className="size-5 rounded-[12px] bg-neon-lime/10 border border-neon-lime/30 text-[var(--gold-ink)] text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5">
                         ✓
                       </span>

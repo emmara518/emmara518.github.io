@@ -92,7 +92,7 @@ export function InteractiveCourses3DSection({ courses }: { courses: CourseCardDa
               <button
                 key={cat.id}
                 onClick={() => setActiveCategory(cat.id)}
-                className={`px-4.5 py-2 rounded-[12px] text-xs font-semibold transition-all duration-300 cursor-pointer ${
+                className={`px-4 py-2 rounded-[12px] text-xs font-semibold transition-all duration-300 cursor-pointer ${
                   isActive
                     ? "bg-neon-lime text-black shadow-[0_0_18px_rgba(255,196,0,0.3)] font-bold scale-105"
                     : "bg-surface text-muted border border-line hover:border-neon-lime/50 hover:text-ink shadow-sm"
@@ -236,7 +236,7 @@ export function InteractiveCourses3DSection({ courses }: { courses: CourseCardDa
                           </div>
 
                           <div
-                            className={`px-4.5 py-2 rounded-[12px] text-xs font-bold transition-all duration-300 flex items-center gap-2 shadow-sm ${
+                            className={`px-4 py-2 rounded-[12px] text-xs font-bold transition-all duration-300 flex items-center gap-2 shadow-sm ${
                               isHero
                                 ? "bg-neon-lime text-black shadow-[0_0_20px_rgba(255,196,0,0.35)] translate-x-[-4px]"
                                 : "bg-surface2 text-ink border border-line group-hover:bg-neon-lime group-hover:text-black group-hover:border-neon-lime"

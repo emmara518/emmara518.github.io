@@ -198,7 +198,7 @@ export function AdminSidebar({
       {/* ── Brand ── */}
       <div
         className={cn(
-          "flex items-center gap-2 border-b border-line py-4.5",
+          "flex items-center gap-2 border-b border-line py-4",
           isRail ? "flex-col px-2" : "px-4"
         )}
       >
@@ -371,7 +371,7 @@ export function AdminSidebar({
         {/* Actor identity + logout */}
         <div
           className={cn(
-            "flex items-center gap-2 rounded-[12px] border border-line bg-surface2 p-2.5",
+            "flex items-center gap-2 rounded-[12px] border border-line bg-surface2 p-3",
             isRail && "justify-center p-2"
           )}
         >

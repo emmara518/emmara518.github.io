@@ -85,19 +85,19 @@ export function ParentReport({
           ملخّص التقدّم
         </h2>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 [&>*]:min-w-0">
-          <Card className="px-4 py-4.5 print:border-0 print:shadow-none print:bg-transparent">
+          <Card className="px-4 py-4 print:border-0 print:shadow-none print:bg-transparent">
             <span className="block type-stat-display text-[24px]">{enrollments.length}</span>
             <span className="mt-0.5 block text-xs font-bold uppercase tracking-tag text-muted">عدد الكورسات</span>
           </Card>
-          <Card className="px-4 py-4.5 print:border-0 print:shadow-none print:bg-transparent">
+          <Card className="px-4 py-4 print:border-0 print:shadow-none print:bg-transparent">
             <span className="block type-stat-display text-[24px]">{avgProgress}%</span>
             <span className="mt-0.5 block text-xs font-bold uppercase tracking-tag text-muted">متوسط التقدم</span>
           </Card>
-          <Card className="px-4 py-4.5 print:border-0 print:shadow-none print:bg-transparent">
+          <Card className="px-4 py-4 print:border-0 print:shadow-none print:bg-transparent">
             <span className="block type-stat-display text-[24px]">{recentAttempts.length}</span>
             <span className="mt-0.5 block text-xs font-bold uppercase tracking-tag text-muted">عدد الاختبارات المُختبرة</span>
           </Card>
-          <Card className="px-4 py-4.5 print:border-0 print:shadow-none print:bg-transparent">
+          <Card className="px-4 py-4 print:border-0 print:shadow-none print:bg-transparent">
             <span className="block font-mono text-[18px] font-bold text-ink">
               {lastActivity ? formatDate(lastActivity) : "—"}
             </span>
@@ -134,13 +134,13 @@ export function ParentReport({
               <tbody>
                 {enrollments.map((e) => (
                   <tr key={e.courseId} className="border-b border-line/60 last:border-0">
-                    <td className="px-4 py-4.5">
+                    <td className="px-4 py-4">
                       <p className="line-clamp-2 break-words font-bold text-ink">{courseName(e.title)}</p>
                       <p className="mt-0.5 text-xs font-semibold text-muted">
                         أكمل {e.videosCompleted} من {e.videosTotal} فيديو
                       </p>
                     </td>
-                    <td className="whitespace-nowrap px-4 py-4.5">
+                    <td className="whitespace-nowrap px-4 py-4">
                       <div className="flex items-center gap-2">
                         <Progress value={e.progressPercent} className="w-24" />
                         <span className="font-mono text-sm font-bold text-ink">
@@ -148,7 +148,7 @@ export function ParentReport({
                         </span>
                       </div>
                     </td>
-                    <td className="whitespace-nowrap px-4 py-4.5 text-xs font-semibold text-muted">
+                    <td className="whitespace-nowrap px-4 py-4 text-xs font-semibold text-muted">
                       {formatDate(e.startsAt)}
                     </td>
                   </tr>
@@ -190,17 +190,17 @@ export function ParentReport({
                   const percent = a.totalMarks > 0 ? Math.round((a.score / a.totalMarks) * 100) : 0;
                   return (
                     <tr key={`${a.examTitle}-${i}`} className="border-b border-line/60 last:border-0">
-                      <td className="px-4 py-4.5 font-bold text-ink"><span className="line-clamp-2 break-words">{a.examTitle}</span></td>
-                      <td className="px-4 py-4.5 text-sm font-semibold text-muted hidden md:table-cell">
+                      <td className="px-4 py-4 font-bold text-ink"><span className="line-clamp-2 break-words">{a.examTitle}</span></td>
+                      <td className="px-4 py-4 text-sm font-semibold text-muted hidden md:table-cell">
                         {courseName(a.courseTitle)}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-4.5 font-mono text-sm font-bold text-ink">
+                      <td className="whitespace-nowrap px-4 py-4 font-mono text-sm font-bold text-ink">
                         {a.score}/{a.totalMarks}
                       </td>
-                      <td className="px-4 py-4.5">
+                      <td className="px-4 py-4">
                         <Badge tone={attemptTone(percent)}>{percent}%</Badge>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-4.5 text-xs font-semibold text-muted hidden sm:table-cell">
+                      <td className="whitespace-nowrap px-4 py-4 text-xs font-semibold text-muted hidden sm:table-cell">
                         {formatDateTime(a.submittedAt)}
                       </td>
                     </tr>

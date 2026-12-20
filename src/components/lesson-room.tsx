@@ -328,7 +328,7 @@ export function LessonRoom({
                   </div>
                 </div>
                 {viewNotice && (
-                  <p className="flex items-center gap-2 rounded-[6px] border border-danger/30 bg-danger/10 px-4.5 py-2 text-xs font-bold text-danger">
+                  <p className="flex items-center gap-2 rounded-[6px] border border-danger/30 bg-danger/10 px-4 py-2 text-xs font-bold text-danger">
                     <EyeOff size={14} /> {viewNotice}
                   </p>
                 )}
@@ -353,7 +353,7 @@ export function LessonRoom({
                 </h3>
                 <ul className="space-y-2 text-[18px]">
                   {room.exams.map((e) => (
-                    <li key={e.id} className="flex items-center justify-between rounded-[6px] bg-sr-surface2/60 px-4.5 py-2">
+                    <li key={e.id} className="flex items-center justify-between rounded-[6px] bg-sr-surface2/60 px-4 py-2">
                       <span>{e.title}</span>
                       {room.enrolled ? (
                         <Link href={`/dashboard/exams/${e.id}`} className="text-sm font-bold text-sr-primary hover:underline">
@@ -373,7 +373,7 @@ export function LessonRoom({
                 </h3>
                 <ul className="space-y-2 text-[18px]">
                   {room.files.map((f) => (
-                    <li key={f.id} className="flex items-center justify-between gap-4 rounded-[6px] bg-sr-surface2/60 px-4.5 py-2">
+                    <li key={f.id} className="flex items-center justify-between gap-4 rounded-[6px] bg-sr-surface2/60 px-4 py-2">
                       <span>{f.title}</span>
                       <span className="flex items-center gap-4">
                         {f.sizeBytes > 0 ? (

@@ -153,7 +153,7 @@ className={`max-w-52 cursor-pointer truncate rounded-full px-4 py-2 text-sm font
           </div>
 
           {/* body */}
-          <p className="rounded-[12px] bg-surface2 p-4.5 text-[18px] leading-relaxed text-ink">{p.body}</p>
+          <p className="rounded-[12px] bg-surface2 p-4 text-[18px] leading-relaxed text-ink">{p.body}</p>
 
           {/* actions */}
           <div className="flex items-center gap-2">

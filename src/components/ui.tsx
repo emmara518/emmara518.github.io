@@ -80,7 +80,7 @@ export function Card({
       className={cn(
         "rounded-[12px] border border-line bg-surface shadow-card",
         // One padding scale for every card: compact on phones, roomier above.
-        pad === "none" ? "" : pad === "sm" ? "p-4.5 sm:p-4" : "p-4 sm:p-6",
+        pad === "none" ? "" : pad === "sm" ? "p-4 sm:p-4" : "p-4 sm:p-6",
         hover && "transition-all duration-200 hover:shadow-lift hover:border-brand/40",
         className,
       )}

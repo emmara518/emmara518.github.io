@@ -129,17 +129,17 @@ export default async function ChildDetailPage({ params }: { params: Promise<{ id
                   const percent = a.totalMarks > 0 ? Math.round((a.score / a.totalMarks) * 100) : 0;
                   return (
                     <tr key={`${a.examTitle}-${i}`} className="border-b border-line/60 last:border-0">
-                      <td className="max-w-56 truncate px-4 py-4.5 font-bold text-ink">{a.examTitle}</td>
-                      <td className="max-w-48 truncate px-4 py-4.5 text-sm font-semibold text-muted hidden md:table-cell">
+                      <td className="max-w-56 truncate px-4 py-4 font-bold text-ink">{a.examTitle}</td>
+                      <td className="max-w-48 truncate px-4 py-4 text-sm font-semibold text-muted hidden md:table-cell">
                         {courseName(a.courseTitle)}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-4.5 font-mono text-sm font-bold text-ink">
+                      <td className="whitespace-nowrap px-4 py-4 font-mono text-sm font-bold text-ink">
                         {a.score}/{a.totalMarks}
                       </td>
-                      <td className="px-4 py-4.5">
+                      <td className="px-4 py-4">
                         <Badge tone={attemptTone(percent)}>{percent}%</Badge>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-4.5 text-sm font-semibold text-muted hidden sm:table-cell">
+                      <td className="whitespace-nowrap px-4 py-4 text-sm font-semibold text-muted hidden sm:table-cell">
                         {formatDateTime(a.submittedAt)}
                       </td>
                     </tr>

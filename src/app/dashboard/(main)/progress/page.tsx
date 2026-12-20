@@ -47,7 +47,7 @@ export default async function ProgressPage() {
               ]
             : []),
         ].map((c) => (
-          <Card key={c.label} className="px-4 py-4.5">
+          <Card key={c.label} className="px-4 py-4">
             <span className="block type-stat-display">{c.value}</span>
             <span className="mt-0.5 block text-xs font-bold uppercase tracking-tag text-muted">{c.label}</span>
           </Card>
@@ -63,7 +63,7 @@ export default async function ProgressPage() {
             title="لا توجد كورسات نشطة بعد."
             hint="اشترك في كورس لبدء تتبع تقدمك."
             action={
-              <Link href="/courses" className="rounded-[12px] bg-brand px-4.5 py-2 text-sm font-semibold text-white">
+              <Link href="/courses" className="rounded-[12px] bg-brand px-4 py-2 text-sm font-semibold text-white">
                 تصفح الكورسات
               </Link>
             }
@@ -73,7 +73,7 @@ export default async function ProgressPage() {
             {enrollments.map((e) => {
               const pct = e.progress.total > 0 ? Math.round((e.progress.completed / e.progress.total) * 100) : 0;
               return (
-                <div key={e.id} className="space-y-2 px-4 py-4.5">
+                <div key={e.id} className="space-y-2 px-4 py-4">
                   <div className="flex items-center justify-between gap-4">
                     <Link
                       href={`/dashboard/courses/${e.slug}`}

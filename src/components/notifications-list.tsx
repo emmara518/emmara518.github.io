@@ -77,7 +77,7 @@ export function NotificationsList({ notifications }: { notifications: ListItem[]
           <button
             onClick={() => setFilter("all")}
             className={cn(
-              "rounded-full px-4.5 py-2 transition-colors",
+              "rounded-full px-4 py-2 transition-colors",
               filter === "all" ? "bg-brand text-white" : "text-muted hover:text-ink",
             )}
           >
@@ -86,7 +86,7 @@ export function NotificationsList({ notifications }: { notifications: ListItem[]
           <button
             onClick={() => setFilter("unread")}
             className={cn(
-              "rounded-full px-4.5 py-2 transition-colors",
+              "rounded-full px-4 py-2 transition-colors",
               filter === "unread" ? "bg-brand text-white" : "text-muted hover:text-ink",
             )}
           >
@@ -119,7 +119,7 @@ export function NotificationsList({ notifications }: { notifications: ListItem[]
               <li
                 key={n.id}
                 className={cn(
-                  "flex items-start gap-4 px-4 py-4.5",
+                  "flex items-start gap-4 px-4 py-4",
                   !n.read && "bg-[var(--brand-soft)]/60",
                 )}
               >

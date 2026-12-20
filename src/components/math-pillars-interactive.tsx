@@ -118,7 +118,7 @@ function PillarCard({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       className={cn(
-        "group relative flex flex-col justify-between rounded-[16px] border border-line bg-surface p-4 sm:p-4.5 text-center select-none cursor-grab active:cursor-grabbing transition-all duration-300 hover:border-yellow-400 hover:bg-surface2 hover:shadow-[0_15px_35px_rgba(255,196,0,0.25)] overflow-hidden",
+        "group relative flex flex-col justify-between rounded-[16px] border border-line bg-surface p-4 sm:p-4 text-center select-none cursor-grab active:cursor-grabbing transition-all duration-300 hover:border-yellow-400 hover:bg-surface2 hover:shadow-[0_15px_35px_rgba(255,196,0,0.25)] overflow-hidden",
         isDragging && "border-yellow-400 bg-surface2 shadow-2xl scale-[1.03]"
       )}
       style={{

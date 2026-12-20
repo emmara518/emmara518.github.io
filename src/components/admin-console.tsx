@@ -4310,7 +4310,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 </div>
               ) : null}
             </div>
-            <label className="flex cursor-pointer items-start gap-4 rounded-[12px] border border-line bg-surface2/50 p-4.5 transition-colors hover:border-brand/40">
+            <label className="flex cursor-pointer items-start gap-4 rounded-[12px] border border-line bg-surface2/50 p-4 transition-colors hover:border-brand/40">
               <input
                 type="checkbox"
                 checked={cSequential}
@@ -5010,7 +5010,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               <Input value={bulkTopic} onChange={(e) => setBulkTopic(e.target.value)} placeholder="عام" />
             </Field>
           </div>
-          <div className="rounded-[12px] border border-line bg-surface2/60 p-4.5 text-sm leading-relaxed text-muted">
+          <div className="rounded-[12px] border border-line bg-surface2/60 p-4 text-sm leading-relaxed text-muted">
             <p className="font-semibold text-ink">صيغة كل سؤال:</p>
             <p>
               سطر السؤال (يمكن أن يبدأ بترقيم)، ثم كل خيار في سطر، ثم سطر{" "}
@@ -5173,7 +5173,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             ) : (
               <div className="custom-scrollbar grid max-h-96 gap-2 overflow-y-auto sm:grid-cols-2">
                 {generatedCodes.map((code, idx) => (
-                  <div key={code} className="flex items-center justify-between rounded-[12px] border border-line bg-surface2 p-2.5">
+                  <div key={code} className="flex items-center justify-between rounded-[12px] border border-line bg-surface2 p-3">
                     <span className="select-all font-mono text-xs font-semibold text-ink" dir="ltr">
                       {code}
                     </span>
@@ -6369,7 +6369,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                     type="button"
                     onClick={() => setContentCourseId(null)}
                     aria-label="إغلاق لوحة التخصيص"
-                    className="cursor-pointer rounded-[12px] p-2.5 text-muted transition-colors hover:bg-surface2 hover:text-ink"
+                    className="cursor-pointer rounded-[12px] p-3 text-muted transition-colors hover:bg-surface2 hover:text-ink"
                   >
                     <X size={18} />
                   </button>

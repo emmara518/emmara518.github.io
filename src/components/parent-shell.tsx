@@ -45,7 +45,7 @@ export function ParentShell({
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "relative flex items-center gap-2 px-4.5 py-4 text-sm font-bold transition-colors",
+                  "relative flex items-center gap-2 px-4 py-4 text-sm font-bold transition-colors",
                   isActive ? "text-brand" : "text-muted hover:text-ink",
                 )}
               >
@@ -62,7 +62,7 @@ export function ParentShell({
             type="button"
             onClick={logout}
             aria-label="تسجيل الخروج"
-            className="flex items-center gap-2 px-4.5 py-4 text-sm font-bold text-muted transition-colors hover:text-danger"
+            className="flex items-center gap-2 px-4 py-4 text-sm font-bold text-muted transition-colors hover:text-danger"
           >
             <LogOut size={14} className="-scale-x-100" />
             تسجيل الخروج

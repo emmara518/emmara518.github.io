@@ -77,7 +77,7 @@ export function SettingsNotificationsForm({ initial }: { initial: UserPreference
   return (
     <Card className="divide-y divide-line p-0">
       {ROWS.map((row) => (
-        <div key={row.key} className="flex items-center justify-between gap-4 px-4 py-4.5">
+        <div key={row.key} className="flex items-center justify-between gap-4 px-4 py-4">
           <div className="min-w-0 space-y-0.5">
             <p className="text-[18px] font-bold text-ink">{row.title}</p>
             <p className="text-xs leading-relaxed text-muted">{row.hint}</p>

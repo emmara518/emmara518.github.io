@@ -120,7 +120,7 @@ export function SidebarNav({ user, className, onCloseMobile }: SidebarProps) {
               aria-current={isActive ? "page" : undefined}
               title={isRail ? item.label : undefined}
               className={cn(
-                "relative flex min-h-11 items-center gap-4 rounded-[12px] px-4.5 py-2 text-sm font-bold transition-colors",
+                "relative flex min-h-11 items-center gap-4 rounded-[12px] px-4 py-2 text-sm font-bold transition-colors",
                 isActive
                   ? "bg-[#2563EB] text-white"
                   : "text-muted hover:bg-surface2 hover:text-ink active:bg-surface2/80",

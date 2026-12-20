@@ -100,7 +100,7 @@ export function StudentProfileModal({
             type="button"
             onClick={onClose}
             aria-label="إغلاق"
-            className="cursor-pointer rounded-[12px] p-2.5 text-muted transition-colors hover:bg-surface2 hover:text-ink"
+            className="cursor-pointer rounded-[12px] p-3 text-muted transition-colors hover:bg-surface2 hover:text-ink"
           >
             <X size={18} />
           </button>

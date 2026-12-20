@@ -226,7 +226,7 @@ export function ExamQuestionsModal({
                 </li>
               ) : null}
               {attached.map((q, i) => (
-                <li key={q.id} className="flex items-start gap-2 rounded-[12px] border border-line bg-surface2/50 p-2.5">
+                <li key={q.id} className="flex items-start gap-2 rounded-[12px] border border-line bg-surface2/50 p-3">
                   <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-[12px] bg-surface text-xs font-bold tabular-nums text-muted">
                     {i + 1}
                   </span>
@@ -305,7 +305,7 @@ export function ExamQuestionsModal({
               {visible.length === 0 ? <li className="p-4 text-center text-xs text-muted">مفيش أسئلة متاحة بالبحث ده.</li> : null}
               {visible.map((q) => (
                 <li key={q.id}>
-                  <label className="flex cursor-pointer items-start gap-2 rounded-[12px] border border-line p-2.5 hover:border-brand/40">
+                  <label className="flex cursor-pointer items-start gap-2 rounded-[12px] border border-line p-3 hover:border-brand/40">
                     <input
                       type="checkbox"
                       checked={picked.has(q.id)}
