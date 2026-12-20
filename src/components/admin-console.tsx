@@ -5134,8 +5134,12 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
         </Card>
       )}
 
+      {activeCategory === "billing_codes" && activeSubFeature === "coupons_create" && (
+        <CouponsManageScreen coupons={coupons} courses={courses} mode="create" />
+      )}
+
       {activeCategory === "billing_codes" && activeSubFeature === "coupons_manage" && (
-        <CouponsManageScreen coupons={coupons} courses={courses} />
+        <CouponsManageScreen coupons={coupons} courses={courses} mode="manage" />
       )}
 
       {activeCategory === "billing_codes" && activeSubFeature === "manual_payment" && (

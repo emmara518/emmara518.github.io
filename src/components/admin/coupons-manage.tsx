@@ -41,7 +41,17 @@ const KIND: Record<string, string> = {
   course_access: "فتح كورس",
 };
 
-export function CouponsManageScreen({ coupons, courses }: { coupons: Coupon[]; courses: Course[] }) {
+export function CouponsManageScreen({
+  coupons,
+  courses,
+  mode = "both",
+}: {
+  coupons: Coupon[];
+  courses: Course[];
+  /** The reference splits «انشاء كوبونات فردية» from «اضافة و تعديل الكوبونات»;
+      the same screen serves both, each with only its own half. */
+  mode?: "create" | "manage" | "both";
+}) {
   const router = useRouter();
   const [form, setForm] = useState({ code: "", kind: "course_percent", percentOff: "10", amountEgp: "", courseId: "", maxUses: "100" });
   const [note, setNote] = useState<string | null>(null);
@@ -76,9 +86,13 @@ export function CouponsManageScreen({ coupons, courses }: { coupons: Coupon[]; c
     router.refresh();
   }
 
+  const showCreate = mode !== "manage";
+  const showManage = mode !== "create";
+
   return (
     <div className="space-y-4">
-      <Card className="space-y-4 p-6">
+      {showCreate ? (
+        <Card className="space-y-4 p-6">
         <SectionHeader
           icon={Plus}
           title="اضافة و تعديل الكوبونات"
@@ -129,8 +143,10 @@ export function CouponsManageScreen({ coupons, courses }: { coupons: Coupon[]; c
           </div>
           {note && <p className="rounded-xl bg-surface2 px-3 py-2 text-xs font-semibold text-muted sm:col-span-2 lg:col-span-6">{note}</p>}
         </form>
-      </Card>
+        </Card>
+      ) : null}
 
+      {showManage ? (
       <Card className="space-y-4 p-6">
         <SectionHeader icon={Ticket} title="الكوبونات" count={coupons.length} hint="كل كوبون باستخدامه وحالته" />
         {coupons.length === 0 ? (
@@ -178,6 +194,7 @@ export function CouponsManageScreen({ coupons, courses }: { coupons: Coupon[]; c
           </>
         )}
       </Card>
+      ) : null}
     </div>
   );
 }
