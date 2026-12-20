@@ -456,7 +456,7 @@ async function seedDemoData(
         prompt: q.prompt,
         options: q.options,
         correctIndex: q.correct,
-        explanation: "الإجابة الصحيحة موضحة في الشرح المرافق للوحدة.",
+        explanation: "",
         marks: 1,
       })),
     )

@@ -23,6 +23,15 @@ export type ExamResultRow = {
  * and by the page a student lands on once their attempts are used up. Both screens
  * used to exist only inside the room, so an exhausted student got nothing.
  */
+
+/** The seed wrote one filler line into every question's explanation; treat it
+ *  (and an empty one) as "no explanation" so the review never shows it. */
+const FILLER_EXPLANATION = "الإجابة الصحيحة موضحة في الشرح المرافق للوحدة.";
+function hasRealExplanation(text: string | null | undefined): boolean {
+  const t = (text ?? "").trim();
+  return t.length > 0 && t !== FILLER_EXPLANATION;
+}
+
 export function ExamResultView({
   title,
   score,
@@ -160,11 +169,19 @@ export function ExamResultView({
                   );
                 })}
               </ul>
-              {r.explanation ? (
+              {/* Seeded questions carried one generic sentence as their
+                  explanation («الإجابة الصحيحة موضحة في الشرح المرافق
+                  للوحدة.») so every question in a review showed the same
+                  non-explanation five times over. It says nothing, and it reads
+                  as a real explanation. Show the question's own explanation
+                  when it has one, and say plainly when it does not. */}
+              {hasRealExplanation(r.explanation) ? (
                 <p className="ps-9 text-xs leading-6 text-sr-muted">
                   <MathText>{r.explanation}</MathText>
                 </p>
-              ) : null}
+              ) : (
+                <p className="ps-9 text-xs leading-6 text-sr-muted">مفيش شرح للسؤال ده.</p>
+              )}
             </Card>
           ))}
         </div>

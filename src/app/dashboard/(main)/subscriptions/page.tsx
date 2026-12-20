@@ -53,7 +53,7 @@ export default async function SubscriptionsPage() {
                 enrollments.map((e) => (
                   <tr key={e.id} className="text-sr-ink">
                     <td className="px-4 py-3 font-bold">{e.title}</td>
-                    <td className="px-4 py-3">{e.progress.completed}/{e.progress.total} درس</td>
+                    <td className="px-4 py-3">{e.progress.completed}/{e.progress.total} فيديو</td>
                     <td className="px-4 py-3">{dateFmt.format(new Date(e.startsAt))}</td>
                     <td className="px-4 py-3">
                       <Link href={`/dashboard/courses/${e.slug}`} className="text-sr-primary hover:underline">
