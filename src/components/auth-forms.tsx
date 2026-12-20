@@ -280,7 +280,7 @@ export function RegisterForm() {
         type="submit"
         disabled={loading || (confirmPassword.length > 0 && confirmPassword !== password)}
         size="lg"
-        className="w-full"
+        className="w-fit min-w-[261px]"
       >
         {loading ? <Loader2 size={17} className="animate-spin" /> : <UserPlus size={17} />}
         انشئ الحساب !
