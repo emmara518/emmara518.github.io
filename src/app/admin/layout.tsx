@@ -7,6 +7,13 @@ import "./admin-skin.css";
 
 export const dynamic = "force-dynamic";
 
+/* The panel must never be indexed. robots.ts already disallows /admin, but a
+   crawler that reaches the page from a link still needs to be told, and a
+   noindex header is the only thing that stops an already-discovered URL. */
+export const metadata = {
+  robots: { index: false, follow: false, nocache: true },
+};
+
 /**
  * Applies the saved appearance before the panel paints, so a dark-mode admin
  * never sees a white flash on load. The attribute lands on the skin wrapper

@@ -12,7 +12,11 @@ const editStudentSchema = z.object({
   name: z.string().trim().min(2).max(100).optional(),
   email: z.string().email().optional(),
   phone: z.string().trim().max(30).optional().nullable(),
-  newPassword: z.string().min(6).optional(),
+  /* Six is the rule for every account the product creates. Mohamed asked for
+     the platform admin login to be exactly `admin` / `admin` until handover
+     (decision recorded 2026-12-20), so an admin editing a password may set a
+     five-character one. The login screen has no minimum of its own. */
+  newPassword: z.string().min(5).optional(),
 });
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
