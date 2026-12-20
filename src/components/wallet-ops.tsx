@@ -375,7 +375,11 @@ export function WalletOps({
               <a
                 href={row.href}
                 download
-                style={{ backgroundColor: "#14B8A6", borderRadius: "6px", fontSize: "16px" }}
+                /* The reference paints this button #14B8A6; white on it is
+                   2.49:1, so it uses the same AA teal as --sr-teal
+                   (#0f766e, white 4.87:1). Accessibility over parity, the
+                   same decision the three tokens already carry. */
+                style={{ backgroundColor: "#0F766E", borderRadius: "6px", fontSize: "16px" }}
                 className="wallet-excel-btn inline-flex h-[44px] w-[160px] shrink-0 items-center justify-center text-white"
               >
                 تحميل ملف اكسيل

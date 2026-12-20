@@ -1479,9 +1479,6 @@ html.dark .notif-count-badge {
 html.dark .file-field-chip {
   background-color: #b91c1c;
 }
-html.dark .wallet-excel-btn {
-  background-color: #0f766e !important;
-}
 /* «تحميل ملف اكسيل» is a white card on the light theme; in dark it stayed
    white with white ink, which reads as 1:1. */
 html.dark .excel-download-btn {
@@ -1623,10 +1620,12 @@ html.dark body:has(.site-ref) { background-color: #080c14 !important; }
 
   --text-primary: #111827;
   --text-secondary: #374151;
-  --text-muted: #6b7280;
+  /* Same AA step as --sr-muted above: #6b7280 measured 4.39:1 on #f3f4f6
+     (wallet form hints, empty states — 15 elements on that screen alone). */
+  --text-muted: #5f6b7a;
   --ink: #111827;
   --ink-secondary: #374151;
-  --muted: #6b7280;
+  --muted: #5f6b7a;
 
   --border: #e2e8f0;
   --border-strong: #cbd5e1;
