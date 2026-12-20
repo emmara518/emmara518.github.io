@@ -141,11 +141,11 @@ export function MyLearningList({
           )}
         </h2>
         {viewAll && enrollments.length > 0 ? (
-          <Link href="/dashboard/courses" className="text-sm font-bold text-brand hover:underline">
+          <Link href="/dashboard/courses" className="inline-flex min-h-11 items-center text-sm font-bold text-brand hover:underline">
             عرض الكل ←
           </Link>
         ) : (
-          <Link href="/courses" className="text-sm font-bold text-brand hover:underline">
+          <Link href="/courses" className="inline-flex min-h-11 items-center text-sm font-bold text-brand hover:underline">
             + كورس جديد
           </Link>
         )}
@@ -184,7 +184,7 @@ export function ProgressStrip({ stats }: { stats: Stats }) {
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="type-section-heading">تقدمي</h2>
-        <Link href="/dashboard/progress" className="text-sm font-bold text-brand hover:underline">
+        <Link href="/dashboard/progress" className="inline-flex min-h-11 items-center text-sm font-bold text-brand hover:underline">
           التفاصيل ←
         </Link>
       </div>
@@ -208,7 +208,7 @@ export function ExamsCard({ exams }: { exams: ExamItem[] }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="type-section-heading">اختباراتي</h2>
         {exams.length > 0 && (
-          <Link href="/dashboard/exams" className="text-sm font-bold text-brand hover:underline">
+          <Link href="/dashboard/exams" className="inline-flex min-h-11 items-center text-sm font-bold text-brand hover:underline">
             الكل ←
           </Link>
         )}

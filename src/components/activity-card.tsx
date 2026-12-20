@@ -26,7 +26,7 @@ export function ActivityCard({
         <div className="flex items-center justify-between">
           <h2 className="type-section-heading">آخر نشاط</h2>
           {items.length > 0 ? (
-            <Link href="/dashboard/activity" className="text-sm font-bold text-brand hover:underline">
+            <Link href="/dashboard/activity" className="inline-flex min-h-11 items-center text-sm font-bold text-brand hover:underline">
               عرض الكل ←
             </Link>
           ) : null}
