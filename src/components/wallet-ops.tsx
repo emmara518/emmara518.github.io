@@ -216,7 +216,13 @@ export function WalletOps({
      success. Now the result is awaited and said out loud. */
   async function copyChannel(id: string, value: string) {
     try {
-      await navigator.clipboard.writeText(value);
+      /* Measured on production: without clipboard permission the promise does
+         not reject — it never settles, so the button said nothing at all. Race
+         it against a short timeout so the student always gets an answer. */
+      await Promise.race([
+        navigator.clipboard.writeText(value),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("clipboard-timeout")), 1500)),
+      ]);
       setCopiedId(id);
       setCopyMsg({ ok: true, text: "اتنسخ" });
       setTimeout(() => setCopiedId(null), 1500);
