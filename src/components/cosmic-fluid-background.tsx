@@ -51,8 +51,11 @@ export function CosmicFluidBackground() {
       </svg>
 
       {/* ── 3. Mathematical Elliptical Orbit Paths (Engineered Geometry) ── */}
-      <div className="absolute top-1/2 right-1/4 -translate-y-1/2 translate-x-1/4 pointer-events-none opacity-25 dark:opacity-30">
-        <svg width="800" height="800" viewBox="0 0 800 800" fill="none">
+      {/* Capped to the viewport width: a fixed 800px orbit centred at right-1/4
+          reached x 471 on a 390px phone and widened the whole layout viewport
+          with it (measured: documentElement.scrollWidth 465 on a 390 screen). */}
+      <div className="absolute top-1/2 right-1/4 w-[min(800px,100vw)] -translate-y-1/2 translate-x-1/4 pointer-events-none opacity-25 dark:opacity-30">
+        <svg width="800" height="800" viewBox="0 0 800 800" fill="none" className="h-auto w-full">
           <ellipse
             cx="400"
             cy="400"
