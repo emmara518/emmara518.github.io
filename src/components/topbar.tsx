@@ -170,8 +170,10 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
       >
         <ThemeToggle className="size-10 rounded-xl sm:size-11" />
 
-        {/* Notifications */}
-        <div className="relative" ref={bellRef}>
+        {/* Notifications — the wrapper keeps a wider gap on mobile so a
+            three-digit pill can grow away from the bell without landing on
+            the identity button beside it. */}
+        <div className="relative me-5 sm:me-4" ref={bellRef}>
           <button
             onClick={() => setBellOpen((v) => !v)}
             className="relative grid size-10 place-items-center rounded-xl border border-line bg-surface2 text-muted transition-colors hover:border-brand hover:text-ink sm:size-11"
@@ -181,8 +183,19 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
           >
             <Bell size={17} />
             {unread > 0 && (
-              <span className="absolute -top-1 -end-1 grid size-4 place-items-center rounded-full bg-danger font-mono text-xs font-bold text-white">
-                {unread > 9 ? "+9" : unread}
+              /* The badge used to hang 4px above the button (-top-1) in a 52px
+                 bar, so its top arc sat on the header's top edge and read as
+                 clipped. It now sits inside the bar's edge and inside the
+                 button's corner, ringed in the bar colour so it never melts
+                 into the bell, and it grows to fit three digits. */
+              <span
+                /* Anchored by its inline-start edge, not its end edge, so a
+                   three-digit pill grows away from the bell instead of over
+                   it. 31/35px put that edge 4.5px clear of the 17px glyph
+                   inside a 40px (mobile) / 44px (sm+) button. */
+                className="absolute -top-0.5 start-[32px] grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 font-mono text-[10px] font-bold leading-none text-white ring-2 ring-surface sm:start-[35px]"
+              >
+                {unread > 99 ? "+99" : unread > 9 ? "+9" : unread}
               </span>
             )}
           </button>
