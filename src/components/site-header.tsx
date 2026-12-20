@@ -97,7 +97,7 @@ export function SiteHeader({ user, pending = false }: { user: HeaderUser; pendin
     >
       {/* flex-row-reverse: the brand sits on the left of the RTL page, the
           account actions on the right, exactly as the reference nav does. */}
-      <div className="relative mx-auto flex h-full max-w-[1320px] flex-row-reverse items-center justify-between gap-3 px-4 sm:px-8 lg:max-w-none lg:px-[105px]">
+      <div className="relative mx-auto flex h-full max-w-[1320px] flex-row-reverse items-center justify-between gap-3 px-4 sm:px-8 lg:max-w-none lg:ps-[119px] lg:pe-[105px]">
         <div className="flex min-w-0 flex-row-reverse items-center gap-2 sm:gap-4">
           <Link
             href="/"
@@ -120,7 +120,7 @@ export function SiteHeader({ user, pending = false }: { user: HeaderUser; pendin
           <ThemePill />
         </div>
 
-        <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-8">
           {user ? (
             /* The reference puts a bell and the avatar in the public header and
                keeps the name inside the user menu. */
@@ -133,7 +133,7 @@ export function SiteHeader({ user, pending = false }: { user: HeaderUser; pendin
             <>
               <Link
                 href="/register"
-                className="hidden shrink-0 items-center gap-2 rounded-xl bg-sr-primary px-[18px] py-2.5 font-sr-display text-sm font-medium text-white transition-transform hover:brightness-110 sm:inline-flex"
+                className="hidden shrink-0 items-center gap-2 rounded-xl bg-sr-primary px-[22.5px] py-2.5 font-sr-display text-sm font-medium text-white transition-transform hover:brightness-110 sm:inline-flex"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
                   <path
@@ -147,7 +147,7 @@ export function SiteHeader({ user, pending = false }: { user: HeaderUser; pendin
               </Link>
               <Link
                 href="/login"
-                className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap px-[16px] py-2 text-sm font-medium text-sr-ink transition-colors hover:text-sr-primary sm:inline-flex"
+                className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap px-[22.5px] py-2 text-sm font-medium text-sr-ink transition-colors hover:text-sr-primary sm:inline-flex"
               >
                 تسجيل دخولك
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
