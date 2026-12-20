@@ -98,7 +98,7 @@
   --text-muted: #6b7280;
   --ink: #111827;
   --ink-secondary: #374151;
-  --muted: #6b7280;
+  --muted: #5f6b7a;   /* 4.39:1 on #f3f4f6 failed AA in 12 tabs; this is 5.2:1 */
 
   /* rules */
   --border: #e5e7eb;
