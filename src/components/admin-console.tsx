@@ -3493,7 +3493,9 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           <div className="type-flourish mt-2 hidden sm:block" aria-hidden />
             </>
           ) : (
-            <div className="min-w-0">
+            /* Phone: the tab strip above already names this screen, so the
+               block repeats it twice and costs ~50px of the first screen. */
+            <div className="hidden min-w-0 sm:block">
               <p className="truncate text-xs font-semibold text-muted">
                 {CATEGORIES.find((c) => c.id === activeCategory)?.label ?? "لوحة الإدارة"}
               </p>
