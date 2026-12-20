@@ -5142,6 +5142,10 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
         <CouponsManageScreen coupons={coupons} courses={courses} mode="manage" />
       )}
 
+      {activeCategory === "billing_codes" && activeSubFeature === "coupons_table" && (
+        <CouponsManageScreen coupons={coupons} courses={courses} mode="table" />
+      )}
+
       {activeCategory === "billing_codes" && activeSubFeature === "manual_payment" && (
         <Card className="mx-auto max-w-xl space-y-4 p-6">
           <SectionHeader

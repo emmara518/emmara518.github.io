@@ -50,7 +50,7 @@ export function CouponsManageScreen({
   courses: Course[];
   /** The reference splits «انشاء كوبونات فردية» from «اضافة و تعديل الكوبونات»;
       the same screen serves both, each with only its own half. */
-  mode?: "create" | "manage" | "both";
+  mode?: "create" | "manage" | "table" | "both";
 }) {
   const router = useRouter();
   const [form, setForm] = useState({ code: "", kind: "course_percent", percentOff: "10", amountEgp: "", courseId: "", maxUses: "100" });
@@ -88,6 +88,7 @@ export function CouponsManageScreen({
 
   const showCreate = mode !== "manage";
   const showManage = mode !== "create";
+  const tableOnly = mode === "table";
 
   return (
     <div className="space-y-4">
@@ -148,7 +149,12 @@ export function CouponsManageScreen({
 
       {showManage ? (
       <Card className="space-y-4 p-6">
-        <SectionHeader icon={Ticket} title="الكوبونات" count={coupons.length} hint="كل كوبون باستخدامه وحالته" />
+        <SectionHeader
+          icon={Ticket}
+          title={tableOnly ? "جدول الكوبونات" : "الكوبونات"}
+          count={coupons.length}
+          hint={tableOnly ? "كل الكوبونات وأكوادها وحالتها في جدول واحد" : "كل كوبون باستخدامه وحالته"}
+        />
         {coupons.length === 0 ? (
           <p className="py-10 text-center text-base text-muted">لا توجد كوبونات بعد.</p>
         ) : (

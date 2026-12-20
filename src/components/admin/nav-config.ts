@@ -101,6 +101,7 @@ export const CATEGORIES: CategoryDef[] = [
       { id: "codes_table", label: "جدول الأكواد", icon: KeyRound },
       { id: "coupons_create", label: "انشاء كوبونات فردية", icon: Ticket },
       { id: "coupons_manage", label: "اضافة و تعديل الكوبونات", icon: Ticket },
+      { id: "coupons_table", label: "جدول الكوبونات", icon: Ticket },
       { id: "manual_payment", label: "الدفع اليدوي", icon: Banknote },
       { id: "cancel_subscription", label: "الغاء الإشتراك", icon: Banknote },
       { id: "subscriptions_table", label: "جداول الإشتراكات", icon: CalendarClock },
@@ -244,6 +245,7 @@ export const REFERENCE_GROUPS: readonly (readonly string[])[] = [
   ["users_table", "users_stats", "center_subscribers_stats"],
   [
     "stages_table",
+    "coupons_table",
     "courses_table",
     "videos_table",
     "exams_table",
@@ -274,8 +276,6 @@ export const REFERENCE_GROUPS: readonly (readonly string[])[] = [
 
 /** Reference screens we have no equivalent for yet. */
 export const MISSING_FROM_OURS: readonly string[] = [
-  "جدول الكوبونات",
-  "اضافة و تعديل الكوبونات (شاشة تانية غير شاشة الإنشاء)",
   "مراجعة الاسئلة المقالي - بالتواريخ",
   "متابعة مراجعة المسؤولين المقالي",
 ];
