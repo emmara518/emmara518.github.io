@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { FileText } from "lucide-react";
+import { FileText, MessagesSquare } from "lucide-react";
 import { getSessionUser } from "@/lib/auth";
 import { isAdminRole } from "@/lib/rbac";
 import { getStudentDashboard } from "@/lib/services/dashboard.service";
@@ -104,6 +104,24 @@ export default async function StudentDashboardPage({
         <ExamsCard exams={data.upcomingExams} />
         <ActivityCard items={data.recentActivity} />
       </div>
+
+      {/* 6. COMMUNITY — a card, not a sidebar item: the reference's student
+             sidebar is ten items and stays ten (see reference/README.md). */}
+      <Link
+        href="/dashboard/community"
+        className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4 transition-colors hover:border-brand"
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface2 text-brand">
+            <MessagesSquare className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-ink">مجتمع الطلاب</p>
+            <p className="text-xs text-muted">اكتب سؤالك في مجموعتك وتابع ردود الدعم.</p>
+          </div>
+        </div>
+        <span className="shrink-0 text-sm font-bold text-brand">افتح ←</span>
+      </Link>
 
       <div className="type-divider-ornament hidden sm:flex" aria-hidden>
         <span>◆</span>
