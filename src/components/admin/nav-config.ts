@@ -213,6 +213,79 @@ export const CATEGORIES: CategoryDef[] = [
   },
 ];
 
+
+/**
+ * The reference panel's sidebar, read off the owner's screenshot (2026-12-20):
+ * 57 items in 19 groups, no accordion, a hairline between groups. The order is
+ * the owner's, item for item; our extra screens sit at the end of the group
+ * they belong to, never in the middle. Ids that the reference has and we do
+ * not are listed in `MISSING_FROM_OURS` so the gap is visible instead of
+ * being filled with something invented.
+ */
+export const REFERENCE_GROUPS: readonly (readonly string[])[] = [
+  ["home"],
+  ["updates", "statistics"],
+  ["create_codes", "codes_table", "prepaid_lessons", "coupons_manage"],
+  ["login_sessions", "logout_review"],
+  ["sms_messages"],
+  ["community_groups"],
+  [
+    "forum_pending_topics",
+    "forum_admin_published",
+    "forum_admin_deleted",
+    "forum_admin_approved",
+    "forum_admin_comments",
+    "forum_post_notifications",
+  ],
+  ["moderator_stats", "sections_manage"],
+  ["courses_manage", "course_categories_manage"],
+  ["course_sections_manage", "course_sections_edit", "course_sections_move"],
+  ["videos_manage", "booklets_manage"],
+  ["exams_manage", "exam_groups_table", "questions_manage", "bulk_questions_add"],
+  ["manual_payment", "cancel_subscription", "payment_requests"],
+  ["user_profile", "add_student", "users_advanced"],
+  ["manage_admin"],
+  ["community_groups_table", "center_users"],
+  ["center_add_student", "center_replace_code", "centers_manage", "center_groups_manage"],
+  ["users_table", "users_stats", "center_subscribers_stats"],
+  [
+    "stages_table",
+    "courses_table",
+    "videos_table",
+    "exams_table",
+    "exam_groups_list",
+    "questions_table",
+    "video_stats",
+    "exam_stats",
+    "exam_results_table",
+    "assignment_results",
+    "subscriptions_table",
+    "invoices_table",
+    "orders_table",
+    "essay_review_daily_target",
+    "essay_questions_review",
+  ],
+];
+
+/** Reference screens we have no equivalent for yet. */
+export const MISSING_FROM_OURS: readonly string[] = [
+  "جدول الكوبونات",
+  "اضافة و تعديل الكوبونات (شاشة تانية غير شاشة الإنشاء)",
+  "مراجعة الاسئلة المقالي - بالتواريخ",
+  "متابعة مراجعة المسؤولين المقالي",
+];
+
+/** One sidebar group in render order, resolved to real sub-features. */
+export function referenceSidebarGroups(): { key: string; items: SubFeatureDef[] }[] {
+  return REFERENCE_GROUPS.map((ids, index) => ({
+    key: `group-${index + 1}`,
+    items: ids.flatMap((id) => {
+      const hit = findSubFeature(id);
+      return hit ? [hit.sub] : [];
+    }),
+  }));
+}
+
 export function findCategory(id: string): CategoryDef | undefined {
   return CATEGORIES.find((c) => c.id === id);
 }

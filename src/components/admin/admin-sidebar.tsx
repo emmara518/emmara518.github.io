@@ -13,7 +13,8 @@ import {
   PanelLeftOpen,
   X,
 } from "lucide-react";
-import { CATEGORIES, visibleCategories } from "./nav-config";
+import { CATEGORIES, findSubFeature, referenceSidebarGroups, visibleCategories } from "./nav-config";
+import type { CategoryDef } from "./nav-config";
 import { useAdminNav } from "./admin-nav-context";
 import { ROLE_LABELS, permissionsFor, type Role } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
@@ -99,7 +100,31 @@ export function AdminSidebar({
   const roleLabel = ROLE_LABELS[actorRole as Role] ?? actorRole;
   const initials = actorName.trim().charAt(0) || "م";
   const actorPerms = permissionsFor((actorRole as Role) || "student");
-  const cats = visibleCategories(actorPerms);
+  const visible = visibleCategories(actorPerms);
+  /* The flat list follows the reference panel's order — 19 groups, a hairline
+     between them, no accordion, every screen one click away. Each group is
+     rendered as a pseudo-category so the existing markup stays the same; the
+     icon rail keeps the category list it was built for. */
+  const allowedCats = new Set(visible.map((c) => c.id));
+  const cats: typeof visible = visible.flatMap((c) => [c]);
+  const refCats = referenceSidebarGroups()
+    .map((group) => {
+      const items = group.items.filter((sub) => {
+        const owner = findSubFeature(sub.id);
+        return owner ? allowedCats.has(owner.category.id) : false;
+      });
+      if (items.length === 0) return null;
+      const owner = findSubFeature(items[0].id);
+      return {
+        id: group.key as unknown as CategoryDef["id"],
+        label: owner?.category.label ?? "",
+        description: "",
+        icon: owner?.category.icon ?? visible[0].icon,
+        subFeatures: items,
+      };
+    })
+    .filter((g): g is CategoryDef => g !== null);
+  const navList: CategoryDef[] = isRail ? cats : refCats;
 
   return (
     <aside
@@ -153,7 +178,7 @@ export function AdminSidebar({
       {/* ── Navigation ── */}
       <nav aria-label="تنقل لوحة الإدارة" className="custom-scrollbar flex-1 overflow-y-auto overflow-x-hidden p-3">
         <ul className="space-y-0.5">
-          {cats.map((cat, catIndex) => {
+          {navList.map((cat, catIndex) => {
             const CatIcon = cat.icon;
             const isActiveCat = cat.id === activeCategory;
             const visibleSubs = cat.subFeatures.filter((sub) => !sub.hidden);
@@ -189,7 +214,7 @@ export function AdminSidebar({
                 <ul className="space-y-0.5">
                   {visibleSubs.map((sub) => {
                     const SubIcon = sub.icon;
-                    const isActiveSub = isActiveCat && sub.id === activeSubFeature;
+                    const isActiveSub = sub.id === activeSubFeature;
                     const badgeCount = badges[sub.id] ?? 0;
                     return (
                       <li key={sub.id}>
