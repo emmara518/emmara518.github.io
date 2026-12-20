@@ -58,7 +58,7 @@ export function SiteFooter() {
               aria-label={s.label}
               className="transition-transform hover:scale-110"
             >
-              <Image src={s.icon} alt={s.label} width={40} height={40} className="size-10" />
+              <Image src={s.icon} alt={s.label} width={44} height={44} className="size-11" />
             </a>
           ))}
         </div>

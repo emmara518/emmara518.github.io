@@ -490,7 +490,7 @@ body:has(.admin-skin) [role="status"] > div:has(> button[aria-label="إغلاق"
   flex: 0 0 auto;
   align-items: center;
   gap: 8px;
-  padding: 0.7rem 0.85rem;
+  padding: 0.75rem 1rem;   /* 12/16 — on the scale, not 11.2/13.6 */
   /* 44px, like every other target in the panel: the strip was 37px. */
   min-height: 2.75rem;
   border: 0;
@@ -556,4 +556,32 @@ body:has(.admin-skin) [role="status"] > div:has(> button[aria-label="إغلاق"
   .admin-skin .admin-tabs {
     display: none;
   }
+}
+
+/* Row actions in every table are 44×44 so a thumb can hit them: the icon keeps
+   its size, the target grows around it. */
+.admin-skin table button,
+.admin-skin table a[role="button"] {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  display: inline-grid;
+  place-items: center;
+}
+
+/* Every target in the panel is at least 44px in both directions — the audit
+   counted 9 to 20 per table before this. Text inputs keep their width. */
+.admin-skin button,
+.admin-skin select,
+.admin-skin a,
+.admin-skin main input:not([type="checkbox"]):not([type="radio"]) {
+  min-height: 2.75rem;
+}
+/* square icon buttons that were drawn at 32px get a 44px target */
+.admin-skin .size-8 {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+.admin-skin main table a,
+.admin-skin main table button {
+  min-width: 2.75rem;
 }

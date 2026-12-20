@@ -112,7 +112,7 @@ export default async function CourseDetailPage({
           the left. Content is space-y-6: pills, title (24px → 32px), description,
           dates. The reference has no breadcrumb here and no cover in the banner. */}
       <section className="w-full px-2 py-10 sm:px-10 lg:px-4">
-        <div className="relative overflow-hidden rounded-[6px] bg-[#E11D48] px-8 pb-56 pt-24 text-slate-100">
+        <div className="relative overflow-hidden rounded-[6px] bg-[#E11D48] px-5 pb-10 pt-8 text-slate-100 sm:px-8 sm:pb-56 sm:pt-24">
           <div
             aria-hidden
             className="absolute inset-0 bg-[url('/brand/bg-section.png')] bg-cover bg-center opacity-20"
@@ -126,7 +126,7 @@ export default async function CourseDetailPage({
             }}
           />
 
-          <div className="relative z-10 space-y-6">
+          <div className="relative z-10 space-y-4 sm:space-y-6">
             {/* Zero pills are noise — the same rule as the stats rows below. */}
             <div className="flex flex-wrap gap-2 sm:gap-4">
               {videosCount > 0 ? <Pill icon={<PlayCircle size={14} />} value={videosCount} label="فيديوهات" tone="cyan" /> : null}
@@ -145,7 +145,7 @@ export default async function CourseDetailPage({
             </h1>
 
             {description ? (
-              <p className="whitespace-pre-line text-[15px] leading-6 text-slate-100 sm:text-[18px]">
+              <p className="line-clamp-3 whitespace-pre-line text-[15px] leading-6 text-slate-100 sm:line-clamp-none sm:text-[18px]">
                 {description}
               </p>
             ) : null}
@@ -190,8 +190,8 @@ export default async function CourseDetailPage({
         </div>
       ) : null}
 
-      <div className="mx-auto grid max-w-[1425px] gap-8 px-2 pb-10 pt-10 lg:grid-cols-[440px_1fr]">
-        <div className="space-y-8">
+      <div className="mx-auto grid max-w-[1425px] grid-cols-1 gap-8 px-2 pb-10 pt-10 lg:grid-cols-[440px_1fr]">
+        <div className="min-w-0 space-y-8">
           <section className="rounded-[1rem] bg-sr-card p-6 shadow-[var(--sr-shadow)]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-sr-display text-[18px] font-bold text-sr-ink">المحتوى</h2>
@@ -214,6 +214,17 @@ export default async function CourseDetailPage({
                           معاينة مجانية
                         </span>
                       ) : null}
+                      {/* The preview link belongs on the row, not inside a
+                          closed accordion: a visitor had to open a lesson to
+                          find the only way in. */}
+                      {unlocked ? (
+                        <Link
+                          href={`/dashboard/courses/${course.slug}?lesson=${i + 1}`}
+                          className="inline-flex min-h-11 items-center rounded-[6px] px-2 text-xs font-bold text-sr-primary hover:underline"
+                        >
+                          {owned ? "افتح الدرس" : "شاهد مجانًا"} ←
+                        </Link>
+                      ) : null}
                       {unlocked ? (
                         <ChevronDown size={16} className="text-sr-muted transition-transform group-open:rotate-180" />
                       ) : (
@@ -233,16 +244,9 @@ export default async function CourseDetailPage({
                           <span className="tabular-nums">{formatDuration(v.durationSec)}</span>
                         </div>
                       ))}
-                      {unlocked ? (
-                        <Link
-                          href={`/dashboard/courses/${course.slug}?lesson=${i + 1}`}
-                          className="mt-2 inline-flex min-h-11 items-center text-xs font-bold text-sr-primary hover:underline"
-                        >
-                          {owned ? "افتح الدرس" : "شاهد مجانًا"} ←
-                        </Link>
-                      ) : (
+                      {!unlocked ? (
                         <p className="text-xs text-sr-muted">محتوى الدرس متاح لمشتركي الكورس.</p>
-                      )}
+                      ) : null}
                     </div>
                   </details>
                 );
@@ -278,7 +282,7 @@ export default async function CourseDetailPage({
         </div>
 
         {/* ── Purchase card ─────────────────────────────────────── */}
-        <aside id="enroll" className="h-fit space-y-5 lg:sticky lg:top-24">
+        <aside id="enroll" className="order-first h-fit min-w-0 space-y-5 lg:order-none lg:sticky lg:top-24">
           <div className="overflow-hidden rounded-[1rem] bg-sr-card shadow-[var(--sr-shadow)]">
             {/* their enroll CTA is the violet accent, not the crimson brand */}
             <div
