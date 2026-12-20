@@ -114,7 +114,7 @@ export function SiteHeader({ user, pending = false }: { user: HeaderUser; pendin
               width={78}
               height={56}
               priority
-              className="h-14 w-auto"
+              className="h-11 w-auto sm:h-14"
             />
           </Link>
           <ThemePill />
