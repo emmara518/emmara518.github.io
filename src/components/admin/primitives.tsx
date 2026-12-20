@@ -254,19 +254,16 @@ export function KpiCard({
 }) {
   return (
     <div className="flex items-center gap-4 rounded-[16px] border border-line bg-surface p-6 shadow-card">
-      <div
-        className={cn(
-          "grid size-12 shrink-0 place-items-center rounded-[16px]",
-          iconTone === "brand" && "bg-brand/10 text-brand",
-          iconTone === "gold" && "bg-gold/10 text-[var(--gold-ink)]",
-          iconTone === "success" && "bg-success/10 text-success"
-        )}
-      >
+      {/* One icon treatment for every KPI: a neutral tile. Colour on the icon
+          read as four different systems (beige, pink, mint) with no rule. */}
+      <div className="grid size-12 shrink-0 place-items-center rounded-[12px] bg-surface2 text-muted">
         <Icon size={22} />
       </div>
       <div className="min-w-0">
-        <p className="type-overline">{label}</p>
-        <p className="mt-0.5 type-stat-display tabular-nums text-ink">{value}</p>
+        <p className="type-overline text-muted">{label}</p>
+        {/* The number is the only thing that should shout, and it stays one
+            piece: «398.25 ج.م» never wraps into two lines. */}
+        <p className="mt-0.5 whitespace-nowrap type-stat-display tabular-nums text-ink">{value}</p>
         {hint ? (
           <span
             className={cn(

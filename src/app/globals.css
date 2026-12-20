@@ -476,7 +476,7 @@ html:not(.dark) {
   font-size: clamp(1.5rem, 2vw + 0.875rem, 2.25rem);    /* 24-36px (was 28-46px) */
   line-height: 1.05;
   letter-spacing: -0.02em;    /* was -0.025em */
-  color: var(--brand);
+  color: var(--ink);          /* numbers are content, not warnings */
   font-variant-numeric: tabular-nums lining-nums;
 }
 
@@ -530,7 +530,7 @@ html:not(.dark) {
   line-height: 1;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--brand);
+  color: var(--ink-secondary);   /* labels are quiet: red is reserved for destructive */
 }
 .type-overline > .overline-glyph {
   font-size: 1em;

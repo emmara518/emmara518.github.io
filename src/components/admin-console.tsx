@@ -3344,7 +3344,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           size="sm"
           className="h-9 gap-2 text-xs"
         >
-          <Wallet size={13} className="text-brand" />
+          <Wallet size={13} className="text-muted" />
           تعديل المحفظة
         </Button>
       ),
@@ -3568,7 +3568,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             title="لوحة الأوامر (Ctrl+K)"
             className="inline-flex cursor-pointer items-center gap-2 rounded-[12px] border border-line bg-surface px-4 py-2 text-xs text-muted transition-colors hover:border-brand/50 hover:text-ink"
           >
-            <Search size={14} className="text-brand" />
+            <Search size={14} className="text-muted" />
             <span className="hidden lg:inline">أوامر سريعة</span>
             <kbd className="rounded-[12px] border border-line bg-surface2 px-2 py-2 font-mono text-xs" dir="ltr">
               Ctrl K
@@ -3598,7 +3598,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             href="/courses"
             className="hidden items-center gap-2 rounded-[12px] border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-surface2 sm:inline-flex"
           >
-            <ExternalLink size={14} className="text-brand" />
+            <ExternalLink size={14} className="text-muted" />
             <span>عرض المنصة كطالب</span>
           </Link>
           </div>
@@ -3613,7 +3613,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               aria-label="المزيد من الخيارات"
               className="inline-flex size-11 cursor-pointer items-center justify-center rounded-[12px] border border-line bg-surface text-xs font-semibold text-ink"
             >
-              <SlidersHorizontal size={17} className="text-brand" />
+              <SlidersHorizontal size={17} className="text-muted" />
             </button>
             {moreOpen ? (
               <>
@@ -3624,7 +3624,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                     onClick={() => { setMoreOpen(false); setPaletteOpen(true); }}
                     className="flex w-full cursor-pointer items-center gap-2 rounded-[12px] px-4 py-2 text-xs font-semibold text-ink hover:bg-surface2"
                   >
-                    <Search size={14} className="text-brand" />
+                    <Search size={14} className="text-muted" />
                     أوامر سريعة
                     <kbd className="ms-auto rounded-[12px] border border-line bg-surface2 px-2 py-2 font-mono text-xs" dir="ltr">Ctrl K</kbd>
                   </button>
@@ -3635,7 +3635,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                         onClick={() => { setMoreOpen(false); selectSubFeature("users", "add_student"); }}
                         className="flex w-full cursor-pointer items-center gap-2 rounded-[12px] px-4 py-2 text-xs font-semibold text-ink hover:bg-surface2"
                       >
-                        <UserPlus size={14} className="text-brand" />
+                        <UserPlus size={14} className="text-muted" />
                         إضافة طالب
                       </button>
                       <button
@@ -3643,7 +3643,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                         onClick={() => { setMoreOpen(false); selectSubFeature("billing_codes", "manual_payment"); }}
                         className="flex w-full cursor-pointer items-center gap-2 rounded-[12px] px-4 py-2 text-xs font-semibold text-ink hover:bg-surface2"
                       >
-                        <CreditCard size={14} className="text-brand" />
+                        <CreditCard size={14} className="text-muted" />
                         دفع سنتر
                       </button>
                     </>
@@ -3653,7 +3653,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                     onClick={() => { setMoreOpen(false); toggleAutoRefresh(); }}
                     className="flex w-full cursor-pointer items-center gap-2 rounded-[12px] px-4 py-2 text-xs font-semibold text-ink hover:bg-surface2"
                   >
-                    <Zap size={14} className="text-brand" />
+                    <Zap size={14} className="text-muted" />
                     {autoRefresh ? "إيقاف التحديث التلقائي" : "تحديث تلقائي"}
                   </button>
                   <Link
@@ -3661,7 +3661,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                     onClick={() => setMoreOpen(false)}
                     className="flex w-full items-center gap-2 rounded-[12px] px-4 py-2 text-xs font-semibold text-ink hover:bg-surface2"
                   >
-                    <ExternalLink size={14} className="text-brand" />
+                    <ExternalLink size={14} className="text-muted" />
                     عرض المنصة كطالب
                   </Link>
                   <p className="flex items-center gap-2 px-4 py-2 text-[11px] text-muted">
@@ -3679,7 +3679,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             aria-label="تحديث البيانات من السيرفر"
             className="inline-flex size-11 cursor-pointer items-center justify-center rounded-[12px] border border-line bg-surface text-xs font-semibold text-ink transition-colors hover:bg-surface2 sm:h-auto sm:w-auto sm:gap-2 sm:px-4 sm:py-2"
           >
-            <RefreshCw size={14} className="text-brand" />
+            <RefreshCw size={14} className="text-muted" />
             <span className="hidden sm:inline">تحديث</span>
           </button>
           {activeSubFeature === "home" ? (
@@ -3688,17 +3688,17 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             type="button"
             onClick={() => selectSubFeature("billing_codes", "create_codes")}
             aria-label="توليد أكواد تفعيل"
-            className="inline-flex size-11 cursor-pointer items-center justify-center rounded-[12px] bg-brand text-xs font-semibold text-white shadow-sm transition-all hover:brightness-110 sm:h-auto sm:w-auto sm:gap-2 sm:px-4 sm:py-2"
+            className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-line bg-surface px-3 text-xs font-semibold text-ink transition-colors hover:bg-surface2 sm:px-4 sm:py-2"
           >
-            <Sparkles size={14} />
-            <span className="hidden sm:inline">توليد أكواد</span>
+            <Sparkles size={14} className="text-muted" />
+            <span>توليد أكواد</span>
           </button>
           <button
             type="button"
             onClick={() => selectSubFeature("users", "add_student")}
             className="hidden cursor-pointer items-center gap-2 rounded-[12px] border border-line bg-surface2 px-4 py-2 text-xs font-semibold text-ink transition-all hover:bg-line sm:inline-flex"
           >
-            <UserPlus size={14} className="text-brand" />
+            <UserPlus size={14} className="text-muted" />
             <span>إضافة طالب</span>
           </button>
           <button
@@ -3706,7 +3706,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             onClick={() => selectSubFeature("billing_codes", "manual_payment")}
             className="hidden cursor-pointer items-center gap-2 rounded-[12px] border border-line bg-surface2 px-4 py-2 text-xs font-semibold text-ink transition-all hover:bg-line sm:inline-flex"
           >
-            <CreditCard size={14} className="text-brand" />
+            <CreditCard size={14} className="text-muted" />
             <span>دفع سنتر</span>
           </button>
             </>
@@ -3759,7 +3759,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               aria-label="تصدير الطلاب"
               className="w-11 shrink-0 justify-center px-2 text-xs sm:w-auto sm:px-4"
             >
-              <Download size={15} className="text-brand" />
+              <Download size={15} className="text-muted" />
               <span className="hidden sm:inline">تصدير الطلاب</span>
             </Button>
           )}
@@ -3791,7 +3791,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               aria-label="تصدير الأكواد"
               className="w-11 shrink-0 justify-center px-2 text-xs sm:w-auto sm:px-4"
             >
-              <Download size={15} className="text-brand" />
+              <Download size={15} className="text-muted" />
               <span className="hidden sm:inline">تصدير الأكواد</span>
             </Button>
           )}
@@ -3821,7 +3821,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               aria-label="تصدير الكورسات"
               className="w-11 shrink-0 justify-center px-2 text-xs sm:w-auto sm:px-4"
             >
-              <Download size={15} className="text-brand" />
+              <Download size={15} className="text-muted" />
               <span className="hidden sm:inline">تصدير الكورسات</span>
             </Button>
           )}
@@ -3855,7 +3855,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               aria-label="تصدير النتائج"
               className="w-11 shrink-0 justify-center px-2 text-xs sm:w-auto sm:px-4"
             >
-              <Download size={15} className="text-brand" />
+              <Download size={15} className="text-muted" />
               <span className="hidden sm:inline">تصدير النتائج</span>
             </Button>
           )}
@@ -3897,7 +3897,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             </Card>
             <Card className="space-y-4 p-6">
               <div className="flex items-center gap-2 text-[18px] font-semibold text-ink">
-                <KeyRound size={18} className="text-brand" /> أكواد السنتر والشحن
+                <KeyRound size={18} className="text-muted" /> أكواد السنتر والشحن
               </div>
               <p className="text-xs leading-relaxed text-muted">
                 توليد أكواد تفعيل مجمعة وطباعتها كبطاقات كروت سنتر للطلاب.
@@ -3912,7 +3912,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             <Card className="space-y-4 p-6">
               <div className="flex items-center justify-between">
                 <h3 className="flex items-center gap-2 type-card-heading">
-                  <Receipt size={16} className="text-brand" /> أحدث عمليات الشراء والاشتراك
+                  <Receipt size={16} className="text-muted" /> أحدث عمليات الشراء والاشتراك
                 </h3>
                 <span className="text-xs tabular-nums text-muted">{overview.recentOrders.length} عمليات</span>
               </div>
@@ -5536,15 +5536,15 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           {/* One toolbar, one card: the screen title lives in the page header,
               so the card carries the tools and the count - nothing else. */}
           <div className="flex flex-wrap items-center gap-2">
-            <div className="relative min-w-0 flex-1">
-              <Search size={15} className="absolute end-3 top-1/2 -translate-y-1/2 text-muted" />
+            <div className="relative min-w-0 basis-full md:basis-0 md:flex-1">
+              <Search size={15} className="absolute start-3 top-1/2 -translate-y-1/2 text-muted" />
               <Input
                 type="search"
                 value={globalSearch}
                 onChange={(e) => setGlobalSearch(e.target.value)}
                 placeholder="ابحث بالاسم أو البريد أو الموبايل…"
                 aria-label="بحث في المستخدمين"
-                className="h-11 w-full pe-9 text-sm"
+                className="h-11 w-full ps-9 text-sm"
               />
             </div>
             <div className="hidden items-center gap-2 md:flex">
@@ -5569,7 +5569,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               aria-controls="users-filters"
               className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-[12px] border border-line bg-surface px-4 text-sm font-semibold text-ink md:hidden"
             >
-              <SlidersHorizontal size={15} className="text-brand" />
+              <SlidersHorizontal size={15} className="text-muted" />
               فلاتر
               {activeUserFilterCount > 0 && (
                 <span className="grid size-5 place-items-center rounded-full bg-brand text-[11px] font-bold text-white">{activeUserFilterCount}</span>
@@ -6293,7 +6293,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                   size="sm"
                   className="text-xs"
                 >
-                  <Download size={14} className="text-brand" /> تصدير CSV
+                  <Download size={14} className="text-muted" /> تصدير CSV
                 </Button>
               )}
             </div>
@@ -6469,7 +6469,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                           {courseFilesList.map((f) => (
                             <li key={f.id} className="flex items-center justify-between gap-2 rounded-[12px] border border-line bg-surface px-4 py-2 text-xs">
                               <div className="flex min-w-0 items-center gap-2">
-                                <FileText size={12} className="text-brand" />
+                                <FileText size={12} className="text-muted" />
                                 <div className="min-w-0">
                                   <p className="truncate font-bold text-ink">{f.title}</p>
                                   <p className="text-muted">
@@ -6719,7 +6719,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           >
             <div className="flex items-center justify-between border-b border-line pb-3">
               <h3 id="cover-modal-title" className="flex items-center gap-2 type-card-heading">
-                <ImagePlus size={18} className="text-brand" /> صورة غلاف الكورس
+                <ImagePlus size={18} className="text-muted" /> صورة غلاف الكورس
               </h3>
               <button
                 type="button"
@@ -6777,7 +6777,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           >
             <div className="flex items-center justify-between border-b border-line pb-3">
               <h3 id="wallet-modal-title" className="flex items-center gap-2 type-card-heading">
-                <Wallet size={18} className="text-brand" /> تعديل رصيد محفظة الطالب
+                <Wallet size={18} className="text-muted" /> تعديل رصيد محفظة الطالب
               </h3>
               <button
                 type="button"
@@ -6858,7 +6858,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             <div className="no-print flex items-center justify-between border-b border-line pb-3">
               <div>
                 <h3 className="flex items-center gap-2 type-card-heading">
-                  <Printer size={18} className="text-brand" /> بطاقات كروت السنتر الجاهزة للطباعة والقص
+                  <Printer size={18} className="text-muted" /> بطاقات كروت السنتر الجاهزة للطباعة والقص
                 </h3>
                 <p className="text-xs text-muted">ستُطبع البطاقات فقط دون باقي عناصر الصفحة</p>
               </div>
