@@ -41,21 +41,21 @@ export default async function CenterCodesPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-sr-line text-start text-xs text-sr-muted">
-                <th className="px-4 py-3 text-start font-normal">الكود</th>
-                <th className="px-4 py-3 text-start font-normal">الكورس</th>
-                <th className="px-4 py-3 text-start font-normal">السنتر</th>
-                <th className="px-4 py-3 text-start font-normal">تاريخ التفعيل</th>
+                <th className="px-4 py-4 text-start font-normal">الكود</th>
+                <th className="px-4 py-4 text-start font-normal">الكورس</th>
+                <th className="px-4 py-4 text-start font-normal">السنتر</th>
+                <th className="px-4 py-4 text-start font-normal">تاريخ التفعيل</th>
               </tr>
             </thead>
             <tbody>
               {uses.map((u) => (
                 <tr key={`${u.code}-${u.usedAt}`} className="border-b border-sr-line/60 last:border-0">
-                  <td className="px-4 py-3 font-mono" dir="ltr">
+                  <td className="px-4 py-4 font-mono" dir="ltr">
                     {u.code}
                   </td>
-                  <td className="px-4 py-3 font-bold text-sr-ink">{u.courseTitle}</td>
-                  <td className="px-4 py-3 text-sr-muted">{u.centerName || "—"}</td>
-                  <td className="px-4 py-3 text-sr-muted">{formatDate(u.usedAt)}</td>
+                  <td className="px-4 py-4 font-bold text-sr-ink">{u.courseTitle}</td>
+                  <td className="px-4 py-4 text-sr-muted">{u.centerName || "—"}</td>
+                  <td className="px-4 py-4 text-sr-muted">{formatDate(u.usedAt)}</td>
                 </tr>
               ))}
             </tbody>

@@ -61,12 +61,12 @@ function Pill({
     <span
       className={`inline-flex h-8 items-stretch overflow-hidden rounded-full shadow-md ${tones[tone]}`}
     >
-      <span className="flex items-center gap-1 bg-[#1E3A8A] px-4 text-white">
+      <span className="flex items-center gap-2 bg-[#1E3A8A] px-4 text-white">
         <span className="text-xl leading-none">+</span>
         <span className="text-xl font-bold leading-none tabular-nums">{value}</span>
         <span className="grid place-items-center text-[14px] leading-none text-yellow-300">{icon}</span>
       </span>
-      <span className="flex items-center px-3 text-[13px] leading-none sm:text-sm">{label}</span>
+      <span className="flex items-center px-4 text-[13px] leading-none sm:text-sm">{label}</span>
     </span>
   );
 }
@@ -107,7 +107,7 @@ export default async function CourseDetailPage({
     <main className="site-ref min-h-screen pt-20">
       {/* ── Course header banner ─────────────────────────────────
           Geometry copied from the reference /course/85 at 1440 (2026-12-19):
-          box 1393×724 at x=16,y=120 — rounded-md, px-8, pt-24, pb-56, bg-rose-600,
+          box 1393×724 at x=16,y=120 — rounded-[12px], px-8, pt-24, pb-56, bg-rose-600,
           a 20% wave pattern over it and a rose-500 gradient from transparent on
           the left. Content is space-y-6: pills, title (24px → 32px), description,
           dates. The reference has no breadcrumb here and no cover in the banner. */}
@@ -128,7 +128,7 @@ export default async function CourseDetailPage({
 
           <div className="relative z-10 space-y-6">
             {/* Zero pills are noise — the same rule as the stats rows below. */}
-            <div className="flex flex-wrap gap-2 sm:gap-3">
+            <div className="flex flex-wrap gap-2 sm:gap-4">
               {videosCount > 0 ? <Pill icon={<PlayCircle size={14} />} value={videosCount} label="فيديوهات" tone="cyan" /> : null}
               {totalSeconds > 0 ? <Pill icon={<Clock size={14} />} value={formatDuration(totalSeconds)} label="ساعات" tone="violet" /> : null}
               {/* The owner's rule (reference/README.md): a block that counts
@@ -145,23 +145,23 @@ export default async function CourseDetailPage({
             </h1>
 
             {description ? (
-              <p className="whitespace-pre-line text-[15px] leading-6 text-slate-100 sm:text-base">
+              <p className="whitespace-pre-line text-[15px] leading-6 text-slate-100 sm:text-[18px]">
                 {description}
               </p>
             ) : null}
 
-            <div className="flex flex-col gap-1 text-[12px] sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 sm:text-[13px]">
-              <span className="inline-flex items-center gap-1.5">
+            <div className="flex flex-col gap-2 text-[12px] sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 sm:text-[13px]">
+              <span className="inline-flex items-center gap-2">
                 <CalendarDays size={13} aria-hidden />
                 <span className="font-bold underline">تاريخ انشاء الكورس</span>
-                <span className="rounded-full bg-[#60A5FA] px-3 py-0.5 text-[#0F172A] opacity-90">
+                <span className="rounded-full bg-[#60A5FA] px-4 py-2 text-[#0F172A] opacity-90">
                   {AR_DATE.format(course.createdAt)}
                 </span>
               </span>
-              <span className="inline-flex items-center gap-1.5">
+              <span className="inline-flex items-center gap-2">
                 <CalendarDays size={13} aria-hidden />
                 <span className="font-bold underline">آخر تحديث للكورس</span>
-                <span className="rounded-full bg-[#FACC15] px-3 py-0.5 text-[#0F172A] opacity-90">
+                <span className="rounded-full bg-[#FACC15] px-4 py-2 text-[#0F172A] opacity-90">
                   {AR_DATE.format(course.updatedAt)}
                 </span>
               </span>
@@ -178,7 +178,7 @@ export default async function CourseDetailPage({
           broken element, not as parity. */}
       {course.coverImageUrl ? (
         <div className="mx-auto w-full max-w-[1425px] px-2 sm:px-10 lg:px-4">
-          <div className="relative ms-auto -mt-[191px] h-[229px] w-[407px] max-w-full overflow-hidden rounded-md bg-sr-card shadow-[var(--sr-shadow)] sm:me-[25px]">
+          <div className="relative ms-auto -mt-[191px] h-[229px] w-[407px] max-w-full overflow-hidden rounded-[12px] bg-sr-card shadow-[var(--sr-shadow)] sm:me-[25px]">
             <Image
               src={coverImage}
               alt={course.title}
@@ -204,13 +204,13 @@ export default async function CourseDetailPage({
                 const unlocked = owned || lesson.isFreePreview;
                 return (
                   <details key={lesson.id} className="group bg-sr-surface">
-                    <summary className="flex min-h-[107.5px] cursor-pointer list-none items-center gap-3 px-5 py-4 text-sm">
-                      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-sr-surface2 text-xs font-bold text-sr-muted">
+                    <summary className="flex min-h-[107.5px] cursor-pointer list-none items-center gap-4 px-6 py-4 text-sm">
+                      <span className="grid size-8 shrink-0 place-items-center rounded-[12px] bg-sr-surface2 text-xs font-bold text-sr-muted">
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       <span className="flex-1 font-bold text-sr-ink">{lesson.title}</span>
                       {lesson.isFreePreview && !owned ? (
-                        <span className="rounded-full bg-sr-teal/15 px-2 py-0.5 text-[11px] font-bold text-sr-teal">
+                        <span className="rounded-full bg-sr-teal/15 px-2 py-2 text-[11px] font-bold text-sr-teal">
                           معاينة مجانية
                         </span>
                       ) : null}
@@ -224,7 +224,7 @@ export default async function CourseDetailPage({
                       {lesson.videos.map((v) => (
                         <div
                           key={v.id}
-                          className="flex items-center justify-between rounded-lg bg-sr-surface2 px-3 py-2 text-xs text-sr-muted"
+                          className="flex items-center justify-between rounded-[12px] bg-sr-surface2 px-4 py-2 text-xs text-sr-muted"
                         >
                           <span className="inline-flex items-center gap-2">
                             <PlayCircle size={13} className={unlocked ? "text-sr-teal" : "text-sr-muted"} />
@@ -262,7 +262,7 @@ export default async function CourseDetailPage({
               <ul className="mt-4 space-y-2 text-sm">
                 {(
                   curriculum.exams.map((e) => (
-                    <li key={e.id} className="flex items-center justify-between gap-3 rounded-xl bg-sr-surface2 px-4 py-3">
+                    <li key={e.id} className="flex items-center justify-between gap-4 rounded-[12px] bg-sr-surface2 px-4 py-4">
                       <span className="text-sr-ink">{e.title}</span>
                       <span className="text-xs tabular-nums text-sr-muted">
                         {e.questionsCount} سؤال · {e.durationMin} د
@@ -282,7 +282,7 @@ export default async function CourseDetailPage({
           <div className="overflow-hidden rounded-[1rem] bg-sr-card shadow-[var(--sr-shadow)]">
             {/* their enroll CTA is the violet accent, not the crimson brand */}
             <div
-              className="space-y-4 p-5"
+              className="space-y-4 p-6"
               style={{ "--brand": "var(--sr-cta)", "--brand-strong": "#6D28D9" } as React.CSSProperties}
             >
               <div className="flex items-center justify-between gap-2">
@@ -292,13 +292,13 @@ export default async function CourseDetailPage({
                   ) : null}
                   {/* The reference prints the amount and the unit as two
                       elements: «400.00» then «جنيهًا». */}
-                  <span className="inline-flex items-baseline gap-1 rounded-full bg-[#2563EB] px-3 py-1 text-sm font-bold text-white">
+                  <span className="inline-flex items-baseline gap-2 rounded-full bg-[#2563EB] px-4 py-2 text-sm font-bold text-white">
                     <span className="tabular-nums">{(course.priceCents / 100).toFixed(2)}</span>
                     <span>جنيهًا</span>
                   </span>
                 </span>
                 {owned ? (
-                  <span className="rounded-full bg-sr-teal px-3 py-1 text-xs font-bold text-white">مشترك</span>
+                  <span className="rounded-full bg-sr-teal px-4 py-2 text-xs font-bold text-white">مشترك</span>
                 ) : null}
               </div>
 

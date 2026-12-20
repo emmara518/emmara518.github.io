@@ -60,7 +60,7 @@ function Ring({ pct, label, caption }: { pct: number; label: string; caption: st
             transform={`rotate(-90 ${size / 2} ${size / 2})`}
           />
         </svg>
-        <span className="absolute inset-0 grid place-items-center font-mono text-lg font-extrabold tabular-nums text-ink">
+        <span className="absolute inset-0 grid place-items-center font-mono text-lg font-bold tabular-nums text-ink">
           {clamped}%
         </span>
       </div>
@@ -104,12 +104,12 @@ export function StudentOverview({
       {/* Identity */}
       <section
         aria-label="بيانات الطالب"
-        className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+        className="flex flex-col gap-4 rounded-[16px] border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6"
       >
-        <div className="flex min-w-0 items-center gap-3">
+        <div className="flex min-w-0 items-center gap-4">
           <Avatar name={identity.name} src={identity.avatarUrl} size="lg" />
           <div className="min-w-0">
-            <p className="truncate text-lg font-extrabold text-ink">{identity.name}</p>
+            <p className="truncate text-lg font-bold text-ink">{identity.name}</p>
             <p className="text-xs font-semibold text-muted">طالب · دروس ماث</p>
           </div>
         </div>
@@ -132,7 +132,7 @@ export function StudentOverview({
       </section>
 
       {/* Per-course progress rings */}
-      <section aria-label="احصائيات كورساتك" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
+      <section aria-label="احصائيات كورساتك" className="rounded-[16px] border border-line bg-surface p-4 sm:p-6">
         <div className="mb-4 flex items-center gap-2">
           <UserRound size={16} className="text-brand" />
           <h2 className="type-card-heading">احصائيات كورساتك</h2>
@@ -154,13 +154,13 @@ export function StudentOverview({
       </section>
 
       {/* Platform numbers */}
-      <section aria-label="احصائياتك علي المنصة" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
-        <h2 className="type-card-heading mb-3">احصائياتك علي المنصة</h2>
+      <section aria-label="احصائياتك علي المنصة" className="rounded-[16px] border border-line bg-surface p-4 sm:p-6">
+        <h2 className="type-card-heading mb-4">احصائياتك علي المنصة</h2>
         <dl className="divide-y divide-line">
           {rows.map((row) => (
-            <div key={row.label} className="flex items-center justify-between gap-3 py-2.5">
+            <div key={row.label} className="flex items-center justify-between gap-4 py-2">
               <dt className="text-sm font-semibold text-muted">{row.label}</dt>
-              <dd className="font-mono text-sm font-extrabold tabular-nums text-ink">{row.value}</dd>
+              <dd className="font-mono text-sm font-bold tabular-nums text-ink">{row.value}</dd>
             </div>
           ))}
         </dl>

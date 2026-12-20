@@ -13,7 +13,7 @@ import { safeNext } from "@/lib/safe-next";
 function ErrorNote({ message }: { message: string | null }) {
   if (!message) return null;
   return (
-    <p className="rounded-xl bg-danger/10 px-4 py-3 text-sm font-bold leading-relaxed text-danger">{message}</p>
+    <p className="rounded-[12px] bg-danger/10 px-4 py-4 text-sm font-bold leading-relaxed text-danger">{message}</p>
   );
 }
 
@@ -80,7 +80,7 @@ export function LoginForm({ authDisabled = false }: { authDisabled?: boolean }) 
   return (
     <form onSubmit={submit} className="space-y-4">
       {authDisabled && (
-        <div className="rounded-xl border border-brand/30 bg-brand/10 px-4 py-3 text-sm font-semibold leading-relaxed text-brand">
+        <div className="rounded-[12px] border border-brand/30 bg-brand/10 px-4 py-4 text-sm font-semibold leading-relaxed text-brand">
           وضع التطوير: المصادقة معطّلة مؤقتاً — جميع صفحات المنصة تُفتح تلقائياً بصلاحيات مدير النظام.
         </div>
       )}
@@ -130,7 +130,7 @@ export function LoginForm({ authDisabled = false }: { authDisabled?: boolean }) 
       </p>
 
       {showReset ? (
-        <div id="login-reset-panel" className="rounded-xl border border-line bg-surface2/60 p-4">
+        <div id="login-reset-panel" className="rounded-[12px] border border-line bg-surface2/60 p-4">
           <ForgotPasswordForm />
         </div>
       ) : null}
@@ -330,7 +330,7 @@ export function ParentRegisterForm() {
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <div className="rounded-xl bg-[var(--gold-soft)] px-4 py-3 text-sm font-bold leading-relaxed text-[var(--gold-ink)]">
+      <div className="rounded-[12px] bg-[var(--gold-soft)] px-4 py-4 text-sm font-bold leading-relaxed text-[var(--gold-ink)]">
         محتاج رقم الموبايل اللي سجّله ابنك وكود الدعوة اللي بيظهر له في «الإعدادات ← كود ربط ولي الأمر». الرقم لوحده مش كفاية.
       </div>
       <Field label="اسم ولي الأمر">

@@ -45,18 +45,18 @@ function ReplyMedia({ replyId, kind }: { replyId: string; kind: string }) {
   if (kind === "image") {
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={src} alt="مرفق الحل" className="max-h-72 w-full rounded-lg border border-line object-contain" />
+      <img src={src} alt="مرفق الحل" className="max-h-72 w-full rounded-[12px] border border-line object-contain" />
     );
   }
   if (kind === "video") {
-    return <video controls src={src} className="max-h-72 w-full rounded-lg border border-line" />;
+    return <video controls src={src} className="max-h-72 w-full rounded-[12px] border border-line" />;
   }
   return (
     <a
       href={src}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex items-center gap-1.5 text-sm font-bold text-brand hover:underline"
+      className="inline-flex items-center gap-2 text-sm font-bold text-brand hover:underline"
     >
       <Paperclip size={12} /> فتح المرفق
     </a>
@@ -102,7 +102,7 @@ export function CommunityFeed({ posts }: { posts: FeedPost[] }) {
     <div className="space-y-4">
       {/* course filter chips */}
       {courses.length > 1 ? (
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setActiveCourse(null)}
@@ -128,7 +128,7 @@ className={`max-w-52 cursor-pointer truncate rounded-full px-4 py-2 text-sm font
       ) : null}
 
       {visible.map((p) => (
-        <Card key={p.id} className="space-y-3 p-5">
+        <Card key={p.id} className="space-y-4 p-6">
           {/* head */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="flex items-center gap-2 font-bold text-ink">
@@ -139,12 +139,12 @@ className={`max-w-52 cursor-pointer truncate rounded-full px-4 py-2 text-sm font
               {p.courseTitle ? <Badge tone="brand">{p.courseTitle}</Badge> : null}
                       {p.groupName ? <Badge tone="gold">مجموعة: {p.groupName}</Badge> : null}
               {p.status === "pending" ? (
-                <span className="inline-flex items-center gap-1 rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1 text-xs font-semibold text-[var(--gold-ink)]">
+                <span className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-2 py-2 text-xs font-semibold text-[var(--gold-ink)]">
                   <Hourglass size={11} /> قيد مراجعة المشرفين
                 </span>
               ) : null}
               {p.status === "rejected" ? (
-                <span className="inline-flex items-center gap-1 rounded-full border border-danger/30 bg-danger/10 px-2.5 py-1 text-xs font-semibold text-danger">
+                <span className="inline-flex items-center gap-2 rounded-full border border-danger/30 bg-danger/10 px-2 py-2 text-xs font-semibold text-danger">
                   <EyeOff size={11} /> لم تتم الموافقة على النشر
                 </span>
               ) : null}
@@ -153,16 +153,16 @@ className={`max-w-52 cursor-pointer truncate rounded-full px-4 py-2 text-sm font
           </div>
 
           {/* body */}
-          <p className="rounded-xl bg-surface2 p-3.5 text-base leading-relaxed text-ink">{p.body}</p>
+          <p className="rounded-[12px] bg-surface2 p-4.5 text-[18px] leading-relaxed text-ink">{p.body}</p>
 
           {/* actions */}
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => void like(p.id)}
               disabled={liked.has(p.id) || pendingLike === p.id}
               aria-label="إعجاب"
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1.5 text-sm font-bold transition-colors disabled:cursor-default ${
+              className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-2 py-2 text-sm font-bold transition-colors disabled:cursor-default ${
                 liked.has(p.id) ? "bg-success/10 text-success" : "text-muted hover:bg-surface2 hover:text-ink"
               }`}
             >
@@ -174,7 +174,7 @@ className={`max-w-52 cursor-pointer truncate rounded-full px-4 py-2 text-sm font
               {p.likesCount + (liked.has(p.id) ? 1 : 0)}
             </button>
             {p.replies.length > 0 ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-sm font-bold text-muted">
+              <span className="inline-flex items-center gap-2 rounded-full px-2 py-2 text-sm font-bold text-muted">
                 <MessagesSquare size={14} />
                 {p.replies.length} إجابة
               </span>
@@ -184,13 +184,13 @@ className={`max-w-52 cursor-pointer truncate rounded-full px-4 py-2 text-sm font
           {/* replies */}
           {p.replies.length > 0 ? (
             <div className="space-y-2 border-s-2 border-brand/40 ps-3">
-              <p className="flex items-center gap-1.5 text-xs font-bold text-brand">
+              <p className="flex items-center gap-2 text-xs font-bold text-brand">
                 <ShieldCheck size={12} /> إجابات فريق المساعدين ({p.replies.length})
               </p>
               {p.replies.map((r) => (
-                <div key={r.id} className="space-y-2 rounded-xl border border-line bg-surface2/50 p-3">
+                <div key={r.id} className="space-y-2 rounded-[12px] border border-line bg-surface2/50 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-brand">
+                    <span className="inline-flex items-center gap-2 font-semibold text-brand">
                       <BadgeCheck size={12} /> {r.authorName}
                       <span className="text-muted">· فريق المساعدين</span>
                     </span>

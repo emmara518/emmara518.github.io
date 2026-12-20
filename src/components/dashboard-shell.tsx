@@ -67,7 +67,7 @@ export function DashboardShell({
         />
         <main
           className={cn(
-            "mx-auto w-full flex-1 space-y-6 p-4 sm:p-5 lg:p-6",
+            "mx-auto w-full flex-1 space-y-6 p-4 sm:p-6 lg:p-6",
             focus ? "max-w-7xl" : "max-w-6xl",
           )}
         >
@@ -107,12 +107,12 @@ export function DashboardShell({
             mobileMenuOpen ? "translate-x-0" : "pointer-events-none translate-x-full"
           }`}
         >
-          <div className="flex shrink-0 items-center justify-end px-3 pt-3">
+          <div className="flex shrink-0 items-center justify-end px-4 pt-3">
             <button
               ref={closeRef}
               onClick={() => setMobileMenuOpen(false)}
               aria-label="إغلاق القائمة"
-              className="grid size-11 place-items-center rounded-xl border border-line bg-surface2 text-muted hover:text-ink"
+              className="grid size-11 place-items-center rounded-[12px] border border-line bg-surface2 text-muted hover:text-ink"
             >
               <X size={18} />
             </button>

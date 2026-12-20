@@ -69,15 +69,15 @@ export function SiteFooter() {
             Facebook profiles, and the whole line is Comfortaa at 16px. */}
         <div
           dir="ltr"
-          className="mt-[60px] flex flex-wrap items-center justify-center gap-x-2 px-5 text-center text-base opacity-90"
+          className="mt-[60px] flex flex-wrap items-center justify-center gap-x-2 px-6 text-center text-[18px] opacity-90"
           style={{ fontFamily: "var(--font-comfortaa), ui-sans-serif, sans-serif" }}
         >
-          <span className="inline-flex items-center gap-1 font-bold"><span className="text-[#F9B39F]">{"<"}</span><span className="text-[#F7987E]">Developed By</span><span className="text-[#F9B39F]">{">"}</span></span>
+          <span className="inline-flex items-center gap-2 font-bold"><span className="text-[#F9B39F]">{"<"}</span><span className="text-[#F7987E]">Developed By</span><span className="text-[#F9B39F]">{">"}</span></span>
           {/* Owner decision 2026-12-19 21:12: the platform cannot ship another
               site's developers' names. Same structure, same face, same ltr line —
               only the name changed. Recorded as a deliberate difference. */}
           <span className="px-2 font-bold text-[#E1EAE9]">Mohamed Saeed Academy</span>
-          <span className="inline-flex items-center gap-1 font-bold"><span className="text-[#F9B39F]">{"<"}</span><span className="text-[#F7987E]">All Copy Rights Reserved @2026</span><span className="text-[#F9B39F]">{">"}</span></span>
+          <span className="inline-flex items-center gap-2 font-bold"><span className="text-[#F9B39F]">{"<"}</span><span className="text-[#F7987E]">All Copy Rights Reserved @2026</span><span className="text-[#F9B39F]">{">"}</span></span>
         </div>
       </div>
     </footer>

@@ -42,7 +42,7 @@ export default function NotFound() {
               <p className="font-sr-body text-xl font-bold leading-[30px] text-sr-muted">
                 ! عذرًا و لكن هذه الصفحة غير موجودة علي الموقع
               </p>
-              <p className="font-sr-body text-base font-bold text-[#14B8A6]">
+              <p className="font-sr-body text-[18px] font-bold text-[#14B8A6]">
                 <Link href="/" className="hover:underline">
                   ! العودة للصفحة الرئيسية
                 </Link>

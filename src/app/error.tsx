@@ -31,20 +31,20 @@ export default function RouteError({
   return (
     <main className="mx-auto grid max-w-lg place-items-center px-4 py-24 sm:px-6">
       <Card className="grid w-full place-items-center gap-4 p-12 text-center">
-        <span className="grid size-14 place-items-center rounded-2xl bg-danger/10 text-danger">
+        <span className="grid size-14 place-items-center rounded-[16px] bg-danger/10 text-danger">
           <AlertTriangle size={26} aria-hidden />
         </span>
         <p className="font-mono text-xs font-bold uppercase tracking-tag text-danger">
           خطأ غير متوقع
         </p>
-        <h1 className="text-2xl font-black">حدث خطأ في عرض هذه الصفحة</h1>
-        <p className="text-base leading-7 text-muted">
+        <h1 className="text-2xl font-bold">حدث خطأ في عرض هذه الصفحة</h1>
+        <p className="text-[18px] leading-7 text-muted">
           حاول إعادة تحميل المكوّن. إذا تكرّر الخطأ، عُد إلى الصفحة الرئيسية أو تواصل مع الدعم.
         </p>
         {showMessage && error?.message ? (
           <p
             dir="ltr"
-            className="w-full max-w-md truncate rounded-lg border border-line bg-surface2/60 px-3 py-2 text-left font-mono text-xs text-muted"
+            className="w-full max-w-md truncate rounded-[12px] border border-line bg-surface2/60 px-4 py-2 text-left font-mono text-xs text-muted"
             title={error.message}
           >
             {error.message}

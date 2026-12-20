@@ -73,9 +73,9 @@ export default async function YearPage({ params }: { params: Promise<{ grade: st
             <div className="space-y-6">
               <Link
                 href="/dashboard/subscriptions"
-                className="flex h-[172px] w-full items-center justify-between gap-4 rounded-[6px] border border-dashed border-sr-primary bg-sr-surface2 px-5 text-start transition-colors hover:bg-sr-blush/30"
+                className="flex h-[172px] w-full items-center justify-between gap-4 rounded-[6px] border border-dashed border-sr-primary bg-sr-surface2 px-6 text-start transition-colors hover:bg-sr-blush/30"
               >
-                <span className="text-base font-bold text-sr-ink">شوف اشتراكاتك</span>
+                <span className="text-[18px] font-bold text-sr-ink">شوف اشتراكاتك</span>
                 <span aria-hidden className="grid size-9 place-items-center rounded-full bg-sr-card text-sr-muted shadow-sm">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                     <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />

@@ -90,8 +90,8 @@ export function EnrollPanel({
 
   if (owned) {
     return (
-      <div className="space-y-3">
-        <div className="flex items-center gap-2 rounded-xl bg-success/10 px-4 py-3 text-sm font-bold text-success">
+      <div className="space-y-4">
+        <div className="flex items-center gap-2 rounded-[12px] bg-success/10 px-4 py-4 text-sm font-bold text-success">
           <CheckCircle2 size={17} />
           أنت مشترك في هذا الكورس
         </div>
@@ -104,7 +104,7 @@ export function EnrollPanel({
 
   if (!loggedIn) {
     return (
-      <div className="space-y-3">
+      <div className="space-y-4">
         {/* The reference shows the same CTA to a visitor; it leads to sign-in. */}
         <Link href={`/login?next=/courses/${slug}`} className={cn(buttonStyles("primary", "lg"), "w-full")}>
           اشترك الآن !
@@ -145,7 +145,7 @@ export function EnrollPanel({
   const total = quote?.totalCents ?? priceCents;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <div className="relative">
         <Ticket size={15} className="absolute end-3.5 top-1/2 -translate-y-1/2 text-muted" />
         <Input
@@ -172,7 +172,7 @@ export function EnrollPanel({
         </Link>
       ) : null}
       {error ? (
-        <p className="rounded-xl bg-danger/10 px-4 py-3 text-center text-xs font-semibold leading-6 text-danger">
+        <p className="rounded-[12px] bg-danger/10 px-4 py-4 text-center text-xs font-semibold leading-6 text-danger">
           {error}
         </p>
       ) : null}
@@ -182,21 +182,21 @@ export function EnrollPanel({
 
       {open ? (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 sm:items-center"
           role="dialog"
           aria-modal="true"
           aria-labelledby="enroll-confirm-title"
         >
-          <div className="w-full max-w-md space-y-4 rounded-2xl border border-line bg-surface p-5 shadow-lift">
-            <div className="flex items-start justify-between gap-3">
-              <h2 id="enroll-confirm-title" className="text-base font-black text-ink">
+          <div className="w-full max-w-md space-y-4 rounded-[16px] border border-line bg-surface p-6 shadow-lift">
+            <div className="flex items-start justify-between gap-4">
+              <h2 id="enroll-confirm-title" className="text-[18px] font-bold text-ink">
                 تأكيد الاشتراك
               </h2>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="إغلاق"
-                className="grid size-11 place-items-center rounded-xl border border-line text-muted hover:text-ink"
+                className="grid size-11 place-items-center rounded-[12px] border border-line text-muted hover:text-ink"
               >
                 <X size={16} aria-hidden />
               </button>
@@ -207,7 +207,7 @@ export function EnrollPanel({
               محفظتك فورًا.
             </p>
 
-            <dl className="space-y-2 rounded-xl bg-surface2 p-4 text-sm">
+            <dl className="space-y-2 rounded-[12px] bg-surface2 p-4 text-sm">
               <div className="flex items-center justify-between">
                 <dt className="text-muted">سعر الكورس</dt>
                 <dd className="font-mono tnum">{formatEGP(quote?.priceCents ?? priceCents)}</dd>
@@ -218,7 +218,7 @@ export function EnrollPanel({
                   {quote?.discountCents ? `- ${formatEGP(quote.discountCents)}` : formatEGP(0)}
                 </dd>
               </div>
-              <div className="flex items-center justify-between border-t border-line pt-2 text-base font-black">
+              <div className="flex items-center justify-between border-t border-line pt-2 text-[18px] font-bold">
                 <dt>الإجمالي المطلوب</dt>
                 <dd className="font-mono tnum text-ink">{formatEGP(total)}</dd>
               </div>
@@ -231,7 +231,7 @@ export function EnrollPanel({
             </dl>
 
             {quote && !quote.canAfford ? (
-              <p className="rounded-xl bg-danger/10 px-4 py-3 text-xs font-semibold leading-6 text-danger">
+              <p className="rounded-[12px] bg-danger/10 px-4 py-4 text-xs font-semibold leading-6 text-danger">
                 رصيدك مش كفاية (عندك {formatEGP(quote.balanceCents)}). اشحن المحفظة الأول.
               </p>
             ) : null}

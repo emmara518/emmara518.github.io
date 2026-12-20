@@ -45,9 +45,9 @@ export function buttonStyles(variant: ButtonVariant = "primary", size: ButtonSiz
     variant === "ghost" && "bg-transparent text-ink hover:bg-surface2",
     variant === "surface" && "bg-surface2 text-ink hover:bg-line",
     variant === "danger" && "bg-danger text-white hover:brightness-110",
-    size === "sm" && "h-11 px-4.5 text-sm sm:h-9",
-    size === "md" && "h-11 px-5 text-sm",
-    size === "lg" && "h-12 px-7 text-base sm:h-13",
+    size === "sm" && "h-11 px-4 text-sm sm:h-9",
+    size === "md" && "h-11 px-6 text-sm",
+    size === "lg" && "h-12 px-7 text-[18px] sm:h-13",
   );
 }
 
@@ -104,7 +104,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2 rounded-full px-2 py-0.5 text-xs font-semibold leading-normal",
+        "inline-flex items-center gap-2 rounded-full px-2 py-2 text-xs font-semibold leading-normal",
         tone === "brand" && "bg-[var(--brand-soft)] text-[var(--brand-ink)]",
         tone === "gold" && "bg-[var(--gold-soft)] text-[var(--gold-ink)]",
         tone === "success" && "bg-success/10 text-[var(--success)]",
@@ -161,7 +161,7 @@ export function FileField({
         className,
       )}
     >
-      <span className="file-field-chip shrink-0 rounded-[8px] bg-brand px-4 py-2 text-xs font-bold text-white">{label}</span>
+      <span className="file-field-chip shrink-0 rounded-[12px] bg-brand px-4 py-2 text-xs font-bold text-white">{label}</span>
       <span className={cn("min-w-0 flex-1 truncate", fileName ? "text-ink" : "text-muted")} dir="auto">
         {fileName || emptyLabel}
       </span>
@@ -243,7 +243,7 @@ export function EmptyState({
       </div>
       <p className={cn("type-card-heading", compact ? "" : "")}>{title}</p>
       {hint ? (
-        <p className={cn("max-w-md text-muted", compact ? "text-sm" : "text-base")}>{hint}</p>
+        <p className={cn("max-w-md text-muted", compact ? "text-sm" : "text-[18px]")}>{hint}</p>
       ) : null}
       {action}
     </Card>
@@ -251,7 +251,7 @@ export function EmptyState({
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-[8px] bg-surface2", className)} />;
+  return <div className={cn("animate-pulse rounded-[12px] bg-surface2", className)} />;
 }
 
 export function Progress({

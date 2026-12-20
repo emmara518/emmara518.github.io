@@ -112,11 +112,11 @@ export function PwaChrome() {
       <div
         role="status"
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-3 z-[60] flex flex-col items-center gap-2 px-3 sm:bottom-4 sm:px-4"
+        className="pointer-events-none fixed inset-x-0 bottom-3 z-[60] flex flex-col items-center gap-2 px-4 sm:bottom-4 sm:px-4"
       >
       {showOffline ? (
-        <div className="pointer-events-auto flex w-full max-w-sm items-center gap-2.5 rounded-2xl border border-warning/40 bg-warning/10 px-3.5 py-2.5 text-sm font-bold text-ink shadow-lift backdrop-blur">
-          <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-warning/20 text-warning">
+        <div className="pointer-events-auto flex w-full max-w-sm items-center gap-2 rounded-[16px] border border-warning/40 bg-warning/10 px-4.5 py-2 text-sm font-bold text-ink shadow-lift backdrop-blur">
+          <span className="grid size-8 shrink-0 place-items-center rounded-[12px] bg-warning/20 text-warning">
             <WifiOff size={15} />
           </span>
           <div className="min-w-0 flex-1">
@@ -134,11 +134,11 @@ export function PwaChrome() {
             /* The install prompt is a phone affordance. On desktop the browser
                carries its own install control and this fixed card sat on top of
                the page content, so it stays below lg only. */
-            "pointer-events-auto flex w-full max-w-sm items-center gap-2.5 rounded-2xl border border-brand/30 bg-surface/95 px-3.5 py-2.5 shadow-lift backdrop-blur lg:hidden",
+            "pointer-events-auto flex w-full max-w-sm items-center gap-2 rounded-[16px] border border-brand/30 bg-surface/95 px-4.5 py-2 shadow-lift backdrop-blur lg:hidden",
             showOffline && "hidden",
           )}
         >
-          <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-brand/15 text-brand">
+          <span className="grid size-8 shrink-0 place-items-center rounded-[12px] bg-brand/15 text-brand">
             <Download size={15} />
           </span>
           <div className="min-w-0 flex-1">
@@ -148,7 +148,7 @@ export function PwaChrome() {
           <button
             type="button"
             onClick={triggerInstall}
-            className="rounded-lg bg-brand px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-strong"
+            className="rounded-[12px] bg-brand px-4 py-2 text-xs font-bold text-white hover:bg-brand-strong"
           >
             تثبيت
           </button>
@@ -156,7 +156,7 @@ export function PwaChrome() {
             type="button"
             onClick={dismiss}
             aria-label="إغلاق"
-            className="grid size-7 place-items-center rounded-lg text-muted hover:bg-surface2 hover:text-ink"
+            className="grid size-7 place-items-center rounded-[12px] text-muted hover:bg-surface2 hover:text-ink"
           >
             <X size={13} />
           </button>

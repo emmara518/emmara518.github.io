@@ -72,12 +72,12 @@ export function NotificationsList({ notifications }: { notifications: ListItem[]
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="inline-flex rounded-full border border-line bg-surface p-0.5 text-sm font-bold">
           <button
             onClick={() => setFilter("all")}
             className={cn(
-              "rounded-full px-3.5 py-1.5 transition-colors",
+              "rounded-full px-4.5 py-2 transition-colors",
               filter === "all" ? "bg-brand text-white" : "text-muted hover:text-ink",
             )}
           >
@@ -86,7 +86,7 @@ export function NotificationsList({ notifications }: { notifications: ListItem[]
           <button
             onClick={() => setFilter("unread")}
             className={cn(
-              "rounded-full px-3.5 py-1.5 transition-colors",
+              "rounded-full px-4.5 py-2 transition-colors",
               filter === "unread" ? "bg-brand text-white" : "text-muted hover:text-ink",
             )}
           >
@@ -97,7 +97,7 @@ export function NotificationsList({ notifications }: { notifications: ListItem[]
           <button
             onClick={markAll}
             disabled={markingAll}
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-brand hover:underline disabled:opacity-50"
+            className="inline-flex items-center gap-2 text-sm font-bold text-brand hover:underline disabled:opacity-50"
           >
             {markingAll ? <Loader2 size={13} className="animate-spin" /> : <CheckCheck size={13} />}
             تعليم الكل كمقروء
@@ -113,13 +113,13 @@ export function NotificationsList({ notifications }: { notifications: ListItem[]
           hint="كل إشعاراتك تم الاطلاع عليها."
         />
       ) : (
-        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+        <ul className="divide-y divide-line overflow-hidden rounded-[16px] border border-line bg-surface shadow-card">
           {slice.map((n) => {
             return (
               <li
                 key={n.id}
                 className={cn(
-                  "flex items-start gap-3 px-4 py-3.5",
+                  "flex items-start gap-4 px-4 py-4.5",
                   !n.read && "bg-[var(--brand-soft)]/60",
                 )}
               >
@@ -141,13 +141,13 @@ export function NotificationsList({ notifications }: { notifications: ListItem[]
                   <button
                     onClick={() => void markOne(n.id)}
                     disabled={busyId === n.id}
-                    className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-brand hover:underline disabled:opacity-50"
+                    className="inline-flex shrink-0 items-center gap-2 text-xs font-bold text-brand hover:underline disabled:opacity-50"
                   >
                     {busyId === n.id ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />}
                     تعليم كمقروء
                   </button>
                 ) : (
-                  <span className="mt-1 inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-muted/70">
+                  <span className="mt-1 inline-flex shrink-0 items-center gap-2 text-xs font-semibold text-muted/70">
                     <Check size={11} /> مقروء
                   </span>
                 )}

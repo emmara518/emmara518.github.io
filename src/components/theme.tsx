@@ -103,7 +103,7 @@ export function ThemeToggle({ className }: { className?: string; showLabel?: boo
   }
 
   if (!mounted) {
-    return <span className={cn("size-10 rounded-xl sm:size-11", className)} aria-hidden />;
+    return <span className={cn("size-10 rounded-[12px] sm:size-11", className)} aria-hidden />;
   }
 
   return (
@@ -114,7 +114,7 @@ export function ThemeToggle({ className }: { className?: string; showLabel?: boo
       aria-label={dark ? "تشغيل الوضع الداكن" : "إيقاف الوضع الداكن"}
       title={dark ? "تشغيل الوضع الداكن" : "إيقاف الوضع الداكن"}
       className={cn(
-        "grid place-items-center rounded-xl border border-line bg-surface2 text-muted transition-colors hover:border-brand hover:text-ink",
+        "grid place-items-center rounded-[12px] border border-line bg-surface2 text-muted transition-colors hover:border-brand hover:text-ink",
         className,
       )}
     >

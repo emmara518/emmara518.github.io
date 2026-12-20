@@ -51,7 +51,7 @@ export function PhoneLinkForm({ currentPhone }: { currentPhone: string | null })
   }
 
   return (
-    <div className="space-y-4 rounded-[6px] border border-sr-line bg-sr-panel p-5">
+    <div className="space-y-4 rounded-[6px] border border-sr-line bg-sr-panel p-6">
       {/* The reference's own heading pair, then a visible field label. */}
       <p className="text-sm font-bold text-sr-ink">اكتب</p>
       <p className="text-sm text-sr-muted">رقم الهاتف الخاص بك :</p>
@@ -95,13 +95,13 @@ export function PhoneLinkForm({ currentPhone }: { currentPhone: string | null })
       ) : null}
 
       {saved ? (
-        <p className="flex items-center gap-2 rounded-[6px] border border-success/30 bg-success/10 px-3.5 py-2.5 text-sm text-success">
+        <p className="flex items-center gap-2 rounded-[6px] border border-success/30 bg-success/10 px-4.5 py-2 text-sm text-success">
           <BadgeCheck size={16} className="shrink-0" />
           الرقم اتسجل علي حسابك: <span dir="ltr" className="font-mono">{saved}</span>
         </p>
       ) : null}
 
-      <p className="rounded-[6px] border border-dashed border-sr-line px-3.5 py-2.5 text-xs leading-6 text-sr-muted">
+      <p className="rounded-[6px] border border-dashed border-sr-line px-4.5 py-2 text-xs leading-6 text-sr-muted">
         التحقق بكود SMS لسه مش مفعّل عندنا. الرقم بيتحفظ كرقم الحساب فورًا ومن غير تحقق آلي — لما نفعّل التحقق، الرقم ده
         هيتطلب تأكيد قبل ما يتعتمد.
       </p>

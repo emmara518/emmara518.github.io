@@ -59,9 +59,9 @@ export function CommunityGroupsTableScreen() {
       <SectionHeader icon={MessagesSquare} title="جدول مجموعات المنتدى" count={groups.length} hint="كل مجموعات المنتدى بنطاقها وعدد أعضائها ومنشوراتها" />
       {error && <p className="rounded-[12px] bg-danger/10 px-4 py-2 text-xs font-bold text-danger">{error}</p>}
       {loading ? (
-        <p className="py-10 text-center text-base text-muted">جارِ التحميل…</p>
+        <p className="py-10 text-center text-[18px] text-muted">جارِ التحميل…</p>
       ) : groups.length === 0 ? (
-        <p className="py-10 text-center text-base text-muted">لا توجد مجموعات بعد.</p>
+        <p className="py-10 text-center text-[18px] text-muted">لا توجد مجموعات بعد.</p>
       ) : (
         <>
           <MobileList
@@ -158,9 +158,9 @@ export function ExamGroupsTableScreen() {
       <SectionHeader icon={Layers} title="جدول مجموعات الاسئلة" count={groups.length} hint="كل مجموعة أسئلة بالكورس اللي تتبعها وعدد امتحاناتها" />
       {error && <p className="rounded-[12px] bg-danger/10 px-4 py-2 text-xs font-bold text-danger">{error}</p>}
       {loading ? (
-        <p className="py-10 text-center text-base text-muted">جارِ التحميل…</p>
+        <p className="py-10 text-center text-[18px] text-muted">جارِ التحميل…</p>
       ) : groups.length === 0 ? (
-        <p className="py-10 text-center text-base text-muted">لا توجد مجموعات أسئلة بعد.</p>
+        <p className="py-10 text-center text-[18px] text-muted">لا توجد مجموعات أسئلة بعد.</p>
       ) : (
         <>
           <MobileList
@@ -181,7 +181,7 @@ export function ExamGroupsTableScreen() {
                       type="button"
                       disabled={pending === g.id}
                       onClick={() => requestToggle(g, true)}
-                      className="inline-flex items-center gap-2 rounded-[8px] border border-line px-2 py-2 text-xs text-muted disabled:opacity-50"
+                      className="inline-flex items-center gap-2 rounded-[12px] border border-line px-2 py-2 text-xs text-muted disabled:opacity-50"
                     >
                       <RotateCcw size={14} /> استرجاع من الأرشيف
                     </button>
@@ -190,7 +190,7 @@ export function ExamGroupsTableScreen() {
                       type="button"
                       disabled={pending === g.id}
                       onClick={() => requestToggle(g, false)}
-                      className="inline-flex items-center gap-2 rounded-[8px] border border-line px-2 py-2 text-xs text-muted disabled:opacity-50"
+                      className="inline-flex items-center gap-2 rounded-[12px] border border-line px-2 py-2 text-xs text-muted disabled:opacity-50"
                     >
                       <EyeOff size={14} /> تعطيل
                     </button>
@@ -227,7 +227,7 @@ export function ExamGroupsTableScreen() {
                             onClick={() => requestToggle(g, true)}
                             aria-label={`استرجاع ${g.name} من الأرشيف`}
                             title="استرجاع من الأرشيف"
-                            className="inline-flex items-center rounded-[8px] border border-line px-2 py-2 text-xs text-muted transition-colors hover:border-brand/50 hover:text-brand cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center rounded-[12px] border border-line px-2 py-2 text-xs text-muted transition-colors hover:border-brand/50 hover:text-brand cursor-pointer disabled:opacity-50"
                           >
                             <RotateCcw size={14} />
                           </button>
@@ -238,7 +238,7 @@ export function ExamGroupsTableScreen() {
                             onClick={() => requestToggle(g, false)}
                             aria-label={`تعطيل ${g.name}`}
                             title="تعطيل"
-                            className="inline-flex items-center rounded-[8px] border border-line px-2 py-2 text-xs text-muted transition-colors hover:border-danger/50 hover:text-danger cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center rounded-[12px] border border-line px-2 py-2 text-xs text-muted transition-colors hover:border-danger/50 hover:text-danger cursor-pointer disabled:opacity-50"
                           >
                             <EyeOff size={14} />
                           </button>

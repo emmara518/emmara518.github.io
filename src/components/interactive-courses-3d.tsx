@@ -73,8 +73,8 @@ export function InteractiveCourses3DSection({ courses }: { courses: CourseCardDa
       
       {/* Section Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-line">
-        <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-surface border border-line text-xs font-mono tracking-tag text-[var(--gold-ink)] shadow-sm">
+        <div className="space-y-4">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-[12px] bg-surface border border-line text-xs font-mono tracking-tag text-[var(--gold-ink)] shadow-sm">
             <Zap size={13} className="text-[var(--gold-ink)] animate-pulse" />
             <span>3D INTERACTIVE CURRICULUM</span>
           </div>
@@ -92,7 +92,7 @@ export function InteractiveCourses3DSection({ courses }: { courses: CourseCardDa
               <button
                 key={cat.id}
                 onClick={() => setActiveCategory(cat.id)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all duration-300 cursor-pointer ${
+                className={`px-4.5 py-2 rounded-[12px] text-xs font-semibold transition-all duration-300 cursor-pointer ${
                   isActive
                     ? "bg-neon-lime text-black shadow-[0_0_18px_rgba(255,196,0,0.3)] font-bold scale-105"
                     : "bg-surface text-muted border border-line hover:border-neon-lime/50 hover:text-ink shadow-sm"
@@ -145,7 +145,7 @@ export function InteractiveCourses3DSection({ courses }: { courses: CourseCardDa
               >
                 <Link href={`/courses/${course.slug}`} className="block h-full group">
                   <div
-                    className={`relative overflow-hidden rounded-2xl border transition-all duration-500 flex flex-col justify-between h-full bg-surface shadow-card ${
+                    className={`relative overflow-hidden rounded-[16px] border transition-all duration-500 flex flex-col justify-between h-full bg-surface shadow-card ${
                       isHero
                         ? "border-neon-lime shadow-[0_20px_60px_-10px_rgba(255,196,0,0.3),0_0_30px_rgba(255,196,0,0.15)] bg-surface2"
                         : "border-line hover:border-neon-lime/50"
@@ -174,29 +174,29 @@ export function InteractiveCourses3DSection({ courses }: { courses: CourseCardDa
                       <div className="absolute inset-0 bg-black/40 pointer-events-none" />
 
                       {/* Top Floating Badges */}
-                      <div className="absolute start-3.5 top-3.5 flex items-center gap-1.5 z-10 font-ui">
-                        <span className="rounded-full bg-black/90 backdrop-blur-md border border-neon-lime/40 px-3 py-1 text-xs font-bold text-[var(--gold-ink)] shadow-md">
+                      <div className="absolute start-3.5 top-3.5 flex items-center gap-2 z-10 font-ui">
+                        <span className="rounded-full bg-black/90 backdrop-blur-md border border-neon-lime/40 px-4 py-2 text-xs font-bold text-[var(--gold-ink)] shadow-md">
                           {course.subjectName}
                         </span>
-                        <span className="rounded-full bg-surface/90 dark:bg-black/90 backdrop-blur-md border border-line px-2.5 py-1 text-xs font-semibold text-ink dark:text-white">
+                        <span className="rounded-full bg-surface/90 dark:bg-black/90 backdrop-blur-md border border-line px-2 py-2 text-xs font-semibold text-ink dark:text-white">
                           {course.gradeName}
                         </span>
                       </div>
 
                       {/* Hero Spotlight Indicator Badge */}
                       {isHero ? (
-                        <span className="absolute end-3.5 top-3.5 z-10 rounded-full bg-neon-lime px-3 py-1 text-xs font-extrabold text-black shadow-[0_0_15px_rgba(255,196,0,0.6)] animate-bounce font-mono tracking-tag">
+                        <span className="absolute end-3.5 top-3.5 z-10 rounded-full bg-neon-lime px-4 py-2 text-xs font-bold text-black shadow-[0_0_15px_rgba(255,196,0,0.6)] animate-bounce font-mono tracking-tag">
                           HERO FOCUS ★
                         </span>
                       ) : (
-                        <span className="absolute end-3.5 top-3.5 z-10 rounded-full bg-black/85 backdrop-blur-md border border-white/20 px-2.5 py-0.5 text-sm font-bold font-mono text-white/90">
+                        <span className="absolute end-3.5 top-3.5 z-10 rounded-full bg-black/85 backdrop-blur-md border border-white/20 px-2 py-2 text-sm font-bold font-mono text-white/90">
                           أ/ محمد سعيد
                         </span>
                       )}
                     </div>
 
                     {/* Card Body Content */}
-                    <div className="space-y-4 p-5 sm:p-6 flex-1 flex flex-col justify-between">
+                    <div className="space-y-4 p-6 sm:p-6 flex-1 flex flex-col justify-between">
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
                           <h3
@@ -212,16 +212,16 @@ export function InteractiveCourses3DSection({ courses }: { courses: CourseCardDa
                         </p>
                       </div>
 
-                      <div className="space-y-3.5 mt-auto">
+                      <div className="space-y-4.5 mt-auto">
                         {/* Course Metadata Strip */}
-                        <div className="flex items-center gap-3.5 font-mono text-xs text-muted pt-1 border-t border-line">
-                          <span className="inline-flex items-center gap-1 font-semibold text-ink">
+                        <div className="flex items-center gap-4.5 font-mono text-xs text-muted pt-1 border-t border-line">
+                          <span className="inline-flex items-center gap-2 font-semibold text-ink">
                             <BookOpen size={13} className="text-[var(--gold-ink)]" /> {course.lessonsCount} درس
                           </span>
-                          <span className="inline-flex items-center gap-1">
+                          <span className="inline-flex items-center gap-2">
                             <Clock size={13} /> {formatDuration(course.totalSeconds)}
                           </span>
-                          <span className="inline-flex items-center gap-1 text-muted">
+                          <span className="inline-flex items-center gap-2 text-muted">
                             <PlayCircle size={13} /> FHD
                           </span>
                         </div>
@@ -230,13 +230,13 @@ export function InteractiveCourses3DSection({ courses }: { courses: CourseCardDa
                         <div className="flex items-center justify-between border-t border-line pt-3.5 font-ui">
                           <div>
                             <span className="text-xs font-mono text-muted block">تكلفة الاشتراك</span>
-                            <span className="text-base sm:text-lg font-extrabold text-ink font-brand">
+                            <span className="text-[18px] sm:text-lg font-bold text-ink font-brand">
                               {formatEGP(course.priceCents)}
                             </span>
                           </div>
 
                           <div
-                            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-300 flex items-center gap-1.5 shadow-sm ${
+                            className={`px-4.5 py-2 rounded-[12px] text-xs font-bold transition-all duration-300 flex items-center gap-2 shadow-sm ${
                               isHero
                                 ? "bg-neon-lime text-black shadow-[0_0_20px_rgba(255,196,0,0.35)] translate-x-[-4px]"
                                 : "bg-surface2 text-ink border border-line group-hover:bg-neon-lime group-hover:text-black group-hover:border-neon-lime"
@@ -264,7 +264,7 @@ export function InteractiveCourses3DSection({ courses }: { courses: CourseCardDa
         </div>
         <Link
           href="/courses"
-          className="inline-flex items-center gap-2 text-sm font-bold text-[var(--gold-ink)] hover:text-ink bg-surface hover:bg-surface2 px-5 py-2.5 rounded-xl border border-line hover:border-neon-lime transition-all duration-300 shadow-sm"
+          className="inline-flex items-center gap-2 text-sm font-bold text-[var(--gold-ink)] hover:text-ink bg-surface hover:bg-surface2 px-6 py-2 rounded-[12px] border border-line hover:border-neon-lime transition-all duration-300 shadow-sm"
         >
           <span>جميع الكورسات</span>
           <ArrowLeft size={15} />

@@ -40,8 +40,8 @@ export function AuthShell({
             className="object-cover opacity-40 mix-blend-multiply"
           />
           <div className="relative flex h-full flex-col justify-between p-10">
-            <Link href="/" aria-label="دروس ماث" className="inline-flex items-center gap-3">
-              <span className="rounded-xl bg-white/95 px-3 py-2">
+            <Link href="/" aria-label="دروس ماث" className="inline-flex items-center gap-4">
+              <span className="rounded-[12px] bg-white/95 px-4 py-2">
                 <Image src="/brand/logo.svg" alt="دروس ماث" width={104} height={40} className="h-9 w-auto" />
               </span>
             </Link>
@@ -68,7 +68,7 @@ export function AuthShell({
                 {title}
               </h1>
             </div>
-            <p className="mt-12 font-sr-body text-base leading-6 text-sr-muted">{sub}</p>
+            <p className="mt-12 font-sr-body text-[18px] leading-6 text-sr-muted">{sub}</p>
             <div className="mt-12 [&_input]:h-[51px] [&_select]:h-[51px] [&_input]:rounded-none [&_input]:bg-transparent [&_select]:rounded-none [&_select]:bg-transparent">{children}</div>
           </div>
         </div>

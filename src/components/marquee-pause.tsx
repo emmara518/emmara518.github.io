@@ -47,7 +47,7 @@ export function MarqueePauseButton({ className = "" }: { className?: string }) {
       onClick={toggle}
       aria-pressed={paused}
       aria-label={paused ? "تشغيل حركة الشريط" : "إيقاف حركة الشريط"}
-      className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-line bg-surface px-3 text-xs font-ui font-semibold text-ink shadow-sm transition hover:border-brand hover:text-brand ${className}`}
+      className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-line bg-surface px-4 text-xs font-ui font-semibold text-ink shadow-sm transition hover:border-brand hover:text-brand ${className}`}
     >
       {paused ? <Play size={14} aria-hidden /> : <Pause size={14} aria-hidden />}
       <span>{paused ? "تشغيل" : "إيقاف"}</span>

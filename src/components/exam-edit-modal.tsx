@@ -93,17 +93,17 @@ export function ExamEditModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 sm:items-center"
       role="dialog"
       aria-modal="true"
       aria-labelledby="exam-edit-title"
     >
-      <form onSubmit={save} className="max-h-[90vh] w-full max-w-2xl space-y-4 overflow-y-auto rounded-2xl border border-line bg-surface p-5 shadow-lift">
-        <div className="flex items-center justify-between gap-3">
-          <h2 id="exam-edit-title" className="text-base font-black text-ink">
+      <form onSubmit={save} className="max-h-[90vh] w-full max-w-2xl space-y-4 overflow-y-auto rounded-[16px] border border-line bg-surface p-6 shadow-lift">
+        <div className="flex items-center justify-between gap-4">
+          <h2 id="exam-edit-title" className="text-[18px] font-bold text-ink">
             تعديل الامتحان
           </h2>
-          <button type="button" onClick={onClose} aria-label="إغلاق" className="rounded-lg p-1.5 text-muted hover:bg-surface2 hover:text-ink">
+          <button type="button" onClick={onClose} aria-label="إغلاق" className="rounded-[12px] p-2 text-muted hover:bg-surface2 hover:text-ink">
             <X size={16} />
           </button>
         </div>
@@ -115,7 +115,7 @@ export function ExamEditModal({
           <Input value={description} onChange={(e) => setDescription(e.target.value)} />
         </Field>
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field label="نوع الامتحان">
             <Select value={type} onChange={(e) => setType(e.target.value)}>
               <option value="graded">رسمي / مقيّم بدرجات</option>
@@ -131,7 +131,7 @@ export function ExamEditModal({
           </Field>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field label="أقصى محاولات (فاضي = مفتوح)">
             <Input type="number" dir="ltr" min={1} max={20} placeholder="∞" value={maxAttempts} onChange={(e) => setMaxAttempts(e.target.value)} />
           </Field>
@@ -140,7 +140,7 @@ export function ExamEditModal({
           </Field>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field label={`متاح من (${CAIRO_ZONE_LABEL})`}>
             <Input type="datetime-local" dir="ltr" value={from} onChange={(e) => setFrom(e.target.value)} />
           </Field>
@@ -149,7 +149,7 @@ export function ExamEditModal({
           </Field>
         </div>
 
-        <div className="space-y-2 rounded-xl border border-line bg-surface2/40 p-3">
+        <div className="space-y-2 rounded-[12px] border border-line bg-surface2/40 p-4">
           <label className="flex items-center gap-2 text-sm font-semibold text-ink">
             <input type="checkbox" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} />
             ترتيب عشوائي للأسئلة
@@ -161,12 +161,12 @@ export function ExamEditModal({
         </div>
 
         {error ? (
-          <p role="alert" className="rounded-xl bg-danger/10 px-4 py-3 text-sm font-semibold text-danger">
+          <p role="alert" className="rounded-[12px] bg-danger/10 px-4 py-4 text-sm font-semibold text-danger">
             {error}
           </p>
         ) : null}
 
-        <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-ink">
+        <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-ink">
           <input
             type="checkbox"
             checked={publish}

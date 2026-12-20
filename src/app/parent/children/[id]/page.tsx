@@ -67,7 +67,7 @@ export default async function ChildDetailPage({ params }: { params: Promise<{ id
       />
 
       {/* Enrolled courses progress */}
-      <section className="space-y-3">
+      <section className="space-y-4">
         <h2 className="type-section-heading">
           <BookOpen size={16} className="text-brand" />
           الكورسات المشترك بها
@@ -75,17 +75,17 @@ export default async function ChildDetailPage({ params }: { params: Promise<{ id
         {data.enrollments.length === 0 ? (
           <EmptyState icon={<BookOpen size={22} />} title="لا كورسات نشطة حاليًا." />
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid gap-4 sm:grid-cols-2">
             {data.enrollments.map((e) => (
-              <Card key={e.courseId} className="space-y-3 p-4">
+              <Card key={e.courseId} className="space-y-4 p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 space-y-0.5">
                     {/* Two lines, not one: a course title cut at the first
                         word boundary told the parent nothing. */}
-                    <p className="break-words text-base font-extrabold leading-snug text-ink [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] overflow-hidden">{e.title}</p>
+                    <p className="break-words text-[18px] font-bold leading-snug text-ink [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] overflow-hidden">{e.title}</p>
                     <p className="text-xs font-semibold text-muted">{e.gradeName}</p>
                   </div>
-                  <span className="shrink-0 font-mono text-base font-black text-brand">{e.progressPercent}%</span>
+                  <span className="shrink-0 font-mono text-[18px] font-bold text-brand">{e.progressPercent}%</span>
                 </div>
                 <Progress value={e.progressPercent} />
                 <p className="text-xs font-semibold text-muted">
@@ -98,7 +98,7 @@ export default async function ChildDetailPage({ params }: { params: Promise<{ id
       </section>
 
       {/* Exam results */}
-      <section className="space-y-3">
+      <section className="space-y-4">
         <h2 className="type-section-heading">
           <ClipboardList size={16} className="text-brand" />
           نتائج الاختبارات
@@ -117,11 +117,11 @@ export default async function ChildDetailPage({ params }: { params: Promise<{ id
             <table className="w-full text-start text-sm">
               <thead>
                 <tr className="border-b border-line bg-surface2/60 text-xs font-bold text-muted">
-                  <th className="px-4 py-3 text-start">الاختبار</th>
-                  <th className="px-4 py-3 text-start hidden md:table-cell">الكورس</th>
-                  <th className="px-4 py-3 text-start">الدرجة</th>
-                  <th className="px-4 py-3 text-start">النسبة</th>
-                  <th className="px-4 py-3 text-start hidden sm:table-cell">التاريخ</th>
+                  <th className="px-4 py-4 text-start">الاختبار</th>
+                  <th className="px-4 py-4 text-start hidden md:table-cell">الكورس</th>
+                  <th className="px-4 py-4 text-start">الدرجة</th>
+                  <th className="px-4 py-4 text-start">النسبة</th>
+                  <th className="px-4 py-4 text-start hidden sm:table-cell">التاريخ</th>
                 </tr>
               </thead>
               <tbody>
@@ -129,17 +129,17 @@ export default async function ChildDetailPage({ params }: { params: Promise<{ id
                   const percent = a.totalMarks > 0 ? Math.round((a.score / a.totalMarks) * 100) : 0;
                   return (
                     <tr key={`${a.examTitle}-${i}`} className="border-b border-line/60 last:border-0">
-                      <td className="max-w-56 truncate px-4 py-3.5 font-bold text-ink">{a.examTitle}</td>
-                      <td className="max-w-48 truncate px-4 py-3.5 text-sm font-semibold text-muted hidden md:table-cell">
+                      <td className="max-w-56 truncate px-4 py-4.5 font-bold text-ink">{a.examTitle}</td>
+                      <td className="max-w-48 truncate px-4 py-4.5 text-sm font-semibold text-muted hidden md:table-cell">
                         {a.courseTitle}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 font-mono text-sm font-bold text-ink">
+                      <td className="whitespace-nowrap px-4 py-4.5 font-mono text-sm font-bold text-ink">
                         {a.score}/{a.totalMarks}
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="px-4 py-4.5">
                         <Badge tone={attemptTone(percent)}>{percent}%</Badge>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 text-sm font-semibold text-muted hidden sm:table-cell">
+                      <td className="whitespace-nowrap px-4 py-4.5 text-sm font-semibold text-muted hidden sm:table-cell">
                         {formatDateTime(a.submittedAt)}
                       </td>
                     </tr>

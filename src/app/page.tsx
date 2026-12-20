@@ -94,7 +94,7 @@ export default async function HomePage() {
           The reference puts both blocks inside ONE panel: 1283 wide, 1057
           tall, with 80px below it. Measured on their page at 1440. */}
       <section className="relative flex justify-center">
-        <div className="w-[98%] max-w-[1283px] rounded-[6px] border border-[#cbd5e1] bg-sr-panel px-5 py-12 shadow-[-5px_5px_20px_rgba(0,0,0,0.4)] sm:w-[90%] sm:px-10">
+        <div className="w-[98%] max-w-[1283px] rounded-[6px] border border-[#cbd5e1] bg-sr-panel px-6 py-12 shadow-[-5px_5px_20px_rgba(0,0,0,0.4)] sm:w-[90%] sm:px-10">
           {/* The reference's heading box is 402px wide and centred (x 512 at
               1440); ours filled the panel at 1201px. w-fit makes the box hug
               the text so the two line up. */}
@@ -110,7 +110,7 @@ export default async function HomePage() {
                   i === 2 ? "sm:col-span-2 sm:mx-auto sm:max-w-md" : ""
                 }`}
               >
-                <div className="flex items-center justify-center gap-3 sm:justify-start">
+                <div className="flex items-center justify-center gap-4 sm:justify-start">
                   <Image src={w.icon} alt="" width={52} height={52} aria-hidden className="size-12" />
                   <h3 className="font-sr-display text-xl font-bold text-sr-on-primary sm:text-2xl dark:text-white">
                     {w.title}
@@ -127,16 +127,16 @@ export default async function HomePage() {
                 <h2 className="font-sr-display text-3xl font-bold text-sr-ink sm:text-[48px] sm:leading-[1.1]">
                   عن منصة دروس ماث؟
                 </h2>
-                <p className="mt-6 text-base leading-9 text-sr-ink sm:text-lg">
+                <p className="mt-6 text-[18px] leading-9 text-sr-ink sm:text-lg">
                   م.محمد سعيد وفرلك منصه متكاملة لطلاب الثانوية اولي وتانيه عشان نأسس طالبنا صح ونكمل معاهم
                   الرحلة
                 </p>
-                <p className="mt-2 text-base leading-9 text-sr-ink sm:text-lg">
+                <p className="mt-2 text-[18px] leading-9 text-sr-ink sm:text-lg">
                   الماث مش صعب، بس محتاجة طريقة .. والطريقة عندنا سجل وشوف
                 </p>
                 <Link
                   href="/register"
-                  className="mt-8 inline-flex items-center gap-2 rounded-xl bg-sr-cta px-8 py-4 font-sr-display text-base font-bold text-white shadow-[0_3px_8px_rgba(17,17,26,0.25),0_12px_36px_rgba(0,0,0,0.1)]"
+                  className="mt-8 inline-flex items-center gap-2 rounded-[12px] bg-sr-cta px-8 py-4 font-sr-display text-[18px] font-bold text-white shadow-[0_3px_8px_rgba(17,17,26,0.25),0_12px_36px_rgba(0,0,0,0.1)]"
                 >
                   فهمني math
                   <span aria-hidden>🎓</span>

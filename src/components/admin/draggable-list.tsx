@@ -98,7 +98,7 @@ function SortableRow({
         ...listeners,
         "aria-label": "اسحب لإعادة الترتيب",
         className: cn(
-          "cursor-grab active:cursor-grabbing touch-none p-1 rounded-md text-muted hover:bg-surface2 hover:text-ink transition-colors",
+          "cursor-grab active:cursor-grabbing touch-none p-2 rounded-[12px] text-muted hover:bg-surface2 hover:text-ink transition-colors",
           isDragging && "cursor-grabbing"
         ),
       } as React.HTMLAttributes<HTMLButtonElement>)}
@@ -108,7 +108,7 @@ function SortableRow({
 
 export function DragHandle(props: React.HTMLAttributes<HTMLButtonElement>) {
   return (
-    <button type="button" {...props} className={cn("cursor-grab active:cursor-grabbing touch-none p-1 rounded-md text-muted hover:bg-surface2 hover:text-ink transition-colors", props.className)}>
+    <button type="button" {...props} className={cn("cursor-grab active:cursor-grabbing touch-none p-2 rounded-[12px] text-muted hover:bg-surface2 hover:text-ink transition-colors", props.className)}>
       <GripVertical size={14} />
     </button>
   );

@@ -56,18 +56,18 @@ export function SettingsSessionsList({
   }
 
   return (
-    <div className="space-y-3">
-      <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+    <div className="space-y-4">
+      <ul className="divide-y divide-line overflow-hidden rounded-[16px] border border-line bg-surface">
         {sessions.length === 0 ? (
           <li className="px-4 py-6 text-center text-sm text-muted">لا توجد جلسات نشطة.</li>
         ) : (
           sessions.map((s) => (
             <li
               key={s.id}
-              className="flex items-center justify-between gap-3 px-4 py-3 first:pt-3 last:pb-3"
+              className="flex items-center justify-between gap-4 px-4 py-4 first:pt-3 last:pb-3"
             >
               <div className="min-w-0">
-                <p className="text-base font-semibold text-ink">
+                <p className="text-[18px] font-semibold text-ink">
                   جلسة {formatDateTime(s.createdAt)}
                   {s.isCurrent ? " — الجهاز الحالي" : ""}
                 </p>
@@ -81,7 +81,7 @@ export function SettingsSessionsList({
         )}
       </ul>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-4">
         <button
           type="button"
           disabled={busy || sessions.length <= 1}
@@ -102,7 +102,7 @@ export function SettingsSessionsList({
           تسجيل الخروج من باقي الأجهزة
         </button>
         {done !== null && !error ? (
-          <span className="inline-flex items-center gap-1.5 text-sm font-bold text-success">
+          <span className="inline-flex items-center gap-2 text-sm font-bold text-success">
             <ShieldCheck size={14} />
             {done > 0 ? `تم إنهاء ${done} جلسة أخرى` : "لا توجد جلسات أخرى"}
           </span>

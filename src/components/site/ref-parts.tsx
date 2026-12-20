@@ -67,9 +67,9 @@ export function YearCard({
           />
         </div>
         <div className="relative -mt-[98px] mx-4 flex h-[192px] flex-col justify-center rounded-t-[1rem] rounded-b-[.4rem] bg-sr-card px-4 shadow-[var(--sr-shadow)] lg:-mt-10">
-          <h3 className="text-center text-base font-bold leading-6 text-sr-ink sm:text-lg">{title}</h3>
-          <div className="mx-auto mt-3 h-px w-4/5 bg-sr-primary/70" />
-          <p className="mt-3 text-center text-sm leading-6 text-sr-muted">{subtitle}</p>
+          <h3 className="text-center text-[18px] font-bold leading-6 text-sr-ink sm:text-lg">{title}</h3>
+          <div className="mx-auto mt-4 h-px w-4/5 bg-sr-primary/70" />
+          <p className="mt-4 text-center text-sm leading-6 text-sr-muted">{subtitle}</p>
         </div>
       </article>
     </Link>
@@ -120,10 +120,10 @@ export function CourseCard({
         data-card-panel=""
         className="relative -mt-10 mx-3 rounded-t-[1rem] rounded-b-[.4rem] bg-sr-card p-4 shadow-[var(--sr-shadow)] transition-shadow duration-300"
       >
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="line-clamp-2 text-base font-bold leading-6 text-sr-ink">{title}</h3>
+        <div className="flex items-start justify-between gap-4">
+          <h3 className="line-clamp-2 text-[18px] font-bold leading-6 text-sr-ink">{title}</h3>
           {gradeName ? (
-            <span className="shrink-0 rounded-full bg-sr-blush px-2.5 py-1 text-[11px] font-bold text-sr-on-primary">
+            <span className="shrink-0 rounded-full bg-sr-blush px-2 py-2 text-[11px] font-bold text-sr-on-primary">
               {gradeName}
             </span>
           ) : null}
@@ -136,13 +136,13 @@ export function CourseCard({
           <p className="mt-2 line-clamp-2 text-xs leading-6 text-sr-muted">{summary}</p>
         )}
 
-        <div className="mt-3 flex items-center gap-2 border-t border-sr-line pt-3">
+        <div className="mt-4 flex items-center gap-2 border-t border-sr-line pt-3">
           {priceBeforeDiscountCents && priceBeforeDiscountCents > priceCents ? (
             <span className="text-[11px] text-sr-muted line-through">
               {formatEGPRef(priceBeforeDiscountCents)}
             </span>
           ) : null}
-          <span className="rounded-full bg-sr-teal px-3 py-1 text-xs font-bold text-white">
+          <span className="rounded-full bg-sr-teal px-4 py-2 text-xs font-bold text-white">
             {formatEGPRef(priceCents)}
           </span>
         </div>

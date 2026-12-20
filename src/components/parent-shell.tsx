@@ -35,7 +35,7 @@ export function ParentShell({
 
       {/* Guardian nav strip */}
       <div className="border-b border-line bg-surface">
-        <nav aria-label="تنقل بوابة ولي الأمر" className="mx-auto flex w-full max-w-6xl items-center gap-1.5 px-4 sm:px-6">
+        <nav aria-label="تنقل بوابة ولي الأمر" className="mx-auto flex w-full max-w-6xl items-center gap-2 px-4 sm:px-6">
           {PARENT_NAV.map((item) => {
             const isActive = item.exact ? pathname === item.href : pathname.startsWith(item.href);
             const Icon = item.icon;
@@ -45,7 +45,7 @@ export function ParentShell({
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "relative flex items-center gap-2 px-3.5 py-3 text-sm font-bold transition-colors",
+                  "relative flex items-center gap-2 px-4.5 py-4 text-sm font-bold transition-colors",
                   isActive ? "text-brand" : "text-muted hover:text-ink",
                 )}
               >
@@ -62,7 +62,7 @@ export function ParentShell({
             type="button"
             onClick={logout}
             aria-label="تسجيل الخروج"
-            className="flex items-center gap-2 px-3.5 py-3 text-sm font-bold text-muted transition-colors hover:text-danger"
+            className="flex items-center gap-2 px-4.5 py-4 text-sm font-bold text-muted transition-colors hover:text-danger"
           >
             <LogOut size={14} className="-scale-x-100" />
             تسجيل الخروج

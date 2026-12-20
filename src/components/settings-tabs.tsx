@@ -96,7 +96,7 @@ export function SettingsTabs({
       <div
         role="tablist"
         aria-label="إعدادات الحساب"
-        className="flex flex-wrap gap-1 rounded-2xl border border-line bg-surface p-1 shadow-card"
+        className="flex flex-wrap gap-2 rounded-[16px] border border-line bg-surface p-2 shadow-card"
       >
         {TABS.map((key) => {
           const meta = TAB_META[key];
@@ -113,7 +113,7 @@ export function SettingsTabs({
               tabIndex={isActive ? 0 : -1}
               onClick={() => setTab(key)}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors",
+                "inline-flex items-center gap-2 rounded-[12px] px-4 py-2 text-xs font-bold transition-colors",
                 isActive
                   ? "bg-brand text-white shadow-sm"
                   : "text-muted hover:text-ink hover:bg-surface2",
@@ -142,8 +142,8 @@ export function SettingsTabs({
             {parentInviteCode ? <GuardianPhoneCard initialPhone={profile.guardianPhone ?? ""} /> : null}
             <SecurityTab sessions={sessions} />
             {!parentInviteCode && parentInviteError ? (
-              <Card className="space-y-2 p-5">
-                <p className="text-sm font-black text-ink">كود ربط ولي الأمر غير متاح الآن</p>
+              <Card className="space-y-2 p-6">
+                <p className="text-sm font-bold text-ink">كود ربط ولي الأمر غير متاح الآن</p>
                 <p className="text-xs leading-6 text-danger">{parentInviteError}</p>
                 <p className="text-xs leading-6 text-muted">
                   كلّم إدارة المنصة — كود الربط لازم يتولّد قبل ما ولي الأمر يقدر يسجّل.
@@ -176,8 +176,8 @@ function ProfileTab({ profile }: { profile: ProfileShape }) {
 
 function SecurityTab({ sessions }: { sessions: SessionRow[] }) {
   return (
-    <div className="space-y-3">
-      <h2 className="inline-flex items-center text-base font-black text-ink">
+    <div className="space-y-4">
+      <h2 className="inline-flex items-center text-[18px] font-bold text-ink">
         <span className="type-rule" aria-hidden />
         الأجهزة والجلسات
       </h2>
@@ -195,14 +195,14 @@ function SubscriptionsTab({
 }) {
   return (
     <div className="space-y-6">
-      <div className="space-y-3">
-        <h2 className="inline-flex items-center text-base font-black text-ink">
+      <div className="space-y-4">
+        <h2 className="inline-flex items-center text-[18px] font-bold text-ink">
           <span className="type-rule" aria-hidden />
           اشتراكاتي
         </h2>
         <Card className="divide-y divide-line">
           {subscriptions.length === 0 ? (
-            <div className="space-y-3 px-4 py-6 text-center">
+            <div className="space-y-4 px-4 py-6 text-center">
               <p className="text-xs font-semibold text-muted">لا توجد اشتراكات بعد.</p>
               <Link href="/courses" className={buttonStyles("primary", "sm")}>
                 تصفح الكورسات
@@ -212,17 +212,17 @@ function SubscriptionsTab({
             subscriptions.map((s) => {
               const st = SUB_STATUS_LABEL[s.status] ?? SUB_STATUS_LABEL.expired;
               return (
-                <div key={s.id} className="space-y-1 px-4 py-3">
-                  <div className="flex items-center justify-between gap-3">
+                <div key={s.id} className="space-y-1 px-4 py-4">
+                  <div className="flex items-center justify-between gap-4">
                     <Link
                       href={`/dashboard/courses/${s.courseSlug}`}
-                      className="truncate text-xs font-extrabold text-ink hover:text-brand"
+                      className="truncate text-xs font-bold text-ink hover:text-brand"
                     >
                       {s.courseTitle}
                     </Link>
                     <span
                       className={cn(
-                        "inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold leading-5",
+                        "inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold leading-5",
                         st.tone === "success" && "bg-success/10 text-success",
                         st.tone === "danger" && "bg-danger/10 text-danger",
                         st.tone === "muted" && "bg-surface2 text-muted",
@@ -242,8 +242,8 @@ function SubscriptionsTab({
         </Card>
       </div>
 
-      <div className="space-y-3">
-        <h2 className="inline-flex items-center text-base font-black text-ink">
+      <div className="space-y-4">
+        <h2 className="inline-flex items-center text-[18px] font-bold text-ink">
           <span className="type-rule" aria-hidden />
           فواتيري
         </h2>
@@ -264,8 +264,8 @@ function SubscriptionsTab({
 
 function NotificationsTab({ preferences }: { preferences: UserPreferences }) {
   return (
-    <div className="space-y-3">
-      <h2 className="inline-flex items-center text-base font-black text-ink">
+    <div className="space-y-4">
+      <h2 className="inline-flex items-center text-[18px] font-bold text-ink">
         <span className="type-rule" aria-hidden />
         تفضيلات الإشعارات
       </h2>
@@ -276,8 +276,8 @@ function NotificationsTab({ preferences }: { preferences: UserPreferences }) {
 
 function AppearanceTab({ preferences }: { preferences: UserPreferences }) {
   return (
-    <div className="space-y-3">
-      <h2 className="inline-flex items-center text-base font-black text-ink">
+    <div className="space-y-4">
+      <h2 className="inline-flex items-center text-[18px] font-bold text-ink">
         <span className="type-rule" aria-hidden />
         المظهر
       </h2>

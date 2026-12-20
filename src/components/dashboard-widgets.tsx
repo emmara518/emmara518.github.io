@@ -38,7 +38,7 @@ export function NextBestActionChip({ action }: { action: NextAction | null }) {
   return (
     <Link
       href={action.href}
-      className="inline-flex max-w-full min-w-0 items-center gap-1.5 truncate rounded-full border border-line bg-surface px-3 py-1 text-xs font-extrabold text-ink hover:border-brand hover:text-brand"
+      className="inline-flex max-w-full min-w-0 items-center gap-2 truncate rounded-full border border-line bg-surface px-4 py-2 text-xs font-bold text-ink hover:border-brand hover:text-brand"
     >
       {action.kind === "lesson" ? (
         <Play size={12} fill="currentColor" className="shrink-0" />
@@ -63,7 +63,7 @@ export function NextActionCard({
   progressPct?: number;
 }) {
   return (
-    <Card className="skin-hero type-corner-mark p-5 sm:p-6">
+    <Card className="skin-hero type-corner-mark p-6 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 space-y-1.5">
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-muted">
@@ -131,7 +131,7 @@ export function MyLearningList({
   viewAll?: boolean;
 }) {
   return (
-    <section className="space-y-3">
+    <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="type-section-heading">
           كورساتي{" "}
@@ -157,7 +157,7 @@ export function MyLearningList({
           hint="الكارت اللي فوق بيقولك تعمل إيه دلوقتي — اشترك في أول كورس وهتلاقيه هنا."
         />
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
           {enrollments.map((e) => (
             <LearningCard key={e.id} e={e} />
           ))}
@@ -180,16 +180,16 @@ export function ProgressStrip({ stats }: { stats: Stats }) {
   if (stats.coursesCount === 0) return null;
 
   return (
-    <section className="space-y-3">
+    <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="type-section-heading">تقدمي</h2>
         <Link href="/dashboard/progress" className="text-sm font-bold text-brand hover:underline">
           التفاصيل ←
         </Link>
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 [&>*]:min-w-0">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 [&>*]:min-w-0">
         {cells.map((c) => (
-          <Card key={c.label} className="px-4 py-3.5">
+          <Card key={c.label} className="px-4 py-4.5">
             <span className="block type-stat-display text-2xl">{c.value}</span>
             <span className="mt-0.5 block text-xs font-bold uppercase tracking-tag text-muted">{c.label}</span>
           </Card>
@@ -203,7 +203,7 @@ export function ProgressStrip({ stats }: { stats: Stats }) {
 
 export function ExamsCard({ exams }: { exams: ExamItem[] }) {
   return (
-    <section className="space-y-3">
+    <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="type-section-heading">اختباراتي</h2>
         {exams.length > 0 && (
@@ -222,17 +222,17 @@ export function ExamsCard({ exams }: { exams: ExamItem[] }) {
             return (
               <div
                 key={exam.id}
-                className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+                className="flex flex-col gap-2 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-extrabold text-ink">{exam.title}</p>
+                  <p className="truncate text-sm font-bold text-ink">{exam.title}</p>
                   <p className="mt-0.5 truncate text-xs font-semibold text-muted">
                     {exam.courseTitle}
                     <span className="mx-1.5 text-line-strong">·</span>
                     <Clock size={10} className="inline align-[-1px]" /> {exam.durationMin} د
                   </p>
                 </div>
-                <div className="flex shrink-0 items-center gap-2.5 self-start sm:self-auto">
+                <div className="flex shrink-0 items-center gap-2 self-start sm:self-auto">
                   {attempted ? (
                     <span className="font-mono text-xs font-bold text-success">
                       {exam.status!.bestScore}/{exam.status!.bestTotal}
@@ -242,7 +242,7 @@ export function ExamsCard({ exams }: { exams: ExamItem[] }) {
                   )}
                   <Link
                     href={`/dashboard/exams/${exam.id}`}
-                    className="inline-flex items-center gap-1 text-sm font-bold text-brand hover:underline"
+                    className="inline-flex items-center gap-2 text-sm font-bold text-brand hover:underline"
                   >
                     {attempted ? "إعادة" : "ابدأ"}
                     <ArrowLeft size={12} />

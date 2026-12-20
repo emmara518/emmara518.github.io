@@ -53,9 +53,9 @@ export function GroupPostComposer({ groupId }: { groupId: string }) {
   }
 
   return (
-    <Card className="space-y-3 p-4">
+    <Card className="space-y-4 p-4">
       <p className="text-sm font-bold text-ink">اكتب موضوع جديد</p>
-      <form onSubmit={submit} className="space-y-3">
+      <form onSubmit={submit} className="space-y-4">
         <Textarea
           value={body}
           onChange={(e) => setBody(e.target.value)}
@@ -63,7 +63,7 @@ export function GroupPostComposer({ groupId }: { groupId: string }) {
           placeholder="اكتب سؤالك أو موضوعك هنا…"
           aria-label="نص الموضوع"
         />
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-4">
           <p className="text-xs text-muted">الحد الأدنى حرفين.</p>
           <Button type="submit" disabled={busy}>
             {busy ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}

@@ -42,9 +42,9 @@ export function YearAccordion({
               type="button"
               aria-expanded={open}
               onClick={() => setOpenId(open ? null : cat.id)}
-              className="flex h-[172px] w-full cursor-pointer items-center justify-between gap-4 rounded-[6px] border border-dashed border-sr-primary bg-sr-surface2 px-5 text-start transition-colors hover:bg-sr-blush/30"
+              className="flex h-[172px] w-full cursor-pointer items-center justify-between gap-4 rounded-[6px] border border-dashed border-sr-primary bg-sr-surface2 px-6 text-start transition-colors hover:bg-sr-blush/30"
             >
-              <span className="flex items-center gap-3">
+              <span className="flex items-center gap-4">
                 <span className="grid size-11 shrink-0 place-items-center rounded-full bg-sr-blush text-sr-primary">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
                     <path
@@ -56,14 +56,14 @@ export function YearAccordion({
                   </svg>
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-base font-bold text-sr-ink">{cat.name}</span>
+                  <span className="block text-[18px] font-bold text-sr-ink">{cat.name}</span>
                   <span className="mt-1 block text-xs text-sr-muted">{cat.courses.length} كورس</span>
                 </span>
               </span>
 
-              <span className="flex items-center gap-3">
+              <span className="flex items-center gap-4">
                 {cat.kind === "other" ? (
-                  <span className="rounded-full bg-[#FDE68A] px-3 py-1 text-[11px] font-bold text-[#111827]">
+                  <span className="rounded-full bg-[#FDE68A] px-4 py-2 text-[11px] font-bold text-[#111827]">
                     {gradeName}
                   </span>
                 ) : null}
@@ -83,25 +83,25 @@ export function YearAccordion({
                 {cat.courses.map((c) => (
                   <div
                     key={c.id}
-                    className="flex flex-col gap-4 rounded-[6px] border border-sr-line bg-sr-card p-5 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-4 rounded-[6px] border border-sr-line bg-sr-card p-6 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0">
-                      <h3 className="text-base font-bold text-sr-ink">{c.title}</h3>
+                      <h3 className="text-[18px] font-bold text-sr-ink">{c.title}</h3>
                       <p className="mt-1 line-clamp-2 text-xs leading-6 text-sr-muted">{c.summary}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                      <span className="rounded-full bg-sr-blush px-3 py-1 text-xs font-bold text-sr-on-primary">
+                      <span className="rounded-full bg-sr-blush px-4 py-2 text-xs font-bold text-sr-on-primary">
                         {formatEGP(c.priceCents)}
                       </span>
                       <Link
                         href={`/courses/${c.slug}`}
-                        className="rounded-[6px] border border-sr-primary px-3 py-2 text-xs font-bold text-sr-primary transition-colors hover:bg-sr-primary hover:text-white"
+                        className="rounded-[6px] border border-sr-primary px-4 py-2 text-xs font-bold text-sr-primary transition-colors hover:bg-sr-primary hover:text-white"
                       >
                         الدخول للكورس
                       </Link>
                       <Link
                         href={`/courses/${c.slug}#enroll`}
-                        className="rounded-[6px] bg-sr-primary px-3 py-2 text-xs font-bold text-white transition-colors hover:brightness-110"
+                        className="rounded-[6px] bg-sr-primary px-4 py-2 text-xs font-bold text-white transition-colors hover:brightness-110"
                       >
                         اشترك الآن!
                       </Link>

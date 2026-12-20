@@ -30,7 +30,7 @@ export default async function LearningRoomPage({
             <p className="text-sm leading-7 text-muted">
               اشتراكك محفوظ، والكورس هيفتح تلقائيًا أول ما المستر ينشره. لو محتاج حاجة دلوقتي كلّم الإدارة.
             </p>
-            <a href="/dashboard/courses" className="inline-flex h-11 items-center rounded-xl border border-line px-5 text-sm font-bold text-ink">
+            <a href="/dashboard/courses" className="inline-flex h-11 items-center rounded-[12px] border border-line px-6 text-sm font-bold text-ink">
               رجوع لكورساتي
             </a>
           </div>

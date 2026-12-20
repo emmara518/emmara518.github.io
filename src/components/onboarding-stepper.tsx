@@ -82,7 +82,7 @@ export function OnboardingStepper({ firstName }: { firstName: string | null }) {
   return (
     <div className="space-y-6">
       <header className="space-y-1 text-center">
-        <p className="inline-flex items-center gap-1.5 text-xs font-bold text-brand">
+        <p className="inline-flex items-center gap-2 text-xs font-bold text-brand">
           <PartyPopper size={14} />
           {firstName ? `أهلاً ${firstName}!` : "أهلاً بيك!"}
         </p>
@@ -106,11 +106,11 @@ export function OnboardingStepper({ firstName }: { firstName: string | null }) {
           {/* No leading rule here: on this screen the accent bar read as a
               stray dash before the step title. */}
           <h2 className="type-section-heading no-rule text-ink">{current.title}</h2>
-          <p className="text-base leading-relaxed text-muted">{current.subtitle}</p>
+          <p className="text-[18px] leading-relaxed text-muted">{current.subtitle}</p>
         </div>
 
         {current.key === "stage" ? (
-          <div className="mx-auto grid max-w-md gap-3 sm:grid-cols-2">
+          <div className="mx-auto grid max-w-md gap-4 sm:grid-cols-2">
             {STAGES.map((opt) => {
               const active = stage === opt.value;
               return (
@@ -119,7 +119,7 @@ export function OnboardingStepper({ firstName }: { firstName: string | null }) {
                   type="button"
                   onClick={() => setStage(opt.value)}
                   className={cn(
-                    "rounded-2xl border p-4 text-start transition-all",
+                    "rounded-[16px] border p-4 text-start transition-all",
                     active
                       ? "border-brand bg-[var(--brand-soft)] shadow-card"
                       : "border-line bg-surface hover:border-brand/50",
@@ -134,7 +134,7 @@ export function OnboardingStepper({ firstName }: { firstName: string | null }) {
         ) : null}
 
         {current.key === "goal" ? (
-          <div className="mx-auto grid max-w-2xl gap-3 sm:grid-cols-3">
+          <div className="mx-auto grid max-w-2xl gap-4 sm:grid-cols-3">
             {GOALS.map((opt) => {
               const active = goal === opt.value;
               const Icon = opt.icon;
@@ -144,7 +144,7 @@ export function OnboardingStepper({ firstName }: { firstName: string | null }) {
                   type="button"
                   onClick={() => setGoal(opt.value)}
                   className={cn(
-                    "rounded-2xl border p-4 text-start transition-all",
+                    "rounded-[16px] border p-4 text-start transition-all",
                     active
                       ? "border-brand bg-[var(--brand-soft)] shadow-card"
                       : "border-line bg-surface hover:border-brand/50",
@@ -152,7 +152,7 @@ export function OnboardingStepper({ firstName }: { firstName: string | null }) {
                 >
                   <span
                     className={cn(
-                      "mb-2 grid size-9 place-items-center rounded-xl",
+                      "mb-2 grid size-9 place-items-center rounded-[12px]",
                       active ? "bg-brand text-white" : "bg-surface2 text-brand",
                     )}
                   >
@@ -168,7 +168,7 @@ export function OnboardingStepper({ firstName }: { firstName: string | null }) {
 
         {current.key === "preview" ? (
           <div className="mx-auto flex max-w-md flex-col items-center gap-4 text-center">
-            <span className="grid size-12 place-items-center rounded-2xl bg-[var(--brand-soft)] text-brand">
+            <span className="grid size-12 place-items-center rounded-[16px] bg-[var(--brand-soft)] text-brand">
               <Compass size={20} />
             </span>
             <p className="text-sm font-semibold text-muted">
@@ -188,7 +188,7 @@ export function OnboardingStepper({ firstName }: { firstName: string | null }) {
         ) : null}
       </Card>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <button
           type="button"
           onClick={prev}

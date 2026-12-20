@@ -51,8 +51,8 @@ export function CommunityComposer({
 
   if (courses.length === 0) {
     return (
-      <Card className="space-y-2 p-5 text-center">
-        <p className="text-base font-bold">مجتمع دروس ماث</p>
+      <Card className="space-y-2 p-6 text-center">
+        <p className="text-[18px] font-bold">مجتمع دروس ماث</p>
         <p className="text-sm leading-relaxed text-muted">
           اسأل في مجموعتك العلمية، تابع ردود الدعم، وشوف أسئلة زمايلك من مكان واحد.
         </p>
@@ -61,9 +61,9 @@ export function CommunityComposer({
   }
 
   return (
-    <Card className="fixed inset-x-0 bottom-0 z-20 space-y-3 rounded-none border-x-0 border-b-0 bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lift lg:static lg:inset-auto lg:z-auto lg:space-y-3 lg:rounded-2xl lg:border lg:bg-surface lg:p-5 lg:pb-5 lg:shadow-none">
-      <p className="text-base font-bold">اسأل مستر محمد سعيد وفريق المساعدين</p>
-      <form onSubmit={submit} className="space-y-3">
+    <Card className="fixed inset-x-0 bottom-0 z-20 space-y-4 rounded-none border-x-0 border-b-0 bg-surface p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lift lg:static lg:inset-auto lg:z-auto lg:space-y-4 lg:rounded-[16px] lg:border lg:bg-surface lg:p-6 lg:pb-5 lg:shadow-none">
+      <p className="text-[18px] font-bold">اسأل مستر محمد سعيد وفريق المساعدين</p>
+      <form onSubmit={submit} className="space-y-4">
         <Field label="الكورس">
           <Select value={slug} onChange={(e) => setSlug(e.target.value)} className="h-10 text-sm">
             {courses.map((c) => (
@@ -94,16 +94,16 @@ export function CommunityComposer({
           />
         </Field>
         {done && !busy && (
-          <p className="rounded-xl border border-gold/30 bg-gold/10 px-3 py-2 text-xs font-bold text-[var(--gold-ink)]">
+          <p className="rounded-[12px] border border-gold/30 bg-gold/10 px-4 py-2 text-xs font-bold text-[var(--gold-ink)]">
             تم إرسال سؤالك — سيظهر هنا للجميع بعد مراجعة المشرفين.
           </p>
         )}
         {error && (
-          <p className="rounded-xl border border-danger/30 bg-danger/10 px-3 py-2 text-xs font-bold text-danger">
+          <p className="rounded-[12px] border border-danger/30 bg-danger/10 px-4 py-2 text-xs font-bold text-danger">
             {error}
           </p>
         )}
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-4">
           <p className="text-xs leading-relaxed text-muted">
             يُنشر السؤال بعد مراجعة المشرفين، وسيصلك الحل كتعليق من فريق المساعدين.
           </p>

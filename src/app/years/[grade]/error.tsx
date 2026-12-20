@@ -9,13 +9,13 @@ export default function YearError({ reset }: { error: Error & { digest?: string 
     <main className="site-ref min-h-screen">
       <section className="mx-auto max-w-[1425px] px-4 pb-[112px] pt-[224px]">
         <div className="flex flex-col items-center gap-4">
-          <p role="alert" className="text-center text-base font-bold text-sr-ink">
+          <p role="alert" className="text-center text-[18px] font-bold text-sr-ink">
             حدث خطأ اثناء التحميل
           </p>
           <button
             type="button"
             onClick={reset}
-            className="h-[44px] rounded-[6px] bg-[#7C3AED] px-5 text-sm font-bold text-white"
+            className="h-[44px] rounded-[6px] bg-[#7C3AED] px-6 text-sm font-bold text-white"
           >
             حاول تاني
           </button>

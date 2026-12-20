@@ -134,14 +134,14 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
   const showViewAll = notifications.length > 0;
 
   return (
-    <header className="sticky top-0 z-40 flex h-13 min-w-0 items-center justify-between gap-2 border-b border-line bg-surface px-2.5 sm:gap-3 sm:px-4">
+    <header className="sticky top-0 z-40 flex h-13 min-w-0 items-center justify-between gap-2 border-b border-line bg-surface px-2 sm:gap-4 sm:px-4">
       {/* Mobile menu — always present when not in focus mode, but visually
           becomes the X toggle when the drawer is open. */}
       {!hideMobileMenu && (
         <button
           ref={hamburgerRef}
           onClick={onToggleMobileMenu}
-          className="grid size-11 shrink-0 place-items-center rounded-xl border border-line bg-surface2 text-muted hover:text-ink lg:hidden"
+          className="grid size-11 shrink-0 place-items-center rounded-[12px] border border-line bg-surface2 text-muted hover:text-ink lg:hidden"
           aria-label={mobileMenuOpen ? "إغلاق القائمة" : "فتح القائمة"}
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-nav-drawer"
@@ -164,11 +164,11 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
           actions are always visible. */}
       <div
         className={cn(
-          "flex shrink-0 items-center gap-1.5",
+          "flex shrink-0 items-center gap-2",
           mobileMenuOpen && "lg:flex hidden",
         )}
       >
-        <ThemeToggle className="size-11 rounded-xl" />
+        <ThemeToggle className="size-11 rounded-[12px]" />
 
         {/* Notifications — the wrapper keeps a wider gap on mobile so a
             three-digit pill can grow away from the bell without landing on
@@ -176,7 +176,7 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
         <div className="relative me-4" ref={bellRef}>
           <button
             onClick={() => setBellOpen((v) => !v)}
-            className="relative grid size-11 place-items-center rounded-xl border border-line bg-surface2 text-muted transition-colors hover:border-brand hover:text-ink"
+            className="relative grid size-11 place-items-center rounded-[12px] border border-line bg-surface2 text-muted transition-colors hover:border-brand hover:text-ink"
             aria-label={`الإشعارات${unread > 0 ? ` (${unread} غير مقروءة)` : ""}`}
             aria-expanded={bellOpen}
             aria-haspopup="dialog"
@@ -193,7 +193,7 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
                    three-digit pill grows away from the bell instead of over
                    it. 31/35px put that edge 4.5px clear of the 17px glyph
                    inside a 40px (mobile) / 44px (sm+) button. */
-                className="notif-count-badge absolute -top-0.5 start-[35px] grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 font-mono text-[10px] font-bold leading-none text-white ring-2 ring-surface"
+                className="notif-count-badge absolute -top-0.5 start-[35px] grid h-4 min-w-4 place-items-center rounded-full bg-danger px-2 font-mono text-[10px] font-bold leading-none text-white ring-2 ring-surface"
               >
                 {unread > 99 ? "+99" : unread > 9 ? "+9" : unread}
               </span>
@@ -223,7 +223,7 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
                 <div
                   role="dialog"
                   aria-label="قائمة الإشعارات"
-                  className="absolute start-0 top-full z-50 mt-[11px] w-48 rounded-[6px] bg-[#F3F4F6] py-3 text-center text-base leading-6 text-[#6B7280] dark:bg-[#111827] dark:text-white max-sm:mt-[10px] max-sm:text-[15px] max-sm:leading-[23px]"
+                  className="absolute start-0 top-full z-50 mt-[11px] w-48 rounded-[6px] bg-[#F3F4F6] py-4 text-center text-[18px] leading-6 text-[#6B7280] dark:bg-[#111827] dark:text-white max-sm:mt-[10px] max-sm:text-[15px] max-sm:leading-[23px]"
                 >
                   لا توجد لديك اشعارات
                 </div>
@@ -231,15 +231,15 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
               <div
                 role="dialog"
                 aria-label="قائمة الإشعارات"
-                className="absolute end-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-line bg-surface shadow-lift type-corner-mark max-sm:fixed max-sm:inset-x-4 max-sm:top-16 max-sm:mt-0 max-sm:w-auto"
+                className="absolute end-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-[12px] border border-line bg-surface shadow-lift type-corner-mark max-sm:fixed max-sm:inset-x-4 max-sm:top-16 max-sm:mt-0 max-sm:w-auto"
               >
-              <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
+              <div className="flex items-center justify-between border-b border-line px-4 py-2">
                 <span className="type-card-heading">الإشعارات</span>
                 {unread > 0 && (
                   <button
                     onClick={markAllRead}
                     disabled={marking}
-                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-brand hover:bg-surface2 disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-[12px] px-2 py-2 text-xs font-bold text-brand hover:bg-surface2 disabled:opacity-50"
                   >
                     <CheckCheck size={13} />
                     تعليم الكل كمقروء
@@ -253,7 +253,7 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
                   notifications.map((n) => (
                     <li
                       key={n.id}
-                      className={cn("px-4 py-3 transition-colors hover:bg-surface2/60", !n.read && "bg-neon-lime-soft/40")}
+                      className={cn("px-4 py-4 transition-colors hover:bg-surface2/60", !n.read && "bg-neon-lime-soft/40")}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <p className="text-sm font-bold text-ink">{n.title}</p>
@@ -266,11 +266,11 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
                 )}
               </ul>
               {showViewAll ? (
-                <div className="border-t border-line bg-surface2/40 px-4 py-2.5 text-center">
+                <div className="border-t border-line bg-surface2/40 px-4 py-2 text-center">
                   <Link
                     href="/notifications"
                     onClick={() => setBellOpen(false)}
-                    className="inline-block rounded-md px-2 py-1 text-xs font-bold text-brand hover:bg-surface2"
+                    className="inline-block rounded-[12px] px-2 py-2 text-xs font-bold text-brand hover:bg-surface2"
                   >
                     عرض الكل ←
                   </Link>
@@ -291,7 +291,7 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
             aria-haspopup="menu"
             aria-expanded={menuOpen}
             aria-label="افتح قائمة الحساب"
-            className="flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-surface2 px-2 py-1.5 text-muted transition-colors hover:border-brand hover:text-ink sm:min-h-11 sm:px-2.5"
+            className="flex min-h-10 items-center gap-2 rounded-[12px] border border-line bg-surface2 px-2 py-2 text-muted transition-colors hover:border-brand hover:text-ink sm:min-h-11 sm:px-2"
           >
             <Avatar name={user.name} src={user.avatarUrl} size="sm" />
             <ChevronDown size={14} className={cn("transition-transform", menuOpen && "rotate-180")} />
@@ -307,17 +307,17 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
               <div
                 role="menu"
                 aria-label="افتح قائمة الحساب"
-                className="absolute end-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-xl border border-line bg-surface shadow-lift"
+                className="absolute end-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-[12px] border border-line bg-surface shadow-lift"
               >
-                <div className="border-b border-line px-3 py-2.5">
-                  <p className="truncate text-sm font-extrabold text-ink">{user.name}</p>
+                <div className="border-b border-line px-4 py-2">
+                  <p className="truncate text-sm font-bold text-ink">{user.name}</p>
                   <p className="text-xs font-semibold text-muted">{roleLabel}</p>
                 </div>
                 <Link
                   href={identityHref}
                   role="menuitem"
                   onClick={() => setMenuOpen(false)}
-                  className="flex min-h-11 items-center gap-2 px-3 text-sm font-bold text-ink hover:bg-surface2"
+                  className="flex min-h-11 items-center gap-2 px-4 text-sm font-bold text-ink hover:bg-surface2"
                 >
                   <UserRound size={15} />
                   حسابي
@@ -326,7 +326,7 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
                   href="/"
                   role="menuitem"
                   onClick={() => setMenuOpen(false)}
-                  className="flex min-h-11 items-center gap-2 px-3 text-sm font-bold text-ink hover:bg-surface2"
+                  className="flex min-h-11 items-center gap-2 px-4 text-sm font-bold text-ink hover:bg-surface2"
                 >
                   <Home size={15} />
                   الرئيسية العامة
@@ -338,7 +338,7 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
                     setMenuOpen(false);
                     void logout();
                   }}
-                  className="flex min-h-11 w-full items-center gap-2 border-t border-line px-3 text-start text-sm font-bold text-danger hover:bg-surface2"
+                  className="flex min-h-11 w-full items-center gap-2 border-t border-line px-4 text-start text-sm font-bold text-danger hover:bg-surface2"
                 >
                   <LogOut size={15} className="-scale-x-100" />
                   تسجيل الخروج

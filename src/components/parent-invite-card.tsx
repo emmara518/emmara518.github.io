@@ -35,7 +35,7 @@ export function ParentInviteCard({ initialCode }: { initialCode: string }) {
 
   return (
     <Card className="space-y-4 p-6">
-      <h2 className="inline-flex items-center gap-2 text-base font-black text-ink">
+      <h2 className="inline-flex items-center gap-2 text-[18px] font-bold text-ink">
         <ShieldCheck size={17} className="text-brand" aria-hidden />
         كود ربط ولي الأمر
       </h2>
@@ -47,9 +47,9 @@ export function ParentInviteCard({ initialCode }: { initialCode: string }) {
         إزاي: اضغط «انسخ»، وابعت الكود لولي أمرك، وهو يفتح صفحة «ولي أمر؟ سجّل برقم موبايلك» ويكتب رقمه + الكود.
         لو الكود اتشارك بالغلط، اضغط «جدّد الكود» — القديم بيبطَل فورًا.
       </p>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-4">
         <output
-          className="font-mono text-2xl font-black tracking-[0.35em] text-ink tnum"
+          className="font-mono text-2xl font-bold tracking-[0.35em] text-ink tnum"
           aria-label="كود الدعوة الحالي"
         >
           {code}
@@ -113,8 +113,8 @@ export function GuardianPhoneCard({ initialPhone }: { initialPhone: string }) {
   }
 
   return (
-    <Card className="space-y-3 p-6">
-      <h2 className="inline-flex items-center gap-2 text-base font-black text-ink">
+    <Card className="space-y-4 p-6">
+      <h2 className="inline-flex items-center gap-2 text-[18px] font-bold text-ink">
         <Phone size={17} className="text-brand" aria-hidden />
         رقم ولي الأمر
       </h2>

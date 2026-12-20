@@ -36,7 +36,7 @@ export default async function SubscriptionsPage() {
             <thead className="bg-sr-panel text-sr-muted">
               <tr>
                 {["الكورس", "التقدم", "تاريخ الاشتراك", ""].map((h) => (
-                  <th key={h} className="px-4 py-3 text-start font-bold">
+                  <th key={h} className="px-4 py-4 text-start font-bold">
                     {h}
                   </th>
                 ))}
@@ -52,10 +52,10 @@ export default async function SubscriptionsPage() {
               ) : (
                 enrollments.map((e) => (
                   <tr key={e.id} className="text-sr-ink">
-                    <td className="px-4 py-3 font-bold">{e.title}</td>
-                    <td className="px-4 py-3">{e.progress.completed}/{e.progress.total} درس</td>
-                    <td className="px-4 py-3">{dateFmt.format(new Date(e.startsAt))}</td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-4 font-bold">{e.title}</td>
+                    <td className="px-4 py-4">{e.progress.completed}/{e.progress.total} درس</td>
+                    <td className="px-4 py-4">{dateFmt.format(new Date(e.startsAt))}</td>
+                    <td className="px-4 py-4">
                       <Link href={`/dashboard/courses/${e.slug}`} className="text-sr-primary hover:underline">
                         دخول الكورس
                       </Link>

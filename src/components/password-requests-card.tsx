@@ -88,7 +88,7 @@ export function PasswordRequestsCard() {
           type="button"
           onClick={() => void load()}
           aria-label="تحديث طلبات إعادة التعيين"
-          className="ms-auto grid size-8 cursor-pointer place-items-center rounded-[8px] text-muted transition-colors hover:bg-surface2 hover:text-ink"
+          className="ms-auto grid size-8 cursor-pointer place-items-center rounded-[12px] text-muted transition-colors hover:bg-surface2 hover:text-ink"
         >
           <RefreshCw size={13} />
         </button>
@@ -100,7 +100,7 @@ export function PasswordRequestsCard() {
     <Card className="space-y-4 p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="inline-flex items-center gap-2 text-base font-bold text-ink">
+          <h2 className="inline-flex items-center gap-2 text-[18px] font-bold text-ink">
             <KeyRound size={16} /> طلبات إعادة تعيين كلمة السر
           </h2>
           <p className="mt-1 text-xs text-muted">
@@ -151,7 +151,7 @@ export function PasswordRequestsCard() {
           <summary className="cursor-pointer font-bold">طلبات تم تنفيذها ({others.length})</summary>
           <ul className="mt-2 space-y-1">
             {others.slice(0, 10).map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-line/60 px-4 py-2">
+              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-line/60 px-4 py-2">
                 <span className="truncate">
                   {r.studentEmail ?? r.identifier} — {r.status}
                 </span>

@@ -142,7 +142,7 @@ export function ConfirmDialog({
           onClick={cancel}
           disabled={busy}
           aria-label="إغلاق"
-          className="absolute end-3 top-3 grid size-8 place-items-center rounded-[8px] text-muted transition-colors hover:bg-surface2 hover:text-ink disabled:opacity-50"
+          className="absolute end-3 top-3 grid size-8 place-items-center rounded-[12px] text-muted transition-colors hover:bg-surface2 hover:text-ink disabled:opacity-50"
         >
           <X size={16} />
         </button>
@@ -160,7 +160,7 @@ export function ConfirmDialog({
               {req.title}
             </h3>
             {req.description ? (
-              <p className="text-base leading-relaxed text-muted">{req.description}</p>
+              <p className="text-[18px] leading-relaxed text-muted">{req.description}</p>
             ) : null}
           </div>
         </div>
@@ -172,7 +172,7 @@ export function ConfirmDialog({
             onChange={(e) => setTyped(e.target.value)}
             placeholder={`اكتب «${request.requireText}» للتأكيد`}
             aria-label={`اكتب ${request.requireText} للتأكيد`}
-            className="h-11 w-full rounded-[12px] border border-line bg-surface2 px-4.5 text-sm text-ink outline-none transition-colors focus:border-brand"
+            className="h-11 w-full rounded-[12px] border border-line bg-surface2 px-4 text-sm text-ink outline-none transition-colors focus:border-brand"
             dir="rtl"
           />
         ) : null}
@@ -183,7 +183,7 @@ export function ConfirmDialog({
         ) : null}
 
         {gateHint ? (
-          <p role="alert" className="rounded-[8px] bg-danger/10 px-4 py-2 text-xs font-bold text-danger">
+          <p role="alert" className="rounded-[12px] bg-danger/10 px-4 py-2 text-xs font-bold text-danger">
             {gateHint}
           </p>
         ) : null}

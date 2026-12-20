@@ -32,7 +32,7 @@ type Course = { id: string; title: string };
 
 const th = "whitespace-nowrap px-4 py-4 text-right text-xs font-bold text-muted";
 const td = "px-4 py-4 align-middle text-sm text-ink";
-const field = "w-full border-0 border-b border-line bg-transparent px-0 py-2 text-sm text-ink outline-none focus:border-brand";
+const field = "w-full border-0 border-b border-line bg-transparent px-2 py-2 text-sm text-ink outline-none focus:border-brand";
 const lbl = "text-xs font-bold text-muted";
 
 const KIND: Record<string, string> = {
@@ -156,7 +156,7 @@ export function CouponsManageScreen({
           hint={tableOnly ? "كل الكوبونات وأكوادها وحالتها في جدول واحد" : "كل كوبون باستخدامه وحالته"}
         />
         {coupons.length === 0 ? (
-          <p className="py-10 text-center text-base text-muted">لا توجد كوبونات بعد.</p>
+          <p className="py-10 text-center text-[18px] text-muted">لا توجد كوبونات بعد.</p>
         ) : (
           <>
             <MobileList

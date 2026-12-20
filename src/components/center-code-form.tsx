@@ -51,7 +51,7 @@ export function CenterCodeForm() {
   }
 
   return (
-    <div className="space-y-3 rounded-[6px] border border-sr-line bg-sr-panel p-5">
+    <div className="space-y-4 rounded-[6px] border border-sr-line bg-sr-panel p-6">
       {/* The reference's own two lines, verbatim. */}
       <p className="text-sm font-bold text-sr-ink">لو كانت طالب سنتر :</p>
       <p className="text-sm text-sr-muted">
@@ -100,7 +100,7 @@ export function CenterCodeForm() {
       ) : null}
 
       {done ? (
-        <p className="flex items-center gap-2 rounded-[6px] border border-success/30 bg-success/10 px-3.5 py-2.5 text-sm text-success">
+        <p className="flex items-center gap-2 rounded-[6px] border border-success/30 bg-success/10 px-4.5 py-2 text-sm text-success">
           <BadgeCheck size={16} className="shrink-0" />
           اتفتح لك كورس «{done.courseTitle}» — تقدر تبدأ من كورساتي.
         </p>

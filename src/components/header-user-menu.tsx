@@ -78,7 +78,7 @@ export function HeaderUserMenu({
   const initial = (name || "?").trim().charAt(0);
 
   return (
-    <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+    <div className="flex shrink-0 items-center gap-2 sm:gap-4">
       {/* Bell */}
       <div className="relative" ref={bellRef}>
         <button
@@ -97,7 +97,7 @@ export function HeaderUserMenu({
             <div
               role="dialog"
               aria-label="قائمة الإشعارات"
-              className="absolute start-0 top-full z-50 mt-[11px] w-48 rounded-[6px] bg-[#F3F4F6] py-3 text-center text-base leading-6 text-[#6B7280] dark:bg-[#111827] dark:text-white max-sm:mt-[10px] max-sm:text-[15px] max-sm:leading-[23px]"
+              className="absolute start-0 top-full z-50 mt-[11px] w-48 rounded-[6px] bg-[#F3F4F6] py-4 text-center text-[18px] leading-6 text-[#6B7280] dark:bg-[#111827] dark:text-white max-sm:mt-[10px] max-sm:text-[15px] max-sm:leading-[23px]"
             >
               لا توجد لديك اشعارات
             </div>
@@ -109,13 +109,13 @@ export function HeaderUserMenu({
             >
               <ul className="max-h-80 divide-y divide-line overflow-y-auto">
                 {notes.map((n) => (
-                  <li key={n.id} className="px-4 py-3">
+                  <li key={n.id} className="px-4 py-4">
                     <p className="text-sm font-bold text-ink">{n.title}</p>
                     {n.body ? <p className="mt-0.5 line-clamp-2 text-sm text-muted">{n.body}</p> : null}
                   </li>
                 ))}
               </ul>
-              <div className="border-t border-line px-4 py-2.5 text-center">
+              <div className="border-t border-line px-4 py-2 text-center">
                 <Link href="/notifications" className="text-xs font-bold text-sr-primary">
                   عرض الكل ←
                 </Link>
@@ -146,7 +146,7 @@ export function HeaderUserMenu({
             role="menu"
             className="absolute end-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-[6px] border border-line bg-surface shadow-lift"
           >
-            <div className="border-b border-line px-4 py-3">
+            <div className="border-b border-line px-4 py-4">
               <p className="truncate text-sm font-bold text-ink">اهلًا {name}</p>
               <p className="mt-0.5 text-xs text-muted">{roleLabel}</p>
             </div>
@@ -155,42 +155,42 @@ export function HeaderUserMenu({
             <Link
               href="/"
               role="menuitem"
-              className="flex items-center gap-2 px-4 py-2.5 text-sm text-ink hover:bg-surface2"
+              className="flex items-center gap-2 px-4 py-2 text-sm text-ink hover:bg-surface2"
             >
               <Home size={15} /> الصفحة الرئيسية
             </Link>
             <Link
               href="/dashboard/community"
               role="menuitem"
-              className="flex items-center gap-2 px-4 py-2.5 text-sm text-ink hover:bg-surface2"
+              className="flex items-center gap-2 px-4 py-2 text-sm text-ink hover:bg-surface2"
             >
               <MessagesSquare size={15} /> منتدى الطلبة
             </Link>
             <Link
               href="/dashboard/wallet"
               role="menuitem"
-              className="flex items-center gap-2 px-4 py-2.5 text-sm text-ink hover:bg-surface2"
+              className="flex items-center gap-2 px-4 py-2 text-sm text-ink hover:bg-surface2"
             >
               <Ticket size={15} /> شحن كود
             </Link>
             <Link
               href="/dashboard/courses"
               role="menuitem"
-              className="flex items-center gap-2 px-4 py-2.5 text-sm text-ink hover:bg-surface2"
+              className="flex items-center gap-2 px-4 py-2 text-sm text-ink hover:bg-surface2"
             >
               <BookOpen size={15} /> كورساتي
             </Link>
             <Link
               href={dashboardHref}
               role="menuitem"
-              className="flex items-center gap-2 px-4 py-2.5 text-sm text-ink hover:bg-surface2"
+              className="flex items-center gap-2 px-4 py-2 text-sm text-ink hover:bg-surface2"
             >
               <UserRound size={15} /> لوحة الطالب
             </Link>
             <Link
               href="/dashboard/settings?tab=profile"
               role="menuitem"
-              className="flex items-center gap-2 px-4 py-2.5 text-sm text-ink hover:bg-surface2"
+              className="flex items-center gap-2 px-4 py-2 text-sm text-ink hover:bg-surface2"
             >
               <Settings size={15} /> حسابي
             </Link>
@@ -198,7 +198,7 @@ export function HeaderUserMenu({
               type="button"
               role="menuitem"
               onClick={logout}
-              className="flex w-full items-center gap-2 border-t border-line px-4 py-2.5 text-start text-sm text-ink hover:bg-surface2"
+              className="flex w-full items-center gap-2 border-t border-line px-4 py-2 text-start text-sm text-ink hover:bg-surface2"
             >
               <LogOut size={15} /> تسجيل الخروج
             </button>

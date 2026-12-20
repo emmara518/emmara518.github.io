@@ -51,9 +51,9 @@ export default async function ParentHomePage() {
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">
           {children.map((child) => (
-            <Card key={child.id} hover className="type-corner-mark flex flex-col gap-4 p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3">
+            <Card key={child.id} hover className="type-corner-mark flex flex-col gap-4 p-6">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-center gap-4">
                   <Avatar name={child.name} src={child.avatarUrl} size="lg" tone="brand" className="size-11" />
                   <div className="min-w-0 space-y-0.5 leading-tight">
                     <p className="truncate type-card-heading">{child.name}</p>
@@ -66,17 +66,17 @@ export default async function ParentHomePage() {
               </div>
 
               <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-xl bg-surface2/60 px-2 py-3">
+                <div className="rounded-[12px] bg-surface2/60 px-2 py-4">
                   <BookOpen size={15} className="mx-auto text-brand" aria-hidden />
                   <p className="mt-1 type-stat-display text-2xl">{child.activeCourses}</p>
                   <p className="mt-0.5 text-xs font-bold uppercase tracking-tag text-muted">كورس نشط</p>
                 </div>
-                <div className="rounded-xl bg-surface2/60 px-2 py-3">
+                <div className="rounded-[12px] bg-surface2/60 px-2 py-4">
                   <ClipboardCheck size={15} className="mx-auto text-brand" aria-hidden />
                   <p className="mt-1 type-stat-display text-2xl">{child.attemptsCount}</p>
                   <p className="mt-0.5 text-xs font-bold uppercase tracking-tag text-muted">اختبار محلول</p>
                 </div>
-                <div className="rounded-xl bg-surface2/60 px-2 py-3">
+                <div className="rounded-[12px] bg-surface2/60 px-2 py-4">
                   <Award size={15} className="mx-auto text-[var(--gold-ink)]" aria-hidden />
                   <p className="mt-1 type-stat-display text-2xl">{child.avgPercent ?? "—"}%</p>
                   <p className="mt-0.5 text-xs font-bold uppercase tracking-tag text-muted">متوسط الدرجات</p>

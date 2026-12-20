@@ -35,7 +35,7 @@ export default async function ProgressPage() {
       <PageHeader title="تقدمي" subtitle="ملخص تقدمك الحقيقي عبر كورساتك واختباراتك" overline="تقدمي" />
 
       {/* stat strip */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 [&>*]:min-w-0">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 [&>*]:min-w-0">
         {[
           { label: "متوسط التقدم", value: `${avg}%` },
           { label: "دروس مكتملة", value: totals.completed },
@@ -47,7 +47,7 @@ export default async function ProgressPage() {
               ]
             : []),
         ].map((c) => (
-          <Card key={c.label} className="px-4 py-3.5">
+          <Card key={c.label} className="px-4 py-4.5">
             <span className="block type-stat-display">{c.value}</span>
             <span className="mt-0.5 block text-xs font-bold uppercase tracking-tag text-muted">{c.label}</span>
           </Card>
@@ -55,7 +55,7 @@ export default async function ProgressPage() {
       </div>
 
       {/* per-course progress */}
-      <section className="space-y-3">
+      <section className="space-y-4">
         <h2 className="type-section-heading">تقدم الكورسات</h2>
         {enrollments.length === 0 ? (
           <EmptyState
@@ -63,7 +63,7 @@ export default async function ProgressPage() {
             title="لا توجد كورسات نشطة بعد."
             hint="اشترك في كورس لبدء تتبع تقدمك."
             action={
-              <Link href="/courses" className="rounded-xl bg-brand px-3.5 py-2 text-sm font-semibold text-white">
+              <Link href="/courses" className="rounded-[12px] bg-brand px-4.5 py-2 text-sm font-semibold text-white">
                 تصفح الكورسات
               </Link>
             }
@@ -73,15 +73,15 @@ export default async function ProgressPage() {
             {enrollments.map((e) => {
               const pct = e.progress.total > 0 ? Math.round((e.progress.completed / e.progress.total) * 100) : 0;
               return (
-                <div key={e.id} className="space-y-2 px-4 py-3.5">
-                  <div className="flex items-center justify-between gap-3">
+                <div key={e.id} className="space-y-2 px-4 py-4.5">
+                  <div className="flex items-center justify-between gap-4">
                     <Link
                       href={`/dashboard/courses/${e.slug}`}
-                      className="truncate text-sm font-extrabold text-ink hover:text-brand"
+                      className="truncate text-sm font-bold text-ink hover:text-brand"
                     >
                       {e.title}
                     </Link>
-                    <span className="shrink-0 font-mono text-sm font-black text-brand">{pct}%</span>
+                    <span className="shrink-0 font-mono text-sm font-bold text-brand">{pct}%</span>
                   </div>
                   <Progress value={pct} />
                   <p className="font-mono text-xs text-muted">
@@ -95,7 +95,7 @@ export default async function ProgressPage() {
       </section>
 
       {/* exam results */}
-      <section className="space-y-3">
+      <section className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="type-section-heading">نتائج الاختبارات</h2>
           <Link href="/dashboard/exams" className="text-sm font-bold text-brand hover:underline">
@@ -109,9 +109,9 @@ export default async function ProgressPage() {
             {attempts.map((a) => {
               const ratio = a.score / Math.max(a.totalMarks, 1);
               return (
-                <div key={a.id} className="flex items-center justify-between gap-3 px-4 py-3">
+                <div key={a.id} className="flex items-center justify-between gap-4 px-4 py-4">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-extrabold text-ink">{a.examTitle}</p>
+                    <p className="truncate text-sm font-bold text-ink">{a.examTitle}</p>
                     <p className="mt-0.5 font-mono text-xs text-muted">{formatDateTime(a.submittedAt)}</p>
                   </div>
                   <Badge tone={ratio >= 0.6 ? "success" : "danger"}>

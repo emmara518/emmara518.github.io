@@ -77,9 +77,9 @@ export function SettingsNotificationsForm({ initial }: { initial: UserPreference
   return (
     <Card className="divide-y divide-line p-0">
       {ROWS.map((row) => (
-        <div key={row.key} className="flex items-center justify-between gap-4 px-4 py-3.5">
+        <div key={row.key} className="flex items-center justify-between gap-4 px-4 py-4.5">
           <div className="min-w-0 space-y-0.5">
-            <p className="text-base font-bold text-ink">{row.title}</p>
+            <p className="text-[18px] font-bold text-ink">{row.title}</p>
             <p className="text-xs leading-relaxed text-muted">{row.hint}</p>
           </div>
           <Switch
@@ -90,7 +90,7 @@ export function SettingsNotificationsForm({ initial }: { initial: UserPreference
           />
         </div>
       ))}
-      <div className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs">
+      <div className="flex items-center justify-between gap-4 px-4 py-2 text-xs">
         <span className="text-muted">
           {error ? (
             <span className="font-semibold text-danger">{error}</span>

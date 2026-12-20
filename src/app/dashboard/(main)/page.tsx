@@ -109,10 +109,10 @@ export default async function StudentDashboardPage({
              sidebar is ten items and stays ten (see reference/README.md). */}
       <Link
         href="/dashboard/community"
-        className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4 transition-colors hover:border-brand"
+        className="flex items-center justify-between gap-4 rounded-[12px] border border-line bg-surface p-4 transition-colors hover:border-brand"
       >
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface2 text-brand">
+        <div className="flex min-w-0 items-center gap-4">
+          <span className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-surface2 text-brand">
             <MessagesSquare className="size-4" />
           </span>
           <div className="min-w-0">
@@ -133,7 +133,7 @@ export default async function StudentDashboardPage({
           <WalletCard balanceCents={data.wallet.balanceCents} transactions={data.wallet.transactions} />
         </div>
 
-        <section className="min-w-0 space-y-3">
+        <section className="min-w-0 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="type-section-heading">فواتيري</h2>
             <Link href="/dashboard/invoices" className="text-sm font-bold text-brand hover:underline">

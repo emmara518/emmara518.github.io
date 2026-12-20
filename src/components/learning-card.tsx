@@ -14,16 +14,16 @@ export type LearningCardEnrollment = {
 export function LearningCard({ e }: { e: LearningCardEnrollment }) {
   const pct = e.progress.total > 0 ? Math.round((e.progress.completed / e.progress.total) * 100) : 0;
   return (
-    <Card hover className="flex flex-col gap-3 p-4">
-      <div className="flex items-start justify-between gap-3">
+    <Card hover className="flex flex-col gap-4 p-4">
+      <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="truncate type-card-heading">{e.title}</p>
-          <div className="mt-1.5 flex gap-1.5">
+          <div className="mt-1.5 flex gap-2">
             <Badge tone="brand">{e.subjectName}</Badge>
             <Badge tone="muted">{e.gradeName}</Badge>
           </div>
         </div>
-        <span className="shrink-0 font-mono text-base font-black text-brand">{pct}%</span>
+        <span className="shrink-0 font-mono text-[18px] font-bold text-brand">{pct}%</span>
       </div>
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface2">
         <div
@@ -37,7 +37,7 @@ export function LearningCard({ e }: { e: LearningCardEnrollment }) {
         </span>
         <Link
           href={`/dashboard/courses/${e.slug}`}
-          className="inline-flex items-center gap-1 text-sm font-extrabold text-brand hover:underline"
+          className="inline-flex items-center gap-2 text-sm font-bold text-brand hover:underline"
         >
           كمل
           <ArrowLeft size={13} />

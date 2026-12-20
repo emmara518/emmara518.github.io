@@ -190,7 +190,7 @@ export function ExamQuestionsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-3"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4"
       role="dialog"
       aria-modal="true"
       aria-label={`أسئلة ${examTitle}`}
@@ -201,15 +201,15 @@ export function ExamQuestionsModal({
         }
       }}
     >
-      <div className="my-2 flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-line bg-surface">
-        <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3">
+      <div className="my-2 flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-[16px] border border-line bg-surface">
+        <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-4 py-4">
           <div className="min-w-0">
-            <p className="truncate text-base font-black text-ink">أسئلة: {examTitle}</p>
+            <p className="truncate text-[18px] font-bold text-ink">أسئلة: {examTitle}</p>
             <p className="text-xs text-muted">
               {questionsLabel(attached.length)} · إجمالي {marksLabel(totalMarks)}
             </p>
           </div>
-          <button type="button" onClick={() => void requestClose()} aria-label="إغلاق" className="rounded-lg p-2 text-muted hover:bg-surface2 hover:text-ink">
+          <button type="button" onClick={() => void requestClose()} aria-label="إغلاق" className="rounded-[12px] p-2 text-muted hover:bg-surface2 hover:text-ink">
             <X size={16} />
           </button>
         </div>
@@ -219,19 +219,19 @@ export function ExamQuestionsModal({
         <div className="grid min-h-0 flex-1 grid-cols-1 gap-0 overflow-hidden md:grid-cols-2">
           <div className="flex min-h-0 flex-col overflow-hidden border-b border-line md:border-b-0 md:border-l">
             <p className="px-4 pt-3 text-xs font-bold text-muted">الأسئلة المضافة</p>
-            <ul className="min-h-0 flex-1 space-y-1.5 overflow-y-auto p-3">
+            <ul className="min-h-0 flex-1 space-y-1.5 overflow-y-auto p-4">
               {attached.length === 0 ? (
-                <li className="rounded-xl border border-dashed border-line p-4 text-center text-xs text-muted">
+                <li className="rounded-[12px] border border-dashed border-line p-4 text-center text-xs text-muted">
                   مفيش أسئلة على الامتحان — ضيف من البنك على الشمال.
                 </li>
               ) : null}
               {attached.map((q, i) => (
-                <li key={q.id} className="flex items-start gap-2 rounded-xl border border-line bg-surface2/50 p-2.5">
-                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-md bg-surface text-[11px] font-bold tabular-nums text-muted">
+                <li key={q.id} className="flex items-start gap-2 rounded-[12px] border border-line bg-surface2/50 p-2.5">
+                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-[12px] bg-surface text-[11px] font-bold tabular-nums text-muted">
                     {i + 1}
                   </span>
                   <p className="min-w-0 flex-1 text-xs leading-6 text-ink">{q.prompt}</p>
-                  <span className="flex shrink-0 items-center gap-1">
+                  <span className="flex shrink-0 items-center gap-2">
                     <input
                       type="number"
                       inputMode="numeric"
@@ -248,20 +248,20 @@ export function ExamQuestionsModal({
                         if (e.key === "Enter") e.currentTarget.blur();
                       }}
                       aria-label={`درجة السؤال ${i + 1}`}
-                      className="h-8 w-12 rounded-md border border-line bg-surface px-1 text-center text-[11px] font-bold tabular-nums text-ink disabled:opacity-50"
+                      className="h-8 w-12 rounded-[12px] border border-line bg-surface px-2 text-center text-[11px] font-bold tabular-nums text-ink disabled:opacity-50"
                     />
                     <span className="text-[11px] text-muted">د</span>
                   </span>
                   {/* Side by side, 32px each: stacked 17px arrows were a
                       mis-tap waiting to happen on a 390 phone. */}
-                  <span className="flex shrink-0 items-center gap-1">
+                  <span className="flex shrink-0 items-center gap-2">
                     <button
                       type="button"
                       disabled={busy || i === 0}
                       onClick={() => void move(i, -1)}
                       aria-label={`حرّك السؤال ${i + 1} لأعلى`}
                       title="لأعلى"
-                      className="grid size-8 touch-manipulation place-items-center rounded-lg text-muted transition-colors hover:bg-surface2 hover:text-ink disabled:opacity-25"
+                      className="grid size-8 touch-manipulation place-items-center rounded-[12px] text-muted transition-colors hover:bg-surface2 hover:text-ink disabled:opacity-25"
                     >
                       <ChevronUp size={14} />
                     </button>
@@ -271,7 +271,7 @@ export function ExamQuestionsModal({
                       onClick={() => void move(i, 1)}
                       aria-label={`حرّك السؤال ${i + 1} لأسفل`}
                       title="لأسفل"
-                      className="grid size-8 touch-manipulation place-items-center rounded-lg text-muted transition-colors hover:bg-surface2 hover:text-ink disabled:opacity-25"
+                      className="grid size-8 touch-manipulation place-items-center rounded-[12px] text-muted transition-colors hover:bg-surface2 hover:text-ink disabled:opacity-25"
                     >
                       <ChevronDown size={14} />
                     </button>
@@ -281,7 +281,7 @@ export function ExamQuestionsModal({
                     disabled={busy}
                     onClick={() => void detach(q.questionId)}
                     aria-label={`إزالة السؤال ${i + 1}`}
-                    className="shrink-0 rounded-md p-1 text-muted hover:bg-danger/10 hover:text-danger disabled:opacity-40"
+                    className="shrink-0 rounded-[12px] p-2 text-muted hover:bg-danger/10 hover:text-danger disabled:opacity-40"
                   >
                     <Trash2 size={13} />
                   </button>
@@ -291,7 +291,7 @@ export function ExamQuestionsModal({
           </div>
 
           <div className="flex min-h-0 flex-col overflow-hidden">
-            <div className="space-y-2 px-3 pt-3">
+            <div className="space-y-2 px-4 pt-3">
               <div className="relative">
                 <Search size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-muted" />
                 <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ابحث في بنك الأسئلة" className="h-9 pr-8 text-xs" />
@@ -301,11 +301,11 @@ export function ExamQuestionsModal({
                 إضافة المحدد ({picked.size})
               </Button>
             </div>
-            <ul className="min-h-0 flex-1 space-y-1.5 overflow-y-auto p-3">
-              {visible.length === 0 ? <li className="p-3 text-center text-xs text-muted">مفيش أسئلة متاحة بالبحث ده.</li> : null}
+            <ul className="min-h-0 flex-1 space-y-1.5 overflow-y-auto p-4">
+              {visible.length === 0 ? <li className="p-4 text-center text-xs text-muted">مفيش أسئلة متاحة بالبحث ده.</li> : null}
               {visible.map((q) => (
                 <li key={q.id}>
-                  <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-line p-2.5 hover:border-brand/40">
+                  <label className="flex cursor-pointer items-start gap-2 rounded-[12px] border border-line p-2.5 hover:border-brand/40">
                     <input
                       type="checkbox"
                       checked={picked.has(q.id)}

@@ -48,12 +48,12 @@ export function ExcelDownload({
   }
 
   return (
-    <div className={cn("flex flex-col items-end gap-1", className)}>
+    <div className={cn("flex flex-col items-end gap-2", className)}>
       <button
         type="button"
         onClick={download}
         disabled={busy}
-        className="excel-download-btn inline-flex min-h-10 items-center gap-2 rounded-[6px] border border-[#cbd5e1] bg-white px-3 text-sm font-bold text-sr-ink transition-colors hover:border-sr-primary hover:text-sr-primary disabled:opacity-60"
+        className="excel-download-btn inline-flex min-h-10 items-center gap-2 rounded-[6px] border border-[#cbd5e1] bg-white px-4 text-sm font-bold text-sr-ink transition-colors hover:border-sr-primary hover:text-sr-primary disabled:opacity-60"
       >
         {busy ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
         تحميل ملف اكسيل

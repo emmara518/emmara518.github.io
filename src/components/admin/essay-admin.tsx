@@ -18,7 +18,7 @@ type Student = { id: string; name: string };
 
 const th = "whitespace-nowrap px-4 py-4 text-right text-xs font-bold text-muted";
 const td = "px-4 py-4 align-middle text-sm text-ink";
-const field = "w-full border-0 border-b border-line bg-transparent px-0 py-2 text-sm text-ink outline-none focus:border-brand";
+const field = "w-full border-0 border-b border-line bg-transparent px-2 py-2 text-sm text-ink outline-none focus:border-brand";
 const lbl = "text-xs font-bold text-muted";
 const DECISION: Record<string, { label: string; tone: "success" | "danger" | "gold" | "muted" }> = {
   approved: { label: "مقبول", tone: "success" },
@@ -77,7 +77,7 @@ export function EssayScheduleScreen() {
       <Card className="space-y-4 p-6">
         <SectionHeader icon={CalendarClock} title="المواعيد" count={rows.length} hint="عدد المراجعات والمسلَّمة ظاهر لكل سؤال" />
         {rows.length === 0 ? (
-          <p className="py-10 text-center text-base text-muted">لا توجد أسئلة مقالية بعد.</p>
+          <p className="py-10 text-center text-[18px] text-muted">لا توجد أسئلة مقالية بعد.</p>
         ) : (
           <>
           <MobileList
@@ -198,7 +198,7 @@ export function EssayReviewScreen() {
       <Card className="space-y-4 p-6">
         <SectionHeader icon={ClipboardCheck} title="المراجعات المسجلة" count={reviews.length} hint="كل مراجعة باسم المصحح ووقتها" />
         {reviews.length === 0 ? (
-          <p className="py-10 text-center text-base text-muted">لا توجد مراجعات بعد.</p>
+          <p className="py-10 text-center text-[18px] text-muted">لا توجد مراجعات بعد.</p>
         ) : (
           <>
           <MobileList
@@ -271,7 +271,7 @@ export function PrepaidLessonsScreen() {
       <SectionHeader icon={Lock} title="تعديل المحاضرات مسبقة الدفع" count={rows.length} hint="المحاضرة مسبقة الدفع الطالب بيدفع تمنها لوحده بدل اشتراك الكورس كله" />
       {note && <p className="rounded-[12px] bg-surface2 px-4 py-2 text-xs font-semibold text-muted">{note}</p>}
       {rows.length === 0 ? (
-        <p className="py-10 text-center text-base text-muted">لا توجد محاضرات.</p>
+        <p className="py-10 text-center text-[18px] text-muted">لا توجد محاضرات.</p>
       ) : (
         <>
         <MobileList
@@ -321,7 +321,7 @@ export function PrepaidLessonsScreen() {
                         type="number" min="0" aria-label={`سعر ${l.title}`}
                         value={prices[l.id] ?? (l.prepaidPriceCents ? String(l.prepaidPriceCents / 100) : "")}
                         onChange={(e) => setPrices({ ...prices, [l.id]: e.target.value })}
-                        className="w-16 border-0 border-b border-line bg-transparent px-0 py-1 text-sm tabular-nums text-ink outline-none focus:border-brand"
+                        className="w-16 border-0 border-b border-line bg-transparent px-2 py-2 text-sm tabular-nums text-ink outline-none focus:border-brand"
                       />
                       <Button type="button" variant="outline" size="sm" className="h-9 text-xs" onClick={() => void save(l, true)}>تفعيل</Button>
                       <Button type="button" variant="outline" size="sm" className="h-9 text-xs" onClick={() => void save(l, false)}>إلغاء</Button>
@@ -371,7 +371,7 @@ export function SessionRevocationScreen() {
       />
       {note && <p className="rounded-[12px] bg-surface2 px-4 py-2 text-xs font-semibold text-muted">{note}</p>}
       {rows.length === 0 ? (
-        <p className="py-10 text-center text-base text-muted">لا توجد جلسات في هذه القائمة.</p>
+        <p className="py-10 text-center text-[18px] text-muted">لا توجد جلسات في هذه القائمة.</p>
       ) : (
         <>
         <MobileList
@@ -517,7 +517,7 @@ export function EssayFollowupScreen() {
         {loading ? (
           <p className="py-10 text-center text-sm text-muted">جارِ التحميل…</p>
         ) : table.length === 0 ? (
-          <p className="py-10 text-center text-base text-muted">مفيش مراجعات مسجّلة لسه.</p>
+          <p className="py-10 text-center text-[18px] text-muted">مفيش مراجعات مسجّلة لسه.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[40rem] border-collapse text-sm">
@@ -608,7 +608,7 @@ export function EssayReviewByDateScreen() {
       {loading ? (
         <p className="py-10 text-center text-sm text-muted">جارِ التحميل…</p>
       ) : rows.length === 0 ? (
-        <p className="py-10 text-center text-base text-muted">مفيش مراجعات في الفترة دي.</p>
+        <p className="py-10 text-center text-[18px] text-muted">مفيش مراجعات في الفترة دي.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[40rem] border-collapse text-sm">

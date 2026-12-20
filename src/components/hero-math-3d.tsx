@@ -135,8 +135,8 @@ export function HeroMath3DUniverse() {
   return (
     <div className="relative w-full max-w-xl mx-auto select-none" id="hero-3d-math-universe">
       {/* Top Interactive HUD Bar */}
-      <div className="mb-3 flex items-center justify-between gap-2 px-2">
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-900/90 border border-slate-800 backdrop-blur-md">
+      <div className="mb-4 flex items-center justify-between gap-2 px-2">
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-[16px] bg-slate-900/90 border border-slate-800 backdrop-blur-md">
           <span className="relative flex size-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75" />
             <span className="relative inline-flex rounded-full size-2 bg-neon-lime" />
@@ -147,11 +147,11 @@ export function HeroMath3DUniverse() {
         </div>
 
         {/* Orbit Controls */}
-        <div className="flex items-center gap-1 bg-slate-900/90 border border-slate-800 rounded-2xl p-1 backdrop-blur-md">
+        <div className="flex items-center gap-2 bg-slate-900/90 border border-slate-800 rounded-[16px] p-2 backdrop-blur-md">
           <button
             type="button"
             onClick={() => setIsPlaying((p) => !p)}
-            className="p-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
+            className="p-2 rounded-[12px] text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
             title={isPlaying ? "إيقاف المدار مؤقتًا" : "تشغيل المدار"}
           >
             {isPlaying ? <Pause size={14} /> : <Play size={14} fill="currentColor" />}
@@ -159,7 +159,7 @@ export function HeroMath3DUniverse() {
           <button
             type="button"
             onClick={() => setSpeedMultiplier((prev) => (prev === 1 ? 2 : prev === 2 ? 0.5 : 1))}
-            className="px-2 py-1 rounded-xl font-mono text-xs font-bold text-[var(--gold-ink)] hover:bg-slate-800 transition-colors"
+            className="px-2 py-2 rounded-[12px] font-mono text-xs font-bold text-[var(--gold-ink)] hover:bg-slate-800 transition-colors"
             title="تغيير السرعة"
           >
             {speedMultiplier}x
@@ -167,7 +167,7 @@ export function HeroMath3DUniverse() {
           <button
             type="button"
             onClick={() => setAngle((prev) => (prev + 90) % 360)}
-            className="p-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
+            className="p-2 rounded-[12px] text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
             title="تدوير ربع دورة"
           >
             <RotateCw size={14} />
@@ -259,8 +259,8 @@ export function HeroMath3DUniverse() {
             <div className="absolute -bottom-6 w-56 h-12 rounded-full bg-surface2 blur-md pointer-events-none" />
 
             {/* Teacher Image Container */}
-            <div className="relative size-56 sm:size-64 rounded-3xl border-2 border-yellow-400/40 bg-surface2 p-1.5 shadow-[0_20px_50px_rgba(255,196,0,0.3)] overflow-hidden group">
-              <div className="relative size-full rounded-2xl overflow-hidden">
+            <div className="relative size-56 sm:size-64 rounded-3xl border-2 border-yellow-400/40 bg-surface2 p-2 shadow-[0_20px_50px_rgba(255,196,0,0.3)] overflow-hidden group">
+              <div className="relative size-full rounded-[16px] overflow-hidden">
                 <Image
                   src="/images/assets/teacher.webp"
                   alt="أستاذ محمد سعيد — خبير تدريس الرياضيات"
@@ -273,20 +273,20 @@ export function HeroMath3DUniverse() {
               </div>
 
               {/* Floating Verified Badge */}
-              <div className="absolute top-3 right-3 flex items-center gap-1 rounded-full bg-slate-950/90 border border-yellow-400/50 px-2 py-0.5 shadow-lg backdrop-blur-md">
+              <div className="absolute top-3 right-3 flex items-center gap-2 rounded-full bg-slate-950/90 border border-yellow-400/50 px-2 py-2 shadow-lg backdrop-blur-md">
                 <CheckCircle2 size={12} className="text-[var(--gold-ink)]" />
-                <span className="text-xs font-black text-[var(--gold-ink)]">معتمد</span>
+                <span className="text-xs font-bold text-[var(--gold-ink)]">معتمد</span>
               </div>
             </div>
 
             {/* Teacher Floating Name Plate */}
             <div
-              className="mt-2.5 rounded-2xl bg-slate-900/95 border border-yellow-400/40 px-4 py-2 text-center backdrop-blur-md shadow-xl"
+              className="mt-2.5 rounded-[16px] bg-slate-900/95 border border-yellow-400/40 px-4 py-2 text-center backdrop-blur-md shadow-xl"
               style={{ transform: "translateZ(30px)" }}
             >
-              <div className="flex items-center justify-center gap-1.5">
+              <div className="flex items-center justify-center gap-2">
                 <GraduationCap size={14} className="text-[var(--gold-ink)]" />
-                <h3 className="text-sm sm:text-base font-black text-white">أ/ محمد سعيد</h3>
+                <h3 className="text-sm sm:text-[18px] font-bold text-white">أ/ محمد سعيد</h3>
               </div>
               <p className="text-xs font-bold text-slate-300 mt-0.5">
                 خبير تدريس الرياضيات للمرحلتين الإعدادية والثانوية
@@ -322,7 +322,7 @@ export function HeroMath3DUniverse() {
                     className="object-contain filter drop-shadow-[0_0_16px_rgba(255,196,0,0.45)] group-hover:drop-shadow-[0_0_28px_rgba(255,196,0,0.85)] transition-all pointer-events-none transform-gpu group-hover:scale-110"
                   />
                 </div>
-                <span className="mt-0.5 font-mono text-xs font-black text-[#FFC400] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] bg-black/40 backdrop-blur-sm px-2 py-0.5 rounded-full border border-yellow-400/30">
+                <span className="mt-0.5 font-mono text-xs font-bold text-[#FFC400] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] bg-black/40 backdrop-blur-sm px-2 py-2 rounded-full border border-yellow-400/30">
                   {item.glyph}
                 </span>
               </div>
@@ -330,18 +330,18 @@ export function HeroMath3DUniverse() {
         </div>
 
         {/* Drag Hint on Bottom */}
-        <div className="absolute bottom-2 inset-x-0 text-center text-xs text-slate-400 font-medium pointer-events-none flex items-center justify-center gap-1">
+        <div className="absolute bottom-2 inset-x-0 text-center text-xs text-slate-400 font-semibold pointer-events-none flex items-center justify-center gap-2">
           <Sparkles size={11} className="text-[var(--gold-ink)] animate-spin-slow" />
           <span>اسحب بالماوس للتدوير الحر ثلاثي الأبعاد</span>
         </div>
       </div>
 
       {/* Dynamic Hover / Active Concept Inspector Card */}
-      <div className="mt-3 rounded-2xl border border-line bg-surface p-3.5 shadow-lg transition-all">
+      <div className="mt-4 rounded-[16px] border border-line bg-surface p-4.5 shadow-lg transition-all">
         {hoveredSymbol ? (
-          <div className="flex items-center justify-between gap-3 animate-fade-in">
-            <div className="flex items-center gap-3">
-              <div className="relative size-11 rounded-xl bg-slate-900 border border-yellow-400/60 p-1 shrink-0">
+          <div className="flex items-center justify-between gap-4 animate-fade-in">
+            <div className="flex items-center gap-4">
+              <div className="relative size-11 rounded-[12px] bg-slate-900 border border-yellow-400/60 p-2 shrink-0">
                 <Image
                   src={hoveredSymbol.imageSrc}
                   alt={hoveredSymbol.label}
@@ -352,13 +352,13 @@ export function HeroMath3DUniverse() {
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-black text-[var(--gold-ink)]">{hoveredSymbol.glyph}</span>
+                  <span className="font-mono text-xs font-bold text-[var(--gold-ink)]">{hoveredSymbol.glyph}</span>
                   <span className="text-sm font-bold text-ink">{hoveredSymbol.label}</span>
                 </div>
                 <span className="text-xs font-semibold text-muted">{hoveredSymbol.branch}</span>
               </div>
             </div>
-            <div className="text-left font-mono text-xs font-black text-[var(--gold-ink)] bg-slate-900/80 px-2.5 py-1 rounded-lg border border-slate-700">
+            <div className="text-left font-mono text-xs font-bold text-[var(--gold-ink)] bg-slate-900/80 px-2 py-2 rounded-[12px] border border-slate-700">
               {hoveredSymbol.formula.split("·")[0]}
             </div>
           </div>

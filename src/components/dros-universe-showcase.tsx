@@ -149,7 +149,7 @@ export function DrosUniverseShowcase() {
       {/* ─────────────────────────────────────────────────────────────
           1. EDITORIAL TOP NAVIGATION
          ───────────────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-[60] bg-bg/90 dark:bg-[#0F1413]/95 backdrop-blur-md border-b border-line px-3 sm:px-8 py-3.5 transition-colors">
+      <header className="sticky top-0 z-[60] bg-bg/90 dark:bg-[#0F1413]/95 backdrop-blur-md border-b border-line px-4 sm:px-8 py-4.5 transition-colors">
         <div className="mx-auto max-w-7xl flex min-w-0 items-center justify-between gap-2 sm:gap-4">
           
           {/* Brand Identity — compact mark below sm so brand + search +
@@ -168,7 +168,7 @@ export function DrosUniverseShowcase() {
               control outside the viewport. Below lg the page's own CTAs and
               stage cards carry navigation (same as the existing mobile
               pattern); 1024px+ rendering is unchanged. */}
-          <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-muted font-ui">
+          <nav className="hidden lg:flex items-center gap-7 text-sm font-semibold text-muted font-ui">
             <Link href="/" className="text-[var(--gold-ink)] font-semibold transition-colors">
               الرئيسية
             </Link>
@@ -188,22 +188,22 @@ export function DrosUniverseShowcase() {
           </nav>
 
           {/* Utility Actions */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-2">
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}
-              className="size-9 shrink-0 rounded-xl bg-surface border border-line text-muted hover:text-[var(--gold-ink)] hover:border-neon-lime/40 flex items-center justify-center transition-all cursor-pointer shadow-sm"
+              className="size-9 shrink-0 rounded-[12px] bg-surface border border-line text-muted hover:text-[var(--gold-ink)] hover:border-neon-lime/40 flex items-center justify-center transition-all cursor-pointer shadow-sm"
               title="بحث في المنصة"
               aria-label="بحث في المنصة"
             >
               <Search size={15} />
             </button>
 
-            <ThemeToggle className="size-9 shrink-0 rounded-xl border border-line bg-surface shadow-sm" />
+            <ThemeToggle className="size-9 shrink-0 rounded-[12px] border border-line bg-surface shadow-sm" />
 
             <Link
               href="/login"
-              className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold font-ui text-ink hover:border-neon-lime hover:text-[var(--gold-ink)] transition-all shadow-sm sm:px-4"
+              className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[12px] border border-line bg-surface px-4 py-2 text-xs font-semibold font-ui text-ink hover:border-neon-lime hover:text-[var(--gold-ink)] transition-all shadow-sm sm:px-4"
             >
               <User size={13} />
               <span>دخول الطالب</span>
@@ -242,7 +242,7 @@ export function DrosUniverseShowcase() {
           <div className="lg:col-span-6 text-start space-y-6 sm:space-y-7 order-2 lg:order-1">
             
             {/* Platform Identifier Badge */}
-            <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-lg bg-surface border border-line shadow-sm">
+            <div className="inline-flex items-center gap-2 px-4.5 py-2 rounded-[12px] bg-surface border border-line shadow-sm">
               <span className="size-1.5 rounded-full bg-neon-lime" />
               <span className="type-eyebrow-display font-bold">DROS MATH</span>
               <span className="text-line-strong">/</span>
@@ -258,18 +258,18 @@ export function DrosUniverseShowcase() {
               </h1>
               <div className="type-flourish mt-4" aria-hidden />
               
-              <div className="relative p-5 sm:p-6 rounded-2xl bg-surface border-r-2 border-r-neon-lime border-y border-l border-line shadow-card max-w-xl">
+              <div className="relative p-6 sm:p-6 rounded-[16px] bg-surface border-r-2 border-r-neon-lime border-y border-l border-line shadow-card max-w-xl">
                 <p className="type-body font-ui text-ink-secondary font-normal">
-                  منصة <span className="text-ink font-semibold bg-surface2 px-2 py-0.5 rounded-md border border-line"><bdi className="bidi-term">English Math</bdi></span> مع <span className="text-[var(--gold-ink)] font-semibold">مستر محمد سعيد</span>.
+                  منصة <span className="text-ink font-semibold bg-surface2 px-2 py-2 rounded-[12px] border border-line"><bdi className="bidi-term">English Math</bdi></span> مع <span className="text-[var(--gold-ink)] font-semibold">مستر محمد سعيد</span>.
                 </p>
               </div>
             </div>
 
             {/* Controlled Production-Grade CTAs */}
-            <div className="flex flex-wrap items-center gap-3.5 pt-1 font-ui">
+            <div className="flex flex-wrap items-center gap-4.5 pt-1 font-ui">
               <Link
                 href="/register"
-                className="inline-flex items-center gap-2.5 rounded-xl bg-brand px-7 py-3.5 text-sm font-bold text-white hover:bg-brand-strong transition-all cursor-pointer shadow-[0_4px_12px_-4px_var(--brand)]"
+                className="inline-flex items-center gap-2 rounded-[12px] bg-brand px-7 py-4.5 text-sm font-bold text-white hover:bg-brand-strong transition-all cursor-pointer shadow-[0_4px_12px_-4px_var(--brand)]"
               >
                 <span>ابدأ رحلتك</span>
                 <ArrowLeft size={16} />
@@ -624,7 +624,7 @@ export function DrosUniverseShowcase() {
               type="button"
               onClick={() => setSelectedStage(stage)}
               aria-label={`عرض تفاصيل ${stage.title}`}
-              className="group relative block w-full overflow-hidden rounded-2xl bg-surface2 border border-line hover:border-neon-lime/70 shadow-card hover:shadow-[0_20px_50px_rgba(255,196,0,0.16)] transition-all duration-500 ease-out hover:-translate-y-1.5 transform-gpu cursor-pointer text-right focus:outline-none focus-visible:ring-2 focus-visible:ring-neon-lime"
+              className="group relative block w-full overflow-hidden rounded-[16px] bg-surface2 border border-line hover:border-neon-lime/70 shadow-card hover:shadow-[0_20px_50px_rgba(255,196,0,0.16)] transition-all duration-500 ease-out hover:-translate-y-1.5 transform-gpu cursor-pointer text-right focus:outline-none focus-visible:ring-2 focus-visible:ring-neon-lime"
             >
               {/* Full-Bleed Stage Image */}
               <div className="relative w-full aspect-[4/3] overflow-hidden">
@@ -645,7 +645,7 @@ export function DrosUniverseShowcase() {
                 <div className="absolute inset-x-0 bottom-0 h-[3px] scale-x-0 group-hover:scale-x-100 origin-right bg-neon-lime transition-transform duration-500 ease-out" />
 
                 {/* Texts Anchored at the Bottom */}
-                <div className="absolute inset-x-0 bottom-0 z-10 p-4 sm:p-5 space-y-1">
+                <div className="absolute inset-x-0 bottom-0 z-10 p-4 sm:p-6 space-y-1">
                   <h3 className="font-brand font-semibold text-lg sm:text-xl leading-[1.4] text-white [text-wrap:balance]">
                     {stage.title}
                   </h3>
@@ -659,7 +659,7 @@ export function DrosUniverseShowcase() {
         </div>
 
         {/* 5 Ecosystem Core Pillars: Smooth Animated Moving Banner */}
-        <div className="rounded-2xl bg-surface border border-line p-6 sm:p-8 space-y-6 overflow-hidden relative group shadow-card">
+        <div className="rounded-[16px] bg-surface border border-line p-6 sm:p-8 space-y-6 overflow-hidden relative group shadow-card">
           {/* Ambient subtle glow inside container */}
           <div className="absolute top-0 right-1/4 w-96 h-32 bg-neon-lime/[0.04] blur-3xl pointer-events-none" />
 
@@ -674,7 +674,7 @@ export function DrosUniverseShowcase() {
               <h3 className="font-brand font-semibold text-lg sm:text-xl leading-[1.4] text-ink">مسار التعلم</h3>
             </div>
             <div className="flex items-center gap-2 self-start sm:self-auto">
-              <span className="text-xs font-ui font-medium text-muted bg-surface2 px-3 py-1.5 rounded-full border border-line">
+              <span className="text-xs font-ui font-semibold text-muted bg-surface2 px-4 py-2 rounded-full border border-line">
                 تتحرك تلقائياً
               </span>
               <MarqueePauseButton />
@@ -702,17 +702,17 @@ export function DrosUniverseShowcase() {
               ].map((pillar, pIndex) => (
                 <div 
                   key={pIndex} 
-                  className="w-[260px] sm:w-[290px] shrink-0 p-4 sm:p-5 rounded-2xl bg-surface2 hover:bg-surface border border-line hover:border-neon-lime/60 space-y-3 transition-all duration-300 shadow-sm hover:shadow-[0_0_20px_rgba(255,196,0,0.12)] flex flex-col justify-between"
+                  className="w-[260px] sm:w-[290px] shrink-0 p-4 sm:p-6 rounded-[16px] bg-surface2 hover:bg-surface border border-line hover:border-neon-lime/60 space-y-4 transition-all duration-300 shadow-sm hover:shadow-[0_0_20px_rgba(255,196,0,0.12)] flex flex-col justify-between"
                   dir="rtl"
                 >
                   <div className="flex items-center justify-between font-mono text-xs font-semibold">
-                    <span className="num-anchor text-[var(--gold-ink)] bg-surface px-2.5 py-1 rounded-lg border border-neon-lime/30 shadow-sm text-sm">
+                    <span className="num-anchor text-[var(--gold-ink)] bg-surface px-2 py-2 rounded-[12px] border border-neon-lime/30 shadow-sm text-sm">
                       {pillar.num}
                     </span>
                     <span className="type-eyebrow text-muted">{pillar.eng}</span>
                   </div>
                   <div className="space-y-1.5 flex-1">
-                    <h4 className="font-brand font-semibold text-sm sm:text-base leading-[1.45] text-ink">{pillar.title}</h4>
+                    <h4 className="font-brand font-semibold text-sm sm:text-[18px] leading-[1.45] text-ink">{pillar.title}</h4>
                     <p className="text-xs font-ui text-muted leading-[1.75] font-normal">{pillar.desc}</p>
                   </div>
                   <div className="pt-2 border-t border-line flex items-center justify-between text-xs font-mono text-ink">
@@ -732,11 +732,11 @@ export function DrosUniverseShowcase() {
          ───────────────────────────────────────────────────────────── */}
       {selectedSymbol && (
         <div className="fixed inset-0 z-50 bg-black/60 dark:bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="relative w-full max-w-lg rounded-2xl bg-surface border border-neon-lime/50 p-6 shadow-2xl space-y-4">
+          <div className="relative w-full max-w-lg rounded-[16px] bg-surface border border-neon-lime/50 p-6 shadow-2xl space-y-4">
             
             <div className="flex items-center justify-between pb-3 border-b border-line">
-              <div className="flex items-center gap-3">
-                <div className="relative size-12 rounded-xl bg-surface2 border border-line flex items-center justify-center overflow-hidden">
+              <div className="flex items-center gap-4">
+                <div className="relative size-12 rounded-[12px] bg-surface2 border border-line flex items-center justify-center overflow-hidden">
                   <Image
                     src={selectedSymbol.imageSrc}
                     alt={selectedSymbol.label}
@@ -746,19 +746,19 @@ export function DrosUniverseShowcase() {
                   />
                 </div>
                 <div>
-                  <h4 className="font-brand font-semibold text-base leading-[1.4] text-ink">{selectedSymbol.label}</h4>
+                  <h4 className="font-brand font-semibold text-[18px] leading-[1.4] text-ink">{selectedSymbol.label}</h4>
                   <span className="text-xs font-ui text-muted">{selectedSymbol.branch}</span>
                 </div>
               </div>
               <button
                 onClick={() => setSelectedSymbol(null)}
-                className="size-8 rounded-lg bg-surface2 text-muted hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
+                className="size-8 rounded-[12px] bg-surface2 text-muted hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X size={15} />
               </button>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-surface2 border border-line math-medium text-center font-semibold text-[var(--gold-ink)] tracking-wider">
+            <div className="p-4.5 rounded-[12px] bg-surface2 border border-line math-medium text-center font-semibold text-[var(--gold-ink)] tracking-wider">
               {selectedSymbol.formula}
             </div>
 
@@ -766,16 +766,16 @@ export function DrosUniverseShowcase() {
               {selectedSymbol.desc}
             </p>
 
-            <div className="pt-2 flex items-center justify-end gap-2.5 font-ui">
+            <div className="pt-2 flex items-center justify-end gap-2 font-ui">
               <button
                 onClick={() => setSelectedSymbol(null)}
-                className="px-4 py-2 rounded-xl bg-surface2 text-xs font-medium text-muted hover:text-ink border border-line cursor-pointer"
+                className="px-4 py-2 rounded-[12px] bg-surface2 text-xs font-semibold text-muted hover:text-ink border border-line cursor-pointer"
               >
                 إغلاق
               </button>
               <Link
                 href="/courses"
-                className="px-4 py-2 rounded-xl bg-neon-lime text-xs font-bold text-black hover:bg-yellow-300 shadow-sm"
+                className="px-4 py-2 rounded-[12px] bg-neon-lime text-xs font-bold text-black hover:bg-yellow-300 shadow-sm"
               >
                 استعراض الدروس المرتبطة
               </Link>
@@ -820,10 +820,10 @@ export function DrosUniverseShowcase() {
 
               {/* Top Meta Badges */}
               <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
-                <span className="type-eyebrow text-[var(--gold-ink)] bg-surface/90 dark:bg-black/90 backdrop-blur-md px-3 py-1.5 rounded-full border border-neon-lime/40 shadow-md">
+                <span className="type-eyebrow text-[var(--gold-ink)] bg-surface/90 dark:bg-black/90 backdrop-blur-md px-4 py-2 rounded-full border border-neon-lime/40 shadow-md">
                   {selectedStage.id === "prep" ? "STAGE 01" : selectedStage.id === "sec1_2" ? "STAGE 02" : "STAGE 03"}
                 </span>
-                <span className="text-xs font-semibold font-ui text-ink bg-surface/90 dark:bg-surface2/90 backdrop-blur-md px-3 py-1.5 rounded-full border border-line">
+                <span className="text-xs font-semibold font-ui text-ink bg-surface/90 dark:bg-surface2/90 backdrop-blur-md px-4 py-2 rounded-full border border-line">
                   English Math Specialist
                 </span>
               </div>
@@ -833,7 +833,7 @@ export function DrosUniverseShowcase() {
                 <h3 className="font-brand font-bold text-xl sm:text-2xl leading-[1.35] text-ink [text-wrap:balance]">
                   {selectedStage.title}
                 </h3>
-                <p className="font-mono text-xs font-medium text-[var(--gold-ink)] tracking-wide">
+                <p className="font-mono text-xs font-semibold text-[var(--gold-ink)] tracking-wide">
                   {selectedStage.engTitle}
                 </p>
               </div>
@@ -843,17 +843,17 @@ export function DrosUniverseShowcase() {
             <div className="p-6 sm:p-7 space-y-6 max-h-[60vh] overflow-y-auto">
               
               {/* Quick Stats Grid */}
-              <div className="grid grid-cols-3 gap-3 p-3.5 rounded-2xl bg-surface2 border border-line">
+              <div className="grid grid-cols-3 gap-4 p-4.5 rounded-[16px] bg-surface2 border border-line">
                 <div className="text-center space-y-1">
-                  <span className="block text-xs font-medium text-muted">المحاضرات</span>
+                  <span className="block text-xs font-semibold text-muted">المحاضرات</span>
                   <span className="num-anchor text-xs sm:text-sm text-[var(--gold-ink)]">{selectedStage.stats.lectures}</span>
                 </div>
                 <div className="text-center space-y-1 border-x border-line">
-                  <span className="block text-xs font-medium text-muted">الشيتات والمراجعات</span>
+                  <span className="block text-xs font-semibold text-muted">الشيتات والمراجعات</span>
                   <span className="num-anchor text-xs sm:text-sm text-ink">{selectedStage.stats.sheets}</span>
                 </div>
                 <div className="text-center space-y-1">
-                  <span className="block text-xs font-medium text-muted">الاختبارات</span>
+                  <span className="block text-xs font-semibold text-muted">الاختبارات</span>
                   <span className="num-anchor text-xs sm:text-sm text-[var(--gold-ink)]">{selectedStage.stats.exams}</span>
                 </div>
               </div>
@@ -861,7 +861,7 @@ export function DrosUniverseShowcase() {
               {/* Description */}
               <div className="space-y-2">
                 <h4 className="text-xs font-ui font-semibold text-muted">نظرة عامة على المرحلة</h4>
-                <p className="text-base font-ui text-ink leading-[1.85]">
+                <p className="text-[18px] font-ui text-ink leading-[1.85]">
                   {selectedStage.desc}
                 </p>
               </div>
@@ -873,7 +873,7 @@ export function DrosUniverseShowcase() {
                   {selectedStage.grades.map((grade, gIdx) => (
                     <span 
                       key={gIdx}
-                      className="px-3 py-1.5 rounded-xl bg-surface2 border border-line text-xs font-medium text-ink flex items-center gap-1.5"
+                      className="px-4 py-2 rounded-[12px] bg-surface2 border border-line text-xs font-semibold text-ink flex items-center gap-2"
                     >
                       <span className="size-1.5 rounded-full bg-neon-lime" />
                       {grade}
@@ -885,11 +885,11 @@ export function DrosUniverseShowcase() {
               {/* Branches of Math */}
               <div className="space-y-2.5">
                 <h4 className="text-xs font-ui font-semibold text-muted">فروع الرياضيات المغطاة (Math Branches)</h4>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-2">
                   {selectedStage.branches.map((branch, bIdx) => (
                     <span 
                       key={bIdx}
-                      className="px-2.5 py-1 rounded-lg bg-surface border border-line font-mono text-xs font-medium text-[var(--gold-ink)]"
+                      className="px-2 py-2 rounded-[12px] bg-surface border border-line font-mono text-xs font-semibold text-[var(--gold-ink)]"
                     >
                       {branch}
                     </span>
@@ -902,8 +902,8 @@ export function DrosUniverseShowcase() {
                 <h4 className="text-xs font-ui font-semibold text-muted">مميزات المنهج والشرح مع مستر محمد سعيد</h4>
                 <div className="space-y-2">
                   {selectedStage.features.map((feature, fIdx) => (
-                    <div key={fIdx} className="flex items-start gap-2.5 p-2.5 rounded-xl bg-surface2/70 border border-line">
-                      <span className="size-5 rounded-md bg-neon-lime/10 border border-neon-lime/30 text-[var(--gold-ink)] text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5">
+                    <div key={fIdx} className="flex items-start gap-2 p-2.5 rounded-[12px] bg-surface2/70 border border-line">
+                      <span className="size-5 rounded-[12px] bg-neon-lime/10 border border-neon-lime/30 text-[var(--gold-ink)] text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5">
                         ✓
                       </span>
                       <p className="text-sm font-ui text-ink leading-[1.75]">
@@ -917,22 +917,22 @@ export function DrosUniverseShowcase() {
             </div>
 
             {/* Modal Footer Actions */}
-            <div className="p-5 sm:p-6 bg-surface2/50 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="p-6 sm:p-6 bg-surface2/50 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="text-sm font-ui text-muted text-center sm:text-right">
                 متاح بنك أسئلة واختبارات قياسية لكل درس
               </div>
 
-              <div className="flex items-center gap-2.5 w-full sm:w-auto">
+              <div className="flex items-center gap-2 w-full sm:w-auto">
                 <button
                   onClick={() => setSelectedStage(null)}
-                  className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-surface hover:bg-surface2 text-sm font-medium text-muted hover:text-ink border border-line transition-colors cursor-pointer"
+                  className="flex-1 sm:flex-none px-4 py-2 rounded-[12px] bg-surface hover:bg-surface2 text-sm font-semibold text-muted hover:text-ink border border-line transition-colors cursor-pointer"
                 >
                   إغلاق
                 </button>
                 <Link
                   href="/courses"
                   onClick={() => setSelectedStage(null)}
-                  className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-neon-lime hover:bg-yellow-300 text-sm font-bold text-black shadow-[0_0_20px_rgba(255,196,0,0.25)] transition-all flex items-center justify-center gap-1.5"
+                  className="flex-1 sm:flex-none px-6 py-2 rounded-[12px] bg-neon-lime hover:bg-yellow-300 text-sm font-bold text-black shadow-[0_0_20px_rgba(255,196,0,0.25)] transition-all flex items-center justify-center gap-2"
                 >
                   <span>استعراض المقررات والاشتراك</span>
                   <ChevronLeft size={16} />
@@ -954,7 +954,7 @@ export function DrosUniverseShowcase() {
           aria-label="بحث في المنصة"
           className="fixed inset-0 z-50 bg-black/60 dark:bg-black/90 backdrop-blur-md flex items-start justify-center pt-20 p-4"
         >
-          <div className="relative w-full max-w-xl rounded-2xl bg-surface border border-line p-5 shadow-2xl space-y-4">
+          <div className="relative w-full max-w-xl rounded-[16px] bg-surface border border-line p-6 shadow-2xl space-y-4">
             
             <div className="flex items-center justify-between pb-2 border-b border-line">
               <div className="flex items-center gap-2 text-[var(--gold-ink)]">
@@ -963,7 +963,7 @@ export function DrosUniverseShowcase() {
               </div>
               <button
                 onClick={() => setIsSearchOpen(false)}
-                className="size-7 rounded-lg bg-surface2 text-muted hover:text-ink flex items-center justify-center cursor-pointer"
+                className="size-7 rounded-[12px] bg-surface2 text-muted hover:text-ink flex items-center justify-center cursor-pointer"
               >
                 <X size={14} />
               </button>
@@ -975,7 +975,7 @@ export function DrosUniverseShowcase() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ابحث عن مرحلة دراسية، كورس، أو موضوع..."
               autoFocus
-              className="w-full rounded-xl bg-surface2 border border-line px-4 py-3 text-sm text-ink placeholder-muted focus:outline-none focus:border-neon-lime"
+              className="w-full rounded-[12px] bg-surface2 border border-line px-4 py-4 text-sm text-ink placeholder-muted focus:outline-none focus:border-neon-lime"
             />
 
             <div className="space-y-2 max-h-60 overflow-y-auto">
@@ -985,10 +985,10 @@ export function DrosUniverseShowcase() {
                     key={i}
                     href={item.href}
                     onClick={() => setIsSearchOpen(false)}
-                    className="flex items-center justify-between p-3 rounded-lg bg-surface2 border border-line hover:border-neon-lime transition-colors"
+                    className="flex items-center justify-between p-4 rounded-[12px] bg-surface2 border border-line hover:border-neon-lime transition-colors"
                   >
                     <span className="text-sm font-bold text-ink">{item.title}</span>
-                    <span className="text-xs font-mono text-[var(--gold-ink)] bg-neon-lime/10 px-2 py-0.5 rounded font-bold">
+                    <span className="text-xs font-mono text-[var(--gold-ink)] bg-neon-lime/10 px-2 py-2 rounded font-bold">
                       {item.type}
                     </span>
                   </Link>

@@ -21,7 +21,7 @@ export function ActivityCard({
 }) {
   const visible = items.slice(0, limit);
   return (
-    <section className="space-y-3">
+    <section className="space-y-4">
       {showHeader && (
         <div className="flex items-center justify-between">
           <h2 className="type-section-heading">آخر نشاط</h2>
@@ -39,7 +39,7 @@ export function ActivityCard({
           visible.map((item) => {
             const Icon = ACTIVITY_ICONS[item.kind];
             return (
-              <div key={`${item.kind}-${item.id}`} className="flex items-start gap-2.5 px-4 py-3">
+              <div key={`${item.kind}-${item.id}`} className="flex items-start gap-2 px-4 py-4">
                 <Icon
                   size={14}
                   className={item.kind === "lesson" ? "mt-0.5 shrink-0 text-success" : "mt-0.5 shrink-0 text-muted"}

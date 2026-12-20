@@ -62,9 +62,9 @@ export default async function SettingsPage({
     <Suspense
       fallback={
         <div className="space-y-6 pb-12">
-          <div className="h-10 w-40 animate-pulse rounded-xl bg-surface2" />
-          <div className="h-12 w-full animate-pulse rounded-2xl bg-surface2" />
-          <div className="h-40 w-full animate-pulse rounded-2xl bg-surface2" />
+          <div className="h-10 w-40 animate-pulse rounded-[12px] bg-surface2" />
+          <div className="h-12 w-full animate-pulse rounded-[16px] bg-surface2" />
+          <div className="h-40 w-full animate-pulse rounded-[16px] bg-surface2" />
         </div>
       }
     >

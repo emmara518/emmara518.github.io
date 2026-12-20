@@ -173,7 +173,7 @@ export function DataTable<T extends { id: string }>({
               <tr key={i}>
                 {columns.map((col) => (
                   <td key={col.key} className={ROW_CELL}>
-                    <div className="h-3 animate-pulse rounded bg-surface2" style={{ width: `${60 + ((i * 7 + col.key.length * 5) % 35)}%` }} />
+                    <div className="h-3 animate-pulse rounded-[12px] bg-surface2" style={{ width: `${60 + ((i * 7 + col.key.length * 5) % 35)}%` }} />
                   </td>
                 ))}
               </tr>
@@ -295,7 +295,7 @@ export function DataTable<T extends { id: string }>({
                         type="button"
                         onClick={() => toggleSort(col)}
                         className={cn(
-                          "inline-flex items-center gap-2 rounded-md px-1 py-0.5 transition-colors hover:text-ink cursor-pointer",
+                          "inline-flex items-center gap-2 rounded-[12px] px-2 py-2 transition-colors hover:text-ink cursor-pointer",
                           isSorted && "text-brand"
                         )}
                       >
@@ -365,7 +365,7 @@ export function DataTable<T extends { id: string }>({
               <select
                 value={pageSize}
                 onChange={(e) => onPageSizeChange(Number(e.target.value))}
-                className="cursor-pointer rounded-[8px] border border-line bg-surface px-2 py-1 tabular-nums text-ink outline-none focus:border-brand"
+                className="cursor-pointer rounded-[12px] border border-line bg-surface px-2 py-2 tabular-nums text-ink outline-none focus:border-brand"
                 aria-label="عدد الصفوف في الصفحة"
               >
                 {PAGE_SIZES.map((s) => (
@@ -382,12 +382,12 @@ export function DataTable<T extends { id: string }>({
               onClick={() => setPage(Math.max(1, effectivePage - 1))}
               disabled={effectivePage === 1}
               aria-label="الصفحة السابقة"
-              className="inline-flex items-center gap-2 rounded-[8px] border border-line bg-surface px-2 py-2 font-semibold text-ink transition-colors hover:border-brand/50 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-[12px] border border-line bg-surface px-2 py-2 font-semibold text-ink transition-colors hover:border-brand/50 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
             >
               <ChevronRight size={14} />
               السابق
             </button>
-            <span className="px-1 tabular-nums" aria-live="polite">
+            <span className="px-2 tabular-nums" aria-live="polite">
               {effectivePage} / {totalPages}
             </span>
             <button
@@ -395,7 +395,7 @@ export function DataTable<T extends { id: string }>({
               onClick={() => setPage(Math.min(totalPages, effectivePage + 1))}
               disabled={effectivePage === totalPages}
               aria-label="الصفحة التالية"
-              className="inline-flex items-center gap-2 rounded-[8px] border border-line bg-surface px-2 py-2 font-semibold text-ink transition-colors hover:border-brand/50 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-[12px] border border-line bg-surface px-2 py-2 font-semibold text-ink transition-colors hover:border-brand/50 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
             >
               التالي
               <ChevronLeft size={14} />

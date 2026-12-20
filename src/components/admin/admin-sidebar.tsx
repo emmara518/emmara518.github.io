@@ -200,7 +200,7 @@ export function AdminSidebar({
             type="button"
             onClick={onCloseMobile}
             aria-label="إغلاق القائمة"
-            className="ms-auto grid size-8 cursor-pointer place-items-center rounded-[8px] text-muted transition-colors hover:bg-surface2 hover:text-ink"
+            className="ms-auto grid size-8 cursor-pointer place-items-center rounded-[12px] text-muted transition-colors hover:bg-surface2 hover:text-ink"
           >
             <X size={16} />
           </button>
@@ -211,7 +211,7 @@ export function AdminSidebar({
             aria-label={isRail ? "توسيع القائمة الجانبية" : "تصغير القائمة الجانبية"}
             title={isRail ? "توسيع القائمة" : "تصغير القائمة"}
             className={cn(
-              "hidden size-8 cursor-pointer place-items-center rounded-[8px] text-muted transition-colors hover:bg-surface2 hover:text-ink lg:grid",
+              "hidden size-8 cursor-pointer place-items-center rounded-[12px] text-muted transition-colors hover:bg-surface2 hover:text-ink lg:grid",
               isRail ? "" : "ms-auto"
             )}
           >
@@ -248,7 +248,7 @@ export function AdminSidebar({
                     <RowIcon size={14} strokeWidth={activeRow ? 2.4 : 2} className="shrink-0" />
                     <span className="min-w-0 flex-1 truncate text-start">{row.label}</span>
                     {badgeCount > 0 && (
-                      <span className="grid min-w-5 shrink-0 place-items-center rounded-full bg-danger px-2 py-0.5 text-xs font-bold tabular-nums text-white" title={`${badgeCount} بانتظار المراجعة`}>
+                      <span className="grid min-w-5 shrink-0 place-items-center rounded-full bg-danger px-2 py-2 text-xs font-bold tabular-nums text-white" title={`${badgeCount} بانتظار المراجعة`}>
                         {badgeCount > 99 ? "99+" : badgeCount}
                       </span>
                     )}
@@ -259,7 +259,7 @@ export function AdminSidebar({
             {extraRows.length > 0 && (
               <>
                 <li aria-hidden className="my-2 border-t border-line" />
-                <li className="px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-muted">إضافات</li>
+                <li className="px-2 py-2 text-[11px] font-bold uppercase tracking-wide text-muted">إضافات</li>
                 {extraRows.map((row) => {
                   const RowIcon = row.icon;
                   const activeRow = row.id === activeSubFeature;
@@ -279,7 +279,7 @@ export function AdminSidebar({
                         <RowIcon size={14} strokeWidth={activeRow ? 2.4 : 2} className="shrink-0" />
                         <span className="min-w-0 flex-1 truncate text-start">{row.label}</span>
                         {badgeCount > 0 && (
-                          <span className="grid min-w-5 shrink-0 place-items-center rounded-full bg-danger px-2 py-0.5 text-xs font-bold tabular-nums text-white">
+                          <span className="grid min-w-5 shrink-0 place-items-center rounded-full bg-danger px-2 py-2 text-xs font-bold tabular-nums text-white">
                             {badgeCount > 99 ? "99+" : badgeCount}
                           </span>
                         )}
@@ -300,7 +300,7 @@ export function AdminSidebar({
             /* Icon rail mode */
             if (isRail) {
               return (
-                <li key={cat.id} className="flex justify-center py-0.5">
+                <li key={cat.id} className="flex justify-center py-2">
                   <button
                     type="button"
                     onClick={() => setCategory(cat.id)}
@@ -340,7 +340,7 @@ export function AdminSidebar({
           aria-label="عرض المنصة كما يراها الطالب"
           className={cn(
             "flex items-center gap-2 rounded-[12px] border border-line px-4 py-2 text-sm font-bold text-muted transition-colors hover:border-brand/40 hover:text-ink",
-            isRail && "justify-center px-0"
+            isRail && "justify-center px-2"
           )}
         >
           <ExternalLink size={14} className="shrink-0 text-brand" />
@@ -355,7 +355,7 @@ export function AdminSidebar({
             </span>
             <kbd
               dir="ltr"
-              className="rounded-md border border-line bg-surface px-2 py-0.5 font-mono text-xs"
+              className="rounded-[12px] border border-line bg-surface px-2 py-2 font-mono text-xs"
             >
               Ctrl K
             </kbd>
@@ -383,7 +383,7 @@ export function AdminSidebar({
                 onClick={logout}
                 title="تسجيل الخروج"
                 aria-label="تسجيل الخروج"
-                className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-[8px] text-muted transition-colors hover:bg-danger/10 hover:text-danger"
+                className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-[12px] text-muted transition-colors hover:bg-danger/10 hover:text-danger"
               >
                 <LogOut size={14} className="-scale-x-100" />
               </button>

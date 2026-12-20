@@ -89,7 +89,7 @@ export function VideoStatsScreen({ rows }: { rows: VideoStatRow[] }) {
         />
       </div>
       {rows.length === 0 ? (
-        <p className="py-10 text-center text-base text-muted">لا توجد فيديوهات بعد.</p>
+        <p className="py-10 text-center text-[18px] text-muted">لا توجد فيديوهات بعد.</p>
       ) : (
         <>
           <MobileList
@@ -174,7 +174,7 @@ export function ExamStatsScreen({ rows }: { rows: ExamStatRow[] }) {
         />
       </div>
       {rows.length === 0 ? (
-        <p className="py-10 text-center text-base text-muted">لا توجد امتحانات بعد.</p>
+        <p className="py-10 text-center text-[18px] text-muted">لا توجد امتحانات بعد.</p>
       ) : (
         <>
           <MobileList
@@ -257,7 +257,7 @@ export function AssignmentResultsScreen({ rows }: { rows: AssignmentResultRow[] 
         <Stat label="متوسط الدرجة" value={avg === null ? "—" : `${avg}%`} hint="للمصحّح فقط" />
       </div>
       {rows.length === 0 ? (
-        <p className="py-10 text-center text-base text-muted">لا توجد تسليمات بعد.</p>
+        <p className="py-10 text-center text-[18px] text-muted">لا توجد تسليمات بعد.</p>
       ) : (
         <>
           <MobileList

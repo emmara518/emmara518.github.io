@@ -44,7 +44,7 @@ export default async function CommunityGroupPage({
           backHref="/dashboard/community"
           backLabel="مجتمع دروس ماث"
         />
-        <Card className="space-y-3 p-5">
+        <Card className="space-y-4 p-6">
           <p className="text-sm font-semibold text-ink">{problem ?? "المجموعة غير متاحة"}</p>
           <Link href="/dashboard/community" className="text-sm font-bold text-brand hover:underline">
             ← ارجع لمجتمع دروس ماث
@@ -72,10 +72,10 @@ export default async function CommunityGroupPage({
 
       <GroupPostComposer groupId={group.id} />
 
-      <section className="space-y-3">
+      <section className="space-y-4">
         <h2 className="type-section-heading">مواضيع المجموعة ({posts.length})</h2>
         {posts.length === 0 ? (
-          <Card className="p-5">
+          <Card className="p-6">
             <p className="text-sm text-muted">مفيش مواضيع في المجموعة دي لسه — اكتب أول موضوع من الفورم فوق.</p>
           </Card>
         ) : (
@@ -86,7 +86,7 @@ export default async function CommunityGroupPage({
                 <span>·</span>
                 <span>{new Date(p.createdAt).toLocaleDateString("ar-EG")}</span>
                 {p.status !== "approved" ? (
-                  <span className="rounded-full bg-surface2 px-2 py-0.5 font-semibold">
+                  <span className="rounded-full bg-surface2 px-2 py-2 font-semibold">
                     {p.status === "pending" ? "بانتظار المراجعة" : "مرفوض"}
                   </span>
                 ) : null}

@@ -188,14 +188,14 @@ export function CommandPalette({
             aria-label="ابحث في الأوامر"
             className="h-13 w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted"
           />
-          <kbd className="shrink-0 rounded-md border border-line bg-surface2 px-2 py-0.5 font-mono text-xs text-muted" dir="ltr">
+          <kbd className="shrink-0 rounded-[12px] border border-line bg-surface2 px-2 py-2 font-mono text-xs text-muted" dir="ltr">
             ESC
           </kbd>
         </div>
 
         <div ref={listRef} className="custom-scrollbar max-h-[46vh] overflow-y-auto p-2">
           {filtered.length === 0 ? (
-            <p className="py-8 text-center text-base text-muted">لا توجد نتائج مطابقة.</p>
+            <p className="py-8 text-center text-[18px] text-muted">لا توجد نتائج مطابقة.</p>
           ) : (
             filtered.map((cmd, idx) => {
               const showGroup = cmd.group !== lastGroup;
@@ -232,18 +232,18 @@ export function CommandPalette({
         <div className="flex items-center justify-between gap-4 border-t border-line bg-surface2/60 px-4 py-2 text-xs text-muted">
           <span className="flex items-center gap-4">
             <span className="flex items-center gap-2">
-              <kbd className="rounded border border-line bg-surface px-1 font-mono" dir="ltr">↑↓</kbd> تنقل
+              <kbd className="rounded-[12px] border border-line bg-surface px-2 font-mono" dir="ltr">↑↓</kbd> تنقل
             </span>
             <span className="flex items-center gap-2">
-              <kbd className="rounded border border-line bg-surface px-1 font-mono" dir="ltr">Enter</kbd> تنفيذ
+              <kbd className="rounded-[12px] border border-line bg-surface px-2 font-mono" dir="ltr">Enter</kbd> تنفيذ
             </span>
           </span>
           <span className="flex items-center gap-4">
             <span className="flex items-center gap-2">
-              <kbd className="rounded border border-line bg-surface px-1 font-mono" dir="ltr">/</kbd> بحث
+              <kbd className="rounded-[12px] border border-line bg-surface px-2 font-mono" dir="ltr">/</kbd> بحث
             </span>
             <span className="flex items-center gap-2">
-              <kbd className="rounded border border-line bg-surface px-1 font-mono" dir="ltr">Ctrl K</kbd> اللوحة
+              <kbd className="rounded-[12px] border border-line bg-surface px-2 font-mono" dir="ltr">Ctrl K</kbd> اللوحة
             </span>
           </span>
         </div>

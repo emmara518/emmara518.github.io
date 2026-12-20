@@ -18,7 +18,7 @@ export function LogoMark({
   return (
     <span
       className={cn(
-        "group relative inline-flex items-center justify-center shrink-0 rounded-lg transition-transform duration-300 hover:scale-105 select-none",
+        "group relative inline-flex items-center justify-center shrink-0 rounded-[12px] transition-transform duration-300 hover:scale-105 select-none",
         className
       )}
       style={{ width: size, height: size }}
@@ -85,20 +85,20 @@ export function LogoWordmark({
   className?: string;
 }) {
   return (
-    <div className={cn("group inline-flex items-center gap-3 select-none", className)}>
+    <div className={cn("group inline-flex items-center gap-4 select-none", className)}>
       <LogoMark size={compact ? 30 : 36} />
       {!compact && (
         <div className="flex flex-col text-start">
-          <div dir="ltr" className="flex items-center gap-1.5 leading-none">
-            <span className="inline-block border-b-2 border-brand pb-0.5 text-2xl font-black tracking-tight text-ink font-mono">
+          <div dir="ltr" className="flex items-center gap-2 leading-none">
+            <span className="inline-block border-b-2 border-brand pb-0.5 text-2xl font-bold tracking-tight text-ink font-mono">
               DROS
             </span>
-            <span className="inline-block border-b-2 border-gold pb-0.5 text-2xl font-black tracking-tight text-[var(--gold-ink)] font-mono">
+            <span className="inline-block border-b-2 border-gold pb-0.5 text-2xl font-bold tracking-tight text-[var(--gold-ink)] font-mono">
               MATH
             </span>
           </div>
           {showTagline ? (
-            <div className="mt-1.5 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">
+            <div className="mt-1.5 flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">
               <span>ENGLISH MATH · MR. MOHAMED SAEED</span>
             </div>
           ) : null}

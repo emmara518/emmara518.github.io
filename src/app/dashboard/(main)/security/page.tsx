@@ -102,25 +102,25 @@ export default async function SecurityPage() {
       <PageHeader title="الآمان و تاريخ تسجيل الدخول" overline="الآمان" />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-[6px] border border-[#cbd5e1] bg-sr-panel p-5">
+        <div className="rounded-[6px] border border-[#cbd5e1] bg-sr-panel p-6">
           <p className="text-sm font-bold text-sr-muted">عدد مرات تسجيل الخروج خلال اليوم</p>
           <p className="mt-2 text-3xl font-bold text-sr-ink">{manualLogoutsToday}</p>
           {manualLogoutsToday === 0 ? (
             <p className="mt-1 text-xs text-sr-muted">لم يتم تسجيل الخروج بواسطة المستخدم اليوم</p>
           ) : null}
         </div>
-        <div className="rounded-[6px] border border-[#cbd5e1] bg-sr-panel p-5">
+        <div className="rounded-[6px] border border-[#cbd5e1] bg-sr-panel p-6">
           <p className="text-sm font-bold text-sr-muted">تلقائي من خلال التسجيل في جهاز آخر</p>
           <p className="mt-2 text-3xl font-bold text-sr-ink">{automaticLogoutsToday}</p>
         </div>
-        <div className="rounded-[6px] border border-[#cbd5e1] bg-sr-panel p-5">
+        <div className="rounded-[6px] border border-[#cbd5e1] bg-sr-panel p-6">
           <p className="text-sm font-bold text-sr-muted">عدد مرات تسجيل الخروج خلال الاسبوع</p>
           <p className="mt-2 text-3xl font-bold text-sr-ink">{manualLogoutsWeek}</p>
           {manualLogoutsWeek === 0 ? (
             <p className="mt-1 text-xs text-sr-muted">لم يتم تسجيل الخروج بواسطة المستخدم خلال الاسبوع</p>
           ) : null}
         </div>
-        <div className="rounded-[6px] border border-[#cbd5e1] bg-sr-panel p-5">
+        <div className="rounded-[6px] border border-[#cbd5e1] bg-sr-panel p-6">
           <p className="text-sm font-bold text-sr-muted">تلقائي من خلال التسجيل في جهاز آخر</p>
           <p className="mt-2 text-3xl font-bold text-sr-ink">{automaticLogoutsWeek}</p>
         </div>
@@ -132,7 +132,7 @@ export default async function SecurityPage() {
             <thead className="bg-sr-panel text-sr-muted">
               <tr>
                 {["نوع الجهاز", "اسم الجهاز", "نظام التشغيل", "المتصفح", "اخر نشاط", "تاريخ تسجيل الدخول"].map((h) => (
-                  <th key={h} className="px-4 py-3 text-start font-bold">
+                  <th key={h} className="px-4 py-4 text-start font-bold">
                     {h}
                   </th>
                 ))}
@@ -150,12 +150,12 @@ export default async function SecurityPage() {
                   const d = describe(r.userAgent);
                   return (
                   <tr key={r.id} className="text-sr-ink">
-                    <td className="px-4 py-3">{d.device}</td>
-                    <td className="px-4 py-3">{d.name}</td>
-                    <td className="px-4 py-3">{d.os}</td>
-                    <td className="px-4 py-3">{d.browser}</td>
-                    <td className="px-4 py-3">{dateFmt.format(new Date(r.createdAt))}</td>
-                    <td className="px-4 py-3">{dateFmt.format(new Date(r.createdAt))}</td>
+                    <td className="px-4 py-4">{d.device}</td>
+                    <td className="px-4 py-4">{d.name}</td>
+                    <td className="px-4 py-4">{d.os}</td>
+                    <td className="px-4 py-4">{d.browser}</td>
+                    <td className="px-4 py-4">{dateFmt.format(new Date(r.createdAt))}</td>
+                    <td className="px-4 py-4">{dateFmt.format(new Date(r.createdAt))}</td>
                   </tr>
                   );
                 })
@@ -163,11 +163,11 @@ export default async function SecurityPage() {
             </tbody>
           </table>
         </div>
-        <div className="flex items-center justify-between border-t border-sr-line bg-sr-panel px-4 py-3 text-xs text-sr-muted">
+        <div className="flex items-center justify-between border-t border-sr-line bg-sr-panel px-4 py-4 text-xs text-sr-muted">
           <span>
             صفوف الصفحة : 1-{rows.length} من {rows.length}
           </span>
-          <span className="rounded-[6px] border border-sr-line px-3 py-1">1</span>
+          <span className="rounded-[6px] border border-sr-line px-4 py-2">1</span>
         </div>
       </div>
 

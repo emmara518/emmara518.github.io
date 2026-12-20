@@ -49,9 +49,9 @@ export function CompactFeaturesSection() {
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 relative z-10 space-y-5">
         {/* Compact Header Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-4">
-          <div className="flex items-center gap-3">
-            <div className="flex size-7 items-center justify-center rounded-lg bg-neon-lime/10 border border-neon-lime/30 text-[var(--gold-ink)]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-4">
+          <div className="flex items-center gap-4">
+            <div className="flex size-7 items-center justify-center rounded-[12px] bg-neon-lime/10 border border-neon-lime/30 text-[var(--gold-ink)]">
               <Zap size={14} className="animate-pulse" />
             </div>
             <div>
@@ -67,7 +67,7 @@ export function CompactFeaturesSection() {
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-auto">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-surface border border-line px-3 py-1 text-xs font-mono text-muted shadow-sm">
+            <span className="inline-flex items-center gap-2 rounded-full bg-surface border border-line px-4 py-2 text-xs font-mono text-muted shadow-sm">
               <span className="size-1.5 rounded-full bg-neon-lime animate-ping" />
               عرض تفاعلي متحرك
             </span>
@@ -83,7 +83,7 @@ export function CompactFeaturesSection() {
 
           {/* Infinite Staggered Marquee Track */}
           <div 
-            className="flex w-max items-stretch gap-3.5 hover:[animation-play-state:paused]"
+            className="flex w-max items-stretch gap-4.5 hover:[animation-play-state:paused]"
             style={{
               animation: "marquee 22s linear infinite"
             }}
@@ -97,7 +97,7 @@ export function CompactFeaturesSection() {
                   key={`${item.id}-${idx}`}
                   onMouseEnter={() => setActiveFeature(`${item.id}-${idx}`)}
                   onMouseLeave={() => setActiveFeature(null)}
-                  className={`group relative w-[270px] sm:w-[300px] shrink-0 rounded-xl border p-3.5 sm:p-4 transition-all duration-300 cursor-pointer select-none flex flex-col justify-between ${
+                  className={`group relative w-[270px] sm:w-[300px] shrink-0 rounded-[12px] border p-4.5 sm:p-4 transition-all duration-300 cursor-pointer select-none flex flex-col justify-between ${
                     isSelected
                       ? "border-neon-lime bg-surface shadow-[0_0_20px_rgba(255,196,0,0.18)] -translate-y-1"
                       : "border-line bg-surface hover:border-neon-lime/60 shadow-sm"
@@ -108,7 +108,7 @@ export function CompactFeaturesSection() {
                   <div className="flex items-center justify-between gap-2 mb-2.5">
                     <div className="flex items-center gap-2">
                       <div 
-                        className="grid size-8 place-items-center rounded-lg border transition-transform duration-300 group-hover:scale-110"
+                        className="grid size-8 place-items-center rounded-[12px] border transition-transform duration-300 group-hover:scale-110"
                         style={{
                           backgroundColor: "var(--surface-2)",
                           borderColor: isSelected ? item.accent : "var(--line)",
@@ -127,7 +127,7 @@ export function CompactFeaturesSection() {
 
                   {/* Body Content */}
                   <div className="space-y-1">
-                    <h3 className="type-card-heading text-ink group-hover:text-[var(--gold-ink)] transition-colors flex items-center gap-1.5">
+                    <h3 className="type-card-heading text-ink group-hover:text-[var(--gold-ink)] transition-colors flex items-center gap-2">
                       {item.title}
                     </h3>
                     <p className="text-xs font-ui leading-relaxed text-muted line-clamp-2 font-normal">
@@ -136,8 +136,8 @@ export function CompactFeaturesSection() {
                   </div>
 
                   {/* Micro Footer Accent */}
-                  <div className="mt-3 pt-2 border-t border-line flex items-center justify-between text-xs font-mono text-muted">
-                    <span className="flex items-center gap-1 group-hover:text-ink transition-colors font-ui">
+                  <div className="mt-4 pt-2 border-t border-line flex items-center justify-between text-xs font-mono text-muted">
+                    <span className="flex items-center gap-2 group-hover:text-ink transition-colors font-ui">
                       <CheckCircle2 size={11} className="text-[var(--gold-ink)]" />
                       ميزة نشطة
                     </span>

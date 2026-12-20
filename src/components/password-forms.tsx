@@ -51,7 +51,7 @@ export function ForgotPasswordForm() {
   if (sent) {
     return (
       <div className="space-y-4 text-center">
-        <p role="status" className="rounded-xl bg-[var(--brand-soft)] px-4 py-3 text-sm font-bold text-brand">
+        <p role="status" className="rounded-[12px] bg-[var(--brand-soft)] px-4 py-4 text-sm font-bold text-brand">
           طلبك وصل — المستر هيراجعه ويديك كلمة سر مؤقتة.
         </p>
         <p className="text-xs leading-6 text-muted">
@@ -81,7 +81,7 @@ export function ForgotPasswordForm() {
         />
       </Field>
       {error ? (
-        <p role="alert" className="rounded-xl bg-danger/10 px-4 py-3 text-sm font-semibold text-danger">
+        <p role="alert" className="rounded-[12px] bg-danger/10 px-4 py-4 text-sm font-semibold text-danger">
           {error}
         </p>
       ) : null}
@@ -140,7 +140,7 @@ export function ResetPasswordForm({ temporary = false }: { temporary?: boolean }
   return (
     <form onSubmit={submit} className="space-y-4">
       {temporary ? (
-        <p className="rounded-xl bg-[var(--gold-soft)] px-4 py-3 text-sm font-bold text-[var(--gold-ink)]">
+        <p className="rounded-[12px] bg-[var(--gold-soft)] px-4 py-4 text-sm font-bold text-[var(--gold-ink)]">
           إنت داخل بكلمة سر مؤقتة — لازم تغيّرها قبل أي حاجة تانية.
         </p>
       ) : null}
@@ -177,12 +177,12 @@ export function ResetPasswordForm({ temporary = false }: { temporary?: boolean }
         />
       </Field>
       {error ? (
-        <p role="alert" className="rounded-xl bg-danger/10 px-4 py-3 text-sm font-semibold text-danger">
+        <p role="alert" className="rounded-[12px] bg-danger/10 px-4 py-4 text-sm font-semibold text-danger">
           {error}
         </p>
       ) : null}
       {done ? (
-        <p role="status" className="rounded-xl bg-success/10 px-4 py-3 text-sm font-semibold text-success">
+        <p role="status" className="rounded-[12px] bg-success/10 px-4 py-4 text-sm font-semibold text-success">
           تم تغيير كلمة السر — جاري تحويلك للوحة.
         </p>
       ) : null}

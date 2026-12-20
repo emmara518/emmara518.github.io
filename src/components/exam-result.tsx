@@ -55,7 +55,7 @@ export function ExamResultView({
   return (
     <div className="site-ref space-y-8">
       {autoSubmitted ? (
-        <p role="status" className="rounded-[6px] bg-[var(--gold-soft)] px-4 py-3 text-sm font-bold text-[var(--gold-ink)]">
+        <p role="status" className="rounded-[6px] bg-[var(--gold-soft)] px-4 py-4 text-sm font-bold text-[var(--gold-ink)]">
           انتهى الوقت واتسلّم الامتحان تلقائيًا.
         </p>
       ) : null}
@@ -88,7 +88,7 @@ export function ExamResultView({
           </p>
           {note}
         </div>
-        {actions ? <div className="flex flex-wrap justify-center gap-3">{actions}</div> : null}
+        {actions ? <div className="flex flex-wrap justify-center gap-4">{actions}</div> : null}
       </Card>
 
       {results.length > 0 ? (
@@ -96,7 +96,7 @@ export function ExamResultView({
           <h2 className="type-section-heading">مراجعة الإجابات</h2>
           {results.map((r, i) => (
             <Card key={r.questionId} className="space-y-4 p-6">
-              <div className="flex items-start gap-3">
+              <div className="flex items-start gap-4">
                 {r.chosen === null ? (
                   <CircleHelp size={19} className="mt-0.5 shrink-0 text-muted" />
                 ) : r.correct ? (
@@ -109,14 +109,14 @@ export function ExamResultView({
                 </p>
                 {/* What the question was worth: "7 من 7" is not a number the
                     student can check without it. */}
-                <span className="shrink-0 rounded-full bg-surface2 px-2.5 py-0.5 text-xs font-bold tabular-nums text-muted">
+                <span className="shrink-0 rounded-full bg-surface2 px-2 py-2 text-xs font-bold tabular-nums text-muted">
                   {marksLabel(r.marks)}
                 </span>
                 {/* The per-question verdict, so a wrong answer is not a colour the
                     student has to decode from the option list. */}
                 <span
                   className={cn(
-                    "shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold",
+                    "shrink-0 rounded-full px-2 py-2 text-xs font-bold",
                     r.chosen === null
                       ? "bg-surface2 text-muted"
                       : r.correct
@@ -138,7 +138,7 @@ export function ExamResultView({
                     <li
                       key={oi}
                       className={cn(
-                        "flex items-center gap-2 rounded-[6px] border px-3.5 py-2.5 text-sm",
+                        "flex items-center gap-2 rounded-[6px] border px-4.5 py-2 text-sm",
                         isCorrect
                           ? "border-success/60 bg-success/10 font-bold text-success"
                           : isChosen
@@ -157,11 +157,11 @@ export function ExamResultView({
                         <MathText>{opt}</MathText>
                       </span>
                       {isCorrect ? (
-                        <span className="shrink-0 rounded-full bg-success px-2 py-0.5 text-[11px] font-bold text-white">
+                        <span className="shrink-0 rounded-full bg-success px-2 py-2 text-[11px] font-bold text-white">
                           {isChosen ? "إجابتك — صح" : "الإجابة الصح"}
                         </span>
                       ) : isChosen ? (
-                        <span className="shrink-0 rounded-full bg-danger px-2 py-0.5 text-[11px] font-bold text-white">
+                        <span className="shrink-0 rounded-full bg-danger px-2 py-2 text-[11px] font-bold text-white">
                           إجابتك
                         </span>
                       ) : null}

@@ -36,7 +36,7 @@ export function LatestCourses({ courses }: { courses: CourseCardModel[] }) {
             type="button"
             onClick={() => setFilter(f.key)}
             className={cn(
-              "cursor-pointer rounded-full border px-5 py-2 text-sm font-bold transition-colors",
+              "cursor-pointer rounded-full border px-6 py-2 text-sm font-bold transition-colors",
               filter === f.key
                 ? "border-sr-primary bg-sr-primary text-white"
                 : "border-sr-line bg-sr-card text-sr-ink hover:border-sr-primary hover:text-sr-primary",

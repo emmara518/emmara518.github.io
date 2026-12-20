@@ -47,14 +47,14 @@ export default async function StudentExamsPage() {
           }
         />
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {data.upcomingExams.map((exam) => {
             const attempted = exam.status !== null;
             return (
-              <Card key={exam.id} className="flex flex-col gap-3 p-4">
-                <div className="flex items-start justify-between gap-3">
+              <Card key={exam.id} className="flex flex-col gap-4 p-4">
+                <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0 space-y-0.5">
-                    <p className="truncate text-sm font-extrabold text-ink">{exam.title}</p>
+                    <p className="truncate text-sm font-bold text-ink">{exam.title}</p>
                     <p className="truncate text-xs font-semibold text-muted">{exam.courseTitle}</p>
                   </div>
                   {attempted ? (
@@ -66,8 +66,8 @@ export default async function StudentExamsPage() {
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-muted">
-                  <span className="inline-flex items-center gap-1">
+                <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-muted">
+                  <span className="inline-flex items-center gap-2">
                     <Clock size={12} />
                     {exam.durationMin} دقيقة
                   </span>

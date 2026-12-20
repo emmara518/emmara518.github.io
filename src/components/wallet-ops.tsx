@@ -238,7 +238,7 @@ export function WalletOps({
           runs our own flow — the button fills the amount and takes the student
           to the transfer request, which an admin confirms. The line below says
           so; the button never claims an instant charge. */}
-      <Card className="p-5">
+      <Card className="p-6">
         {/* Reference geometry (measured on their DOM at a 1600px window): the
             button «شحن المحفظة !» is 126x68, rgb(71,85,105), radius 6px, and it
             sits at the end of the row with the amount field beside it. */}
@@ -289,8 +289,8 @@ export function WalletOps({
       {/* ── charging column (mobile: order-2 / desktop: order-1) ── */}
       <div className="order-2 space-y-6 lg:order-1">
         {/* code redemption */}
-        <Card className="space-y-3 p-5">
-          <h2 className="inline-flex items-center gap-2 text-base font-black text-ink">
+        <Card className="space-y-4 p-6">
+          <h2 className="inline-flex items-center gap-2 text-[18px] font-bold text-ink">
             <Ticket size={15} className="text-brand" />
             شحن بكود
           </h2>
@@ -326,7 +326,7 @@ export function WalletOps({
           </p>
 
           {result?.type === "wallet" ? (
-            <div className="flex items-center gap-2 rounded-xl border border-success/30 bg-success/10 px-3.5 py-2.5">
+            <div className="flex items-center gap-2 rounded-[12px] border border-success/30 bg-success/10 px-4.5 py-2">
               <BadgeCheck size={16} className="shrink-0 text-success" />
               <p className="text-sm font-bold text-ink">
                 تم شحن {formatEGP(result.amountCents)} — رصيدك الآن{" "}
@@ -336,14 +336,14 @@ export function WalletOps({
           ) : null}
 
           {result?.type === "course" ? (
-            <div className="space-y-2 rounded-xl border border-success/30 bg-success/10 px-3.5 py-3">
+            <div className="space-y-2 rounded-[12px] border border-success/30 bg-success/10 px-4.5 py-4">
               <p className="flex items-center gap-2 text-sm font-bold text-ink">
                 <BadgeCheck size={16} className="shrink-0 text-success" />
                 تم فتح كورس «{result.courseTitle}» بالكامل
               </p>
               <Link
                 href={`/dashboard/courses/${result.courseSlug}`}
-                className="inline-flex items-center gap-1.5 text-xs font-black text-brand hover:underline"
+                className="inline-flex items-center gap-2 text-xs font-bold text-brand hover:underline"
               >
                 <BookOpen size={13} />
                 ابدأ التعلم الآن ←
@@ -352,7 +352,7 @@ export function WalletOps({
           ) : null}
 
           {error ? (
-            <p className="flex items-center gap-1.5 text-sm font-semibold text-danger" role="alert">
+            <p className="flex items-center gap-2 text-sm font-semibold text-danger" role="alert">
               <CircleAlert size={13} className="shrink-0" />
               {error}
             </p>
@@ -371,7 +371,7 @@ export function WalletOps({
             { href: "/api/v1/me/export?type=wallet", count: transactions.length },
             { href: "/api/v1/me/export?type=requests", count: requests.length },
           ].map((row) => (
-            <div key={row.href} className="flex items-center justify-between gap-3 border-t border-line pt-3">
+            <div key={row.href} className="flex items-center justify-between gap-4 border-t border-line pt-3">
               <a
                 href={row.href}
                 download
@@ -384,14 +384,14 @@ export function WalletOps({
               >
                 تحميل ملف اكسيل
               </a>
-              <p className="text-base font-bold text-ink">{row.count === 0 ? "لا توجد بيانات" : "جاهز للتحميل"}</p>
+              <p className="text-[18px] font-bold text-ink">{row.count === 0 ? "لا توجد بيانات" : "جاهز للتحميل"}</p>
             </div>
           ))}
         </Card>
 
         {/* transfer request */}
-        <Card id="topup-transfer" className="space-y-4 p-5">
-          <h2 className="inline-flex items-center gap-2 text-base font-black text-ink">
+        <Card id="topup-transfer" className="space-y-4 p-6">
+          <h2 className="inline-flex items-center gap-2 text-[18px] font-bold text-ink">
             <ReceiptText size={15} className="text-brand" />
             شحن بالتحويل (إنستاباي / محافظ رقمية)
           </h2>
@@ -399,7 +399,7 @@ export function WalletOps({
           {channels.filter((ch) => ch.account && ch.account.trim()).length === 0 ? (
             // No channel is configured yet (launch decision): never show a
             // masked 010XXXXXXXX as if it were an account to transfer to.
-            <p className="rounded-xl border border-line bg-surface2/60 px-3.5 py-3 text-sm leading-7 text-ink">
+            <p className="rounded-[12px] border border-line bg-surface2/60 px-4.5 py-4 text-sm leading-7 text-ink">
               الشحن بالتحويل هيتفتح وقت الإطلاق. للشحن دلوقتي كلّم الإدارة وهيتم إضافته لمحفظتك.
             </p>
           ) : null}
@@ -407,7 +407,7 @@ export function WalletOps({
             {channels.filter((ch) => ch.account && ch.account.trim()).map((ch) => (
               <li
                 key={ch.id}
-                className="flex items-center justify-between gap-2 rounded-xl border border-line bg-surface2/50 px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-[12px] border border-line bg-surface2/50 px-4 py-2"
               >
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-ink">{ch.label}</p>
@@ -420,7 +420,7 @@ export function WalletOps({
                   type="button"
                   onClick={() => void copyChannel(ch.id, ch.account)}
                   aria-label={`نسخ رقم ${ch.label}`}
-                  className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-lg border border-line text-muted transition-colors hover:border-brand hover:text-brand"
+                  className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-[12px] border border-line text-muted transition-colors hover:border-brand hover:text-brand"
                 >
                   {copiedId === ch.id ? <Check size={13} className="text-success" /> : <Copy size={13} />}
                 </button>
@@ -430,7 +430,7 @@ export function WalletOps({
           {copyMsg ? (
             <p
               role="status"
-              className={`mt-2 flex items-center gap-1.5 text-xs font-semibold ${copyMsg.ok ? "text-success" : "text-danger"}`}
+              className={`mt-2 flex items-center gap-2 text-xs font-semibold ${copyMsg.ok ? "text-success" : "text-danger"}`}
             >
               {copyMsg.ok ? <Check size={13} /> : <CircleAlert size={13} />}
               {copyMsg.text}
@@ -438,14 +438,14 @@ export function WalletOps({
           ) : null}
 
           {reqDone ? (
-            <div className="flex items-center gap-2 rounded-xl border border-success/30 bg-success/10 px-3.5 py-2.5">
+            <div className="flex items-center gap-2 rounded-[12px] border border-success/30 bg-success/10 px-4.5 py-2">
               <BadgeCheck size={16} className="shrink-0 text-success" />
               <p className="text-sm font-bold text-ink">
                 وصل طلبك — هيتم مراجعة الإيصال وإرسال الكود في الإشعارات.
               </p>
             </div>
           ) : (
-            <div className="space-y-2.5 rounded-xl bg-surface2/40 p-3">
+            <div className="space-y-2.5 rounded-[12px] bg-surface2/40 p-4">
               <p className="text-xs font-bold text-ink">حوّل المبلغ على أحد الأرقام ثم أرسل الإيصال:</p>
               <div className="grid grid-cols-2 gap-2">
                 <Input
@@ -494,7 +494,7 @@ export function WalletOps({
             </div>
           )}
           {reqError ? (
-            <p className="flex items-center gap-1.5 text-sm font-semibold text-danger" role="alert">
+            <p className="flex items-center gap-2 text-sm font-semibold text-danger" role="alert">
               <CircleAlert size={13} className="shrink-0" />
               {reqError}
             </p>
@@ -505,8 +505,8 @@ export function WalletOps({
       {/* ── status column (mobile: order-1 / desktop: order-2) ── */}
       <div className="order-1 space-y-6 lg:order-2">
         {/* my requests */}
-        <Card className="space-y-3 p-5">
-          <h2 className="text-base font-black text-ink">طلبات الشحن</h2>
+        <Card className="space-y-4 p-6">
+          <h2 className="text-[18px] font-bold text-ink">طلبات الشحن</h2>
           {!reqsLoaded ? (
             <p className="py-4 text-center text-sm font-semibold text-muted">جارِ التحميل…</p>
           ) : requests.length === 0 ? (
@@ -516,12 +516,12 @@ export function WalletOps({
               {requests.map((r) => {
                 const st = REQ_STATUS[r.status] ?? REQ_STATUS.pending;
                 return (
-                  <li key={r.id} className="space-y-1 rounded-xl border border-line/60 px-3.5 py-2.5">
+                  <li key={r.id} className="space-y-1 rounded-[12px] border border-line/60 px-4.5 py-2">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-bold text-ink">
                         {formatEGP(r.amountEgp * 100)} · {channelLabel(r.method)}
                       </span>
-                      <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${st.cls}`}>{st.label}</span>
+                      <span className={`rounded-full px-2 py-2 text-xs font-bold ${st.cls}`}>{st.label}</span>
                     </div>
                     {r.status === "approved" && r.issuedCode ? (
                       <p className="select-all font-mono text-xs font-bold text-brand" dir="ltr">
@@ -540,14 +540,14 @@ export function WalletOps({
         </Card>
 
         {/* ledger */}
-        <Card className="space-y-3 p-5">
-          <h2 className="text-base font-black text-ink">آخر الحركات</h2>
+        <Card className="space-y-4 p-6">
+          <h2 className="text-[18px] font-bold text-ink">آخر الحركات</h2>
           {transactions.length === 0 ? (
             <p className="py-4 text-center text-sm font-semibold text-muted">لا توجد حركات بعد.</p>
           ) : (
             <ul className="divide-y divide-line">
               {transactions.map((t) => (
-                <li key={t.id} className="flex items-center justify-between gap-2 py-2.5">
+                <li key={t.id} className="flex items-center justify-between gap-2 py-2">
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-ink">{TXN_KIND_LABELS[t.kind] ?? t.kind}</p>
                     <p className="truncate font-mono text-xs text-muted">{timeAgo(t.createdAt)}</p>

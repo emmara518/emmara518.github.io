@@ -20,12 +20,12 @@ export function WalletCard({
   transactions?: WalletTxnView[];
 }) {
   return (
-    <Card className="skin-balance type-corner-mark space-y-4 p-5">
+    <Card className="skin-balance type-corner-mark space-y-4 p-6">
       <div className="flex items-center justify-between">
         <h2 className="type-card-heading">
           <Wallet size={16} className="text-brand" /> محفظتي
         </h2>
-        <span className="rounded-full bg-neon-lime-soft px-3 py-1 font-mono text-xs font-bold text-[var(--brand-ink)]">
+        <span className="rounded-full bg-neon-lime-soft px-4 py-2 font-mono text-xs font-bold text-[var(--brand-ink)]">
           المحفظة
         </span>
       </div>
@@ -53,7 +53,7 @@ export function WalletCard({
 
       <Link
         href="/dashboard/wallet"
-        className="inline-flex items-center gap-1.5 text-sm font-bold text-brand hover:underline"
+        className="inline-flex items-center gap-2 text-sm font-bold text-brand hover:underline"
       >
         شحن الرصيد وإدارة المحفظة
         <ArrowLeft size={13} />

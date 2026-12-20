@@ -56,9 +56,9 @@ export function SettingsAppearanceForm({ initial }: { initial: UserPreferences }
   return (
     <Card className="divide-y divide-line p-0">
 
-      <div className="flex items-center justify-between gap-4 px-4 py-3.5">
+      <div className="flex items-center justify-between gap-4 px-4 py-4.5">
         <div className="min-w-0 space-y-0.5">
-          <p className="text-base font-bold text-ink">الكثافة</p>
+          <p className="text-[18px] font-bold text-ink">الكثافة</p>
           <p className="text-xs leading-relaxed text-muted">مريحة افتراضيًا، مضغوطة لعرض محتوى أكثر.</p>
         </div>
         <DensityPill
@@ -71,7 +71,7 @@ export function SettingsAppearanceForm({ initial }: { initial: UserPreferences }
         />
       </div>
 
-      <div className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs">
+      <div className="flex items-center justify-between gap-4 px-4 py-2 text-xs">
         <span className="text-muted">
           {error ? (
             <span className="font-semibold text-danger">{error}</span>
@@ -103,7 +103,7 @@ function DensityPill({
         onClick={() => onChange("comfortable")}
         disabled={disabled}
         className={cn(
-          "rounded-full px-3 py-1 transition-colors",
+          "rounded-full px-4 py-2 transition-colors",
           value === "comfortable" ? "bg-brand text-white" : "text-muted hover:text-ink",
         )}
       >
@@ -114,7 +114,7 @@ function DensityPill({
         onClick={() => onChange("compact")}
         disabled={disabled}
         className={cn(
-          "rounded-full px-3 py-1 transition-colors",
+          "rounded-full px-4 py-2 transition-colors",
           value === "compact" ? "bg-brand text-white" : "text-muted hover:text-ink",
         )}
       >

@@ -262,7 +262,7 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
             ولو خرجت وعدت، بترجع لنفس المحاولة وإجاباتك اللي اتسجلت.
           </p>
           {error ? (
-            <p className="rounded-[6px] bg-danger/10 px-4 py-3 text-sm font-semibold text-danger">{error}</p>
+            <p className="rounded-[6px] bg-danger/10 px-4 py-4 text-sm font-semibold text-danger">{error}</p>
           ) : null}
           <Button size="lg" className="w-full" onClick={() => void start()}>
             <ShieldCheck size={17} /> ابدأ الامتحان
@@ -275,14 +275,14 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
   /* ── running view ── */
   return (
     <div className="space-y-6">
-      <Card className="skin-exam-bar sticky top-[52px] z-30 flex items-center justify-between gap-2 p-3 sm:gap-3 sm:p-4">
+      <Card className="skin-exam-bar sticky top-[52px] z-30 flex items-center justify-between gap-2 p-4 sm:gap-4 sm:p-4">
         <div className="min-w-0 space-y-0.5">
-          <h1 className="truncate text-sm font-black text-sr-ink sm:type-headline-display">{room.exam.title}</h1>
+          <h1 className="truncate text-sm font-bold text-sr-ink sm:type-headline-display">{room.exam.title}</h1>
           <p className="hidden truncate font-mono text-xs text-sr-muted sm:block">
             {room.exam.courseTitle} · {questionsLabel(room.questions.length)} · {marksLabel(room.exam.totalMarks)}
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-4">
           <Badge
             tone={urgent ? "danger" : "brand"}
             className="skin-timer font-mono text-sm"
@@ -302,7 +302,7 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
       </Card>
 
       {error ? (
-        <p className="rounded-[6px] bg-danger/10 px-4 py-3 text-sm font-semibold text-danger">{error}</p>
+        <p className="rounded-[6px] bg-danger/10 px-4 py-4 text-sm font-semibold text-danger">{error}</p>
       ) : null}
 
       {room.questions.length === 0 ? (
@@ -311,7 +311,7 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
           <p className="text-sm leading-7 text-sr-muted">
             المستر لسه مضافش أسئلة للامتحان. محتاجتش تقلق — محاولتك مش بتتحسب، وارجع للكورس عادي.
           </p>
-          <a href="/dashboard/exams" className="inline-flex h-11 items-center rounded-[6px] border border-[#cbd5e1] px-5 text-sm font-bold text-sr-ink">
+          <a href="/dashboard/exams" className="inline-flex h-11 items-center rounded-[6px] border border-[#cbd5e1] px-6 text-sm font-bold text-sr-ink">
             رجوع للامتحانات
           </a>
         </div>
@@ -319,7 +319,7 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
 
       {room.questions.map((q, i) => (
         <Card key={q.id} className="space-y-4 p-6">
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start justify-between gap-4">
             <p className="font-bold leading-7">
               <span className="font-mono text-sr-primary">{String(i + 1).padStart(2, "0")} · </span>
               <MathText>{q.prompt}</MathText>
@@ -338,7 +338,7 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
                   aria-checked={selected}
                   onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: oi }))}
                   className={cn(
-                    "skin-option flex min-h-13 items-center gap-3 rounded-[6px] border px-4 py-3 text-start text-sm transition-all",
+                    "skin-option flex min-h-13 items-center gap-4 rounded-[6px] border px-4 py-4 text-start text-sm transition-all",
                     selected
                       ? "border-sr-primary bg-[var(--brand-soft)] font-bold text-sr-primary"
                       : "border-line-strong bg-surface text-sr-ink hover:border-sr-primary/40 hover:bg-surface2/50",
@@ -377,13 +377,13 @@ export function ExamRoom({ room }: { room: ExamRoomData }) {
 
       {confirmOpen ? (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 sm:items-center"
           role="dialog"
           aria-modal="true"
           aria-labelledby="submit-confirm-title"
         >
-          <div className="w-full max-w-md space-y-4 rounded-[6px] border border-[#cbd5e1] bg-sr-card p-5 shadow-lift">
-            <h2 id="submit-confirm-title" className="text-base font-black text-sr-ink">
+          <div className="w-full max-w-md space-y-4 rounded-[6px] border border-[#cbd5e1] bg-sr-card p-6 shadow-lift">
+            <h2 id="submit-confirm-title" className="text-[18px] font-bold text-sr-ink">
               تسليم الامتحان؟
             </h2>
             <p className="text-sm leading-7 text-sr-muted">

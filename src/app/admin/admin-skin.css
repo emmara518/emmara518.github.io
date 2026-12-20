@@ -140,13 +140,15 @@
   --gunmetal: #374151;
   --graphite: #6b7280;
 
-  /* radii — .4 / 1 / 1.3rem */
-  --radius-sm: 0.4rem;
-  --radius-md: 0.6rem;
-  --radius-lg: 0.8rem;
-  --radius-xl: 1rem;
-  --radius-2xl: 1.3rem;
-  --radius-3xl: 1.6rem;
+  /* radii — two values only: chips 8, controls 12, cards 16.
+     The reference's .4/.6/.8/1/1.3rem produced 6.4/9.6/12.8/16/20.8px corners
+     next to each other in the same screen. */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 12px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 16px;
 
   /* elevation */
   --shadow-card: -5px 5px 20px rgba(0, 0, 0, 0.4);
@@ -454,7 +456,7 @@ body:has(.admin-skin) [role="status"] > div:has(> button[aria-label="إغلاق"
   top: 5rem;
   z-index: 30;
   display: flex;
-  gap: 0.25rem;
+  gap: 8px;
   overflow-x: auto;
   padding: 0 0.75rem;
   background: var(--surface);
@@ -477,7 +479,7 @@ body:has(.admin-skin) [role="status"] > div:has(> button[aria-label="إغلاق"
   /* Never compress a chip: a squeezed label was the "cut tabs" symptom. */
   flex: 0 0 auto;
   align-items: center;
-  gap: 0.4rem;
+  gap: 8px;
   padding: 0.7rem 0.85rem;
   border: 0;
   border-bottom: 2px solid transparent;

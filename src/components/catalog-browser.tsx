@@ -58,7 +58,7 @@ export function CatalogBrowser({
   return (
     <div className="space-y-8">
       {/* filter bar */}
-      <div className="grid gap-3 rounded-[1rem] bg-sr-card p-3 shadow-[var(--sr-shadow)] sm:grid-cols-[1fr_220px_220px]">
+      <div className="grid gap-4 rounded-[1rem] bg-sr-card p-4 shadow-[var(--sr-shadow)] sm:grid-cols-[1fr_220px_220px]">
         <div className="relative">
           {loading ? (
             <Loader2

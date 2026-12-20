@@ -143,9 +143,9 @@ export function ForumPostsScreen({ view }: { view: keyof typeof VIEW_META }) {
       {note && <p className="rounded-[12px] bg-surface2 px-4 py-2 text-xs font-semibold text-muted">{note}</p>}
       {error && <p className="rounded-[12px] bg-danger/10 px-4 py-2 text-xs font-bold text-danger">{error}</p>}
       {loading ? (
-        <p className="py-10 text-center text-base text-muted">جارِ التحميل…</p>
+        <p className="py-10 text-center text-[18px] text-muted">جارِ التحميل…</p>
       ) : empty ? (
-        <p className="py-10 text-center text-base text-muted">لا توجد منشورات في هذه القائمة.</p>
+        <p className="py-10 text-center text-[18px] text-muted">لا توجد منشورات في هذه القائمة.</p>
       ) : (
         <>
         <MobileList
@@ -289,9 +289,9 @@ export function ForumCommentsScreen() {
       />
       {error && <p className="rounded-[12px] bg-danger/10 px-4 py-2 text-xs font-bold text-danger">{error}</p>}
       {loading ? (
-        <p className="py-10 text-center text-base text-muted">جارِ التحميل…</p>
+        <p className="py-10 text-center text-[18px] text-muted">جارِ التحميل…</p>
       ) : visible.length === 0 ? (
-        <p className="py-10 text-center text-base text-muted">لا توجد تعليقات مطابقة.</p>
+        <p className="py-10 text-center text-[18px] text-muted">لا توجد تعليقات مطابقة.</p>
       ) : (
         <>
         <MobileList
@@ -411,7 +411,7 @@ export function ForumNotificationsScreen() {
               required
               minLength={3}
               placeholder="مثال: مواضيع جديدة في منتدى الصف الثالث"
-              className="w-full border-0 border-b border-line bg-transparent px-0 py-2 text-sm text-ink outline-none focus:border-brand"
+              className="w-full border-0 border-b border-line bg-transparent px-2 py-2 text-sm text-ink outline-none focus:border-brand"
             />
           </label>
           <label className="block space-y-1">
@@ -419,7 +419,7 @@ export function ForumNotificationsScreen() {
             <select
               value={audience}
               onChange={(e) => setAudience(e.target.value as "post_authors" | "all_students")}
-              className="w-full border-0 border-b border-line bg-transparent px-0 py-2 text-sm text-ink outline-none focus:border-brand"
+              className="w-full border-0 border-b border-line bg-transparent px-2 py-2 text-sm text-ink outline-none focus:border-brand"
             >
               <option value="post_authors">كل من كتب منشور في المنتدى</option>
               <option value="all_students">كل الطلاب</option>
@@ -432,7 +432,7 @@ export function ForumNotificationsScreen() {
               onChange={(e) => setBody(e.target.value)}
               rows={3}
               placeholder="نص يظهر تحت العنوان…"
-              className="w-full border-0 border-b border-line bg-transparent px-0 py-2 text-sm text-ink outline-none focus:border-brand"
+              className="w-full border-0 border-b border-line bg-transparent px-2 py-2 text-sm text-ink outline-none focus:border-brand"
             />
           </label>
           <div className="flex items-center gap-4 sm:col-span-2">
@@ -447,9 +447,9 @@ export function ForumNotificationsScreen() {
       <Card className="space-y-4 p-6">
         <SectionHeader icon={Bell} title="اشعارات مواضيع المنتدى" count={rows.length} hint="آخر الإشعارات المرتبطة بالمنتدى" />
         {loading ? (
-          <p className="py-10 text-center text-base text-muted">جارِ التحميل…</p>
+          <p className="py-10 text-center text-[18px] text-muted">جارِ التحميل…</p>
         ) : rows.length === 0 ? (
-          <p className="py-10 text-center text-base text-muted">لم يُرسل إشعار منتدى بعد.</p>
+          <p className="py-10 text-center text-[18px] text-muted">لم يُرسل إشعار منتدى بعد.</p>
         ) : (
           <>
           <MobileList

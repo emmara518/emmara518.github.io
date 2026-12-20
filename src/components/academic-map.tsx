@@ -74,7 +74,7 @@ export function AcademicMapRoadmap() {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="type-headline-display text-white">خريطة التعلم والمسارات الدراسية</h2>
-          <div className="type-flourish mt-3" aria-hidden />
+          <div className="type-flourish mt-4" aria-hidden />
           <p className="text-sm font-semibold text-[#A9B3B0] mt-2">اختر مرحلتك الدراسية للوصول المباشر لكورساتك المنظمة</p>
         </div>
         <Link href="/courses" className="text-sm font-bold text-[#FFC400] hover:underline">
@@ -82,20 +82,20 @@ export function AcademicMapRoadmap() {
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         {STAGES.map((s, idx) => (
           <Link
             key={s.num}
             href={`/courses?stage=${encodeURIComponent(s.name)}`}
-            className="group relative flex flex-col items-center rounded-2xl border border-[#2D3A38] bg-[#1A2422] p-5 text-center transition-all duration-300 hover:-translate-y-1 hover:border-[#FFC400] hover:shadow-lg type-corner-mark"
+            className="group relative flex flex-col items-center rounded-[16px] border border-[#2D3A38] bg-[#1A2422] p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:border-[#FFC400] hover:shadow-lg type-corner-mark"
           >
             {/* Stage Number Badge */}
-            <span className="type-subhead-roman mb-3">
+            <span className="type-subhead-roman mb-4">
               {s.num}
             </span>
 
             {/* Visual Geometric Icon */}
-            <div className="relative mb-3 flex size-12 items-center justify-center rounded-xl bg-[#222E2B] border border-[#2D3A38] transition-transform duration-300 group-hover:scale-105">
+            <div className="relative mb-4 flex size-12 items-center justify-center rounded-[12px] bg-[#222E2B] border border-[#2D3A38] transition-transform duration-300 group-hover:scale-105">
               {s.shapeSvg}
             </div>
 

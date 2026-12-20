@@ -37,7 +37,7 @@ export function AdminTopbar({
 
   return (
     <>
-    <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b border-line bg-bg/85 px-4 backdrop-blur-md sm:px-5">
+    <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b border-line bg-bg/85 px-4 backdrop-blur-md sm:px-6">
       {/* Mobile menu — becomes the close (X) toggle when the drawer is open. */}
       <button
         type="button"
@@ -61,7 +61,7 @@ export function AdminTopbar({
           type="button"
           onClick={() => setCategory("overview")}
           title="العودة للرئيسية"
-          className="hidden cursor-pointer items-center gap-2 rounded-[8px] bg-brand/10 px-2 py-2 text-brand transition-colors hover:bg-brand/20 sm:inline-flex"
+          className="hidden cursor-pointer items-center gap-2 rounded-[12px] bg-brand/10 px-2 py-2 text-brand transition-colors hover:bg-brand/20 sm:inline-flex"
         >
           <Gauge size={13} />
           لوحة الإدارة
@@ -70,12 +70,12 @@ export function AdminTopbar({
         <button
           type="button"
           onClick={() => cat && setCategory(cat.id)}
-          className="cursor-pointer truncate rounded-[8px] px-2 py-2 text-muted transition-colors hover:bg-surface2 hover:text-ink"
+          className="cursor-pointer truncate rounded-[12px] px-2 py-2 text-muted transition-colors hover:bg-surface2 hover:text-ink"
         >
           {cat?.label ?? ""}
         </button>
         <ChevronLeft size={13} className="text-muted" aria-hidden />
-        <span className="truncate rounded-[8px] px-2 py-2 type-subhead-roman text-brand">{sub?.sub.label ?? ""}</span>
+        <span className="truncate rounded-[12px] px-2 py-2 type-subhead-roman text-brand">{sub?.sub.label ?? ""}</span>
       </nav>
 
       <div

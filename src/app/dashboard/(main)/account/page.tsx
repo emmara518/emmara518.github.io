@@ -41,7 +41,7 @@ export default async function AccountPage() {
         stats={data.stats}
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-line bg-surface px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[6px] border border-line bg-surface px-6 py-4">
         <p className="text-sm text-muted">
           لتعديل بياناتك أو تفضيلات المنصة، استخدم صفحة الإعدادات.
         </p>

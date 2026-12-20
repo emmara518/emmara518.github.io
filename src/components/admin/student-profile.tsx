@@ -74,7 +74,7 @@ export function StudentProfileModal({
       >
         {/* Header */}
         <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-surface px-6 pb-4 pt-5">
-          <div className="flex items-center gap-4.5">
+          <div className="flex items-center gap-4">
             <span className="grid size-12 shrink-0 place-items-center rounded-[16px] bg-brand/10 text-xl font-bold text-brand">
               {student.name.trim().charAt(0)}
             </span>
@@ -89,7 +89,7 @@ export function StudentProfileModal({
                   type="button"
                   data-autofocus
                   onClick={() => navigator.clipboard.writeText(student.email)}
-                  className="cursor-pointer rounded border border-line px-2 py-0.5 text-xs text-muted transition-colors hover:border-brand/50 hover:text-brand"
+                  className="cursor-pointer rounded-[12px] border border-line px-2 py-2 text-xs text-muted transition-colors hover:border-brand/50 hover:text-brand"
                 >
                   نسخ
                 </button>
@@ -100,7 +100,7 @@ export function StudentProfileModal({
             type="button"
             onClick={onClose}
             aria-label="إغلاق"
-            className="cursor-pointer rounded-[8px] p-1.5 text-muted transition-colors hover:bg-surface2 hover:text-ink"
+            className="cursor-pointer rounded-[12px] p-2.5 text-muted transition-colors hover:bg-surface2 hover:text-ink"
           >
             <X size={18} />
           </button>
@@ -111,21 +111,21 @@ export function StudentProfileModal({
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <div className="rounded-[12px] border border-line bg-surface2/60 p-4 text-center">
               <p className="text-xs text-muted">الرصيد الحالي</p>
-              <p className="mt-0.5 text-base font-bold tabular-nums text-brand">{formatEGP(student.balanceCents)}</p>
+              <p className="mt-0.5 text-[18px] font-bold tabular-nums text-brand">{formatEGP(student.balanceCents)}</p>
             </div>
             <div className="rounded-[12px] border border-line bg-surface2/60 p-4 text-center">
               <p className="text-xs text-muted">الاشتراكات النشطة</p>
-              <p className="mt-0.5 text-base font-bold tabular-nums text-ink">
+              <p className="mt-0.5 text-[18px] font-bold tabular-nums text-ink">
                 {mySubs.filter((s) => s.status === "active").length}
               </p>
             </div>
             <div className="rounded-[12px] border border-line bg-surface2/60 p-4 text-center">
               <p className="text-xs text-muted">إجمالي المدفوع</p>
-              <p className="mt-0.5 text-base font-bold tabular-nums text-ink">{formatEGP(spentTotal)}</p>
+              <p className="mt-0.5 text-[18px] font-bold tabular-nums text-ink">{formatEGP(spentTotal)}</p>
             </div>
             <div className="rounded-[12px] border border-line bg-surface2/60 p-4 text-center">
               <p className="text-xs text-muted">متوسط الدرجات</p>
-              <p className="mt-0.5 text-base font-bold tabular-nums text-ink">
+              <p className="mt-0.5 text-[18px] font-bold tabular-nums text-ink">
                 {avgPct !== null ? `${avgPct}%` : "—"}
               </p>
             </div>
@@ -157,7 +157,7 @@ export function StudentProfileModal({
             ) : (
               <div className="space-y-1.5">
                 {mySubs.map((s) => (
-                  <div key={s.id} className="flex items-center justify-between gap-4 rounded-[12px] border border-line bg-surface2/40 px-4.5 py-2 text-sm">
+                  <div key={s.id} className="flex items-center justify-between gap-4 rounded-[12px] border border-line bg-surface2/40 px-4 py-2 text-sm">
                     <span className="font-semibold text-ink">{s.courseTitle}</span>
                     <span className="flex shrink-0 items-center gap-2">
                       <span className="tabular-nums text-muted" dir="ltr">{formatDate(s.startsAt)}</span>
@@ -181,7 +181,7 @@ export function StudentProfileModal({
             ) : (
               <div className="space-y-1.5">
                 {myOrders.map((o) => (
-                  <div key={o.id} className="flex items-center justify-between gap-4 rounded-[12px] border border-line bg-surface2/40 px-4.5 py-2 text-sm">
+                  <div key={o.id} className="flex items-center justify-between gap-4 rounded-[12px] border border-line bg-surface2/40 px-4 py-2 text-sm">
                     <span className="font-semibold text-ink">{o.courseTitle}</span>
                     <span className="flex shrink-0 items-center gap-2">
                       <span className="font-semibold tabular-nums text-brand">{formatEGP(o.totalCents)}</span>
@@ -207,7 +207,7 @@ export function StudentProfileModal({
                 {myAttempts.map((a) => {
                   const pct = Math.round((a.score / (a.totalMarks || 1)) * 100);
                   return (
-                    <div key={a.id} className="flex items-center justify-between gap-4 rounded-[12px] border border-line bg-surface2/40 px-4.5 py-2 text-sm">
+                    <div key={a.id} className="flex items-center justify-between gap-4 rounded-[12px] border border-line bg-surface2/40 px-4 py-2 text-sm">
                       <span className="font-semibold text-ink">{a.examTitle}</span>
                       <span className="flex shrink-0 items-center gap-2">
                         <span className="tabular-nums text-muted">{a.score}/{a.totalMarks}</span>

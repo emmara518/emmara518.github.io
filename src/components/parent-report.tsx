@@ -64,11 +64,11 @@ export function ParentReport({
   return (
     <div className="print-area space-y-6">
       {/* Header */}
-      <header className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-4">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
         <div className="space-y-1">
           <div className="type-eyebrow-display">تقرير الأداء</div>
           <h1 className="type-headline-display text-ink">{child.name}</h1>
-          <p className="text-base font-semibold text-muted">
+          <p className="text-[18px] font-semibold text-muted">
             {child.gradeName ?? "بدون صف دراسي"} · {formatDate(generatedAt)}
           </p>
         </div>
@@ -78,26 +78,26 @@ export function ParentReport({
       </header>
 
       {/* KPIs */}
-      <section className="space-y-3">
+      <section className="space-y-4">
         <h2 className="type-section-heading">
           <TrendingUp size={16} className="text-brand" />
           ملخّص التقدّم
         </h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 [&>*]:min-w-0">
-          <Card className="px-4 py-3.5 print:border-0 print:shadow-none print:bg-transparent">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 [&>*]:min-w-0">
+          <Card className="px-4 py-4.5 print:border-0 print:shadow-none print:bg-transparent">
             <span className="block type-stat-display text-3xl">{enrollments.length}</span>
             <span className="mt-0.5 block text-xs font-bold uppercase tracking-tag text-muted">عدد الكورسات</span>
           </Card>
-          <Card className="px-4 py-3.5 print:border-0 print:shadow-none print:bg-transparent">
+          <Card className="px-4 py-4.5 print:border-0 print:shadow-none print:bg-transparent">
             <span className="block type-stat-display text-3xl">{avgProgress}%</span>
             <span className="mt-0.5 block text-xs font-bold uppercase tracking-tag text-muted">متوسط التقدم</span>
           </Card>
-          <Card className="px-4 py-3.5 print:border-0 print:shadow-none print:bg-transparent">
+          <Card className="px-4 py-4.5 print:border-0 print:shadow-none print:bg-transparent">
             <span className="block type-stat-display text-3xl">{recentAttempts.length}</span>
             <span className="mt-0.5 block text-xs font-bold uppercase tracking-tag text-muted">عدد الاختبارات المُختبرة</span>
           </Card>
-          <Card className="px-4 py-3.5 print:border-0 print:shadow-none print:bg-transparent">
-            <span className="block font-mono text-base font-extrabold text-ink">
+          <Card className="px-4 py-4.5 print:border-0 print:shadow-none print:bg-transparent">
+            <span className="block font-mono text-[18px] font-bold text-ink">
               {lastActivity ? formatDate(lastActivity) : "—"}
             </span>
             <span className="mt-0.5 block text-xs font-bold uppercase tracking-tag text-muted">آخر نشاط</span>
@@ -106,13 +106,13 @@ export function ParentReport({
         {avgPercent !== null ? (
           <p className="text-xs font-semibold text-muted">
             المعدل العام في الاختبارات:{" "}
-            <span className="font-mono font-extrabold text-ink">{avgPercent}%</span>
+            <span className="font-mono font-bold text-ink">{avgPercent}%</span>
           </p>
         ) : null}
       </section>
 
       {/* Per-course completion */}
-      <section className="space-y-3">
+      <section className="space-y-4">
         <h2 className="type-section-heading">
           <BookOpen size={16} className="text-brand" />
           تقدّم الكورسات
@@ -124,29 +124,29 @@ export function ParentReport({
             <table className="w-full text-start text-sm">
               <thead>
                 <tr className="border-b border-line bg-surface2/60 text-xs font-bold text-muted print:bg-transparent">
-                  <th className="px-4 py-3 text-start">الكورس</th>
-                  <th className="px-4 py-3 text-start">التقدّم</th>
-                  <th className="px-4 py-3 text-start">آخر نشاط</th>
+                  <th className="px-4 py-4 text-start">الكورس</th>
+                  <th className="px-4 py-4 text-start">التقدّم</th>
+                  <th className="px-4 py-4 text-start">آخر نشاط</th>
                 </tr>
               </thead>
               <tbody>
                 {enrollments.map((e) => (
                   <tr key={e.courseId} className="border-b border-line/60 last:border-0">
-                    <td className="max-w-56 px-4 py-3.5">
+                    <td className="max-w-56 px-4 py-4.5">
                       <p className="truncate font-bold text-ink">{e.title}</p>
                       <p className="mt-0.5 text-xs font-semibold text-muted">
                         أكمل {e.videosCompleted} من {e.videosTotal} فيديو
                       </p>
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3.5">
+                    <td className="whitespace-nowrap px-4 py-4.5">
                       <div className="flex items-center gap-2">
                         <Progress value={e.progressPercent} className="w-24" />
-                        <span className="font-mono text-sm font-extrabold text-ink">
+                        <span className="font-mono text-sm font-bold text-ink">
                           {e.progressPercent}%
                         </span>
                       </div>
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 text-xs font-semibold text-muted">
+                    <td className="whitespace-nowrap px-4 py-4.5 text-xs font-semibold text-muted">
                       {formatDate(e.startsAt)}
                     </td>
                   </tr>
@@ -158,7 +158,7 @@ export function ParentReport({
       </section>
 
       {/* Recent exam attempts */}
-      <section className="space-y-3">
+      <section className="space-y-4">
         <h2 className="type-section-heading">
           <ClipboardList size={16} className="text-brand" />
           آخر محاولات الاختبارات
@@ -174,11 +174,11 @@ export function ParentReport({
             <table className="w-full text-start text-sm">
               <thead>
                 <tr className="border-b border-line bg-surface2/60 text-xs font-bold text-muted print:bg-transparent">
-                  <th className="px-4 py-3 text-start">الاختبار</th>
-                  <th className="px-4 py-3 text-start hidden md:table-cell">الكورس</th>
-                  <th className="px-4 py-3 text-start">الدرجة</th>
-                  <th className="px-4 py-3 text-start">النسبة</th>
-                  <th className="px-4 py-3 text-start hidden sm:table-cell">التاريخ</th>
+                  <th className="px-4 py-4 text-start">الاختبار</th>
+                  <th className="px-4 py-4 text-start hidden md:table-cell">الكورس</th>
+                  <th className="px-4 py-4 text-start">الدرجة</th>
+                  <th className="px-4 py-4 text-start">النسبة</th>
+                  <th className="px-4 py-4 text-start hidden sm:table-cell">التاريخ</th>
                 </tr>
               </thead>
               <tbody>
@@ -186,17 +186,17 @@ export function ParentReport({
                   const percent = a.totalMarks > 0 ? Math.round((a.score / a.totalMarks) * 100) : 0;
                   return (
                     <tr key={`${a.examTitle}-${i}`} className="border-b border-line/60 last:border-0">
-                      <td className="max-w-56 truncate px-4 py-3.5 font-bold text-ink">{a.examTitle}</td>
-                      <td className="max-w-48 truncate px-4 py-3.5 text-sm font-semibold text-muted hidden md:table-cell">
+                      <td className="max-w-56 truncate px-4 py-4.5 font-bold text-ink">{a.examTitle}</td>
+                      <td className="max-w-48 truncate px-4 py-4.5 text-sm font-semibold text-muted hidden md:table-cell">
                         {a.courseTitle}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 font-mono text-sm font-bold text-ink">
+                      <td className="whitespace-nowrap px-4 py-4.5 font-mono text-sm font-bold text-ink">
                         {a.score}/{a.totalMarks}
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="px-4 py-4.5">
                         <Badge tone={attemptTone(percent)}>{percent}%</Badge>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 text-xs font-semibold text-muted hidden sm:table-cell">
+                      <td className="whitespace-nowrap px-4 py-4.5 text-xs font-semibold text-muted hidden sm:table-cell">
                         {formatDateTime(a.submittedAt)}
                       </td>
                     </tr>
@@ -210,7 +210,7 @@ export function ParentReport({
 
       {/* Weak topics — placeholder slot. v1 data doesn't include per-topic analytics
           yet; we surface a friendly empty state so the section reads honestly. */}
-      <section className="space-y-3">
+      <section className="space-y-4">
         <h2 className="type-section-heading">
           <Target size={16} className="text-brand" />
           نقاط الضعف
@@ -225,9 +225,9 @@ export function ParentReport({
       {/* Footer */}
       <footer className="space-y-1 border-t border-line pt-4 text-xs font-semibold text-muted">
         <p>
-          ولي الأمر: <span className="font-extrabold text-ink">{parentName}</span>
+          ولي الأمر: <span className="font-bold text-ink">{parentName}</span>
           <span className="mx-2 text-line-strong">·</span>
-          الطالب: <span className="font-extrabold text-ink">{child.name}</span>
+          الطالب: <span className="font-bold text-ink">{child.name}</span>
         </p>
         <p>
           <Clock size={11} className="inline align-[-1px]" /> تاريخ التقرير:{" "}

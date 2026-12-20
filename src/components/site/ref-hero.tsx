@@ -26,7 +26,7 @@ export function RefHero() {
 
             <Link
               href="/register"
-              className="mt-24 inline-flex items-center gap-2 rounded-xl bg-sr-cta px-[41px] py-3 lg:px-[49px] lg:py-4 font-sr-display text-[18px] font-bold leading-7 lg:text-xl text-white shadow-[0_3px_8px_rgba(17,17,26,0.25),0_12px_36px_rgba(0,0,0,0.1)] transition-transform hover:-translate-y-0.5 sm:text-xl"
+              className="mt-24 inline-flex items-center gap-2 rounded-[12px] bg-sr-cta px-[41px] py-4 lg:px-[49px] lg:py-4 font-sr-display text-[18px] font-bold leading-7 lg:text-xl text-white shadow-[0_3px_8px_rgba(17,17,26,0.25),0_12px_36px_rgba(0,0,0,0.1)] transition-transform hover:-translate-y-0.5 sm:text-xl"
             >
               اشترك دلوقتي
             </Link>

@@ -59,7 +59,7 @@ export function SidebarNav({ user, className, onCloseMobile }: SidebarProps) {
       {/* Brand */}
       <div
         className={cn(
-          "flex shrink-0 items-center gap-2.5 border-b border-line pb-4 pt-1 type-corner-mark",
+          "flex shrink-0 items-center gap-2 border-b border-line pb-4 pt-1 type-corner-mark",
           isRail ? "flex-col px-0" : "px-2",
         )}
       >
@@ -89,7 +89,7 @@ export function SidebarNav({ user, className, onCloseMobile }: SidebarProps) {
           onClick={toggleCollapse}
           aria-label={isRail ? "توسيع القائمة الجانبية" : "تصغير القائمة الجانبية"}
           title={isRail ? "توسيع القائمة" : "تصغير القائمة"}
-          className="hidden size-7 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-surface2 hover:text-ink lg:grid"
+          className="hidden size-7 shrink-0 place-items-center rounded-[12px] text-muted transition-colors hover:bg-surface2 hover:text-ink lg:grid"
         >
           {isRail ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
         </button>
@@ -120,7 +120,7 @@ export function SidebarNav({ user, className, onCloseMobile }: SidebarProps) {
               aria-current={isActive ? "page" : undefined}
               title={isRail ? item.label : undefined}
               className={cn(
-                "relative flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold transition-colors",
+                "relative flex min-h-11 items-center gap-4 rounded-[12px] px-4.5 py-2 text-sm font-bold transition-colors",
                 isActive
                   ? "bg-[#2563EB] text-white"
                   : "text-muted hover:bg-surface2 hover:text-ink active:bg-surface2/80",

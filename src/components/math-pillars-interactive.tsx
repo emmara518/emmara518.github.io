@@ -118,7 +118,7 @@ function PillarCard({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       className={cn(
-        "group relative flex flex-col justify-between rounded-2xl border border-line bg-surface p-3 sm:p-3.5 text-center select-none cursor-grab active:cursor-grabbing transition-all duration-300 hover:border-yellow-400 hover:bg-surface2 hover:shadow-[0_15px_35px_rgba(255,196,0,0.25)] overflow-hidden",
+        "group relative flex flex-col justify-between rounded-[16px] border border-line bg-surface p-4 sm:p-4.5 text-center select-none cursor-grab active:cursor-grabbing transition-all duration-300 hover:border-yellow-400 hover:bg-surface2 hover:shadow-[0_15px_35px_rgba(255,196,0,0.25)] overflow-hidden",
         isDragging && "border-yellow-400 bg-surface2 shadow-2xl scale-[1.03]"
       )}
       style={{
@@ -126,19 +126,19 @@ function PillarCard({
       }}
     >
       {/* Top Action Controls */}
-      <div className="absolute top-2 right-2 z-20 flex items-center gap-1">
+      <div className="absolute top-2 right-2 z-20 flex items-center gap-2">
         <button
           type="button"
           onClick={triggerSpin}
           title="تدوير 360°"
-          className="rounded-lg bg-slate-900/80 p-1.5 text-muted hover:text-[var(--gold-ink)] hover:bg-slate-800 transition-colors cursor-pointer"
+          className="rounded-[12px] bg-slate-900/80 p-2 text-muted hover:text-[var(--gold-ink)] hover:bg-slate-800 transition-colors cursor-pointer"
         >
           <RotateCcw className={cn("size-3.5", isSpinning && "animate-spin")} />
         </button>
       </div>
 
       {/* 3D Symbol Stage - Fills Card Top Half */}
-      <div className="relative w-full aspect-square rounded-xl bg-surface2 border border-slate-800/40 p-2 flex items-center justify-center overflow-hidden mb-2">
+      <div className="relative w-full aspect-square rounded-[12px] bg-surface2 border border-slate-800/40 p-2 flex items-center justify-center overflow-hidden mb-2">
         {/* 3D Interactive Rotating Symbol Container with floating animation when not hovered */}
         <div
           className={cn(
@@ -158,13 +158,13 @@ function PillarCard({
           {/* Glowing aura under the symbol */}
               <div className="absolute inset-2 rounded-full bg-yellow-400/25 blur-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
 
-          <div className="relative size-full flex items-center justify-center p-1">
+          <div className="relative size-full flex items-center justify-center p-2">
             <Image
               src={item.imageSrc}
               alt={item.label}
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 180px"
-              className="object-contain drop-shadow-[0_12px_24px_rgba(255,196,0,0.35)] pointer-events-none rounded-xl"
+              className="object-contain drop-shadow-[0_12px_24px_rgba(255,196,0,0.35)] pointer-events-none rounded-[12px]"
               priority={false}
             />
           </div>
@@ -178,7 +178,7 @@ function PillarCard({
 
       {/* Pillar Info */}
       <div className="space-y-1">
-        <h3 className="text-sm sm:text-base font-black text-ink group-hover:text-[var(--gold-ink)] transition-colors">
+        <h3 className="text-sm sm:text-[18px] font-bold text-ink group-hover:text-[var(--gold-ink)] transition-colors">
           {item.label.split("—")[0].trim()}
         </h3>
         <span className="block text-xs font-bold text-muted truncate">
@@ -192,7 +192,7 @@ function PillarCard({
             e.stopPropagation();
             onSelect(item);
           }}
-          className="mt-1.5 flex items-center justify-center gap-1 w-full rounded-lg bg-slate-900/70 border border-slate-700/60 px-2 py-1.5 text-xs font-mono font-semibold text-slate-200 hover:text-[var(--gold-ink)] hover:border-yellow-400/80 transition-colors cursor-pointer"
+          className="mt-1.5 flex items-center justify-center gap-2 w-full rounded-[12px] bg-slate-900/70 border border-slate-700/60 px-2 py-2 text-xs font-mono font-semibold text-slate-200 hover:text-[var(--gold-ink)] hover:border-yellow-400/80 transition-colors cursor-pointer"
         >
           <Sparkles className="size-2.5 text-[var(--gold-ink)] shrink-0" />
           <span className="truncate">{item.formula.split("·")[0]}</span>
@@ -216,19 +216,19 @@ export function MathPillarsInteractive() {
         <div>
           <div className="flex items-center gap-2">
             <span className="type-eyebrow-display">3D MATHEMATICAL PILLARS</span>
-            <span className="inline-flex items-center rounded-full bg-yellow-500/15 border border-yellow-400/40 px-2.5 py-0.5 text-xs font-black text-[var(--gold-ink)]">
+            <span className="inline-flex items-center rounded-full bg-yellow-500/15 border border-yellow-400/40 px-2 py-2 text-xs font-bold text-[var(--gold-ink)]">
               تفاعلي 3D حر
             </span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-black text-ink mt-1">ركائز الرياضيات وفروع المنهج</h2>
+          <h2 className="text-xl sm:text-2xl font-bold text-ink mt-1">ركائز الرياضيات وفروع المنهج</h2>
         </div>
-        <p className="text-sm font-medium text-slate-300 max-w-md">
+        <p className="text-sm font-semibold text-slate-300 max-w-md">
           حرّك الماوس فوق الرموز أو اسحبها لتدويرها 3D في الفراغ، واضغط على أي رمز لفتحه واستكشاف قوانينه بالتفصيل.
         </p>
       </div>
 
       {/* 7 Pillars Grid / Mobile Horizontal Snap Track */}
-      <div className="flex sm:grid sm:grid-cols-3 lg:grid-cols-7 gap-3 overflow-x-auto sm:overflow-visible pb-2 sm:pb-0 scroll-smooth snap-x snap-mandatory no-scrollbar">
+      <div className="flex sm:grid sm:grid-cols-3 lg:grid-cols-7 gap-4 overflow-x-auto sm:overflow-visible pb-2 sm:pb-0 scroll-smooth snap-x snap-mandatory no-scrollbar">
         {MATH_SYMBOLS_3D.map((item) => (
           <div key={item.id} className="flex-shrink-0 w-36 sm:w-auto snap-center">
             <PillarCard item={item} onSelect={setSelectedSymbol} />
@@ -257,12 +257,12 @@ export function MathPillarsInteractive() {
             </button>
 
             {/* Modal Header */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4">
               <span className="font-mono text-xs font-bold text-[var(--gold-ink)] uppercase">
                 {selectedSymbol.branch}
               </span>
             </div>
-            <h3 className="mt-1 text-2xl font-black text-white">{selectedSymbol.label}</h3>
+            <h3 className="mt-1 text-2xl font-bold text-white">{selectedSymbol.label}</h3>
 
             {/* Large 3D Rotating Preview in Modal */}
             <div
@@ -289,32 +289,32 @@ export function MathPillarsInteractive() {
               />
             </div>
 
-            <div className="text-center text-xs text-slate-300 mb-4 flex items-center justify-center gap-1.5 font-semibold">
+            <div className="text-center text-xs text-slate-300 mb-4 flex items-center justify-center gap-2 font-semibold">
               <Info className="size-3.5 text-[var(--gold-ink)]" />
               <span>اضغط واسحب بالماوس للتدوير الحر في جميع الاتجاهات</span>
             </div>
 
             {/* Formula Block */}
-            <div className="rounded-2xl border border-line bg-surface/80 p-4 font-mono text-center mb-4">
+            <div className="rounded-[16px] border border-line bg-surface/80 p-4 font-mono text-center mb-4">
               <span className="block text-xs text-muted font-bold mb-1">الصيغة الرياضية والقانون الأساسي</span>
-              <span className="text-base sm:text-lg font-black text-[var(--gold-ink)] tracking-wide dir-ltr inline-block">
+              <span className="text-[18px] sm:text-lg font-bold text-[var(--gold-ink)] tracking-wide dir-ltr inline-block">
                 {selectedSymbol.formula}
               </span>
             </div>
 
             {/* Concept Description */}
-            <p className="text-base text-slate-200 leading-relaxed text-center mb-6 font-medium">
+            <p className="text-[18px] text-slate-200 leading-relaxed text-center mb-6 font-semibold">
               {selectedSymbol.desc}
             </p>
 
             {/* Actions */}
-            <div className="flex gap-3">
+            <div className="flex gap-4">
               <button
                 type="button"
                 onClick={() => {
                   setModalRotY((prev) => prev + 360);
                 }}
-                className="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-xs font-bold text-slate-200 hover:text-white hover:bg-slate-800 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="flex-1 rounded-[12px] border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-bold text-slate-200 hover:text-white hover:bg-slate-800 flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <RotateCcw className="size-3.5" />
                 <span>تدوير كامل 360°</span>
@@ -322,7 +322,7 @@ export function MathPillarsInteractive() {
               <button
                 type="button"
                 onClick={() => setSelectedSymbol(null)}
-                className="flex-1 rounded-xl bg-neon-lime px-4 py-2.5 text-xs font-black text-slate-950 hover:bg-yellow-300 flex items-center justify-center transition-colors cursor-pointer"
+                className="flex-1 rounded-[12px] bg-neon-lime px-4 py-2 text-xs font-bold text-slate-950 hover:bg-yellow-300 flex items-center justify-center transition-colors cursor-pointer"
               >
                 حسناً، فهمت
               </button>

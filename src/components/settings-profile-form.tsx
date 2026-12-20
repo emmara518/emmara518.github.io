@@ -77,7 +77,7 @@ export function SettingsProfileForm({ profile }: { profile: ProfileShape }) {
   }
 
   return (
-    <Card className="space-y-4 p-5">
+    <Card className="space-y-4 p-6">
       <div className="flex flex-wrap items-center gap-4">
         <Avatar
           name={profile.name}
@@ -87,7 +87,7 @@ export function SettingsProfileForm({ profile }: { profile: ProfileShape }) {
           className="size-14 text-lg"
         />
         <div className="min-w-0 space-y-0.5">
-          <p className="text-base font-black text-ink">{profile.name}</p>
+          <p className="text-[18px] font-bold text-ink">{profile.name}</p>
           <p className="font-mono text-xs text-muted" dir="ltr">
             {profile.email}
           </p>

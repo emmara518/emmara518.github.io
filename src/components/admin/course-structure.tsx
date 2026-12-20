@@ -36,7 +36,7 @@ const KIND_LABEL: Record<string, string> = {
 
 const th = "whitespace-nowrap px-4 py-4 text-right text-xs font-bold text-muted";
 const td = "px-4 py-4 align-middle text-sm text-ink";
-const field = "w-full border-0 border-b border-line bg-transparent px-0 py-2 text-sm text-ink outline-none focus:border-brand";
+const field = "w-full border-0 border-b border-line bg-transparent px-2 py-2 text-sm text-ink outline-none focus:border-brand";
 const labelText = "text-xs font-bold text-muted";
 
 async function getCourses(): Promise<Course[]> {
@@ -133,7 +133,7 @@ export function CourseCategoriesScreen() {
       <Card className="space-y-4 p-6">
         <SectionHeader icon={FolderTree} title="الفئات الحالية" count={rows.length} hint="عدد الكورسات تحت كل فئة محسوب من الكورسات نفسها" />
         {loading ? (
-          <p className="py-10 text-center text-base text-muted">جارِ التحميل…</p>
+          <p className="py-10 text-center text-[18px] text-muted">جارِ التحميل…</p>
         ) : (
           <>
           <MobileList
@@ -361,9 +361,9 @@ export function CourseSectionsScreen({ mode }: { mode: "manage" | "edit" | "move
       <Card className="space-y-4 p-6">
         <SectionHeader icon={Layers} title="المجموعات" count={visible.length} hint={courseId ? "مجموعات الكورس المختار" : "كل المجموعات — اختار كورس للتصفية"} />
         {loading ? (
-          <p className="py-10 text-center text-base text-muted">جارٍ التحميل…</p>
+          <p className="py-10 text-center text-[18px] text-muted">جارٍ التحميل…</p>
         ) : visible.length === 0 ? (
-          <p className="py-10 text-center text-base text-muted">لا توجد مجموعات بعد.</p>
+          <p className="py-10 text-center text-[18px] text-muted">لا توجد مجموعات بعد.</p>
         ) : (
           <>
           <MobileList
@@ -377,7 +377,7 @@ export function CourseSectionsScreen({ mode }: { mode: "manage" | "edit" | "move
                     <input
                       value={draft.name}
                       onChange={(e) => setDrafts({ ...drafts, [s.id]: { ...draft, name: e.target.value } })}
-                      className="w-full rounded-[8px] border border-line bg-surface px-2 py-2 text-sm font-semibold text-ink"
+                      className="w-full rounded-[12px] border border-line bg-surface px-2 py-2 text-sm font-semibold text-ink"
                     />
                   ) : s.name}
                   badge={<Badge tone={s.isActive ? "success" : "muted"}>{s.isActive ? "مفعّلة" : "معطّلة"}</Badge>}
@@ -433,7 +433,7 @@ export function CourseSectionsScreen({ mode }: { mode: "manage" | "edit" | "move
                       )}
                       <td className={td}>
                         {mode === "edit" ? (
-                          <input value={draft.name} onChange={(e) => setDrafts({ ...drafts, [s.id]: { ...draft, name: e.target.value } })} className="w-full border-0 border-b border-line bg-transparent px-0 py-1 text-sm font-semibold text-ink outline-none focus:border-brand" />
+                          <input value={draft.name} onChange={(e) => setDrafts({ ...drafts, [s.id]: { ...draft, name: e.target.value } })} className="w-full border-0 border-b border-line bg-transparent px-2 py-2 text-sm font-semibold text-ink outline-none focus:border-brand" />
                         ) : (
                           <p className="font-semibold">{s.name}</p>
                         )}
@@ -442,7 +442,7 @@ export function CourseSectionsScreen({ mode }: { mode: "manage" | "edit" | "move
                       <td className={cn(td, "text-muted")}>{s.courseTitle}</td>
                       <td className={td}>
                         {mode === "edit" ? (
-                          <input value={draft.sortOrder} onChange={(e) => setDrafts({ ...drafts, [s.id]: { ...draft, sortOrder: e.target.value } })} type="number" min="0" className="w-16 border-0 border-b border-line bg-transparent px-0 py-1 text-sm tabular-nums text-ink outline-none focus:border-brand" />
+                          <input value={draft.sortOrder} onChange={(e) => setDrafts({ ...drafts, [s.id]: { ...draft, sortOrder: e.target.value } })} type="number" min="0" className="w-16 border-0 border-b border-line bg-transparent px-2 py-2 text-sm tabular-nums text-ink outline-none focus:border-brand" />
                         ) : (
                           <span className="tabular-nums">{s.sortOrder}</span>
                         )}

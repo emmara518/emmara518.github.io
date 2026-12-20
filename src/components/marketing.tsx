@@ -100,7 +100,7 @@ export function EquationMarquee() {
   ];
   const row = [...eqs, ...eqs];
   return (
-    <div className="relative overflow-hidden border-y border-line bg-surface py-3.5" dir="ltr" aria-hidden>
+    <div className="relative overflow-hidden border-y border-line bg-surface py-4.5" dir="ltr" aria-hidden>
       <div className="marquee-track items-center gap-10">
         {row.map((e, i) => (
           <span key={i} className="flex items-center gap-10 font-mono text-xs font-semibold text-muted">
@@ -128,7 +128,7 @@ export function SectionHead({
   align?: "center" | "start";
 }) {
   return (
-    <div className={cn("space-y-3", align === "center" ? "text-center mx-auto" : "text-start")}>
+    <div className={cn("space-y-4", align === "center" ? "text-center mx-auto" : "text-start")}>
       <div className="type-eyebrow-display">
         <span>{kicker}</span>
       </div>
@@ -167,7 +167,7 @@ export function CourseCard({ course, owned = false }: { course: CourseCardData; 
 
   return (
     <Link href={`/courses/${course.slug}`} className="group block">
-      <div className="overflow-hidden rounded-2xl border border-line bg-surface hover:border-neon-lime transition-all duration-300 shadow-card hover:shadow-lift flex flex-col justify-between h-full">
+      <div className="overflow-hidden rounded-[16px] border border-line bg-surface hover:border-neon-lime transition-all duration-300 shadow-card hover:shadow-lift flex flex-col justify-between h-full">
         {/* Visual Course AI Cover: Mr. Mohamed Saeed & Mathematical Topic */}
         <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-surface2 border-b border-line">
           <Image
@@ -180,27 +180,27 @@ export function CourseCard({ course, owned = false }: { course: CourseCardData; 
           />
 
           {/* Top Badges */}
-          <div className="absolute start-3.5 top-3.5 flex gap-1.5 z-10">
-            <span className="rounded-full bg-surface/90 dark:bg-black/90 backdrop-blur-md border border-neon-lime/40 px-3 py-1 text-xs font-extrabold text-[var(--gold-ink)] shadow-md">
+          <div className="absolute start-3.5 top-3.5 flex gap-2 z-10">
+            <span className="rounded-full bg-surface/90 dark:bg-black/90 backdrop-blur-md border border-neon-lime/40 px-4 py-2 text-xs font-bold text-[var(--gold-ink)] shadow-md">
               {course.subjectName}
             </span>
-            <span className="rounded-full bg-surface2/90 backdrop-blur-md border border-line px-2.5 py-1 text-xs font-semibold text-ink">
+            <span className="rounded-full bg-surface2/90 backdrop-blur-md border border-line px-2 py-2 text-xs font-semibold text-ink">
               {course.gradeName}
             </span>
           </div>
 
           {owned ? (
-            <span className="absolute end-3.5 top-3.5 z-10 rounded-full bg-neon-lime px-3 py-1 text-xs font-black text-black shadow-[0_0_12px_rgba(255,196,0,0.4)]">
+            <span className="absolute end-3.5 top-3.5 z-10 rounded-full bg-neon-lime px-4 py-2 text-xs font-bold text-black shadow-[0_0_12px_rgba(255,196,0,0.4)]">
               مشترك ✓
             </span>
           ) : (
-            <span className="absolute end-3.5 top-3.5 z-10 rounded-full bg-surface/80 dark:bg-black/80 backdrop-blur-md border border-line px-2.5 py-0.5 text-xs font-mono text-muted">
+            <span className="absolute end-3.5 top-3.5 z-10 rounded-full bg-surface/80 dark:bg-black/80 backdrop-blur-md border border-line px-2 py-2 text-xs font-mono text-muted">
               أ/ محمد سعيد
             </span>
           )}
         </div>
 
-        <div className="space-y-3 p-5 flex-1 flex flex-col justify-between">
+        <div className="space-y-4 p-6 flex-1 flex flex-col justify-between">
           <div className="space-y-2">
             <h3 className="line-clamp-1 type-card-heading text-ink transition-colors group-hover:text-[var(--gold-ink)]">
               {course.title}
@@ -208,21 +208,21 @@ export function CourseCard({ course, owned = false }: { course: CourseCardData; 
             <p className="line-clamp-2 min-h-10 text-xs leading-relaxed text-muted">{course.summary}</p>
           </div>
 
-          <div className="space-y-3 mt-auto">
+          <div className="space-y-4 mt-auto">
             <div className="flex items-center gap-4 font-mono text-xs text-muted pt-1">
-              <span className="inline-flex items-center gap-1">
+              <span className="inline-flex items-center gap-2">
                 <BookOpen size={13} className="text-[var(--gold-ink)]" /> {course.lessonsCount} درس
               </span>
-              <span className="inline-flex items-center gap-1">
+              <span className="inline-flex items-center gap-2">
                 <Clock size={13} /> {formatDuration(course.totalSeconds)}
               </span>
-              <span className="inline-flex items-center gap-1">
+              <span className="inline-flex items-center gap-2">
                 <PlayCircle size={13} /> فيديو HD
               </span>
             </div>
             <div className="flex items-center justify-between border-t border-line pt-3.5">
-              <span className="text-base font-black text-ink">{formatEGP(course.priceCents)}</span>
-              <span className="text-xs font-bold text-ink group-hover:text-black transition-transform duration-300 group-hover:-translate-x-1 flex items-center gap-1 bg-surface2 group-hover:bg-neon-lime px-2.5 py-1 rounded-lg border border-line group-hover:border-neon-lime">
+              <span className="text-[18px] font-bold text-ink">{formatEGP(course.priceCents)}</span>
+              <span className="text-xs font-bold text-ink group-hover:text-black transition-transform duration-300 group-hover:-translate-x-1 flex items-center gap-2 bg-surface2 group-hover:bg-neon-lime px-2 py-2 rounded-[12px] border border-line group-hover:border-neon-lime">
                 {owned ? "متابعة التعلم ←" : "عرض تفاصيل الكورس ←"}
               </span>
             </div>

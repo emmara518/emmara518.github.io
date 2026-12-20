@@ -17,7 +17,7 @@ export function Highlight({ text, query }: { text: string; query?: string }) {
   return (
     <>
       {before}
-      <mark className="rounded-sm bg-brand/25 px-0.5 text-ink">{match}</mark>
+      <mark className="rounded-[12px] bg-brand/25 px-2 text-ink">{match}</mark>
       {after}
     </>
   );

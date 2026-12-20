@@ -38,7 +38,7 @@ export function LogoutAllButton({ disabled }: { disabled?: boolean }) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center gap-4">
       <Button
         variant="outline"
         size="sm"
@@ -59,7 +59,7 @@ export function LogoutAllButton({ disabled }: { disabled?: boolean }) {
         تسجيل الخروج من باقي الأجهزة
       </Button>
       {done !== null && !error ? (
-        <span className="inline-flex items-center gap-1.5 text-sm font-bold text-success">
+        <span className="inline-flex items-center gap-2 text-sm font-bold text-success">
           <ShieldCheck size={14} />
           {done > 0 ? `تم إنهاء ${done} جلسة أخرى` : "لا توجد جلسات أخرى"}
         </span>
