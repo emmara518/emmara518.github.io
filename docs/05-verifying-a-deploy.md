@@ -28,3 +28,23 @@ Rules learned the hard way on 2026-12-19. They exist because a report that says
 - Label every number **(محلي)** or **(برودكشن)**. A ratio with no source is not
   a ratio.
 - For a write path, prove the write landed: reload and read it back.
+
+## 0. Clear the service worker and its caches first
+
+The site ships a service worker with two caches. It serves the previous build's
+chunks after a deploy, so a verification run can measure code that is no longer
+deployed and call a shipped fix "missing" — or call a broken screen fine.
+
+Before measuring anything on the live domain:
+
+```js
+const regs = await navigator.serviceWorker.getRegistrations();
+for (const r of regs) await r.unregister();
+for (const k of await caches.keys()) await caches.delete(k);
+location.reload();
+```
+
+Proven 2026-12-20 02:41: the copy-button feedback was reported missing on
+production right after it deployed; the chunk carrying it was live all along,
+and the page was running the cached older chunk. After unregistering the worker
+and clearing both caches the fix appeared. A whole QA round can turn on this.
