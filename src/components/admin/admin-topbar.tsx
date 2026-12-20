@@ -61,38 +61,9 @@ export function AdminTopbar({
         {mobileOpen ? <X size={17} /> : <Menu size={17} />}
       </button>
 
-      {/* Breadcrumb — hidden on mobile when the drawer is open so it
-          doesn't sit on top of the drawer's brand/logo area. */}
-      <nav
-        aria-label="مسار التنقل"
-        className={cn(
-          /* Phones: the tab strip below already names the screen, and the
-             breadcrumb only had room for one clipped word beside sign-out. */
-          "hidden min-w-0 items-center gap-2 text-sm font-semibold sm:flex",
-          mobileOpen && "lg:flex hidden",
-        )}
-      >
-        <button
-          type="button"
-          onClick={() => setCategory("overview")}
-          title="العودة للرئيسية"
-          className="hidden cursor-pointer items-center gap-2 rounded-[12px] bg-brand/10 px-2 py-2 text-brand transition-colors hover:bg-brand/20 sm:inline-flex"
-        >
-          <Gauge size={13} />
-          لوحة الإدارة
-        </button>
-        <ChevronLeft size={13} className="hidden text-muted sm:block" aria-hidden />
-        <button
-          type="button"
-          onClick={() => cat && setCategory(cat.id)}
-          title={cat?.label ?? ""}
-          className="hidden max-w-[30vw] cursor-pointer truncate whitespace-nowrap rounded-[12px] px-2 py-2 text-muted transition-colors hover:bg-surface2 hover:text-ink sm:block"
-        >
-          {cat?.label ?? ""}
-        </button>
-        <ChevronLeft size={13} className="text-muted" aria-hidden />
-        <span title={sub?.sub.label ?? ""} className="min-w-0 max-w-[42vw] truncate whitespace-nowrap rounded-[12px] px-2 py-2 type-subhead-roman text-brand">{sub?.sub.label ?? ""}</span>
-      </nav>
+      {/* No breadcrumb. The sidebar shows where you are, the header names the
+          screen, and the tab strip switches between screens — the crumb said the
+          same name a third time in the first 100px. */}
 
       <div
         className={cn(
@@ -117,7 +88,6 @@ export function AdminTopbar({
     {tabs.length > 1 ? (
       <div className="admin-tabs" role="tablist" aria-label="شاشات القسم" ref={stripRef}>
         {tabs.map((sub) => {
-          const SubIcon = sub.icon;
           const active = sub.id === subFeature;
           return (
             <button
@@ -128,7 +98,6 @@ export function AdminTopbar({
               onClick={() => setSubFeature(sub.id)}
               className={cn("admin-tab", active && "is-active")}
             >
-              <SubIcon size={13} />
               <span>{sub.label}</span>
             </button>
           );

@@ -3557,7 +3557,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             <span className="text-xs font-semibold text-muted">· مرحبًا، {actor.name}</span>
           </div>
           {/* Phone: one compact line, so the tab content starts above the fold. */}
-          <h1 className="type-headline-display hidden truncate text-[18px] leading-tight sm:block sm:text-[24px]">لوحة الإدارة الأكاديمية</h1>
+          <h1 className="type-headline-display truncate text-[15px] leading-tight sm:text-[24px]">لوحة الإدارة الأكاديمية</h1>
           <p className="mt-1 hidden text-[18px] leading-relaxed text-muted sm:block">
             إدارة متكاملة لجميع محتويات المنصة، الطلاب، المقررات، الامتحانات، والعمليات المالية.
           </p>
@@ -3566,11 +3566,13 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           ) : (
             /* Phone: the tab strip above already names this screen, so the
                block repeats it twice and costs ~50px of the first screen. */
-            <div className="hidden min-w-0 sm:block">
-              <p className="truncate text-xs font-semibold text-muted">
+            <div className="min-w-0">
+              <p className="hidden truncate text-xs font-semibold text-muted sm:block">
                 {CATEGORIES.find((c) => c.id === activeCategory)?.label ?? "لوحة الإدارة"}
               </p>
-              <h1 className="type-headline-display mt-0.5 truncate text-[18px] leading-tight sm:text-2xl">
+              {/* On a phone the tab strip is gone, so this line is the only
+                  thing telling the user which screen they are on. */}
+              <h1 className="type-headline-display truncate text-[15px] leading-tight sm:mt-0.5 sm:text-2xl">
                 {findSubFeature(activeSubFeature)?.sub.label ?? "لوحة الإدارة"}
               </h1>
             </div>

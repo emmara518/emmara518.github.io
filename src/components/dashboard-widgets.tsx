@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { courseName } from "@/lib/format";
 import { ArrowLeft, BookOpen, Clock, Play, Sparkles } from "lucide-react";
 import type { NextAction } from "@/lib/services/dashboard.service";
 import { Badge, Card, EmptyState, buttonStyles } from "@/components/ui";
@@ -73,7 +74,7 @@ export function NextActionCard({
             <>
               <h2 className="type-card-heading text-[18px] text-ink sm:text-2xl">كمل درسك</h2>
               <p className="line-clamp-2 break-words text-sm font-semibold text-muted">
-                {action.courseTitle} — {action.lessonTitle}
+                {courseName(action.courseTitle)} — {action.lessonTitle}
               </p>
               <div className="flex flex-wrap items-center gap-2 pt-1.5">
                 {action.videoTitle && action.videoTitle !== action.lessonTitle ? (
@@ -88,7 +89,7 @@ export function NextActionCard({
             <>
               <h2 className="type-card-heading text-[18px] text-ink sm:text-2xl">ابدأ الاختبار</h2>
               <p className="line-clamp-2 break-words text-sm font-semibold text-muted">
-                {action.courseTitle} — {action.examTitle}
+                {courseName(action.courseTitle)} — {action.examTitle}
               </p>
               <div className="pt-1.5">
                 <Badge tone="outline">اختبار متاح</Badge>
@@ -227,7 +228,7 @@ export function ExamsCard({ exams }: { exams: ExamItem[] }) {
                 <div className="min-w-0">
                   <p className="line-clamp-2 break-words text-sm font-bold text-ink">{exam.title}</p>
                   <p className="mt-0.5 line-clamp-2 break-words text-xs font-semibold text-muted">
-                    {exam.courseTitle}
+                    {courseName(exam.courseTitle)}
                     <span className="mx-1.5 text-line-strong">·</span>
                     <Clock size={10} className="inline align-[-1px]" /> {exam.durationMin} د
                   </p>

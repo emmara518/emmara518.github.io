@@ -113,3 +113,14 @@ export function videosLabel(n: number): string {
   if (n >= 3 && n <= 10) return `${n} فيديوهات`;
   return `${n} فيديو`;
 }
+
+/**
+ * A course title in the database is the course name plus its placement:
+ * «التفاضل والتكامل — الصف الثاني الثانوي · الترم الأول». In a table cell or a
+ * narrow card that whole string is cut mid-word, and the parent learns nothing.
+ * Lists show the course name; the placement lives on the course page.
+ */
+export function courseName(title: string): string {
+  const cut = title.split(/\s+—\s+|\s+–\s+|\s+·\s+/)[0];
+  return (cut || title).trim();
+}

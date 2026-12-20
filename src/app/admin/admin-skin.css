@@ -491,6 +491,8 @@ body:has(.admin-skin) [role="status"] > div:has(> button[aria-label="إغلاق"
   align-items: center;
   gap: 8px;
   padding: 0.7rem 0.85rem;
+  /* 44px, like every other target in the panel: the strip was 37px. */
+  min-height: 2.75rem;
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
@@ -545,4 +547,13 @@ body:has(.admin-skin) [role="status"] > div:has(> button[aria-label="إغلاق"
    «398.25 ج.م» at 36px was wider than the card and got cut. */
 .admin-skin .kpi-value {
   font-size: clamp(1.25rem, 0.85vw + 0.75rem, 1.75rem) !important;
+}
+
+/* Phone navigation is the drawer: the reference's own menu is a vertical list
+   of its screens. The horizontal strip stays on the desktop, where there is
+   room for it, and the header carries the screen name on the phone instead. */
+@media (max-width: 639px) {
+  .admin-skin .admin-tabs {
+    display: none;
+  }
 }

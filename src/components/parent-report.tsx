@@ -1,3 +1,4 @@
+import { courseName } from "@/lib/format";
 import { BookOpen, ClipboardList, GraduationCap, Target, TrendingUp, Clock } from "lucide-react";
 import { Badge, Card, EmptyState, Progress } from "@/components/ui";
 import { PrintButton } from "@/components/print-button";
@@ -134,7 +135,7 @@ export function ParentReport({
                 {enrollments.map((e) => (
                   <tr key={e.courseId} className="border-b border-line/60 last:border-0">
                     <td className="px-4 py-4.5">
-                      <p className="line-clamp-2 break-words font-bold text-ink">{e.title}</p>
+                      <p className="line-clamp-2 break-words font-bold text-ink">{courseName(e.title)}</p>
                       <p className="mt-0.5 text-xs font-semibold text-muted">
                         أكمل {e.videosCompleted} من {e.videosTotal} فيديو
                       </p>
@@ -191,7 +192,7 @@ export function ParentReport({
                     <tr key={`${a.examTitle}-${i}`} className="border-b border-line/60 last:border-0">
                       <td className="px-4 py-4.5 font-bold text-ink"><span className="line-clamp-2 break-words">{a.examTitle}</span></td>
                       <td className="px-4 py-4.5 text-sm font-semibold text-muted hidden md:table-cell">
-                        {a.courseTitle}
+                        {courseName(a.courseTitle)}
                       </td>
                       <td className="whitespace-nowrap px-4 py-4.5 font-mono text-sm font-bold text-ink">
                         {a.score}/{a.totalMarks}

@@ -8,7 +8,7 @@ import { getSessionUser } from "@/lib/auth";
 import { isAdminRole } from "@/lib/rbac";
 import { getChildProgress } from "@/lib/services/parent.service";
 import { Badge, Card, EmptyState, Progress, buttonStyles } from "@/components/ui";
-import { formatDateTime } from "@/lib/format";
+import { courseName, formatDateTime } from "@/lib/format";
 import { PageHeader } from "@/components/page-header";
 
 export const metadata: Metadata = { title: "نتائج الابن — بوابة ولي الأمر" };
@@ -82,7 +82,7 @@ export default async function ChildDetailPage({ params }: { params: Promise<{ id
                   <div className="min-w-0 space-y-0.5">
                     {/* Two lines, not one: a course title cut at the first
                         word boundary told the parent nothing. */}
-                    <p className="break-words text-[18px] font-bold leading-snug text-ink [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] overflow-hidden">{e.title}</p>
+                    <p className="break-words text-[18px] font-bold leading-snug text-ink [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] overflow-hidden">{courseName(e.title)}</p>
                     <p className="text-xs font-semibold text-muted">{e.gradeName}</p>
                   </div>
                   <span className="shrink-0 font-mono text-[18px] font-bold text-brand">{e.progressPercent}%</span>
@@ -131,7 +131,7 @@ export default async function ChildDetailPage({ params }: { params: Promise<{ id
                     <tr key={`${a.examTitle}-${i}`} className="border-b border-line/60 last:border-0">
                       <td className="max-w-56 truncate px-4 py-4.5 font-bold text-ink">{a.examTitle}</td>
                       <td className="max-w-48 truncate px-4 py-4.5 text-sm font-semibold text-muted hidden md:table-cell">
-                        {a.courseTitle}
+                        {courseName(a.courseTitle)}
                       </td>
                       <td className="whitespace-nowrap px-4 py-4.5 font-mono text-sm font-bold text-ink">
                         {a.score}/{a.totalMarks}

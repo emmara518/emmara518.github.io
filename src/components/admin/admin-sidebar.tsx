@@ -161,9 +161,25 @@ export function AdminSidebar({
     return { key: `${row.id}-${i}`, id: row.id, label: row.label, icon: owner.sub.icon };
   }).filter((r): r is { key: string; id: string; label: string; icon: typeof visible[0]["icon"] } => r !== null);
   const referenceIds = new Set(REFERENCE_FLAT.map((r) => r.id));
+  /* A screen the reference already lists is not an «إضافة», even when our id
+     differs: the same label twice in one menu is the same screen twice. */
+  /* The reference writes «اضافه» where we write «اضافة»: the same screen under
+     two spellings is still the same screen. Fold the letters that only differ
+     by orthography and drop spacing before comparing. */
+  const normalise = (s: string) =>
+    s
+      .replace(/[\u064B-\u0652\u0670]/g, "")
+      .replace(/[أإآا]/g, "ا")
+      .replace(/ة/g, "ه")
+      .replace(/ى/g, "ي")
+      .replace(/[\s\u200c\u200d\-–—·.,،()]/g, "")
+      .trim();
+  const referenceLabels = new Set(REFERENCE_FLAT.map((r) => normalise(r.label)));
   const extraRows = visible
     .flatMap((c) => c.subFeatures.filter((sub) => !sub.hidden && !referenceIds.has(sub.id)))
-    .map((sub) => ({ key: `extra-${sub.id}`, id: sub.id, label: sub.label, icon: sub.icon }));
+    .filter((sub) => !referenceLabels.has(normalise(sub.label)))
+    .map((sub) => ({ key: `extra-${sub.id}`, id: sub.id, label: sub.label, icon: sub.icon }))
+    .filter((row, i, all) => all.findIndex((r) => normalise(r.label) === normalise(row.label)) === i);
   /* The group that owns the current screen is always unfolded, whether the
      visitor is there because they clicked or because they reloaded. */
   const activeGroupKey = String(
