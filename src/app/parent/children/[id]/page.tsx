@@ -80,7 +80,9 @@ export default async function ChildDetailPage({ params }: { params: Promise<{ id
               <Card key={e.courseId} className="space-y-3 p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 space-y-0.5">
-                    <p className="truncate text-base font-extrabold text-ink">{e.title}</p>
+                    {/* Two lines, not one: a course title cut at the first
+                        word boundary told the parent nothing. */}
+                    <p className="break-words text-base font-extrabold leading-snug text-ink [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] overflow-hidden">{e.title}</p>
                     <p className="text-xs font-semibold text-muted">{e.gradeName}</p>
                   </div>
                   <span className="shrink-0 font-mono text-base font-black text-brand">{e.progressPercent}%</span>
@@ -109,6 +111,9 @@ export default async function ChildDetailPage({ params }: { params: Promise<{ id
           />
         ) : (
           <Card className="overflow-hidden">
+            {/* The table is wider than a phone: it scrolls inside the card
+                instead of being cut off with no way to reach the rest. */}
+            <div className="overflow-x-auto">
             <table className="w-full text-start text-sm">
               <thead>
                 <tr className="border-b border-line bg-surface2/60 text-xs font-bold text-muted">
@@ -142,6 +147,7 @@ export default async function ChildDetailPage({ params }: { params: Promise<{ id
                 })}
               </tbody>
             </table>
+            </div>
           </Card>
         )}
       </section>

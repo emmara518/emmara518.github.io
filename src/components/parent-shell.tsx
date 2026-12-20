@@ -70,8 +70,8 @@ export function ParentShell({
         </nav>
       </div>
 
-      {/* overflow-x-clip, not hidden: it contains a wide child without becoming a
-        scroll container, so sticky headers inside keep working. */}
+      {/* overflow-x-clip, not hidden: it contains the decorative orbits without
+        becoming a scroll container, so sticky headers inside keep working. */}
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 overflow-x-clip p-4 sm:p-6 lg:p-8">{children}</main>
     </div>
   );
