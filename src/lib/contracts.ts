@@ -171,7 +171,9 @@ export const adminLessonCreateSchema = z.object({
 });
 
 export const adminReorderSchema = z.object({
-  entity: z.enum(["videos", "lessons", "exams"]),
+  /* One reorder path for every sortable admin list: the same POST, the same
+     audit entry, one request per drag instead of one PATCH per row. */
+  entity: z.enum(["videos", "lessons", "exams", "stages", "community_groups"]),
   ids: z.array(uuid).min(1).max(500),
 });
 

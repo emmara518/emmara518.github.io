@@ -445,10 +445,19 @@ export async function archiveExamGroup(actor: SessionUser, id: string, isActive:
 /** Reorders any sortable admin entity to match the given id sequence. */
 export async function reorderEntities(
   actor: SessionUser,
-  entity: "videos" | "lessons" | "exams",
+  entity: "videos" | "lessons" | "exams" | "stages" | "community_groups",
   ids: string[],
 ) {
-  const table = entity === "videos" ? videos : entity === "lessons" ? lessons : exams;
+  const table =
+    entity === "videos"
+      ? videos
+      : entity === "lessons"
+        ? lessons
+        : entity === "exams"
+          ? exams
+          : entity === "stages"
+            ? academicStages
+            : communityGroups;
   for (let i = 0; i < ids.length; i++) {
     await db
       .update(table)

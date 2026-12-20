@@ -1616,7 +1616,10 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
   }
 
   /* ── Reordering (exams within a course, videos within a lesson) ── */
-  async function persistReorder(entity: "videos" | "lessons" | "exams", ids: string[]) {
+  async function persistReorder(
+    entity: "videos" | "lessons" | "exams" | "stages" | "community_groups",
+    ids: string[],
+  ) {
     const done = await api("/api/v1/admin/reorder", {
       method: "POST",
       body: JSON.stringify({ entity, ids }),
@@ -1634,13 +1637,24 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
     if (idx < 0 || swapIdx < 0 || swapIdx >= siblings.length) return;
     const next = [...siblings];
     [next[idx], next[swapIdx]] = [next[swapIdx], next[idx]];
-    setLocalExams((prev) =>
-      prev.map((e) => {
+    const previous = localExams;
+    /* sortOrder alone changes nothing on screen: the table renders the array
+       in its own order, so the two rows swap there too. */
+    setLocalExams((prev) => {
+      const arr = [...prev];
+      const a = arr.findIndex((x) => x.id === exam.id);
+      const b = arr.findIndex((x) => x.id === siblings[swapIdx].id);
+      if (a >= 0 && b >= 0) [arr[a], arr[b]] = [arr[b], arr[a]];
+      return arr.map((e) => {
         const pos = next.findIndex((n) => n.id === e.id);
         return pos >= 0 ? { ...e, sortOrder: pos + 1 } : e;
-      })
-    );
-    if (await persistReorder("exams", next.map((e) => e.id))) pushToast("ok", "تم تحديث ترتيب الامتحانات.");
+      });
+    });
+    if (await persistReorder("exams", next.map((e) => e.id))) {
+      pushToast("ok", "تم تحديث ترتيب الامتحانات.");
+    } else {
+      setLocalExams(previous);
+    }
   }
 
   async function moveVideo(video: VideoRow, dir: -1 | 1) {
@@ -2188,6 +2202,26 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
     });
   }, [localExams, globalSearch, examModeFilter]);
 
+  /* Where each exam sits inside its course, derived from the same ordering the
+     swap uses. The arrows must read this, not the raw sortOrder: with every row
+     at sortOrder 0 the old guard enabled a move that could never happen. */
+  const examPositions = useMemo(() => {
+    const map = new Map<string, { index: number; size: number }>();
+    const byCourse = new Map<string, ExamRow[]>();
+    for (const e of localExams) {
+      const group = byCourse.get(e.courseSlug);
+      if (group) group.push(e);
+      else byCourse.set(e.courseSlug, [e]);
+    }
+    for (const group of byCourse.values()) {
+      group
+        .slice()
+        .sort((a, b) => a.sortOrder - b.sortOrder || new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+        .forEach((e, index) => map.set(e.id, { index, size: group.length }));
+    }
+    return map;
+  }, [localExams]);
+
   const questionTopics = useMemo(() => Array.from(new Set(questions.map((q) => q.topic))).sort(), [questions]);
 
   const filteredQuestions = useMemo(() => {
@@ -2690,32 +2724,37 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       key: "order",
       header: "الترتيب",
       render: (e) => {
-        const siblings = localExams.filter((x) => x.courseSlug === e.courseSlug);
-        const isFirst = e.sortOrder <= 1;
-        const isLast = e.sortOrder >= siblings.length;
+        const pos = examPositions.get(e.id);
+        /* A course with a single exam has nothing to order: showing one live
+           arrow that can only return early is the dead button this fixes. */
+        const orderable = (pos?.size ?? 0) > 1;
         return (
           <div className="flex items-center gap-1">
             <span className="grid size-6 place-items-center rounded-md bg-surface2 text-xs font-bold tabular-nums text-muted">
-              {e.sortOrder}
+              {(pos?.index ?? 0) + 1}
             </span>
-            <button
-              type="button"
-              onClick={() => moveExam(e, -1)}
-              disabled={isFirst}
-              aria-label={`تحريك ${e.title} لأعلى`}
-              className="cursor-pointer rounded-md p-1 text-muted transition-colors hover:bg-surface2 hover:text-brand disabled:cursor-not-allowed disabled:opacity-30"
-            >
-              <ArrowUp size={13} />
-            </button>
-            <button
-              type="button"
-              onClick={() => moveExam(e, 1)}
-              disabled={isLast}
-              aria-label={`تحريك ${e.title} لأسفل`}
-              className="cursor-pointer rounded-md p-1 text-muted transition-colors hover:bg-surface2 hover:text-brand disabled:cursor-not-allowed disabled:opacity-30"
-            >
-              <ArrowDown size={13} />
-            </button>
+            {orderable ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => moveExam(e, -1)}
+                  disabled={pos!.index === 0}
+                  aria-label={`تحريك ${e.title} لأعلى`}
+                  className="grid size-6 cursor-pointer place-items-center rounded-md text-muted transition-colors hover:bg-surface2 hover:text-brand disabled:cursor-not-allowed disabled:opacity-30"
+                >
+                  <ArrowUp size={13} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => moveExam(e, 1)}
+                  disabled={pos!.index === pos!.size - 1}
+                  aria-label={`تحريك ${e.title} لأسفل`}
+                  className="grid size-6 cursor-pointer place-items-center rounded-md text-muted transition-colors hover:bg-surface2 hover:text-brand disabled:cursor-not-allowed disabled:opacity-30"
+                >
+                  <ArrowDown size={13} />
+                </button>
+              </>
+            ) : null}
           </div>
         );
       },
@@ -4405,12 +4444,11 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                       return idx >= 0 ? { ...s, sortOrder: idx + 1 } : s;
                     })
                   );
-                  // The stages reorder endpoint isn't defined; persist via PATCH for each affected
-                  ids.forEach((id, idx) => {
-                    void api(`/api/v1/admin/stages/${id}`, {
-                      method: "PATCH",
-                      body: JSON.stringify({ sortOrder: idx + 1 }),
-                    }, { noRefresh: true, silent: true });
+                  /* One request for the whole list, and a visible failure:
+                     a reorder that silently doesn't save is worse than none. */
+                  const previous = localStages;
+                  void persistReorder("stages", ids).then((saved) => {
+                    if (!saved) setLocalStages(previous);
                   });
                 }}
                 renderItem={(s, handleProps) => (
@@ -5724,8 +5762,13 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             <DraggableList
               items={cgList}
               onReorder={(newOrder) => {
+                const previous = cgList;
                 setCgList(newOrder.map((g, i) => ({ ...g, sortOrder: i + 1 })));
-                // Optional: persist to backend
+                /* Persisted, not just shown: a drag that survives until reload
+                   and then snaps back is lost work. */
+                void persistReorder("community_groups", newOrder.map((g) => g.id)).then((saved) => {
+                  if (!saved) setCgList(previous);
+                });
               }}
               renderItem={(g, handleProps) => {
                 const scopeLabels: Record<string, { label: string; cls: string }> = {
@@ -6429,16 +6472,16 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                       items={courseLessons}
                       onReorder={(newOrder) => {
                         const ids = newOrder.map((l) => l.id);
+                        const previous = localLessons;
                         setLocalLessons((prev) =>
                           prev.map((l) => {
                             const idx = ids.indexOf(l.id);
                             return idx >= 0 ? { ...l, sortOrder: idx + 1 } : l;
                           })
                         );
-                        void api("/api/v1/admin/reorder", {
-                          method: "POST",
-                          body: JSON.stringify({ entity: "lessons", ids }),
-                        }, { noRefresh: true, silent: true });
+                        void persistReorder("lessons", ids).then((saved) => {
+                          if (!saved) setLocalLessons(previous);
+                        });
                       }}
                       className="space-y-3"
                       renderItem={(lesson, handleProps) => {
@@ -6488,11 +6531,9 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                                 items={lessonVideos}
                                 onReorder={(newOrder) => {
                                   const ids = newOrder.map((v) => v.id);
-                                  void api("/api/v1/admin/reorder", {
-                                    method: "POST",
-                                    body: JSON.stringify({ entity: "videos", ids }),
-                                  }, { noRefresh: true, silent: true });
-                                  router.refresh();
+                                  void persistReorder("videos", ids).then((saved) => {
+                                    if (saved) router.refresh();
+                                  });
                                 }}
                                 renderItem={(v, vHandle) => {
                                   const draft = maxViewsDraft[v.id] ?? (v.maxViews != null ? String(v.maxViews) : "");
