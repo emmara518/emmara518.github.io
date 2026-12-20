@@ -259,6 +259,24 @@ function RevenueChart({ data }: { data: { month: string; total: number }[] }) {
   if (data.length === 0) {
     return <p className="py-8 text-center text-[18px] text-muted">لا توجد بيانات إيرادات بعد.</p>;
   }
+  // One month is not a trend: a 100%-wide bar carries no information and
+  // reads as an alarm. Show the number and the month instead.
+  if (data.length === 1) {
+    const only = data[0];
+    return (
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-4">
+        <span className="kpi-value whitespace-nowrap type-stat-display tabular-nums text-ink">
+          {formatEGP(only.total)}
+        </span>
+        <span className="text-sm font-semibold text-muted">
+          محصّلة في <span dir="ltr" className="font-mono">{only.month}</span>
+        </span>
+        <span className="basis-full text-xs font-semibold text-muted">
+          شهر واحد مسجّل — يظهر الشريط الشهري تلقائيًا بعد الشهر الثاني.
+        </span>
+      </div>
+    );
+  }
   return (
     <div className="space-y-4">
       {data.map((d) => (
@@ -268,7 +286,7 @@ function RevenueChart({ data }: { data: { month: string; total: number }[] }) {
           </span>
           <div className="h-7 flex-1 overflow-hidden rounded-[12px] bg-surface2">
             <div
-              className="h-full rounded-[12px] bg-brand"
+              className="h-full rounded-[12px] bg-[var(--sk-cta)]"
               style={{ width: `${Math.max(4, (d.total / max) * 100)}%` }}
               role="meter"
               aria-valuenow={d.total}
