@@ -96,7 +96,7 @@ export function CouponsManageScreen({
         <Card className="space-y-4 p-6">
         <SectionHeader
           icon={Plus}
-          title="اضافة و تعديل الكوبونات"
+          title={mode === "create" ? "انشاء كوبونات فردية" : "اضافة و تعديل الكوبونات"}
           hint="الكوبون هو قاعدة الخصم نفسها — الأكواد اللي بتتطبع منه بتتولد من «انشاء اكواد»"
         />
         <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">

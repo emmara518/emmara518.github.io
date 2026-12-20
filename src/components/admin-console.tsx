@@ -57,7 +57,7 @@ import { UserProfileScreen } from "@/components/admin/user-profile-screen";
 import { CommunityGroupsTableScreen, ExamGroupsTableScreen } from "@/components/admin/groups-tables";
 import { CouponsManageScreen } from "@/components/admin/coupons-manage";
 import { CourseCategoriesScreen, CourseSectionsScreen } from "@/components/admin/course-structure";
-import { EssayReviewScreen, EssayScheduleScreen, PrepaidLessonsScreen, SessionRevocationScreen } from "@/components/admin/essay-admin";
+import { EssayFollowupScreen, EssayReviewScreen, EssayScheduleScreen, PrepaidLessonsScreen, SessionRevocationScreen } from "@/components/admin/essay-admin";
 import { ForumCommentsScreen, ForumNotificationsScreen, ForumPostsScreen } from "@/components/admin/forum-admin";
 import {
   AssignmentResultsScreen,
@@ -3966,6 +3966,10 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       {/* ═══ 2. ACADEMIC & COURSES ═══ */}
       {activeCategory === "advanced_search" && activeSubFeature === "essay_review_daily_target" && (
         <EssayScheduleScreen />
+      )}
+
+      {activeCategory === "advanced_search" && activeSubFeature === "essay_review_admin_followup" && (
+        <EssayFollowupScreen />
       )}
 
       {activeCategory === "advanced_search" && activeSubFeature === "essay_questions_review" && (

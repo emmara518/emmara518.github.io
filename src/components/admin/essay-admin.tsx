@@ -11,7 +11,7 @@ import { ClipboardCheck, CalendarClock, Lock, LogOut } from "lucide-react";
 /* Essay schedule + review, prepaid lectures, session revocation. */
 
 type Question = { id: string; prompt: string; maxScore: number; reviewDueAt: string | null; isActive: boolean; reviewsCount: number; gradedCount: number };
-type Review = { id: string; questionPrompt: string; studentName: string; studentEmail: string; reviewerName: string | null; decision: string; score: number | null; reviewedAt: string };
+type Review = { id: string; questionId: string; questionPrompt: string; studentName: string; studentEmail: string; reviewerName: string | null; decision: string; score: number | null; reviewedAt: string };
 type Lesson = { id: string; title: string; courseTitle: string; isPrepaid?: boolean; prepaidPriceCents?: number };
 type SessionRow = { id: string; userName: string; userEmail: string; createdAt: string; expiresAt: string; revokedAt: string | null };
 type Student = { id: string; name: string };
@@ -417,5 +417,136 @@ export function SessionRevocationScreen() {
         </>
       )}
     </Card>
+  );
+}
+
+/**
+ * «متابعة مراجعة المسؤولين المقالي» — how each reviewer is doing against the
+ * review due dates that already exist on the questions.
+ *
+ * There is no stored daily target per reviewer, and this screen does not invent
+ * one: it measures what the data can prove — what was reviewed, when, how late,
+ * and what is still waiting past its due date. A reviewer with no reviews says
+ * so instead of showing zeros as if they were data.
+ */
+export function EssayFollowupScreen() {
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    const [q, r] = await Promise.all([
+      fetch("/api/v1/admin/essay-questions").then((x) => x.json()).catch(() => null),
+      fetch("/api/v1/admin/essay-reviews").then((x) => x.json()).catch(() => null),
+    ]);
+    setQuestions((q?.data?.questions ?? []) as Question[]);
+    setReviews((r?.data?.reviews ?? []) as Review[]);
+    setLoading(false);
+  }, []);
+  useEffect(() => { void load(); }, [load]);
+
+  const now = Date.now();
+  const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+  const sevenDaysAgo = now - 7 * 24 * 60 * 60 * 1000;
+  const dueByQuestion = new Map(questions.map((q) => [q.id, q.reviewDueAt ? new Date(q.reviewDueAt).getTime() : null]));
+
+  type Row = {
+    reviewer: string; today: number; week: number; last: number | null;
+    lateSum: number; lateCount: number;
+  };
+  const rows = new Map<string, Row>();
+  for (const r of reviews) {
+    const name = r.reviewerName?.trim() || "بدون مسؤول";
+    const row = rows.get(name) ?? { reviewer: name, today: 0, week: 0, last: null, lateSum: 0, lateCount: 0 };
+    const at = new Date(r.reviewedAt).getTime();
+    if (at >= startOfToday.getTime()) row.today += 1;
+    if (at >= sevenDaysAgo) row.week += 1;
+    if (row.last === null || at > row.last) row.last = at;
+    const due = dueByQuestion.get(r.questionId);
+    if (due) { row.lateSum += Math.max(0, at - due); row.lateCount += 1; }
+    rows.set(name, row);
+  }
+  const table = [...rows.values()].sort((a, b) => b.week - a.week);
+
+  const dueToday = questions.filter((q) => {
+    if (!q.reviewDueAt) return false;
+    const d = new Date(q.reviewDueAt);
+    return d >= startOfToday && d < new Date(startOfToday.getTime() + 86400000);
+  });
+  const reviewedQuestionIds = new Set(reviews.map((r) => r.questionId));
+  const overdue = questions.filter((q) => {
+    if (!q.reviewDueAt) return false;
+    return new Date(q.reviewDueAt).getTime() < now && !reviewedQuestionIds.has(q.id);
+  });
+  const oldestOverdue = overdue.reduce<Question | null>((acc, q) => {
+    if (!acc) return q;
+    return new Date(q.reviewDueAt!).getTime() < new Date(acc.reviewDueAt!).getTime() ? q : acc;
+  }, null);
+  const hours = (ms: number) => Math.round(ms / 3600000);
+
+  return (
+    <div className="space-y-4">
+      <Card className="space-y-4 p-6">
+        <SectionHeader
+          icon={ClipboardCheck}
+          title="متابعة مراجعة المسؤولين المقالي"
+          count={table.length}
+          hint="الالتزام بمواعيد تصحيح المقالي — الأرقام من مراجعات المقالي الفعلية ومواعيد استحقاقها"
+        />
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-xl border border-line bg-surface2 p-4">
+            <p className={lbl}>مستحق النهاردة</p>
+            <p className="mt-1 font-mono text-2xl font-bold text-ink">{dueToday.length}</p>
+          </div>
+          <div className="rounded-xl border border-line bg-surface2 p-4">
+            <p className={lbl}>فات موعده ولسه معلّق</p>
+            <p className="mt-1 font-mono text-2xl font-bold text-danger">{overdue.length}</p>
+          </div>
+          <div className="rounded-xl border border-line bg-surface2 p-4">
+            <p className={lbl}>أقدم حاجة فاتت موعدها</p>
+            <p className="mt-1 text-sm font-bold text-ink">
+              {oldestOverdue ? `${oldestOverdue.prompt.slice(0, 40)} — ${formatDate(oldestOverdue.reviewDueAt!)}` : "مفيش"}
+            </p>
+          </div>
+        </div>
+      </Card>
+
+      <Card className="space-y-4 p-6">
+        <SectionHeader icon={CalendarClock} title="أداء كل مسؤول" count={table.length} hint="النهاردة · آخر ٧ أيام · آخر نشاط · متوسط التأخير عن موعد الاستحقاق" />
+        {loading ? (
+          <p className="py-10 text-center text-sm text-muted">جارِ التحميل…</p>
+        ) : table.length === 0 ? (
+          <p className="py-10 text-center text-base text-muted">مفيش مراجعات مسجّلة لسه.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[40rem] border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-line">
+                  <th className={th}>المسؤول</th>
+                  <th className={th}>النهاردة</th>
+                  <th className={th}>آخر ٧ أيام</th>
+                  <th className={th}>آخر نشاط</th>
+                  <th className={th}>متوسط التأخير</th>
+                </tr>
+              </thead>
+              <tbody>
+                {table.map((r) => (
+                  <tr key={r.reviewer} className="border-b border-line/60">
+                    <td className={cn(td, "font-semibold")}>{r.reviewer}</td>
+                    <td className={cn(td, "tabular-nums")}>{r.today}</td>
+                    <td className={cn(td, "tabular-nums")}>{r.week}</td>
+                    <td className={cn(td, "text-muted")}>{r.last ? formatDate(new Date(r.last).toISOString()) : "—"}</td>
+                    <td className={cn(td, "tabular-nums")}>
+                      {r.lateCount === 0 ? "—" : r.lateSum === 0 ? "في الموعد" : `${hours(r.lateSum / r.lateCount)} ساعة`}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+    </div>
   );
 }
