@@ -72,7 +72,7 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://emmara518-github-io.vercel.app"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://mr-mohamed-saeed-academy.vercel.app"),
   openGraph: {
     type: "website",
     siteName: "دروس ماث",
