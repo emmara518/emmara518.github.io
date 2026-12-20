@@ -50,14 +50,12 @@ export type Column<T> = {
 type SortState = { key: string; dir: "asc" | "desc" } | null;
 export type Density = "comfortable" | "compact";
 
-const DENSITY_CELL: Record<Density, string> = {
-  comfortable: "p-3",
-  compact: "px-2.5 py-1.5",
-};
-const DENSITY_HEAD: Record<Density, string> = {
-  comfortable: "p-3",
-  compact: "px-2.5 py-2",
-};
+/* One density for every table (docs/design-system.md): a row is 48px tall,
+   a cell pads 16px across and 8px down, and the row's buttons sit at the end
+   of the last cell. The old comfortable/compact pair is gone - two densities
+   meant two answers to "how tall is a row". */
+const ROW_CELL = "h-12 px-4 py-2";
+const HEAD_CELL = "h-12 px-4 py-2";
 
 /** Persisted page-size options */
 export const PAGE_SIZES = [25, 50, 100] as const;
@@ -65,6 +63,7 @@ export const PAGE_SIZES = [25, 50, 100] as const;
 export function DataTable<T extends { id: string }>({
   columns,
   rows,
+  loading = false,
   emptyTitle = "لا توجد بيانات بعد",
   emptyHint,
   emptyAction,
@@ -83,6 +82,7 @@ export function DataTable<T extends { id: string }>({
 }: {
   columns: Column<T>[];
   rows: T[];
+  loading?: boolean;
   emptyTitle?: string;
   emptyHint?: string;
   emptyAction?: ReactNode;
@@ -151,6 +151,37 @@ export function DataTable<T extends { id: string }>({
       if (prev.dir === "asc") return { key: col.key, dir: "desc" };
       return null;
     });
+  }
+
+  /* Loading is a skeleton of the real table, not a spinner in the middle of
+     nowhere: the page keeps its shape while the rows arrive. */
+  if (loading) {
+    return (
+      <div className="overflow-x-auto">
+        <table className="w-full text-start text-sm">
+          <thead>
+            <tr className="border-b border-line bg-surface2/60">
+              {columns.map((col) => (
+                <th key={col.key} scope="col" className={cn(HEAD_CELL, "text-start font-semibold text-muted")}>
+                  {col.header}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <tr key={i}>
+                {columns.map((col) => (
+                  <td key={col.key} className={ROW_CELL}>
+                    <div className="h-3 animate-pulse rounded bg-surface2" style={{ width: `${60 + ((i * 7 + col.key.length * 5) % 35)}%` }} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
   }
 
   if (rows.length === 0) {
@@ -242,7 +273,7 @@ export function DataTable<T extends { id: string }>({
           >
             <tr>
               {selectable && (
-                <th scope="col" className={cn(DENSITY_HEAD[density], "w-10")}>
+                <th scope="col" className={cn(HEAD_CELL, "w-10")}>
                   <button
                     type="button"
                     role="checkbox"
@@ -258,7 +289,7 @@ export function DataTable<T extends { id: string }>({
               {columns.map((col) => {
                 const isSorted = sort?.key === col.key;
                 return (
-                  <th key={col.key} scope="col" className={cn(DENSITY_HEAD[density], "font-semibold", col.className)} aria-sort={isSorted ? (sort!.dir === "asc" ? "ascending" : "descending") : undefined}>
+                  <th key={col.key} scope="col" className={cn(HEAD_CELL, "font-semibold", col.className)} aria-sort={isSorted ? (sort!.dir === "asc" ? "ascending" : "descending") : undefined}>
                     {col.sortValue ? (
                       <button
                         type="button"
@@ -297,7 +328,7 @@ export function DataTable<T extends { id: string }>({
                   )}
                 >
                   {selectable && (
-                    <td className={DENSITY_CELL[density]}>
+                    <td className={ROW_CELL}>
                       <button
                         type="button"
                         role="checkbox"
@@ -311,7 +342,7 @@ export function DataTable<T extends { id: string }>({
                     </td>
                   )}
                   {columns.map((col) => (
-                    <td key={col.key} className={cn(DENSITY_CELL[density], "align-middle", col.className)}>
+                    <td key={col.key} className={cn(ROW_CELL, "align-middle", col.className)}>
                       {col.render(row)}
                     </td>
                   ))}

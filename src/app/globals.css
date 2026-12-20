@@ -2218,3 +2218,18 @@ html[data-theme="dark"] .student-skin .skin-option[aria-checked="true"] {
     stroke-dashoffset: 0 !important;
   }
 }
+
+/* ── Design system tokens (docs/design-system.md) ─────────────────────────
+   Spacing is multiples of 8 only. Row height and radii are single values:
+   a table row is one height, a card is one radius, a control is one radius. */
+:root {
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-6: 48px;
+  --space-8: 64px;
+  --row-h: 48px;
+  --radius-card: 16px;
+  --radius-control: 12px;
+}

@@ -37,31 +37,45 @@ screen uses these tokens; no page invents its own colour, shadow or radius.
 Rules: never hard-code a hex in a component; always reference a token. Text on
 a tinted background uses the `-ink` variant, never the raw accent.
 
-## 3. Type scale
+## 3. Type scale — four sizes, three weights
 
-| Token | Size / line-height | Use |
-|---|---|---|
-| `type-display` | 40 / 1.15 | hero headline |
-| `type-stat-display` | 30 / 1.2 | stat numbers |
-| `type-page-title` | 24 / 1.3 | page title |
-| `type-card-heading` | 18 / 1.4 | card and section titles |
-| body | 14 / 1.7 | default text |
-| `type-overline` | 11 / 1.2, tracking wide | nav groups, eyebrows |
+Exactly four sizes and three weights exist in the admin panel. A new size is
+not a design decision; it is a bug in the system.
+
+| Token | Size / line-height | Weight | Use |
+|---|---|---|---|
+| `type-page-title` | 24 / 1.3 | 700 | the screen's own title |
+| `type-section-heading` | 18 / 1.4 | 700 | card and section titles |
+| `body` | 14 / 1.7 | 400 / 600 | default text, and labels that must stand out |
+| `type-meta` | 12 / 1.4 | 400 | timestamps, hints, secondary detail |
+
+Weights: **400 regular · 600 semibold · 700 bold.** No 500, no 800, no 900.
+Numbers use `tabular-nums` so a changing counter does not shift its neighbours.
 
 Fonts: Graphik Arabic (display), Cairo (UI/body), IBM Plex Mono (numbers).
 
-## 4. Spacing scale
+## 4. Spacing scale — multiples of 8 only
 
-`4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 48` (px). Card padding is `16` on
-phones and `20` above `sm`. Section gaps are `24`; page gutters `16`.
+`8 · 16 · 24 · 32 · 48 · 64` (px), exposed as `--space-1 … --space-8`.
+**No 4, no 12, no 18, no 20, no 22.** If a gap needs 20, it is 16 or 24.
 
-## 5. Shape and depth
+| Use | Value |
+|---|---|
+| inside a control (button, input) | `8` vertical · `16` horizontal |
+| card padding | `16` on phones, `24` above `sm` |
+| gap between cards / sections | `16` inside a group, `24` between groups |
+| page gutter | `16` on phones, `24` above `sm` |
+
+## 5. Shape, depth and icons
 
 | Token | Value | Use |
 |---|---|---|
-| radius-control | 12px (`rounded-xl`) | buttons, inputs, selects |
-| radius-card | 12px | cards, panels |
-| radius-pill | 999px | badges, chips |
+| `--radius-control` | 12px | buttons, inputs, selects — **one value, everywhere** |
+| `--radius-card` | 16px | cards, panels, modals — **one value, everywhere** |
+| radius-pill | 999px | badges and chips only |
+
+**One icon family: lucide, at 14/16/18px.** No emoji as an icon, no second
+icon set, no hand-drawn svg in a control.
 | `--shadow-card` | one soft step | resting card |
 | `--shadow-lift` | one step up | hover / raised card |
 
@@ -74,7 +88,7 @@ Only two shadows exist. Nothing else may define its own.
 | Button | sm (44px on touch, 36px from `sm:`), md (44), lg (48–52) | default, hover, active (1px press), focus-visible ring, disabled (50% + no pointer), loading (spinner, label held) |
 | Input / Select / Textarea | 44px on touch, 40px above | default, focus (brand border), invalid (danger border), disabled |
 | Card | padding `sm` 14/16, `md` 16/20 | resting, hover (lift + brand border) |
-| Table | compact rows, sticky header | row hover, selected, empty, loading skeleton |
+| Table | **one density**: row 48px, cell padding `8/16`, row buttons at the end of the last cell, sticky header | row hover, selected, **loading skeleton**, empty, error banner |
 | Alert | info / success / warning / danger | icon + message + optional action |
 | Badge | brand / gold / success / muted / danger / outline | static |
 | Tabs | underline, horizontal scroll on mobile | default, active, disabled |
@@ -86,3 +100,43 @@ Only two shadows exist. Nothing else may define its own.
 - Every control has an accessible name (label, `aria-label`, or visible text).
 - Focus is always visible: 2px brand ring with 2px offset.
 - Colour is never the only signal: pair it with an icon or text.
+
+## 8. State contract (mandatory)
+
+Every table and every form ships all six states. A screen without them is
+unfinished, not "simple".
+
+| State | Rule |
+|---|---|
+| Empty | named, with the reason and the next action — never a blank area |
+| Loading | a **skeleton of the real layout** (6 rows, real columns), not a spinner |
+| Error | a banner that says what failed and what to do, in the screen's own words |
+| Focus | `focus-visible` 2px ring with 2px offset on every control |
+| Success | one confirmation naming what changed (a toast is enough) |
+| Disabled | 50% opacity, no pointer, and a `title` saying why |
+
+### 8.1 One submit, one request
+
+Any action that writes must:
+1. disable its own button on the **first** click, before the request leaves;
+2. guard with an `isSubmitting` flag so a double click cannot queue a second
+   request;
+3. carry an **idempotency key** so a retried request cannot create a duplicate.
+
+A confirm dialog that can send the same request twice is a data bug, not a
+visual one. (Observed: one click on «توليد الأكواد» sent
+`POST /api/v1/admin/coupons/batch` twice.)
+
+### 8.2 A mutation updates its own numbers
+
+After a write, the row **and** every counter on the screen update without a
+reload: the total in the header, the «1–25 من 50» range, and the page count.
+A counter that only fixes itself after F5 is wrong.
+
+### 8.3 Destructive actions confirm, reversible ones may not — consistently
+
+- **Always confirm**: delete, cancel, freeze, deduct, revoke, archive.
+- **May act immediately**: the reversible inverse (activate, restore, publish),
+  but then its opposite must not confirm either — the pair matches.
+- The confirmation is the app's own modal, naming the thing and the person, and
+  the confirm button repeats the verb. `window.confirm` is never used.

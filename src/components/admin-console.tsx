@@ -1,7 +1,7 @@
 "use client";
 
 import { cairoWallClockToIso } from "@/lib/cairo-time";
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, Ban, ChevronLeft, ChevronRight, Banknote, BarChart3, BookOpen, Building2, Check, CheckCheck, CheckCircle2, Clock, Copy, CreditCard, Download, ExternalLink, Eye, EyeOff, FileText, Film, GraduationCap, GripVertical, HelpCircle, Hourglass, Image as ImageIcon, ImagePlus, KeyRound, Layers, Link2, ListChecks, Loader2, MessageSquare, MessagesSquare, Paperclip, Pencil, Plus, PlusCircle, Printer, Receipt, RefreshCw, RotateCcw, Search, Send, ShieldCheck, SlidersHorizontal, Sparkles, Ticket, Timer, Trash2, Upload, UserCheck, UserPlus, Users, Wallet, X, Zap } from "lucide-react";
@@ -559,18 +559,26 @@ export function AdminConsole({
     });
   }
 
+  /* A refresh is a real state: the table shows its skeleton while the new
+     rows are in flight, so the screen never looks frozen or half-filled. */
+  const [isRefreshing, startTransition] = useTransition();
+
   /* Auto-refresh loop (live monitoring) */
   useEffect(() => {
     if (!autoRefresh) return;
     const id = window.setInterval(() => {
-      router.refresh();
+      startTransition(() => {
+        router.refresh();
+      });
       setLastRefreshed(new Date());
     }, 30000);
     return () => window.clearInterval(id);
   }, [autoRefresh, router]);
 
   function refreshNow() {
-    router.refresh();
+    startTransition(() => {
+      router.refresh();
+    });
     setLastRefreshed(new Date());
     pushToast("info", "تم تحديث البيانات من السيرفر.");
   }
@@ -2389,14 +2397,6 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
         run: refreshNow,
       },
       {
-        id: "act-density",
-        label: density === "comfortable" ? "تبديل كثافة الجداول إلى: مضغوط" : "تبديل كثافة الجداول إلى: مريح",
-        group: "إجراءات سريعة",
-        keywords: "density compact عرض",
-        icon: <ListChecks size={16} />,
-        run: () => changeDensity(density === "comfortable" ? "compact" : "comfortable"),
-      },
-      {
         id: "act-auto-refresh",
         label: autoRefresh ? "إيقاف التحديث التلقائي (30 ثانية)" : "تشغيل التحديث التلقائي (30 ثانية)",
         group: "إجراءات سريعة",
@@ -3562,16 +3562,6 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           </button>
           <button
             type="button"
-            onClick={() => changeDensity(density === "comfortable" ? "compact" : "comfortable")}
-            aria-pressed={density === "compact"}
-            title={density === "comfortable" ? "تبديل إلى العرض المضغوط" : "تبديل إلى العرض المريح"}
-            className="hidden cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink transition-colors hover:bg-surface2 sm:inline-flex"
-          >
-            <ListChecks size={14} className="text-brand" />
-            <span>{density === "comfortable" ? "مريح" : "مضغوط"}</span>
-          </button>
-          <button
-            type="button"
             onClick={toggleAutoRefresh}
             aria-pressed={autoRefresh}
             title="تحديث تلقائي كل 30 ثانية"
@@ -3644,14 +3634,6 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                       </button>
                     </>
                   ) : null}
-                  <button
-                    type="button"
-                    onClick={() => { setMoreOpen(false); changeDensity(density === "comfortable" ? "compact" : "comfortable"); }}
-                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-ink hover:bg-surface2"
-                  >
-                    <ListChecks size={14} className="text-brand" />
-                    {density === "comfortable" ? "عرض مضغوط" : "عرض مريح"}
-                  </button>
                   <button
                     type="button"
                     onClick={() => { setMoreOpen(false); toggleAutoRefresh(); }}
@@ -6259,6 +6241,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               )}
             </div>
             <AdminTable
+              loading={isRefreshing}
               columns={advancedUserColumns}
               rows={filteredAdvancedUsers}
               emptyTitle="لا توجد نتائج مطابقة"
