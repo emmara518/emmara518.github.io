@@ -6,21 +6,24 @@ import { HeroGeometry } from "./hero-geometry";
  *  (min-h-screen, nav overlays it), 1083 at 390, text column 544/374 wide. */
 export function RefHero() {
   return (
-      <section className="relative flex items-center overflow-hidden bg-white pb-10 pt-[128px] dark:bg-[#080c14] lg:min-h-screen lg:pt-20">
+      <section className="relative flex items-center overflow-hidden bg-white pb-10 pt-[128px] dark:bg-[#080c14] lg:min-h-screen lg:pb-0 lg:pt-[6px]">
         <div className="grid w-full items-center gap-10 px-2 sm:px-8 lg:w-[1166px] lg:grid-cols-[544px_506px] lg:gap-[116px] lg:px-0 lg:ms-[107px]">
           <div className="pt-6 text-center lg:pt-0 lg:text-start">
             <h1 className="mx-auto max-w-[240px] font-sr-body text-[64px] font-bold leading-[88px] text-sr-ink sm:text-7xl lg:mx-0 lg:max-w-none lg:text-[80px] lg:leading-[120px]">
               م/ محمد <span className="text-sr-primary">سعيد</span>
             </h1>
 
-            <p className="mt-10 font-sr-body text-[20px] font-normal leading-[28px] text-sr-ink lg:text-[36px] lg:leading-[40px]">
+            {/* The reference's tagline box is 480px wide inside the 544 column
+                (x 853 at 1440); ours filled the column at 544 (x 789). w-fit
+                makes the box hug the line, so both sit on the same start edge. */}
+            <p className="mx-auto mt-4 w-fit font-sr-body text-[20px] font-normal leading-[28px] text-sr-ink lg:mx-0 lg:text-[36px] lg:leading-[40px]">
               هتفهم <span className="text-sr-blush">✕</span>{" "}
               <span className="text-sr-primary dark:text-[#ef4444]">هتتأسس = هتقفلها</span>
             </p>
 
             <Link
               href="/register"
-              className="mt-14 inline-flex items-center gap-2 rounded-xl bg-sr-cta px-8 py-3 lg:py-4 font-sr-display text-[18px] font-bold leading-7 lg:text-xl text-white shadow-[0_3px_8px_rgba(17,17,26,0.25),0_12px_36px_rgba(0,0,0,0.1)] transition-transform hover:-translate-y-0.5 sm:mt-14 sm:text-xl"
+              className="mt-24 inline-flex items-center gap-2 rounded-xl bg-sr-cta px-8 py-3 lg:py-4 font-sr-display text-[18px] font-bold leading-7 lg:text-xl text-white shadow-[0_3px_8px_rgba(17,17,26,0.25),0_12px_36px_rgba(0,0,0,0.1)] transition-transform hover:-translate-y-0.5 sm:text-xl"
             >
               اشترك دلوقتي
             </Link>
