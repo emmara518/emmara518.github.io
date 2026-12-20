@@ -54,6 +54,23 @@ export function SiteHeader({ user, pending = false }: { user: HeaderUser; pendin
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  /* Reference nav, measured 2026-12-19 22:50 on mr-mohamed-saeed.com:
+     position fixed, 80px tall, transparent over the hero, and once the page
+     scrolls it fills with the page colour #080c14 (class bg-primary-container
+     appears; no shadow, no blur, no border). Text and the log-in link are
+     white; «أكونت جديد» is #cd1818 with white text.
+     Variant A (homepage only) = false, variant B (every page) = true. */
+  const HEADER_REFERENCE_ALL_PAGES = true;
+  const overHero = HEADER_REFERENCE_ALL_PAGES || pathname === "/";
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    if (!overHero) return;
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [overHero]);
 
   useEffect(() => {
     setOpen(false);
@@ -68,7 +85,16 @@ export function SiteHeader({ user, pending = false }: { user: HeaderUser; pendin
   const dashboardHref = user && isAdminRole(user.role) ? "/admin" : "/dashboard";
 
   return (
-    <header className="font-sr-body fixed inset-x-0 top-0 z-50 h-20 border-b-2 border-sr-primary bg-sr-surface">
+    <header
+      className={cn(
+        "font-sr-body fixed inset-x-0 top-0 z-50 h-20",
+        overHero
+          ? scrolled
+            ? "border-b-0 bg-sr-surface"
+            : "border-b-0 bg-transparent"
+          : "border-b-2 border-sr-primary bg-sr-surface",
+      )}
+    >
       {/* flex-row-reverse: the brand sits on the left of the RTL page, the
           account actions on the right, exactly as the reference nav does. */}
       <div className="mx-auto flex h-full max-w-[1320px] flex-row-reverse items-center justify-between gap-3 px-4 sm:px-8">
