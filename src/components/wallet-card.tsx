@@ -53,7 +53,7 @@ export function WalletCard({
 
       <Link
         href="/dashboard/wallet"
-        className="inline-flex items-center gap-2 text-sm font-bold text-brand hover:underline"
+        className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-brand hover:underline"
       >
         شحن الرصيد وإدارة المحفظة
         <ArrowLeft size={13} />

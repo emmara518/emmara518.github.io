@@ -37,7 +37,7 @@ export function LearningCard({ e }: { e: LearningCardEnrollment }) {
         </span>
         <Link
           href={`/dashboard/courses/${e.slug}`}
-          className="inline-flex items-center gap-2 text-sm font-bold text-brand hover:underline"
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-brand hover:underline"
         >
           كمل
           <ArrowLeft size={13} />

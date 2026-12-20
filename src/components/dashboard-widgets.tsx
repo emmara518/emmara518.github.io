@@ -39,7 +39,7 @@ export function NextBestActionChip({ action }: { action: NextAction | null }) {
   return (
     <Link
       href={action.href}
-      className="inline-flex max-w-full min-w-0 items-center gap-2 truncate rounded-full border border-line bg-surface px-4 py-2 text-xs font-bold text-ink hover:border-brand hover:text-brand"
+      className="inline-flex min-h-11 max-w-full min-w-0 items-center gap-2 truncate rounded-full border border-line bg-surface px-4 py-2 text-xs font-bold text-ink hover:border-brand hover:text-brand"
     >
       {action.kind === "lesson" ? (
         <Play size={12} fill="currentColor" className="shrink-0" />
@@ -243,7 +243,7 @@ export function ExamsCard({ exams }: { exams: ExamItem[] }) {
                   )}
                   <Link
                     href={`/dashboard/exams/${exam.id}`}
-                    className="inline-flex items-center gap-2 text-sm font-bold text-brand hover:underline"
+                    className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-brand hover:underline"
                   >
                     {attempted ? "إعادة" : "ابدأ"}
                     <ArrowLeft size={12} />
