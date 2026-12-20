@@ -25,7 +25,10 @@ export function PwaRegister() {
 
     const onLoad = () => {
       navigator.serviceWorker
-        .register("/sw.js", { scope: "/" })
+        /* updateViaCache: "none" keeps the browser from answering the sw.js
+           fetch out of its own HTTP cache, so a deploy's new BUILD is seen on
+           the first visit instead of the second. */
+        .register("/sw.js", { scope: "/", updateViaCache: "none" })
         .then((reg) => {
           /* Ask for a fresh sw.js on every visit; browsers otherwise wait up
              to a day before checking. */
