@@ -20,6 +20,7 @@ import { ROLE_LABELS, permissionsFor, type Role } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
 
 const COLLAPSE_KEY = "admin-sidebar-collapsed";
+const OPEN_GROUPS_KEY = "admin-sidebar-open-groups";
 
 interface AdminSidebarProps {
   className?: string;
@@ -47,18 +48,35 @@ export function AdminSidebar({
   } = useAdminNav();
 
   const [collapsed, setCollapsed] = useState(false);
+  /* Which groups are unfolded. 65 screens in one column is a wall; the group
+     holding the current screen opens by itself and the rest stay folded. */
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
 
   /* Restore collapsed preference after mount (avoids SSR mismatch) */
   useEffect(() => {
     const t = window.setTimeout(() => {
       try {
         setCollapsed(localStorage.getItem(COLLAPSE_KEY) === "1");
+        const raw = localStorage.getItem(OPEN_GROUPS_KEY);
+        if (raw) setOpenGroups(JSON.parse(raw) as Record<string, boolean>);
       } catch {
         /* storage unavailable */
       }
     }, 0);
     return () => window.clearTimeout(t);
   }, []);
+
+  function toggleGroup(key: string) {
+    setOpenGroups((prev) => {
+      const next = { ...prev, [key]: !prev[key] };
+      try {
+        localStorage.setItem(OPEN_GROUPS_KEY, JSON.stringify(next));
+      } catch {
+        /* storage unavailable */
+      }
+      return next;
+    });
+  }
 
   function toggleCollapse() {
     setCollapsed((prev) => {
@@ -107,6 +125,11 @@ export function AdminSidebar({
      icon rail keeps the category list it was built for. */
   const allowedCats = new Set(visible.map((c) => c.id));
   const cats: typeof visible = visible.flatMap((c) => [c]);
+  /* Group heads need names of their own: the reference splits the sidebar into
+     hairlines, so several groups belong to the same hub and would otherwise
+     all read «المنتدى والرسائل». First group keeps the hub name, later ones
+     take their first screen's name. */
+  const usedGroupLabels = new Set<string>();
   const refCats = referenceSidebarGroups()
     .map((group) => {
       const items = group.items.filter((sub) => {
@@ -115,9 +138,14 @@ export function AdminSidebar({
       });
       if (items.length === 0) return null;
       const owner = findSubFeature(items[0].id);
+      const hubLabel = owner?.category.label ?? "";
+      const label = usedGroupLabels.has(hubLabel)
+        ? (items[0]?.label ?? hubLabel)
+        : hubLabel;
+      usedGroupLabels.add(hubLabel);
       return {
         id: group.key as unknown as CategoryDef["id"],
-        label: owner?.category.label ?? "",
+        label,
         description: "",
         icon: owner?.category.icon ?? visible[0].icon,
         subFeatures: items,
@@ -125,6 +153,12 @@ export function AdminSidebar({
     })
     .filter((g): g is CategoryDef => g !== null);
   const navList: CategoryDef[] = isRail ? cats : refCats;
+  /* The group that owns the current screen is always unfolded, whether the
+     visitor is there because they clicked or because they reloaded. */
+  const activeGroupKey = String(
+    navList.find((g) => g.subFeatures.some((sub) => sub.id === activeSubFeature))?.id ?? ""
+  );
+  const isGroupOpen = (key: string) => Boolean(openGroups[key]) || key === activeGroupKey;
 
   return (
     <aside
@@ -208,10 +242,40 @@ export function AdminSidebar({
 
             /* Flat list, groups separated by a hairline — the reference panel's
                sidebar shape: every screen reachable in one click. */
+            const groupKey = String(cat.id);
+            const groupOpen = isGroupOpen(groupKey);
+            const groupItems = visibleSubs.length;
             return (
               <li key={cat.id}>
                 {catIndex > 0 ? <div className="my-2.5 border-t border-line" aria-hidden /> : null}
-                <ul className="space-y-0.5">
+                {/* The section head is the control: a chevron that turns, a real
+                    button, aria-expanded for screen readers and Enter/Space for
+                    free because it is a <button>. */}
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(groupKey)}
+                  aria-expanded={groupOpen}
+                  aria-controls={`admin-group-${groupKey}`}
+                  className="flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-bold text-muted transition-colors hover:bg-surface2 hover:text-ink"
+                >
+                  <ChevronDown
+                    size={13}
+                    aria-hidden
+                    className={cn("shrink-0 transition-transform duration-200 motion-reduce:transition-none", groupOpen ? "" : "-rotate-90")}
+                  />
+                  <span className="min-w-0 flex-1 truncate text-start">{cat.label}</span>
+                  <span className="shrink-0 rounded-full bg-surface2 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-muted">
+                    {groupItems}
+                  </span>
+                </button>
+                <div
+                  id={`admin-group-${groupKey}`}
+                  className={cn(
+                    "grid overflow-hidden transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none",
+                    groupOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                  )}
+                >
+                <ul className="min-h-0 space-y-0.5">
                   {visibleSubs.map((sub) => {
                     const SubIcon = sub.icon;
                     const isActiveSub = sub.id === activeSubFeature;
@@ -257,6 +321,7 @@ export function AdminSidebar({
                     );
                   })}
                 </ul>
+                </div>
               </li>
             );
           })}
