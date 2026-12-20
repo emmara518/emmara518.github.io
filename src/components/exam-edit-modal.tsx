@@ -48,6 +48,9 @@ export function ExamEditModal({
   const [showResults, setShowResults] = useState(exam.showResultsImmediately);
   const [from, setFrom] = useState(isoToCairoWallClock(exam.availableFrom));
   const [until, setUntil] = useState(isoToCairoWallClock(exam.availableUntil));
+  /* Publishing was only possible from the create form, so a draft could never
+     go live: its questions were added, then there was no way to publish it. */
+  const [publish, setPublish] = useState(exam.isPublished);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -67,6 +70,7 @@ export function ExamEditModal({
         showResultsImmediately: showResults,
         availableFrom: from ? cairoWallClockToIso(from) ?? null : null,
         availableUntil: until ? cairoWallClockToIso(until) ?? null : null,
+        isPublished: publish,
       };
       const res = await fetch(`/api/v1/admin/exams/${exam.id}`, {
         method: "PATCH",
@@ -161,6 +165,16 @@ export function ExamEditModal({
             {error}
           </p>
         ) : null}
+
+        <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-ink">
+          <input
+            type="checkbox"
+            checked={publish}
+            onChange={(e) => setPublish(e.target.checked)}
+            className="rounded accent-brand"
+          />
+          نشر الامتحان للطلاب المشتركين (لازم يكون له أسئلة)
+        </label>
 
         <div className="flex flex-col gap-2 sm:flex-row-reverse">
           <Button type="submit" size="lg" className="w-full" disabled={busy}>
