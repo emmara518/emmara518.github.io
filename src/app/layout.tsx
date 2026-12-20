@@ -166,7 +166,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="min-h-screen font-sans antialiased bg-bg text-ink">
         <ArabicValidationBoot />
         <PwaRegister />
-        <PwaChrome />
         <DashboardChromeGate>
           <CosmicFluidBackground />
         </DashboardChromeGate>
@@ -177,6 +176,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <DashboardChromeGate>
           <SiteFooter />
         </DashboardChromeGate>
+        {/* After the page content: its spacer has to sit at the bottom of the
+            document, or the room it reserves lands above the content instead
+            of under it. */}
+        <PwaChrome />
       </body>
     </html>
   );

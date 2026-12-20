@@ -103,11 +103,17 @@ export function PwaChrome() {
   if (!showInstall && !showOffline) return null;
 
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-3 z-[60] flex flex-col items-center gap-2 px-3 sm:bottom-4 sm:px-4"
-    >
+    <>
+      {/* The cards below are fixed overlays, so on a short page the last row of
+          content sat underneath them. This spacer reserves the same room in the
+          page flow while a card is showing, so the bottom of the page stays
+          readable without hiding the card itself. */}
+      <div aria-hidden data-pwa-spacer className="h-20 shrink-0 lg:hidden" />
+      <div
+        role="status"
+        aria-live="polite"
+        className="pointer-events-none fixed inset-x-0 bottom-3 z-[60] flex flex-col items-center gap-2 px-3 sm:bottom-4 sm:px-4"
+      >
       {showOffline ? (
         <div className="pointer-events-auto flex w-full max-w-sm items-center gap-2.5 rounded-2xl border border-warning/40 bg-warning/10 px-3.5 py-2.5 text-sm font-bold text-ink shadow-lift backdrop-blur">
           <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-warning/20 text-warning">
@@ -156,7 +162,8 @@ export function PwaChrome() {
           </button>
         </div>
       ) : null}
-    </div>
+      </div>
+    </>
   );
 }
 
