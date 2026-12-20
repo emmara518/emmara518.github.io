@@ -131,9 +131,10 @@ export default async function CourseDetailPage({
             <div className="flex flex-wrap gap-2 sm:gap-3">
               {videosCount > 0 ? <Pill icon={<PlayCircle size={14} />} value={videosCount} label="فيديوهات" tone="cyan" /> : null}
               {totalSeconds > 0 ? <Pill icon={<Clock size={14} />} value={formatDuration(totalSeconds)} label="ساعات" tone="violet" /> : null}
-              {/* The reference shows this pill even at zero, so it is not part of
-                  the zero rule that hides empty cards. */}
-              <Pill icon={<HelpCircle size={14} />} value={stats.questionsCount} label="اجمالي الاسئلة" tone="blue" />
+              {/* The owner's rule (reference/README.md): a block that counts
+                  zero is not shown at all. This pill had been exempted on a
+                  parity reading; QA caught it back at «0». */}
+              {stats.questionsCount > 0 ? <Pill icon={<HelpCircle size={14} />} value={stats.questionsCount} label="اجمالي الاسئلة" tone="blue" /> : null}
               {stats.examsCount > 0 ? <Pill icon={<ClipboardList size={14} />} value={stats.examsCount} label="امتحانات" tone="yellow" /> : null}
               {stats.assignmentsCount > 0 ? <Pill icon={<BookOpen size={14} />} value={stats.assignmentsCount} label="واجبات" tone="blue" /> : null}
               {stats.filesCount > 0 ? <Pill icon={<FileText size={14} />} value={stats.filesCount} label="ملفات" tone="files" /> : null}
