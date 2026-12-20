@@ -74,7 +74,7 @@ export function MathCanvas({ className }: { className?: string }) {
         <span
           key={op.s}
           className={cn(
-            "animate-float absolute font-mono text-3xl font-semibold text-muted/30 select-none",
+            "animate-float absolute font-mono text-[24px] font-semibold text-muted/30 select-none",
             op.cls,
           )}
           style={{ animationDelay: op.d }}

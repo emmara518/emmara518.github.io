@@ -75,11 +75,11 @@ export function StudentProfileModal({
         {/* Header */}
         <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-surface px-6 pb-4 pt-5">
           <div className="flex items-center gap-4">
-            <span className="grid size-12 shrink-0 place-items-center rounded-[16px] bg-brand/10 text-xl font-bold text-brand">
+            <span className="grid size-12 shrink-0 place-items-center rounded-[16px] bg-brand/10 text-[18px] font-bold text-brand">
               {student.name.trim().charAt(0)}
             </span>
             <div>
-              <h3 id="student-profile-title" className="font-brand text-xl font-bold leading-snug text-ink">
+              <h3 id="student-profile-title" className="font-brand text-[18px] font-bold leading-snug text-ink">
                 {student.name}
               </h3>
               <p className="mt-0.5 flex items-center gap-2 text-xs text-muted">

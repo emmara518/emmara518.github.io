@@ -60,7 +60,7 @@ function Ring({ pct, label, caption }: { pct: number; label: string; caption: st
             transform={`rotate(-90 ${size / 2} ${size / 2})`}
           />
         </svg>
-        <span className="absolute inset-0 grid place-items-center font-mono text-lg font-bold tabular-nums text-ink">
+        <span className="absolute inset-0 grid place-items-center font-mono text-[18px] font-bold tabular-nums text-ink">
           {clamped}%
         </span>
       </div>
@@ -109,7 +109,7 @@ export function StudentOverview({
         <div className="flex min-w-0 items-center gap-4">
           <Avatar name={identity.name} src={identity.avatarUrl} size="lg" />
           <div className="min-w-0">
-            <p className="truncate text-lg font-bold text-ink">{identity.name}</p>
+            <p className="truncate text-[18px] font-bold text-ink">{identity.name}</p>
             <p className="text-xs font-semibold text-muted">طالب · دروس ماث</p>
           </div>
         </div>

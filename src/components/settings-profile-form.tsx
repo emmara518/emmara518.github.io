@@ -84,7 +84,7 @@ export function SettingsProfileForm({ profile }: { profile: ProfileShape }) {
           src={profile.avatarUrl}
           size="lg"
           tone="brand-soft"
-          className="size-14 text-lg"
+          className="size-14 text-[18px]"
         />
         <div className="min-w-0 space-y-0.5">
           <p className="text-[18px] font-bold text-ink">{profile.name}</p>

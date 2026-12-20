@@ -40,7 +40,7 @@ export function SiteFooter() {
           />
         </Link>
 
-        <p className="font-sr-display text-lg leading-8">
+        <p className="font-sr-display text-[18px] leading-8">
           منصة دروس ماث
           <br />
           متخصصة للطلاب الساعين للتفوق

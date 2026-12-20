@@ -247,11 +247,6 @@ export function AdminSidebar({
                     {activeRow && <span className="absolute inset-y-1.5 start-0 w-0.5 rounded-full bg-brand" aria-hidden />}
                     <RowIcon size={14} strokeWidth={activeRow ? 2.4 : 2} className="shrink-0" />
                     <span className="min-w-0 flex-1 truncate text-start">{row.label}</span>
-                    {badgeCount > 0 && (
-                      <span className="grid min-w-5 shrink-0 place-items-center rounded-full bg-danger px-2 py-2 text-xs font-bold tabular-nums text-white" title={`${badgeCount} بانتظار المراجعة`}>
-                        {badgeCount > 99 ? "99+" : badgeCount}
-                      </span>
-                    )}
                   </button>
                 </li>
               );
@@ -278,11 +273,6 @@ export function AdminSidebar({
                         {activeRow && <span className="absolute inset-y-1.5 start-0 w-0.5 rounded-full bg-brand" aria-hidden />}
                         <RowIcon size={14} strokeWidth={activeRow ? 2.4 : 2} className="shrink-0" />
                         <span className="min-w-0 flex-1 truncate text-start">{row.label}</span>
-                        {badgeCount > 0 && (
-                          <span className="grid min-w-5 shrink-0 place-items-center rounded-full bg-danger px-2 py-2 text-xs font-bold tabular-nums text-white">
-                            {badgeCount > 99 ? "99+" : badgeCount}
-                          </span>
-                        )}
                       </button>
                     </li>
                   );

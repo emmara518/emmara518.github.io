@@ -104,25 +104,25 @@ export default async function SecurityPage() {
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-[6px] border border-[#cbd5e1] bg-sr-panel p-6">
           <p className="text-sm font-bold text-sr-muted">عدد مرات تسجيل الخروج خلال اليوم</p>
-          <p className="mt-2 text-3xl font-bold text-sr-ink">{manualLogoutsToday}</p>
+          <p className="mt-2 text-[24px] font-bold text-sr-ink">{manualLogoutsToday}</p>
           {manualLogoutsToday === 0 ? (
             <p className="mt-1 text-xs text-sr-muted">لم يتم تسجيل الخروج بواسطة المستخدم اليوم</p>
           ) : null}
         </div>
         <div className="rounded-[6px] border border-[#cbd5e1] bg-sr-panel p-6">
           <p className="text-sm font-bold text-sr-muted">تلقائي من خلال التسجيل في جهاز آخر</p>
-          <p className="mt-2 text-3xl font-bold text-sr-ink">{automaticLogoutsToday}</p>
+          <p className="mt-2 text-[24px] font-bold text-sr-ink">{automaticLogoutsToday}</p>
         </div>
         <div className="rounded-[6px] border border-[#cbd5e1] bg-sr-panel p-6">
           <p className="text-sm font-bold text-sr-muted">عدد مرات تسجيل الخروج خلال الاسبوع</p>
-          <p className="mt-2 text-3xl font-bold text-sr-ink">{manualLogoutsWeek}</p>
+          <p className="mt-2 text-[24px] font-bold text-sr-ink">{manualLogoutsWeek}</p>
           {manualLogoutsWeek === 0 ? (
             <p className="mt-1 text-xs text-sr-muted">لم يتم تسجيل الخروج بواسطة المستخدم خلال الاسبوع</p>
           ) : null}
         </div>
         <div className="rounded-[6px] border border-[#cbd5e1] bg-sr-panel p-6">
           <p className="text-sm font-bold text-sr-muted">تلقائي من خلال التسجيل في جهاز آخر</p>
-          <p className="mt-2 text-3xl font-bold text-sr-ink">{automaticLogoutsWeek}</p>
+          <p className="mt-2 text-[24px] font-bold text-sr-ink">{automaticLogoutsWeek}</p>
         </div>
       </div>
 

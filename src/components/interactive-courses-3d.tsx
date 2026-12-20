@@ -230,7 +230,7 @@ export function InteractiveCourses3DSection({ courses }: { courses: CourseCardDa
                         <div className="flex items-center justify-between border-t border-line pt-3.5 font-ui">
                           <div>
                             <span className="text-xs font-mono text-muted block">تكلفة الاشتراك</span>
-                            <span className="text-[18px] sm:text-lg font-bold text-ink font-brand">
+                            <span className="text-[18px] sm:text-[18px] font-bold text-ink font-brand">
                               {formatEGP(course.priceCents)}
                             </span>
                           </div>

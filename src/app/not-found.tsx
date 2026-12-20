@@ -39,7 +39,7 @@ export default function NotFound() {
             <div className="mx-auto mt-6 h-2 w-1/2 rounded-[6px] bg-[#D1D5DB]" aria-hidden />
 
             <div className="mt-6 flex flex-col items-center gap-2 text-center">
-              <p className="font-sr-body text-xl font-bold leading-[30px] text-sr-muted">
+              <p className="font-sr-body text-[18px] font-bold leading-[30px] text-sr-muted">
                 ! عذرًا و لكن هذه الصفحة غير موجودة علي الموقع
               </p>
               <p className="font-sr-body text-[18px] font-bold text-[#14B8A6]">

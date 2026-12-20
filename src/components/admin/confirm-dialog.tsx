@@ -156,7 +156,7 @@ export function ConfirmDialog({
             <AlertTriangle size={19} />
           </span>
           <div className="space-y-1 flex-1">
-            <h3 id="confirm-dialog-title" className="font-brand text-xl font-bold leading-relaxed text-ink">
+            <h3 id="confirm-dialog-title" className="font-brand text-[18px] font-bold leading-relaxed text-ink">
               {req.title}
             </h3>
             {req.description ? (

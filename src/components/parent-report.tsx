@@ -85,15 +85,15 @@ export function ParentReport({
         </h2>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 [&>*]:min-w-0">
           <Card className="px-4 py-4.5 print:border-0 print:shadow-none print:bg-transparent">
-            <span className="block type-stat-display text-3xl">{enrollments.length}</span>
+            <span className="block type-stat-display text-[24px]">{enrollments.length}</span>
             <span className="mt-0.5 block text-xs font-bold uppercase tracking-tag text-muted">عدد الكورسات</span>
           </Card>
           <Card className="px-4 py-4.5 print:border-0 print:shadow-none print:bg-transparent">
-            <span className="block type-stat-display text-3xl">{avgProgress}%</span>
+            <span className="block type-stat-display text-[24px]">{avgProgress}%</span>
             <span className="mt-0.5 block text-xs font-bold uppercase tracking-tag text-muted">متوسط التقدم</span>
           </Card>
           <Card className="px-4 py-4.5 print:border-0 print:shadow-none print:bg-transparent">
-            <span className="block type-stat-display text-3xl">{recentAttempts.length}</span>
+            <span className="block type-stat-display text-[24px]">{recentAttempts.length}</span>
             <span className="mt-0.5 block text-xs font-bold uppercase tracking-tag text-muted">عدد الاختبارات المُختبرة</span>
           </Card>
           <Card className="px-4 py-4.5 print:border-0 print:shadow-none print:bg-transparent">

@@ -62,8 +62,8 @@ function Pill({
       className={`inline-flex h-8 items-stretch overflow-hidden rounded-full shadow-md ${tones[tone]}`}
     >
       <span className="flex items-center gap-2 bg-[#1E3A8A] px-4 text-white">
-        <span className="text-xl leading-none">+</span>
-        <span className="text-xl font-bold leading-none tabular-nums">{value}</span>
+        <span className="text-[18px] leading-none">+</span>
+        <span className="text-[18px] font-bold leading-none tabular-nums">{value}</span>
         <span className="grid place-items-center text-[14px] leading-none text-yellow-300">{icon}</span>
       </span>
       <span className="flex items-center px-4 text-[13px] leading-none sm:text-sm">{label}</span>
@@ -194,7 +194,7 @@ export default async function CourseDetailPage({
         <div className="space-y-8">
           <section className="rounded-[1rem] bg-sr-card p-6 shadow-[var(--sr-shadow)]">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-sr-display text-xl font-bold text-sr-ink">المحتوى</h2>
+              <h2 className="font-sr-display text-[18px] font-bold text-sr-ink">المحتوى</h2>
               {/* The section/duration line was removed: the pills above already
                   carry the counts, and the reference has no line here. */}
             </div>
@@ -256,7 +256,7 @@ export default async function CourseDetailPage({
           <section className="grid gap-5 md:grid-cols-1">
             {curriculum.exams.length > 0 ? (
             <div className="rounded-[1rem] bg-sr-card p-6 shadow-[var(--sr-shadow)]">
-              <h2 className="inline-flex items-center gap-2 font-sr-display text-lg font-bold text-sr-ink">
+              <h2 className="inline-flex items-center gap-2 font-sr-display text-[18px] font-bold text-sr-ink">
                 <ClipboardList size={18} className="text-sr-primary" /> الاختبارات
               </h2>
               <ul className="mt-4 space-y-2 text-sm">

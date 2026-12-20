@@ -290,7 +290,7 @@ export function TeacherGeometricOrbitals() {
       bgAuraColor: "bg-yellow-400/25",
       positionClass: "top-12 left-1/4",
       animationClass: "animate-cover-float-1",
-      fontSizeClass: "text-3xl sm:text-4xl",
+      fontSizeClass: "text-[24px] sm:text-[24px]",
     },
     {
       id: "op-paren-l",
@@ -301,7 +301,7 @@ export function TeacherGeometricOrbitals() {
       bgAuraColor: "bg-teal-400/25",
       positionClass: "top-28 left-8 sm:left-32",
       animationClass: "animate-cover-float-2",
-      fontSizeClass: "text-3xl sm:text-4xl",
+      fontSizeClass: "text-[24px] sm:text-[24px]",
     },
     {
       id: "op-divide",
@@ -312,7 +312,7 @@ export function TeacherGeometricOrbitals() {
       bgAuraColor: "bg-amber-400/25",
       positionClass: "top-36 left-2/3",
       animationClass: "animate-cover-float-3",
-      fontSizeClass: "text-2xl sm:text-3xl",
+      fontSizeClass: "text-2xl sm:text-[24px]",
     },
     {
       id: "op-star",
@@ -323,7 +323,7 @@ export function TeacherGeometricOrbitals() {
       bgAuraColor: "bg-emerald-400/25",
       positionClass: "bottom-24 left-1/3",
       animationClass: "animate-cover-float-4",
-      fontSizeClass: "text-3xl sm:text-4xl",
+      fontSizeClass: "text-[24px] sm:text-[24px]",
     },
     {
       id: "op-root",
@@ -334,7 +334,7 @@ export function TeacherGeometricOrbitals() {
       bgAuraColor: "bg-yellow-500/25",
       positionClass: "top-20 right-1/4",
       animationClass: "animate-cover-float-1",
-      fontSizeClass: "text-3xl sm:text-4xl",
+      fontSizeClass: "text-[24px] sm:text-[24px]",
     },
     {
       id: "op-pi",
@@ -345,7 +345,7 @@ export function TeacherGeometricOrbitals() {
       bgAuraColor: "bg-teal-400/25",
       positionClass: "top-1/3 right-12 sm:right-28",
       animationClass: "animate-cover-float-2",
-      fontSizeClass: "text-3xl sm:text-4xl",
+      fontSizeClass: "text-[24px] sm:text-[24px]",
     },
     {
       id: "op-div-std",
@@ -356,7 +356,7 @@ export function TeacherGeometricOrbitals() {
       bgAuraColor: "bg-amber-500/25",
       positionClass: "bottom-28 right-1/3",
       animationClass: "animate-cover-float-3",
-      fontSizeClass: "text-3xl sm:text-4xl",
+      fontSizeClass: "text-[24px] sm:text-[24px]",
     },
     {
       id: "op-times",
@@ -367,7 +367,7 @@ export function TeacherGeometricOrbitals() {
       bgAuraColor: "bg-rose-500/25",
       positionClass: "bottom-16 right-1/4",
       animationClass: "animate-cover-float-4",
-      fontSizeClass: "text-3xl sm:text-4xl",
+      fontSizeClass: "text-[24px] sm:text-[24px]",
     },
     {
       id: "op-delta",
@@ -378,7 +378,7 @@ export function TeacherGeometricOrbitals() {
       bgAuraColor: "bg-fuchsia-500/25",
       positionClass: "top-1/2 left-1/3 -translate-y-24",
       animationClass: "animate-cover-float-1",
-      fontSizeClass: "text-2xl sm:text-3xl",
+      fontSizeClass: "text-2xl sm:text-[24px]",
     },
     {
       id: "op-brace-l",
@@ -389,7 +389,7 @@ export function TeacherGeometricOrbitals() {
       bgAuraColor: "bg-sky-400/25",
       positionClass: "bottom-36 left-12 sm:left-24",
       animationClass: "animate-cover-float-2",
-      fontSizeClass: "text-3xl sm:text-4xl",
+      fontSizeClass: "text-[24px] sm:text-[24px]",
     },
     {
       id: "op-brace-r",
@@ -400,7 +400,7 @@ export function TeacherGeometricOrbitals() {
       bgAuraColor: "bg-sky-400/25",
       positionClass: "bottom-36 right-12 sm:right-28",
       animationClass: "animate-cover-float-3",
-      fontSizeClass: "text-3xl sm:text-4xl",
+      fontSizeClass: "text-[24px] sm:text-[24px]",
     },
     {
       id: "op-equal",
@@ -411,7 +411,7 @@ export function TeacherGeometricOrbitals() {
       bgAuraColor: "bg-yellow-400/25",
       positionClass: "top-14 right-1/3",
       animationClass: "animate-cover-float-4",
-      fontSizeClass: "text-3xl sm:text-4xl",
+      fontSizeClass: "text-[24px] sm:text-[24px]",
     },
     {
       id: "op-degree",
@@ -422,7 +422,7 @@ export function TeacherGeometricOrbitals() {
       bgAuraColor: "bg-amber-400/25",
       positionClass: "bottom-44 left-1/4",
       animationClass: "animate-cover-float-1",
-      fontSizeClass: "text-2xl sm:text-3xl",
+      fontSizeClass: "text-2xl sm:text-[24px]",
     },
     {
       id: "op-caret",
@@ -433,7 +433,7 @@ export function TeacherGeometricOrbitals() {
       bgAuraColor: "bg-purple-400/25",
       positionClass: "top-28 right-1/2",
       animationClass: "animate-cover-float-2",
-      fontSizeClass: "text-3xl sm:text-4xl",
+      fontSizeClass: "text-[24px] sm:text-[24px]",
     },
     {
       id: "op-percent",
@@ -444,7 +444,7 @@ export function TeacherGeometricOrbitals() {
       bgAuraColor: "bg-emerald-400/25",
       positionClass: "bottom-12 left-1/2 -translate-x-32",
       animationClass: "animate-cover-float-3",
-      fontSizeClass: "text-2xl sm:text-3xl",
+      fontSizeClass: "text-2xl sm:text-[24px]",
     },
     {
       id: "op-integral",
@@ -455,7 +455,7 @@ export function TeacherGeometricOrbitals() {
       bgAuraColor: "bg-fuchsia-400/25",
       positionClass: "top-1/2 right-1/3 translate-y-16",
       animationClass: "animate-cover-float-4",
-      fontSizeClass: "text-3xl sm:text-4xl font-serif italic",
+      fontSizeClass: "text-[24px] sm:text-[24px] font-serif italic",
     },
     {
       id: "op-infinity",
@@ -466,7 +466,7 @@ export function TeacherGeometricOrbitals() {
       bgAuraColor: "bg-teal-400/25",
       positionClass: "bottom-20 right-1/2 translate-x-32",
       animationClass: "animate-cover-float-1",
-      fontSizeClass: "text-3xl sm:text-4xl",
+      fontSizeClass: "text-[24px] sm:text-[24px]",
     },
     {
       id: "op-paren-r",
@@ -477,7 +477,7 @@ export function TeacherGeometricOrbitals() {
       bgAuraColor: "bg-teal-400/25",
       positionClass: "top-44 right-8 sm:right-20",
       animationClass: "animate-cover-float-2",
-      fontSizeClass: "text-3xl sm:text-4xl",
+      fontSizeClass: "text-[24px] sm:text-[24px]",
     },
   ];
 

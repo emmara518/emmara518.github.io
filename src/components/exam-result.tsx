@@ -76,7 +76,7 @@ export function ExamResultView({
               className="transition-all duration-1000"
             />
           </svg>
-          <span className="type-stat-display text-3xl">{pct}%</span>
+          <span className="type-stat-display text-[24px]">{pct}%</span>
         </div>
         <div>
           <h1 className="type-headline-display">

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ChevronLeft, Gauge, Menu, X } from "lucide-react";
+import { ChevronLeft, Gauge, LogOut, Menu, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { AdminThemeToggle } from "@/app/admin/admin-theme-toggle";
 import { findCategory, findSubFeature } from "./nav-config";
 import { useAdminNav } from "./admin-nav-context";
@@ -21,6 +22,18 @@ export function AdminTopbar({
   mobileOpen = false,
 }: AdminTopbarProps) {
   const { category, subFeature, setCategory, setSubFeature } = useAdminNav();
+  const router = useRouter();
+
+  /* The reference puts sign-out in the top row, in words. */
+  async function signOut() {
+    try {
+      await fetch("/api/v1/auth/logout", { method: "POST" });
+    } catch {
+      /* best effort */
+    }
+    router.push("/");
+    router.refresh();
+  }
 
   const cat = findCategory(category);
   const sub = findSubFeature(subFeature);
@@ -37,7 +50,7 @@ export function AdminTopbar({
 
   return (
     <>
-    <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b border-line bg-bg/85 px-4 backdrop-blur-md sm:px-6">
+    <header className="sticky top-0 z-40 flex !h-14 shrink-0 items-center gap-2 border-b border-line bg-bg/85 px-4 backdrop-blur-md sm:px-6">
       {/* Mobile menu — becomes the close (X) toggle when the drawer is open. */}
       <button
         type="button"
@@ -84,6 +97,14 @@ export function AdminTopbar({
           mobileOpen && "lg:flex hidden",
         )}
       >
+        <button
+          type="button"
+          onClick={() => void signOut()}
+          className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-[12px] px-4 text-sm font-semibold text-muted transition-colors hover:bg-surface2 hover:text-danger"
+        >
+          <LogOut size={15} className="-scale-x-100" />
+          تسجيل خروج
+        </button>
         <AdminThemeToggle />
       </div>
     </header>

@@ -71,7 +71,7 @@ export function NextActionCard({
           </p>
           {action?.kind === "lesson" ? (
             <>
-              <h2 className="type-card-heading text-xl text-ink sm:text-2xl">كمل درسك</h2>
+              <h2 className="type-card-heading text-[18px] text-ink sm:text-2xl">كمل درسك</h2>
               <p className="truncate text-sm font-semibold text-muted">
                 {action.courseTitle} — {action.lessonTitle}
               </p>
@@ -86,7 +86,7 @@ export function NextActionCard({
             </>
           ) : action?.kind === "exam" ? (
             <>
-              <h2 className="type-card-heading text-xl text-ink sm:text-2xl">ابدأ الاختبار</h2>
+              <h2 className="type-card-heading text-[18px] text-ink sm:text-2xl">ابدأ الاختبار</h2>
               <p className="truncate text-sm font-semibold text-muted">
                 {action.courseTitle} — {action.examTitle}
               </p>
@@ -96,7 +96,7 @@ export function NextActionCard({
             </>
           ) : (
             <>
-              <h2 className="type-card-heading text-xl text-ink sm:text-2xl">اشترك في أول كورس.</h2>
+              <h2 className="type-card-heading text-[18px] text-ink sm:text-2xl">اشترك في أول كورس.</h2>
               <p className="text-sm font-semibold text-muted">
                 اختار كورس من المتاح، وأول درس هيستناك هنا.
               </p>

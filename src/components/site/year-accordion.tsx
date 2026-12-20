@@ -22,7 +22,7 @@ export function YearAccordion({
   if (categories.length === 0) {
     return (
       <div className="rounded-[1rem] border border-dashed border-sr-line bg-sr-surface2 px-6 py-14 text-center">
-        <p className="font-sr-display text-xl font-bold text-sr-ink">
+        <p className="font-sr-display text-[18px] font-bold text-sr-ink">
           كورسات {gradeName} هتنزل قريب
         </p>
         <p className="mt-2 text-sm text-sr-muted">

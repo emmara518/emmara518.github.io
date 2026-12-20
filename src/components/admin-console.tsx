@@ -3536,7 +3536,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             <span className="text-xs font-semibold text-muted">· مرحبًا، {actor.name}</span>
           </div>
           {/* Phone: one compact line, so the tab content starts above the fold. */}
-          <h1 className="type-headline-display truncate text-lg leading-tight sm:text-5xl">لوحة الإدارة الأكاديمية</h1>
+          <h1 className="type-headline-display truncate text-[18px] leading-tight sm:text-[24px]">لوحة الإدارة الأكاديمية</h1>
           <p className="mt-1 hidden text-[18px] leading-relaxed text-muted sm:block">
             إدارة متكاملة لجميع محتويات المنصة، الطلاب، المقررات، الامتحانات، والعمليات المالية.
           </p>
@@ -3549,7 +3549,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               <p className="truncate text-xs font-semibold text-muted">
                 {CATEGORIES.find((c) => c.id === activeCategory)?.label ?? "لوحة الإدارة"}
               </p>
-              <h1 className="type-headline-display mt-0.5 truncate text-xl leading-tight sm:text-2xl">
+              <h1 className="type-headline-display mt-0.5 truncate text-[18px] leading-tight sm:text-2xl">
                 {findSubFeature(activeSubFeature)?.sub.label ?? "لوحة الإدارة"}
               </h1>
             </div>

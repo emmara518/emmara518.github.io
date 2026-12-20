@@ -22,7 +22,7 @@ export function SectionTitle({
 }) {
   return (
     <div className={cn("relative", align === "center" ? "text-center" : "text-start", className)}>
-      <h2 className="font-sr-display text-3xl font-bold text-sr-ink sm:text-[48px] sm:leading-[1.1]">
+      <h2 className="font-sr-display text-[24px] font-bold text-sr-ink sm:text-[48px] sm:leading-[1.1]">
         {children}
       </h2>
       <svg
@@ -67,7 +67,7 @@ export function YearCard({
           />
         </div>
         <div className="relative -mt-[98px] mx-4 flex h-[192px] flex-col justify-center rounded-t-[1rem] rounded-b-[.4rem] bg-sr-card px-4 shadow-[var(--sr-shadow)] lg:-mt-10">
-          <h3 className="text-center text-[18px] font-bold leading-6 text-sr-ink sm:text-lg">{title}</h3>
+          <h3 className="text-center text-[18px] font-bold leading-6 text-sr-ink sm:text-[18px]">{title}</h3>
           <div className="mx-auto mt-4 h-px w-4/5 bg-sr-primary/70" />
           <p className="mt-4 text-center text-sm leading-6 text-sr-muted">{subtitle}</p>
         </div>

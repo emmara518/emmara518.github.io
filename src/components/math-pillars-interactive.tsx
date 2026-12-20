@@ -220,7 +220,7 @@ export function MathPillarsInteractive() {
               تفاعلي 3D حر
             </span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-ink mt-1">ركائز الرياضيات وفروع المنهج</h2>
+          <h2 className="text-[18px] sm:text-2xl font-bold text-ink mt-1">ركائز الرياضيات وفروع المنهج</h2>
         </div>
         <p className="text-sm font-semibold text-slate-300 max-w-md">
           حرّك الماوس فوق الرموز أو اسحبها لتدويرها 3D في الفراغ، واضغط على أي رمز لفتحه واستكشاف قوانينه بالتفصيل.
@@ -297,7 +297,7 @@ export function MathPillarsInteractive() {
             {/* Formula Block */}
             <div className="rounded-[16px] border border-line bg-surface/80 p-4 font-mono text-center mb-4">
               <span className="block text-xs text-muted font-bold mb-1">الصيغة الرياضية والقانون الأساسي</span>
-              <span className="text-[18px] sm:text-lg font-bold text-[var(--gold-ink)] tracking-wide dir-ltr inline-block">
+              <span className="text-[18px] sm:text-[18px] font-bold text-[var(--gold-ink)] tracking-wide dir-ltr inline-block">
                 {selectedSymbol.formula}
               </span>
             </div>

@@ -57,7 +57,9 @@ export function AdminShell({ actorName, actorRole, children }: AdminShellProps) 
         aria-hidden={!mobileOpen}
         inert={!mobileOpen}
         className={cn(
-          "fixed inset-y-0 right-0 z-30 flex w-72 max-w-[80vw] flex-col bg-surface shadow-2xl transition-transform duration-300 ease-in-out lg:hidden",
+          /* Full width on a phone: the reference opens the menu as a page,
+             not as a 288px drawer over the content. */
+          "fixed inset-0 z-30 flex w-full flex-col bg-surface transition-transform duration-300 ease-in-out lg:hidden",
           mobileOpen ? "translate-x-0" : "pointer-events-none translate-x-full"
         )}
       >

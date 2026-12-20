@@ -98,7 +98,7 @@ export default async function HomePage() {
           {/* The reference's heading box is 402px wide and centred (x 512 at
               1440); ours filled the panel at 1201px. w-fit makes the box hug
               the text so the two line up. */}
-          <h2 className="mx-auto w-fit text-center font-sr-display text-3xl font-bold text-sr-primary-dark sm:text-[48px] sm:leading-[1.1]">
+          <h2 className="mx-auto w-fit text-center font-sr-display text-[24px] font-bold text-sr-primary-dark sm:text-[48px] sm:leading-[1.1]">
             ليه تختار دروس ماث
           </h2>
 
@@ -112,7 +112,7 @@ export default async function HomePage() {
               >
                 <div className="flex items-center justify-center gap-4 sm:justify-start">
                   <Image src={w.icon} alt="" width={52} height={52} aria-hidden className="size-12" />
-                  <h3 className="font-sr-display text-xl font-bold text-sr-on-primary sm:text-2xl dark:text-white">
+                  <h3 className="font-sr-display text-[18px] font-bold text-sr-on-primary sm:text-2xl dark:text-white">
                     {w.title}
                   </h3>
                 </div>
@@ -124,14 +124,14 @@ export default async function HomePage() {
           <div className="mt-[144px] border-t border-sr-line pt-[144px]">
             <div className="grid items-center gap-10 md:grid-cols-[1fr_auto]">
               <div className="text-center md:text-start">
-                <h2 className="font-sr-display text-3xl font-bold text-sr-ink sm:text-[48px] sm:leading-[1.1]">
+                <h2 className="font-sr-display text-[24px] font-bold text-sr-ink sm:text-[48px] sm:leading-[1.1]">
                   عن منصة دروس ماث؟
                 </h2>
-                <p className="mt-6 text-[18px] leading-9 text-sr-ink sm:text-lg">
+                <p className="mt-6 text-[18px] leading-9 text-sr-ink sm:text-[18px]">
                   م.محمد سعيد وفرلك منصه متكاملة لطلاب الثانوية اولي وتانيه عشان نأسس طالبنا صح ونكمل معاهم
                   الرحلة
                 </p>
-                <p className="mt-2 text-[18px] leading-9 text-sr-ink sm:text-lg">
+                <p className="mt-2 text-[18px] leading-9 text-sr-ink sm:text-[18px]">
                   الماث مش صعب، بس محتاجة طريقة .. والطريقة عندنا سجل وشوف
                 </p>
                 <Link

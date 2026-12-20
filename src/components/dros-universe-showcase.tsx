@@ -646,7 +646,7 @@ export function DrosUniverseShowcase() {
 
                 {/* Texts Anchored at the Bottom */}
                 <div className="absolute inset-x-0 bottom-0 z-10 p-4 sm:p-6 space-y-1">
-                  <h3 className="font-brand font-semibold text-lg sm:text-xl leading-[1.4] text-white [text-wrap:balance]">
+                  <h3 className="font-brand font-semibold text-[18px] sm:text-[18px] leading-[1.4] text-white [text-wrap:balance]">
                     {stage.title}
                   </h3>
                   <p className="text-xs sm:text-sm font-ui font-normal leading-[1.6] text-white/70 group-hover:text-white/90 transition-colors">
@@ -671,7 +671,7 @@ export function DrosUniverseShowcase() {
                 THE LEARNING PIPELINE
                 <span className="font-ui tracking-normal text-xs font-semibold normal-case">· افهم، حل، اتدرب، واختبر.</span>
               </span>
-              <h3 className="font-brand font-semibold text-lg sm:text-xl leading-[1.4] text-ink">مسار التعلم</h3>
+              <h3 className="font-brand font-semibold text-[18px] sm:text-[18px] leading-[1.4] text-ink">مسار التعلم</h3>
             </div>
             <div className="flex items-center gap-2 self-start sm:self-auto">
               <span className="text-xs font-ui font-semibold text-muted bg-surface2 px-4 py-2 rounded-full border border-line">
@@ -830,7 +830,7 @@ export function DrosUniverseShowcase() {
 
               {/* Header Title inside Visual */}
               <div className="absolute bottom-4 right-5 left-5 z-10 space-y-1.5">
-                <h3 className="font-brand font-bold text-xl sm:text-2xl leading-[1.35] text-ink [text-wrap:balance]">
+                <h3 className="font-brand font-bold text-[18px] sm:text-2xl leading-[1.35] text-ink [text-wrap:balance]">
                   {selectedStage.title}
                 </h3>
                 <p className="font-mono text-xs font-semibold text-[var(--gold-ink)] tracking-wide">

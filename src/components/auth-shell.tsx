@@ -46,7 +46,7 @@ export function AuthShell({
               </span>
             </Link>
             <div className="space-y-5">
-              <p className="font-sr-display text-3xl font-bold leading-snug">
+              <p className="font-sr-display text-[24px] font-bold leading-snug">
                 «المسألة الصعبة ما هي إلا خطوات صغيرة مرتبة صح.»
               </p>
               <div className="h-1 w-24 rounded-full bg-white/70" aria-hidden />
