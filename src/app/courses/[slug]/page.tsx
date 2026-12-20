@@ -235,7 +235,7 @@ export default async function CourseDetailPage({
                       {unlocked ? (
                         <Link
                           href={`/dashboard/courses/${course.slug}?lesson=${i + 1}`}
-                          className="mt-2 inline-block text-xs font-bold text-sr-primary hover:underline"
+                          className="mt-2 inline-flex min-h-11 items-center text-xs font-bold text-sr-primary hover:underline"
                         >
                           {owned ? "افتح الدرس" : "شاهد مجانًا"} ←
                         </Link>

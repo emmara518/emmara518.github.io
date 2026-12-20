@@ -137,11 +137,11 @@ export function LoginForm({ authDisabled = false }: { authDisabled?: boolean }) 
 
       <p className="pt-2 text-center text-sm text-muted">
         لا يوجد لديك حساب؟{" "}
-        <Link href="/register" className="font-bold text-brand hover:underline">
+        <Link href="/register" className="inline-flex min-h-11 items-center font-bold text-brand hover:underline">
           أنشئ حسابك الآن
         </Link>
         <span className="mx-1.5 text-line">|</span>
-        <Link href="/register-parent" className="font-bold text-[var(--gold-ink)] hover:underline">
+        <Link href="/register-parent" className="inline-flex min-h-11 items-center font-bold text-[var(--gold-ink)] hover:underline">
           ولي أمر؟ سجّل برقم موبايلك
         </Link>
       </p>
@@ -287,7 +287,7 @@ export function RegisterForm() {
       </Button>
       <p className="pt-2 text-center text-sm text-muted">
         يوجد لديك حساب بالفعل؟{" "}
-        <Link href="/login" className="font-bold text-brand hover:underline">
+        <Link href="/login" className="inline-flex min-h-11 items-center font-bold text-brand hover:underline">
           ادخل إلى حسابك الآن !
         </Link>
       </p>
