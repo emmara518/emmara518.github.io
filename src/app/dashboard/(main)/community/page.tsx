@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
 import { isAdminRole } from "@/lib/rbac";
@@ -41,19 +42,19 @@ export default async function CommunityPage() {
         <div className="min-w-0 space-y-4 pb-24 lg:pb-0">
           {groups.length > 0 && (
             <Card className="space-y-2 p-4">
-              <p className="text-xs font-bold text-muted">مجموعات النقاش المتاحة لك</p>
+              <p className="text-xs font-bold text-muted">مجموعات النقاش المتاحة لك — اضغط على المجموعة تكتب فيها</p>
               <div className="flex flex-wrap gap-1.5">
                 {groups.map((g) => (
-                  <a
+                  <Link
                     key={g.id}
-                    href={`#group-${g.id}`}
+                    href={`/dashboard/community/${g.id}`}
                     className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface2 px-2.5 py-1 text-xs font-semibold text-muted transition-colors hover:border-brand hover:text-brand"
                   >
                     <span className="size-1.5 rounded-full bg-brand" /> {g.name}
                     <span className="text-xs opacity-70">
                       {g.scope === "public" ? "عام" : g.scope === "course" ? "كورس" : g.scope === "stage" ? "مرحلة" : "خاص"}
                     </span>
-                  </a>
+                  </Link>
                 ))}
               </div>
             </Card>

@@ -6,6 +6,7 @@ import {
   Eye,
   FileText,
   Home,
+  MessagesSquare,
   ReceiptText,
   ShieldCheck,
   Ticket,
@@ -43,6 +44,7 @@ export const STUDENT_NAV: NavItem[] = [
   { href: "/dashboard/subscriptions", label: "الاشتراكات", icon: CreditCard },
   { href: "/dashboard/exams", label: "نتائج الامتحانات", icon: ClipboardList },
   { href: "/dashboard/assignments", label: "نتائج الواجب", icon: FileText },
+  { href: "/dashboard/community", label: "مجتمع الطلاب", icon: MessagesSquare },
 ];
 
 /** Top-strip nav for the parent portal. */

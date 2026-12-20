@@ -314,3 +314,73 @@ export async function listCommunityFeed(user: SessionUser, options: { groupId?: 
     })),
   };
 }
+/* ── Group page: one group, its posts, and a student's new topic ── */
+
+export type GroupDetail = {
+  id: string;
+  name: string;
+  description: string;
+  scope: Scope;
+  courseId: string | null;
+  stageId: string | null;
+  coverImageUrl: string | null;
+  moderationRequired: boolean;
+};
+
+/** The group row plus the access check. Throws 404 when it is missing or
+ *  archived and 403 when this student is not in it, so a caller can render a
+ *  real message instead of a blank page. */
+export async function getGroupDetail(user: SessionUser, groupId: string): Promise<GroupDetail> {
+  const rows = await db
+    .select({
+      id: communityGroups.id,
+      name: communityGroups.name,
+      description: communityGroups.description,
+      scope: communityGroups.scope,
+      courseId: communityGroups.courseId,
+      stageId: communityGroups.stageId,
+      coverImageUrl: communityGroups.coverImageUrl,
+      moderationRequired: communityGroups.moderationRequired,
+      isActive: communityGroups.isActive,
+    })
+    .from(communityGroups)
+    .where(eq(communityGroups.id, groupId))
+    .limit(1);
+  const g = rows[0];
+  if (!g || !g.isActive) throw new ServiceError(404, "GROUP_NOT_FOUND", "المجموعة غير موجودة");
+  if (!(await canAccessGroup(user, groupId))) {
+    throw new ServiceError(403, "GROUP_FORBIDDEN", "المجموعة دي مش متاحة لحسابك");
+  }
+  const { isActive: _isActive, ...detail } = g;
+  return detail;
+}
+
+/** Approved posts of the group, plus the reader's own posts whatever their
+ *  status, so a student always sees the topic they just wrote. */
+export async function listGroupPosts(user: SessionUser, groupId: string) {
+  await getGroupDetail(user, groupId);
+  return db
+    .select(postColumns)
+    .from(communityPosts)
+    .innerJoin(users, eq(communityPosts.userId, users.id))
+    .where(
+      and(
+        eq(communityPosts.groupId, groupId),
+        or(eq(communityPosts.status, "approved"), eq(communityPosts.userId, user.id)),
+      ),
+    )
+    .orderBy(desc(communityPosts.createdAt))
+    .limit(50);
+}
+
+/** Post status follows the group's own setting: a group that requires review
+ *  takes the topic as pending, one that does not publishes it straight away. */
+export async function createGroupPost(user: SessionUser, groupId: string, body: string) {
+  const group = await getGroupDetail(user, groupId);
+  const status = group.moderationRequired ? "pending" : "approved";
+  const [post] = await db
+    .insert(communityPosts)
+    .values({ courseId: group.courseId ?? null, groupId, userId: user.id, body, status })
+    .returning();
+  return { post, status, moderationRequired: group.moderationRequired };
+}
