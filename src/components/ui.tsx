@@ -161,7 +161,7 @@ export function FileField({
         className,
       )}
     >
-      <span className="shrink-0 rounded-lg bg-brand px-3 py-1.5 text-xs font-bold text-white">{label}</span>
+      <span className="file-field-chip shrink-0 rounded-lg bg-brand px-3 py-1.5 text-xs font-bold text-white">{label}</span>
       <span className={cn("min-w-0 flex-1 truncate", fileName ? "text-ink" : "text-muted")} dir="auto">
         {fileName || emptyLabel}
       </span>

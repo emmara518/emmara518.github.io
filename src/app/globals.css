@@ -1468,6 +1468,20 @@ html.dark a.text-brand,
 html.dark button.text-brand {
   color: #ff8b90;
 }
+/* Dark-mode contrast, second pass — measured on production 2026-12-20:
+   white on #f87171 2.77:1 (the notification count), white on #ef4444 3.76:1
+   (the «اختر صورة» chip), white on #14b8a6 2.49:1 (the wallet export button).
+   Only solid backgrounds change, so the light theme and the tokens stay as
+   they are: #b91c1c carries white at 6.47:1, #0f766e at 4.87:1. */
+html.dark .notif-count-badge {
+  background-color: #b91c1c;
+}
+html.dark .file-field-chip {
+  background-color: #b91c1c;
+}
+html.dark .wallet-excel-btn {
+  background-color: #0f766e !important;
+}
 /* «تحميل ملف اكسيل» is a white card on the light theme; in dark it stayed
    white with white ink, which reads as 1:1. */
 html.dark .excel-download-btn {

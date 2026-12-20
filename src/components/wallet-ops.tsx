@@ -376,7 +376,7 @@ export function WalletOps({
                 href={row.href}
                 download
                 style={{ backgroundColor: "#14B8A6", borderRadius: "6px", fontSize: "16px" }}
-                className="inline-flex h-[44px] w-[160px] shrink-0 items-center justify-center text-white"
+                className="wallet-excel-btn inline-flex h-[44px] w-[160px] shrink-0 items-center justify-center text-white"
               >
                 تحميل ملف اكسيل
               </a>
