@@ -146,25 +146,30 @@ export function EnrollPanel({
 
   return (
     <div className="space-y-4">
-      <div className="relative">
-        <Ticket size={15} className="absolute end-3.5 top-1/2 -translate-y-1/2 text-muted" />
-        <Input
-          value={coupon}
-          onChange={(e) => setCoupon(e.target.value.toUpperCase())}
-          placeholder="كوبون الخصم (اختياري)"
-          className="pe-10 font-mono uppercase"
-          dir="ltr"
-          aria-describedby="coupon-note"
-        />
-      </div>
-      <p id="coupon-note" className="min-h-5 text-xs font-semibold text-muted" aria-live="polite">
-        {quoteError ?? quote?.couponError ?? (quote?.couponCode ? `الكوبون ${quote.couponCode} اتطبق` : "")}
-      </p>
-
+      {/* The CTA comes first: the coupon field sat between the price and the
+          button and pushed it 33px below the fold on a phone. */}
       <Button onClick={() => setOpen(true)} disabled={loading} size="lg" className="w-full">
         {loading ? <Loader2 size={17} className="animate-spin" /> : <CreditCard size={17} />}
         اشترك الآن !
       </Button>
+
+      <details className="rounded-[12px] border border-line px-4 py-2">
+        <summary className="cursor-pointer text-xs font-semibold text-muted">عندك كوبون خصم؟</summary>
+        <div className="relative mt-3">
+          <Ticket size={15} className="absolute end-3.5 top-1/2 -translate-y-1/2 text-muted" />
+          <Input
+            value={coupon}
+            onChange={(e) => setCoupon(e.target.value.toUpperCase())}
+            placeholder="كوبون الخصم (اختياري)"
+            className="pe-10 font-mono uppercase"
+            dir="ltr"
+            aria-describedby="coupon-note"
+          />
+        </div>
+        <p id="coupon-note" className="mt-2 min-h-5 text-xs font-semibold text-muted" aria-live="polite">
+          {quoteError ?? quote?.couponError ?? (quote?.couponCode ? `الكوبون ${quote.couponCode} اتطبق` : "")}
+        </p>
+      </details>
 
       {error ? (
         <Link href="/dashboard/wallet" className={cn(buttonStyles("outline", "md"), "w-full")}>

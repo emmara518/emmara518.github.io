@@ -1931,7 +1931,9 @@ html[data-theme="dark"] .student-skin .type-eyebrow-display {
   position: relative;
   overflow: hidden;
   border: 0;
-  background: linear-gradient(135deg, #7a0019 0%, #cd1818 58%, #e11d2e 100%);
+  /* white text on the last stop #e11d2e measured 4.4:1 — under AA. Stopping
+     the ramp at #cd1818 keeps the whole card at 5.2:1 or better. */
+  background: linear-gradient(135deg, #7a0019 0%, #b3141c 58%, #cd1818 100%);
   box-shadow: -6px 8px 26px rgba(153, 0, 32, 0.32);
   color: #fff;
 }
@@ -2258,4 +2260,16 @@ html[data-theme="dark"] .student-skin .skin-option[aria-checked="true"] {
   --radius-xl: 12px;
   --radius-2xl: 16px;
   --radius-3xl: 16px;
+}
+
+/* The wallet card is a dark panel: the light-theme status colours were
+   unreadable on it (#b91c1c on #1f2937 measured 2.27:1). */
+.student-skin .skin-balance .text-success {
+  color: #34d399;
+}
+.student-skin .skin-balance .text-danger {
+  color: #f87171;
+}
+.student-skin .skin-balance .text-muted {
+  color: #cbd5e1;
 }

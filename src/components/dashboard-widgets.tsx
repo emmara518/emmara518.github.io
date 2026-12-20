@@ -81,7 +81,7 @@ export function NextActionCard({
                   <Badge tone="muted">{action.videoTitle}</Badge>
                 ) : null}
                 {typeof progressPct === "number" && (
-                  <span className="font-mono text-xs font-bold text-brand">{progressPct}%</span>
+                  <span className="font-mono text-xs font-bold text-white">{progressPct}%</span>
                 )}
               </div>
             </>

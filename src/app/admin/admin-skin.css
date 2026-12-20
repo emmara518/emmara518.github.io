@@ -582,6 +582,8 @@ body:has(.admin-skin) [role="status"] > div:has(> button[aria-label="إغلاق"
   min-height: 2.75rem;
 }
 .admin-skin main table a,
-.admin-skin main table button {
+.admin-skin main table button,
+.admin-skin main button,
+.admin-skin main a {
   min-width: 2.75rem;
 }
