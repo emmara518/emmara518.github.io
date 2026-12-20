@@ -2299,3 +2299,10 @@ html.dark {
 html.dark .text-muted\/80 {
   color: #9ca3af;
 }
+
+/* Dark mode: the deep crimson used for text on the marketing pages drops to
+   2.2:1 on #080c14. Backgrounds keep the crimson; text goes light. */
+html.dark .text-sr-blush,
+html.dark .text-sr-primary-dark {
+  color: #ffd6e0;
+}

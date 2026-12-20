@@ -98,7 +98,7 @@ export default async function HomePage() {
           {/* The reference's heading box is 402px wide and centred (x 512 at
               1440); ours filled the panel at 1201px. w-fit makes the box hug
               the text so the two line up. */}
-          <h2 className="mx-auto w-fit text-center font-sr-display text-[24px] font-bold text-sr-primary-dark sm:text-[48px] sm:leading-[1.1]">
+          <h2 className="mx-auto w-fit text-center font-sr-display text-[24px] font-bold text-sr-primary-dark dark:text-[#ffd6e0] sm:text-[48px] sm:leading-[1.1]">
             ليه تختار دروس ماث
           </h2>
 
