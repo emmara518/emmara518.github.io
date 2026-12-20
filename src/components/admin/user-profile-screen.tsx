@@ -32,7 +32,7 @@ const ROLE: Record<string, string> = {
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-3 border-b border-line/60 py-2 text-sm last:border-0">
+    <div className="flex items-start justify-between gap-4 border-b border-line/60 py-2 text-sm last:border-0">
       <span className="shrink-0 text-xs font-bold text-muted">{label}</span>
       <span className="min-w-0 text-right font-semibold text-ink [overflow-wrap:anywhere]">{value}</span>
     </div>
@@ -69,7 +69,7 @@ export function UserProfileScreen({ users, subscriptions, orders }: { users: Use
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="ابحث بالاسم أو البريد…"
-              className="h-9 w-56 rounded-xl border border-line bg-surface px-3 text-xs text-ink"
+              className="h-9 w-56 rounded-[12px] border border-line bg-surface px-4 text-xs text-ink"
             />
           }
         />
@@ -80,13 +80,13 @@ export function UserProfileScreen({ users, subscriptions, orders }: { users: Use
               type="button"
               onClick={() => setPicked(u.id)}
               className={cn(
-                "cursor-pointer rounded-xl border p-3 text-right transition-colors",
+                "cursor-pointer rounded-[12px] border p-4 text-right transition-colors",
                 picked === u.id ? "border-brand bg-brand/5" : "border-line bg-surface hover:border-brand/40",
               )}
             >
-              <p className="truncate text-sm font-extrabold text-ink">{u.name}</p>
+              <p className="truncate text-sm font-bold text-ink">{u.name}</p>
               <p className="truncate text-xs text-muted" dir="ltr">{u.email}</p>
-              <div className="mt-1.5 flex items-center gap-1.5">
+              <div className="mt-1.5 flex items-center gap-2">
                 <Badge tone={u.isActive ? "success" : "muted"}>{u.isActive ? "نشط" : "معطل"}</Badge>
                 <Badge tone="brand">{ROLE[u.role] ?? u.role}</Badge>
               </div>
@@ -115,14 +115,14 @@ export function UserProfileScreen({ users, subscriptions, orders }: { users: Use
             <Row label="إجمالي المدفوع" value={<span className="tabular-nums">{formatEGP(paidTotal)}</span>} />
           </Card>
 
-          <Card className="space-y-3 p-6 lg:col-span-2">
+          <Card className="space-y-4 p-6 lg:col-span-2">
             <SectionHeader icon={UserRound} title="الاشتراكات" count={mine.length} hint="كل اشتراك بتاريخه وحالته" />
             {mine.length === 0 ? (
               <p className="py-6 text-center text-sm text-muted">لا توجد اشتراكات لهذا المستخدم.</p>
             ) : (
               <div className="divide-y divide-line">
                 {mine.map((s) => (
-                  <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                  <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-ink">{s.courseTitle}</p>
                       <p className="text-xs text-muted" dir="ltr">{formatDate(s.startsAt)} → {s.endsAt ? formatDate(s.endsAt) : "مفتوح"}</p>

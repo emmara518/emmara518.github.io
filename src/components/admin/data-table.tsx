@@ -186,8 +186,8 @@ export function DataTable<T extends { id: string }>({
 
   if (rows.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line bg-surface2/40 px-6 py-14 text-center">
-        <div className="grid size-12 place-items-center rounded-2xl bg-surface2 text-muted">
+      <div className="flex flex-col items-center gap-4 rounded-[16px] border border-dashed border-line bg-surface2/40 px-6 py-14 text-center">
+        <div className="grid size-12 place-items-center rounded-[16px] bg-surface2 text-muted">
           <Inbox size={22} />
         </div>
         <p className="type-card-heading">{emptyTitle}</p>
@@ -198,7 +198,7 @@ export function DataTable<T extends { id: string }>({
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {/* ── Mobile: card list ── */}
       <div className="space-y-2.5 md:hidden">
         {pageRows.map((row) => {
@@ -208,12 +208,12 @@ export function DataTable<T extends { id: string }>({
             <div
               key={row.id}
               className={cn(
-                "rounded-xl border bg-surface p-4 space-y-2.5 transition-opacity",
+                "rounded-[12px] border bg-surface p-4 space-y-2.5 transition-opacity",
                 selected ? "border-brand ring-1 ring-brand/40" : "border-line",
                 pending && "opacity-50 pointer-events-none"
               )}
             >
-              <div className="flex items-start gap-2.5">
+              <div className="flex items-start gap-2">
                 {selectable && (
                   <button
                     type="button"
@@ -233,7 +233,7 @@ export function DataTable<T extends { id: string }>({
               <div className="space-y-1.5">
                 {columns.slice(1).map((col) =>
                   col.hideOnMobile ? null : (
-                    <div key={col.key} className="flex items-center justify-between gap-3 text-sm">
+                    <div key={col.key} className="flex items-center justify-between gap-4 text-sm">
                       <span className="text-muted shrink-0">{col.header}</span>
                       <span className="text-ink text-end">{col.render(row)}</span>
                     </div>
@@ -241,11 +241,11 @@ export function DataTable<T extends { id: string }>({
                 )}
               </div>
               {columns.some((c) => c.hideOnMobile) ? (
-                <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-line pt-2.5">
+                <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-2.5">
                   {columns
                     .filter((c) => c.hideOnMobile)
                     .map((col) => (
-                      <div key={col.key} className="flex items-center gap-1.5">
+                      <div key={col.key} className="flex items-center gap-2">
                         {col.render(row)}
                       </div>
                     ))}
@@ -295,7 +295,7 @@ export function DataTable<T extends { id: string }>({
                         type="button"
                         onClick={() => toggleSort(col)}
                         className={cn(
-                          "inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 transition-colors hover:text-ink cursor-pointer",
+                          "inline-flex items-center gap-2 rounded-md px-1 py-0.5 transition-colors hover:text-ink cursor-pointer",
                           isSorted && "text-brand"
                         )}
                       >
@@ -354,18 +354,18 @@ export function DataTable<T extends { id: string }>({
       </div>
 
       {/* ── Pagination + page size ── */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-sm text-muted" dir="rtl">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-4 pt-1 text-sm text-muted" dir="rtl">
+        <div className="flex items-center gap-4">
           <span className="tabular-nums">
             عرض {rows.length === 0 ? 0 : start + 1}–{Math.min(start + pageSize, rows.length)} من {rows.length}
           </span>
           {onPageSizeChange && (
-            <label className="hidden items-center gap-1.5 sm:inline-flex">
+            <label className="hidden items-center gap-2 sm:inline-flex">
               <span>عدد الصفوف:</span>
               <select
                 value={pageSize}
                 onChange={(e) => onPageSizeChange(Number(e.target.value))}
-                className="cursor-pointer rounded-lg border border-line bg-surface px-2 py-1 tabular-nums text-ink outline-none focus:border-brand"
+                className="cursor-pointer rounded-[8px] border border-line bg-surface px-2 py-1 tabular-nums text-ink outline-none focus:border-brand"
                 aria-label="عدد الصفوف في الصفحة"
               >
                 {PAGE_SIZES.map((s) => (
@@ -376,13 +376,13 @@ export function DataTable<T extends { id: string }>({
           )}
         </div>
         {totalPages > 1 && (
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setPage(Math.max(1, effectivePage - 1))}
               disabled={effectivePage === 1}
               aria-label="الصفحة السابقة"
-              className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 font-medium text-ink transition-colors hover:border-brand/50 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-[8px] border border-line bg-surface px-2 py-2 font-semibold text-ink transition-colors hover:border-brand/50 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
             >
               <ChevronRight size={14} />
               السابق
@@ -395,7 +395,7 @@ export function DataTable<T extends { id: string }>({
               onClick={() => setPage(Math.min(totalPages, effectivePage + 1))}
               disabled={effectivePage === totalPages}
               aria-label="الصفحة التالية"
-              className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 font-medium text-ink transition-colors hover:border-brand/50 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-[8px] border border-line bg-surface px-2 py-2 font-semibold text-ink transition-colors hover:border-brand/50 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
             >
               التالي
               <ChevronLeft size={14} />

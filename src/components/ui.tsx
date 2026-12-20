@@ -28,7 +28,7 @@ type ButtonSize = "sm" | "md" | "lg";
  */
 export function buttonStyles(variant: ButtonVariant = "primary", size: ButtonSize = "md") {
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-xl font-semibold select-none",
+    "inline-flex items-center justify-center gap-2 rounded-[12px] font-semibold select-none",
     "transition-[background-color,color,box-shadow,transform] duration-150",
     /* One colour for interactive controls: the CTA violet. The crimson brand
        stays for identity and errors, so a focused control never reads as an
@@ -45,7 +45,7 @@ export function buttonStyles(variant: ButtonVariant = "primary", size: ButtonSiz
     variant === "ghost" && "bg-transparent text-ink hover:bg-surface2",
     variant === "surface" && "bg-surface2 text-ink hover:bg-line",
     variant === "danger" && "bg-danger text-white hover:brightness-110",
-    size === "sm" && "h-11 px-3.5 text-sm sm:h-9",
+    size === "sm" && "h-11 px-4.5 text-sm sm:h-9",
     size === "md" && "h-11 px-5 text-sm",
     size === "lg" && "h-12 px-7 text-base sm:h-13",
   );
@@ -78,9 +78,9 @@ export function Card({
     <div
       id={id}
       className={cn(
-        "rounded-xl border border-line bg-surface shadow-card",
+        "rounded-[12px] border border-line bg-surface shadow-card",
         // One padding scale for every card: compact on phones, roomier above.
-        pad === "none" ? "" : pad === "sm" ? "p-3.5 sm:p-4" : "p-4 sm:p-5",
+        pad === "none" ? "" : pad === "sm" ? "p-4.5 sm:p-4" : "p-4 sm:p-6",
         hover && "transition-all duration-200 hover:shadow-lift hover:border-brand/40",
         className,
       )}
@@ -104,7 +104,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium leading-normal",
+        "inline-flex items-center gap-2 rounded-full px-2 py-0.5 text-xs font-semibold leading-normal",
         tone === "brand" && "bg-[var(--brand-soft)] text-[var(--brand-ink)]",
         tone === "gold" && "bg-[var(--gold-soft)] text-[var(--gold-ink)]",
         tone === "success" && "bg-success/10 text-[var(--success)]",
@@ -121,7 +121,7 @@ export function Badge({
 
 /* ── form controls ── */
 export const inputStyles = cn(
-  "h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm text-ink sm:h-10",
+  "h-11 w-full rounded-[12px] border border-line bg-surface px-4 text-sm text-ink sm:h-10",
   "placeholder:text-muted/70 transition-colors focus:border-gold outline-none",
   "aria-[invalid=true]:border-danger aria-[invalid=true]:focus:border-danger",
 );
@@ -132,7 +132,7 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
 
 export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
-    <textarea className={cn(inputStyles, "h-auto min-h-24 py-2.5 resize-y", className)} {...props} />
+    <textarea className={cn(inputStyles, "h-auto min-h-24 py-2 resize-y", className)} {...props} />
   );
 }
 
@@ -157,11 +157,11 @@ export function FileField({
   return (
     <label
       className={cn(
-        "flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-xs hover:border-brand/50",
+        "flex cursor-pointer items-center gap-2 rounded-[12px] border border-line bg-surface px-4 py-2 text-xs hover:border-brand/50",
         className,
       )}
     >
-      <span className="file-field-chip shrink-0 rounded-lg bg-brand px-3 py-1.5 text-xs font-bold text-white">{label}</span>
+      <span className="file-field-chip shrink-0 rounded-[8px] bg-brand px-4 py-2 text-xs font-bold text-white">{label}</span>
       <span className={cn("min-w-0 flex-1 truncate", fileName ? "text-ink" : "text-muted")} dir="auto">
         {fileName || emptyLabel}
       </span>
@@ -228,13 +228,13 @@ export function EmptyState({
   return (
     <Card
       className={cn(
-        "flex flex-col items-center gap-3 border-dashed text-center",
+        "flex flex-col items-center gap-4 border-dashed text-center",
         compact ? "px-4 py-6" : "px-6 py-10",
       )}
     >
       <div
         className={cn(
-          "grid place-items-center rounded-2xl",
+          "grid place-items-center rounded-[16px]",
           compact ? "size-10" : "size-12",
           tone === "brand" ? "bg-[var(--brand-soft)] text-brand" : "bg-surface2 text-muted",
         )}
@@ -251,7 +251,7 @@ export function EmptyState({
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-lg bg-surface2", className)} />;
+  return <div className={cn("animate-pulse rounded-[8px] bg-surface2", className)} />;
 }
 
 export function Progress({

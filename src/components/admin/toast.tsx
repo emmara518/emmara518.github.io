@@ -54,12 +54,12 @@ export function ToastViewport({
           <div
             key={t.id}
             className={cn(
-              "pointer-events-auto flex items-start gap-2.5 rounded-xl border px-3.5 py-3 shadow-lift animate-in fade-in slide-in-from-bottom-2",
+              "pointer-events-auto flex items-start gap-2 rounded-[12px] border px-4.5 py-4 shadow-lift animate-in fade-in slide-in-from-bottom-2",
               s.box
             )}
           >
             <Icon size={17} className={cn("mt-0.5 shrink-0", s.iconColor)} />
-            <p className="flex-1 text-sm font-medium leading-relaxed text-ink">{t.text}</p>
+            <p className="flex-1 text-sm font-semibold leading-relaxed text-ink">{t.text}</p>
             <button
               type="button"
               onClick={() => onDismiss(t.id)}

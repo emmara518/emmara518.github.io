@@ -70,26 +70,26 @@ export function StudentProfileModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="student-profile-title"
-        className="custom-scrollbar max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-line bg-surface shadow-lift animate-in fade-in zoom-in-95"
+        className="custom-scrollbar max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-[16px] border border-line bg-surface shadow-lift animate-in fade-in zoom-in-95"
       >
         {/* Header */}
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-line bg-surface px-6 pb-4 pt-5">
-          <div className="flex items-center gap-3.5">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand/10 text-xl font-bold text-brand">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-surface px-6 pb-4 pt-5">
+          <div className="flex items-center gap-4.5">
+            <span className="grid size-12 shrink-0 place-items-center rounded-[16px] bg-brand/10 text-xl font-bold text-brand">
               {student.name.trim().charAt(0)}
             </span>
             <div>
-              <h3 id="student-profile-title" className="font-brand text-xl font-black leading-snug text-ink">
+              <h3 id="student-profile-title" className="font-brand text-xl font-bold leading-snug text-ink">
                 {student.name}
               </h3>
-              <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
+              <p className="mt-0.5 flex items-center gap-2 text-xs text-muted">
                 <Mail size={12} />
                 <span dir="ltr">{student.email}</span>
                 <button
                   type="button"
                   data-autofocus
                   onClick={() => navigator.clipboard.writeText(student.email)}
-                  className="cursor-pointer rounded border border-line px-1.5 py-0.5 text-xs text-muted transition-colors hover:border-brand/50 hover:text-brand"
+                  className="cursor-pointer rounded border border-line px-2 py-0.5 text-xs text-muted transition-colors hover:border-brand/50 hover:text-brand"
                 >
                   نسخ
                 </button>
@@ -100,7 +100,7 @@ export function StudentProfileModal({
             type="button"
             onClick={onClose}
             aria-label="إغلاق"
-            className="cursor-pointer rounded-lg p-1.5 text-muted transition-colors hover:bg-surface2 hover:text-ink"
+            className="cursor-pointer rounded-[8px] p-1.5 text-muted transition-colors hover:bg-surface2 hover:text-ink"
           >
             <X size={18} />
           </button>
@@ -108,22 +108,22 @@ export function StudentProfileModal({
 
         <div className="space-y-5 p-6">
           {/* Quick stats */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-xl border border-line bg-surface2/60 p-3 text-center">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <div className="rounded-[12px] border border-line bg-surface2/60 p-4 text-center">
               <p className="text-xs text-muted">الرصيد الحالي</p>
               <p className="mt-0.5 text-base font-bold tabular-nums text-brand">{formatEGP(student.balanceCents)}</p>
             </div>
-            <div className="rounded-xl border border-line bg-surface2/60 p-3 text-center">
+            <div className="rounded-[12px] border border-line bg-surface2/60 p-4 text-center">
               <p className="text-xs text-muted">الاشتراكات النشطة</p>
               <p className="mt-0.5 text-base font-bold tabular-nums text-ink">
                 {mySubs.filter((s) => s.status === "active").length}
               </p>
             </div>
-            <div className="rounded-xl border border-line bg-surface2/60 p-3 text-center">
+            <div className="rounded-[12px] border border-line bg-surface2/60 p-4 text-center">
               <p className="text-xs text-muted">إجمالي المدفوع</p>
               <p className="mt-0.5 text-base font-bold tabular-nums text-ink">{formatEGP(spentTotal)}</p>
             </div>
-            <div className="rounded-xl border border-line bg-surface2/60 p-3 text-center">
+            <div className="rounded-[12px] border border-line bg-surface2/60 p-4 text-center">
               <p className="text-xs text-muted">متوسط الدرجات</p>
               <p className="mt-0.5 text-base font-bold tabular-nums text-ink">
                 {avgPct !== null ? `${avgPct}%` : "—"}
@@ -136,7 +136,7 @@ export function StudentProfileModal({
             <button
               type="button"
               onClick={() => onAdjustWallet(student)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white transition-all hover:brightness-110"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-[12px] bg-brand px-4 py-2 text-sm font-semibold text-white transition-all hover:brightness-110"
             >
               <Wallet size={14} /> تعديل المحفظة
             </button>
@@ -147,18 +147,18 @@ export function StudentProfileModal({
 
           {/* Subscriptions */}
           <section className="space-y-2">
-            <h4 className="flex items-center gap-1.5 type-overline">
+            <h4 className="flex items-center gap-2 type-overline">
               <GraduationCap size={13} /> الاشتراكات ({mySubs.length})
             </h4>
             {mySubs.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-line bg-surface2/40 px-4 py-3 text-center text-sm text-muted">
+              <p className="rounded-[12px] border border-dashed border-line bg-surface2/40 px-4 py-4 text-center text-sm text-muted">
                 لا توجد اشتراكات لهذا الطالب بعد.
               </p>
             ) : (
               <div className="space-y-1.5">
                 {mySubs.map((s) => (
-                  <div key={s.id} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface2/40 px-3.5 py-2.5 text-sm">
-                    <span className="font-medium text-ink">{s.courseTitle}</span>
+                  <div key={s.id} className="flex items-center justify-between gap-4 rounded-[12px] border border-line bg-surface2/40 px-4.5 py-2 text-sm">
+                    <span className="font-semibold text-ink">{s.courseTitle}</span>
                     <span className="flex shrink-0 items-center gap-2">
                       <span className="tabular-nums text-muted" dir="ltr">{formatDate(s.startsAt)}</span>
                       <Badge tone={statusTone(s.status)}>{statusLabel(s.status)}</Badge>
@@ -171,18 +171,18 @@ export function StudentProfileModal({
 
           {/* Orders */}
           <section className="space-y-2">
-            <h4 className="flex items-center gap-1.5 type-overline">
+            <h4 className="flex items-center gap-2 type-overline">
               <Receipt size={13} /> الطلبات ({myOrders.length})
             </h4>
             {myOrders.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-line bg-surface2/40 px-4 py-3 text-center text-sm text-muted">
+              <p className="rounded-[12px] border border-dashed border-line bg-surface2/40 px-4 py-4 text-center text-sm text-muted">
                 لا توجد طلبات شراء.
               </p>
             ) : (
               <div className="space-y-1.5">
                 {myOrders.map((o) => (
-                  <div key={o.id} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface2/40 px-3.5 py-2.5 text-sm">
-                    <span className="font-medium text-ink">{o.courseTitle}</span>
+                  <div key={o.id} className="flex items-center justify-between gap-4 rounded-[12px] border border-line bg-surface2/40 px-4.5 py-2 text-sm">
+                    <span className="font-semibold text-ink">{o.courseTitle}</span>
                     <span className="flex shrink-0 items-center gap-2">
                       <span className="font-semibold tabular-nums text-brand">{formatEGP(o.totalCents)}</span>
                       <Badge tone={statusTone(o.status)}>{statusLabel(o.status)}</Badge>
@@ -195,11 +195,11 @@ export function StudentProfileModal({
 
           {/* Exam attempts */}
           <section className="space-y-2">
-            <h4 className="flex items-center gap-1.5 type-overline">
+            <h4 className="flex items-center gap-2 type-overline">
               <Award size={13} /> محاولات الامتحانات ({myAttempts.length})
             </h4>
             {myAttempts.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-line bg-surface2/40 px-4 py-3 text-center text-sm text-muted">
+              <p className="rounded-[12px] border border-dashed border-line bg-surface2/40 px-4 py-4 text-center text-sm text-muted">
                 لم يتقدّم لأي امتحان بعد.
               </p>
             ) : (
@@ -207,8 +207,8 @@ export function StudentProfileModal({
                 {myAttempts.map((a) => {
                   const pct = Math.round((a.score / (a.totalMarks || 1)) * 100);
                   return (
-                    <div key={a.id} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface2/40 px-3.5 py-2.5 text-sm">
-                      <span className="font-medium text-ink">{a.examTitle}</span>
+                    <div key={a.id} className="flex items-center justify-between gap-4 rounded-[12px] border border-line bg-surface2/40 px-4.5 py-2 text-sm">
+                      <span className="font-semibold text-ink">{a.examTitle}</span>
                       <span className="flex shrink-0 items-center gap-2">
                         <span className="tabular-nums text-muted">{a.score}/{a.totalMarks}</span>
                         <Badge tone={pct >= 85 ? "success" : pct >= 50 ? "gold" : "danger"}>{pct}%</Badge>

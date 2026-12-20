@@ -133,7 +133,7 @@ export function ConfirmDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
-        className="relative w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-lift space-y-4 animate-in fade-in zoom-in-95"
+        className="relative w-full max-w-md rounded-[16px] border border-line bg-surface p-6 shadow-lift space-y-4 animate-in fade-in zoom-in-95"
       >
         {/* Every admin dialog gets the same close affordance — «إلغاء» works,
             but people look for the × in the corner first. */}
@@ -142,21 +142,21 @@ export function ConfirmDialog({
           onClick={cancel}
           disabled={busy}
           aria-label="إغلاق"
-          className="absolute end-3 top-3 grid size-8 place-items-center rounded-lg text-muted transition-colors hover:bg-surface2 hover:text-ink disabled:opacity-50"
+          className="absolute end-3 top-3 grid size-8 place-items-center rounded-[8px] text-muted transition-colors hover:bg-surface2 hover:text-ink disabled:opacity-50"
         >
           <X size={16} />
         </button>
-        <div className="flex items-start gap-3">
+        <div className="flex items-start gap-4">
           <span
             className={cn(
-              "grid size-10 shrink-0 place-items-center rounded-xl",
+              "grid size-10 shrink-0 place-items-center rounded-[12px]",
               tone === "danger" ? "bg-danger/10 text-danger" : "bg-brand/10 text-brand"
             )}
           >
             <AlertTriangle size={19} />
           </span>
           <div className="space-y-1 flex-1">
-            <h3 id="confirm-dialog-title" className="font-brand text-xl font-black leading-relaxed text-ink">
+            <h3 id="confirm-dialog-title" className="font-brand text-xl font-bold leading-relaxed text-ink">
               {req.title}
             </h3>
             {req.description ? (
@@ -172,7 +172,7 @@ export function ConfirmDialog({
             onChange={(e) => setTyped(e.target.value)}
             placeholder={`اكتب «${request.requireText}» للتأكيد`}
             aria-label={`اكتب ${request.requireText} للتأكيد`}
-            className="h-11 w-full rounded-xl border border-line bg-surface2 px-3.5 text-sm text-ink outline-none transition-colors focus:border-brand"
+            className="h-11 w-full rounded-[12px] border border-line bg-surface2 px-4.5 text-sm text-ink outline-none transition-colors focus:border-brand"
             dir="rtl"
           />
         ) : null}
@@ -183,7 +183,7 @@ export function ConfirmDialog({
         ) : null}
 
         {gateHint ? (
-          <p role="alert" className="rounded-lg bg-danger/10 px-3 py-2 text-xs font-bold text-danger">
+          <p role="alert" className="rounded-[8px] bg-danger/10 px-4 py-2 text-xs font-bold text-danger">
             {gateHint}
           </p>
         ) : null}

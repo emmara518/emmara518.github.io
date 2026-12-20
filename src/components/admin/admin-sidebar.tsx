@@ -13,7 +13,7 @@ import {
   PanelLeftOpen,
   X,
 } from "lucide-react";
-import { CATEGORIES, findSubFeature, referenceSidebarGroups, visibleCategories } from "./nav-config";
+import { CATEGORIES, REFERENCE_FLAT, findSubFeature, referenceSidebarGroups, visibleCategories } from "./nav-config";
 import type { CategoryDef } from "./nav-config";
 import { useAdminNav } from "./admin-nav-context";
 import { ROLE_LABELS, permissionsFor, type Role } from "@/lib/rbac";
@@ -153,6 +153,17 @@ export function AdminSidebar({
     })
     .filter((g): g is CategoryDef => g !== null);
   const navList: CategoryDef[] = isRail ? cats : refCats;
+  /* Reference order, literal names. Screens we own that the reference does not
+     list are kept, under an «إضافات» heading at the end. */
+  const flatRows = REFERENCE_FLAT.map((row, i) => {
+    const owner = findSubFeature(row.id);
+    if (!owner || !allowedCats.has(owner.category.id)) return null;
+    return { key: `${row.id}-${i}`, id: row.id, label: row.label, icon: owner.sub.icon };
+  }).filter((r): r is { key: string; id: string; label: string; icon: typeof visible[0]["icon"] } => r !== null);
+  const referenceIds = new Set(REFERENCE_FLAT.map((r) => r.id));
+  const extraRows = visible
+    .flatMap((c) => c.subFeatures.filter((sub) => !sub.hidden && !referenceIds.has(sub.id)))
+    .map((sub) => ({ key: `extra-${sub.id}`, id: sub.id, label: sub.label, icon: sub.icon }));
   /* The group that owns the current screen is always unfolded, whether the
      visitor is there because they clicked or because they reloaded. */
   const activeGroupKey = String(
@@ -171,17 +182,17 @@ export function AdminSidebar({
       {/* ── Brand ── */}
       <div
         className={cn(
-          "flex items-center gap-2.5 border-b border-line py-3.5",
-          isRail ? "flex-col px-2" : "px-3"
+          "flex items-center gap-2 border-b border-line py-4.5",
+          isRail ? "flex-col px-2" : "px-4"
         )}
       >
-        <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand text-white shadow-xs">
+        <div className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-brand text-white shadow-xs">
           <Gauge size={18} />
         </div>
         {!isRail && (
           <div className="min-w-0 leading-tight">
             <p className="truncate font-brand text-sm font-bold text-ink">دروس ماث</p>
-            <p className="text-xs font-medium text-muted">مركز تحكم الإدارة</p>
+            <p className="text-xs font-semibold text-muted">مركز تحكم الإدارة</p>
           </div>
         )}
         {isMobile ? (
@@ -189,7 +200,7 @@ export function AdminSidebar({
             type="button"
             onClick={onCloseMobile}
             aria-label="إغلاق القائمة"
-            className="ms-auto grid size-8 cursor-pointer place-items-center rounded-lg text-muted transition-colors hover:bg-surface2 hover:text-ink"
+            className="ms-auto grid size-8 cursor-pointer place-items-center rounded-[8px] text-muted transition-colors hover:bg-surface2 hover:text-ink"
           >
             <X size={16} />
           </button>
@@ -200,7 +211,7 @@ export function AdminSidebar({
             aria-label={isRail ? "توسيع القائمة الجانبية" : "تصغير القائمة الجانبية"}
             title={isRail ? "توسيع القائمة" : "تصغير القائمة"}
             className={cn(
-              "hidden size-8 cursor-pointer place-items-center rounded-lg text-muted transition-colors hover:bg-surface2 hover:text-ink lg:grid",
+              "hidden size-8 cursor-pointer place-items-center rounded-[8px] text-muted transition-colors hover:bg-surface2 hover:text-ink lg:grid",
               isRail ? "" : "ms-auto"
             )}
           >
@@ -210,9 +221,78 @@ export function AdminSidebar({
       </div>
 
       {/* ── Navigation ── */}
-      <nav aria-label="تنقل لوحة الإدارة" className="custom-scrollbar flex-1 overflow-y-auto overflow-x-hidden p-3">
+      <nav aria-label="تنقل لوحة الإدارة" className="custom-scrollbar flex-1 overflow-y-auto overflow-x-hidden p-4">
+        {!isRail && (
+          <ul className="space-y-0.5">
+            {flatRows.map((row) => {
+              const RowIcon = row.icon;
+              const activeRow = row.id === activeSubFeature;
+              const badgeCount = badges[row.id] ?? 0;
+              return (
+                <li key={row.key}>
+                  <button
+                    type="button"
+                    aria-current={activeRow ? "page" : undefined}
+                    onClick={() => {
+                      setSubFeature(row.id);
+                      onCloseMobile?.();
+                    }}
+                    className={cn(
+                      "relative flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-[12px] px-2 py-2 text-sm font-semibold transition-colors",
+                      activeRow
+                        ? "bg-neon-lime-soft text-brand"
+                        : "text-muted hover:bg-surface2 hover:text-ink active:bg-surface2/80"
+                    )}
+                  >
+                    {activeRow && <span className="absolute inset-y-1.5 start-0 w-0.5 rounded-full bg-brand" aria-hidden />}
+                    <RowIcon size={14} strokeWidth={activeRow ? 2.4 : 2} className="shrink-0" />
+                    <span className="min-w-0 flex-1 truncate text-start">{row.label}</span>
+                    {badgeCount > 0 && (
+                      <span className="grid min-w-5 shrink-0 place-items-center rounded-full bg-danger px-2 py-0.5 text-xs font-bold tabular-nums text-white" title={`${badgeCount} بانتظار المراجعة`}>
+                        {badgeCount > 99 ? "99+" : badgeCount}
+                      </span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+            {extraRows.length > 0 && (
+              <>
+                <li aria-hidden className="my-2 border-t border-line" />
+                <li className="px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-muted">إضافات</li>
+                {extraRows.map((row) => {
+                  const RowIcon = row.icon;
+                  const activeRow = row.id === activeSubFeature;
+                  const badgeCount = badges[row.id] ?? 0;
+                  return (
+                    <li key={row.key}>
+                      <button
+                        type="button"
+                        aria-current={activeRow ? "page" : undefined}
+                        onClick={() => { setSubFeature(row.id); onCloseMobile?.(); }}
+                        className={cn(
+                          "relative flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-[12px] px-2 py-2 text-sm font-semibold transition-colors",
+                          activeRow ? "bg-neon-lime-soft text-brand" : "text-muted hover:bg-surface2 hover:text-ink active:bg-surface2/80"
+                        )}
+                      >
+                        {activeRow && <span className="absolute inset-y-1.5 start-0 w-0.5 rounded-full bg-brand" aria-hidden />}
+                        <RowIcon size={14} strokeWidth={activeRow ? 2.4 : 2} className="shrink-0" />
+                        <span className="min-w-0 flex-1 truncate text-start">{row.label}</span>
+                        {badgeCount > 0 && (
+                          <span className="grid min-w-5 shrink-0 place-items-center rounded-full bg-danger px-2 py-0.5 text-xs font-bold tabular-nums text-white">
+                            {badgeCount > 99 ? "99+" : badgeCount}
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </>
+            )}
+          </ul>
+        )}
         <ul className="space-y-0.5">
-          {navList.map((cat, catIndex) => {
+          {isRail && navList.map((cat, catIndex) => {
             const CatIcon = cat.icon;
             const isActiveCat = cat.id === activeCategory;
             const visibleSubs = cat.subFeatures.filter((sub) => !sub.hidden);
@@ -228,7 +308,7 @@ export function AdminSidebar({
                     aria-label={cat.label}
                     aria-current={isActiveCat ? "true" : undefined}
                     className={cn(
-                      "grid size-10 cursor-pointer place-items-center rounded-xl transition-colors",
+                      "grid size-10 cursor-pointer place-items-center rounded-[12px] transition-colors",
                       isActiveCat
                         ? "bg-brand/10 text-brand ring-1 ring-brand/40"
                         : "text-muted hover:bg-surface2 hover:text-ink"
@@ -242,101 +322,24 @@ export function AdminSidebar({
 
             /* Flat list, groups separated by a hairline — the reference panel's
                sidebar shape: every screen reachable in one click. */
-            const groupKey = String(cat.id);
-            const groupOpen = isGroupOpen(groupKey);
-            const groupItems = visibleSubs.length;
-            return (
-              <li key={cat.id}>
-                {catIndex > 0 ? <div className="my-2.5 border-t border-line" aria-hidden /> : null}
-                {/* The section head is the control: a chevron that turns, a real
-                    button, aria-expanded for screen readers and Enter/Space for
-                    free because it is a <button>. */}
-                <button
-                  type="button"
-                  onClick={() => toggleGroup(groupKey)}
-                  aria-expanded={groupOpen}
-                  aria-controls={`admin-group-${groupKey}`}
-                  className="flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-bold text-muted transition-colors hover:bg-surface2 hover:text-ink"
-                >
-                  <ChevronDown
-                    size={13}
-                    aria-hidden
-                    className={cn("shrink-0 transition-transform duration-200 motion-reduce:transition-none", groupOpen ? "" : "-rotate-90")}
-                  />
-                  <span className="min-w-0 flex-1 truncate text-start">{cat.label}</span>
-                  <span className="shrink-0 rounded-full bg-surface2 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-muted">
-                    {groupItems}
-                  </span>
-                </button>
-                <div
-                  id={`admin-group-${groupKey}`}
-                  className={cn(
-                    "grid overflow-hidden transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none",
-                    groupOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                  )}
-                >
-                <ul className="min-h-0 space-y-0.5">
-                  {visibleSubs.map((sub) => {
-                    const SubIcon = sub.icon;
-                    const isActiveSub = sub.id === activeSubFeature;
-                    const badgeCount = badges[sub.id] ?? 0;
-                    return (
-                      <li key={sub.id}>
-                        <button
-                          type="button"
-                          aria-current={isActiveSub ? "page" : undefined}
-                          onClick={() => {
-                            setSubFeature(sub.id);
-                            onCloseMobile?.();
-                          }}
-                          className={cn(
-                            "relative flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors",
-                            isActiveSub
-                              ? "bg-neon-lime-soft text-brand"
-                              : "text-muted hover:bg-surface2 hover:text-ink active:bg-surface2/80"
-                          )}
-                        >
-                          {isActiveSub && (
-                            <span
-                              className="absolute inset-y-1.5 start-0 w-0.5 rounded-full bg-brand"
-                              aria-hidden
-                            />
-                          )}
-                          <SubIcon
-                            size={14}
-                            strokeWidth={isActiveSub ? 2.4 : 2}
-                            className="shrink-0"
-                          />
-                          <span className="min-w-0 flex-1 truncate text-start">{sub.label}</span>
-                          {badgeCount > 0 && (
-                            <span
-                              className="grid min-w-5 shrink-0 place-items-center rounded-full bg-danger px-1.5 py-0.5 text-xs font-bold tabular-nums text-white"
-                              title={`${badgeCount} بانتظار المراجعة`}
-                            >
-                              {badgeCount > 99 ? "99+" : badgeCount}
-                            </span>
-                          )}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-                </div>
-              </li>
-            );
+            /* Flat list in the reference's own order: one row per screen,
+               no section heads. The extra screens we own follow under a clear
+               «إضافات» heading so the reference's 57 stay 1:1 at the top. */
+            if (isRail) return null;
+            return null;
           })}
         </ul>
       </nav>
 
       {/* ── Footer ── */}
-      <div className="space-y-2 border-t border-line p-3">
+      <div className="space-y-2 border-t border-line p-4">
         <Link
           href="/courses"
           onClick={onCloseMobile}
           title="عرض المنصة كما يراها الطالب"
           aria-label="عرض المنصة كما يراها الطالب"
           className={cn(
-            "flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-sm font-bold text-muted transition-colors hover:border-brand/40 hover:text-ink",
+            "flex items-center gap-2 rounded-[12px] border border-line px-4 py-2 text-sm font-bold text-muted transition-colors hover:border-brand/40 hover:text-ink",
             isRail && "justify-center px-0"
           )}
         >
@@ -345,14 +348,14 @@ export function AdminSidebar({
         </Link>
 
         {!isRail && (
-          <div className="hidden items-center justify-between rounded-xl bg-surface2 px-3 py-2 text-xs font-medium text-muted sm:flex">
-            <span className="inline-flex items-center gap-1.5">
+          <div className="hidden items-center justify-between rounded-[12px] bg-surface2 px-4 py-2 text-xs font-semibold text-muted sm:flex">
+            <span className="inline-flex items-center gap-2">
               <Command size={12} className="text-brand" />
               أوامر سريعة
             </span>
             <kbd
               dir="ltr"
-              className="rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-xs"
+              className="rounded-md border border-line bg-surface px-2 py-0.5 font-mono text-xs"
             >
               Ctrl K
             </kbd>
@@ -362,7 +365,7 @@ export function AdminSidebar({
         {/* Actor identity + logout */}
         <div
           className={cn(
-            "flex items-center gap-2.5 rounded-xl border border-line bg-surface2 p-2.5",
+            "flex items-center gap-2 rounded-[12px] border border-line bg-surface2 p-2.5",
             isRail && "justify-center p-2"
           )}
         >
@@ -372,15 +375,15 @@ export function AdminSidebar({
           {!isRail && (
             <>
               <div className="min-w-0 flex-1 leading-tight">
-                <p className="truncate text-sm font-extrabold text-ink">{actorName}</p>
-                <p className="text-xs font-medium text-muted">{roleLabel}</p>
+                <p className="truncate text-sm font-bold text-ink">{actorName}</p>
+                <p className="text-xs font-semibold text-muted">{roleLabel}</p>
               </div>
               <button
                 type="button"
                 onClick={logout}
                 title="تسجيل الخروج"
                 aria-label="تسجيل الخروج"
-                className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg text-muted transition-colors hover:bg-danger/10 hover:text-danger"
+                className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-[8px] text-muted transition-colors hover:bg-danger/10 hover:text-danger"
               >
                 <LogOut size={14} className="-scale-x-100" />
               </button>

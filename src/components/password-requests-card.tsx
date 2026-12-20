@@ -75,11 +75,32 @@ export function PasswordRequestsCard() {
   const pending = rows.filter((r) => r.status === "pending");
   const others = rows.filter((r) => r.status !== "pending");
 
+  /* Nothing pending is not a card: a full 130px panel saying "nothing here"
+     took the most valuable space on the screen. One quiet line instead. */
+  if (!loading && !error && !issued && pending.length === 0) {
+    return (
+      <div className="flex items-center gap-2 rounded-[12px] border border-line bg-surface px-4 py-2 text-xs text-muted">
+        <KeyRound size={13} className="text-brand" />
+        <span className="font-semibold text-ink">طلبات إعادة التعيين</span>
+        <span aria-hidden>·</span>
+        <span>مفيش طلبات معلّقة</span>
+        <button
+          type="button"
+          onClick={() => void load()}
+          aria-label="تحديث طلبات إعادة التعيين"
+          className="ms-auto grid size-8 cursor-pointer place-items-center rounded-[8px] text-muted transition-colors hover:bg-surface2 hover:text-ink"
+        >
+          <RefreshCw size={13} />
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <Card className="space-y-3 p-6">
+    <Card className="space-y-4 p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="inline-flex items-center gap-2 text-base font-black text-ink">
+          <h2 className="inline-flex items-center gap-2 text-base font-bold text-ink">
             <KeyRound size={16} /> طلبات إعادة تعيين كلمة السر
           </h2>
           <p className="mt-1 text-xs text-muted">
@@ -95,14 +116,14 @@ export function PasswordRequestsCard() {
       </div>
 
       {error ? (
-        <p role="alert" className="rounded-xl bg-danger/10 px-4 py-3 text-sm font-semibold text-danger">
+        <p role="alert" className="rounded-[12px] bg-danger/10 px-4 py-4 text-sm font-semibold text-danger">
           {error}
         </p>
       ) : null}
 
       {issued ? (
-        <div role="status" className="space-y-1 rounded-xl bg-[var(--gold-soft)] px-4 py-3 text-sm text-[var(--gold-ink)]">
-          <p className="font-black">كلمة السر المؤقتة: <span className="font-mono">{issued.password}</span></p>
+        <div role="status" className="space-y-1 rounded-[12px] bg-[var(--gold-soft)] px-4 py-4 text-sm text-[var(--gold-ink)]">
+          <p className="font-bold">كلمة السر المؤقتة: <span className="font-mono">{issued.password}</span></p>
           <p className="text-xs">تظهر مرة واحدة بس. سلّمها للطالب، وهو هيتجبر يغيّرها أول دخول.</p>
         </div>
       ) : null}
@@ -112,7 +133,7 @@ export function PasswordRequestsCard() {
       ) : (
         <ul className="space-y-2">
           {pending.map((r) => (
-            <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface2/40 p-3">
+            <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-line bg-surface2/40 p-4">
               <div className="min-w-0">
                 <p className="truncate text-sm font-bold text-ink">{r.studentName ?? "حساب غير مطابق"}</p>
                 <p className="truncate font-mono text-xs text-muted">{r.studentEmail ?? r.identifier}</p>
@@ -130,7 +151,7 @@ export function PasswordRequestsCard() {
           <summary className="cursor-pointer font-bold">طلبات تم تنفيذها ({others.length})</summary>
           <ul className="mt-2 space-y-1">
             {others.slice(0, 10).map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line/60 px-3 py-2">
+              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-line/60 px-4 py-2">
                 <span className="truncate">
                   {r.studentEmail ?? r.identifier} — {r.status}
                 </span>

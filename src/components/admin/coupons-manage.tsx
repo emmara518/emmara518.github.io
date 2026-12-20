@@ -30,8 +30,8 @@ type Coupon = {
 };
 type Course = { id: string; title: string };
 
-const th = "whitespace-nowrap px-3 py-3 text-right text-xs font-bold text-muted";
-const td = "px-3 py-3 align-middle text-sm text-ink";
+const th = "whitespace-nowrap px-4 py-4 text-right text-xs font-bold text-muted";
+const td = "px-4 py-4 align-middle text-sm text-ink";
 const field = "w-full border-0 border-b border-line bg-transparent px-0 py-2 text-sm text-ink outline-none focus:border-brand";
 const lbl = "text-xs font-bold text-muted";
 
@@ -142,7 +142,7 @@ export function CouponsManageScreen({
               <Plus size={14} /> {busy ? "جارِ الإنشاء…" : "إنشاء الكوبون"}
             </Button>
           </div>
-          {note && <p className="rounded-xl bg-surface2 px-3 py-2 text-xs font-semibold text-muted sm:col-span-2 lg:col-span-6">{note}</p>}
+          {note && <p className="rounded-[12px] bg-surface2 px-4 py-2 text-xs font-semibold text-muted sm:col-span-2 lg:col-span-6">{note}</p>}
         </form>
         </Card>
       ) : null}

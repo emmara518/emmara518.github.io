@@ -34,8 +34,8 @@ const KIND_LABEL: Record<string, string> = {
   other: "كورسات أخرى",
 };
 
-const th = "whitespace-nowrap px-3 py-3 text-right text-xs font-bold text-muted";
-const td = "px-3 py-3 align-middle text-sm text-ink";
+const th = "whitespace-nowrap px-4 py-4 text-right text-xs font-bold text-muted";
+const td = "px-4 py-4 align-middle text-sm text-ink";
 const field = "w-full border-0 border-b border-line bg-transparent px-0 py-2 text-sm text-ink outline-none focus:border-brand";
 const labelText = "text-xs font-bold text-muted";
 
@@ -123,7 +123,7 @@ export function CourseCategoriesScreen() {
             <span className={labelText}>الوصف</span>
             <input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="وصف قصير يظهر للطالب" className={field} />
           </label>
-          <div className="flex items-center gap-3 sm:col-span-2 lg:col-span-4">
+          <div className="flex items-center gap-4 sm:col-span-2 lg:col-span-4">
             <Button type="submit">إضافة الفئة</Button>
             {note && <span className="text-xs font-semibold text-muted">{note}</span>}
           </div>
@@ -304,7 +304,7 @@ export function CourseSectionsScreen({ mode }: { mode: "manage" | "edit" | "move
           title={titles[mode].title}
           hint={titles[mode].hint}
           actions={
-            <select value={courseId} onChange={(e) => { setCourseId(e.target.value); setPicked([]); }} className="h-9 rounded-xl border border-line bg-surface px-3 text-xs text-ink">
+            <select value={courseId} onChange={(e) => { setCourseId(e.target.value); setPicked([]); }} className="h-9 rounded-[12px] border border-line bg-surface px-4 text-xs text-ink">
               <option value="">كل الكورسات</option>
               {courses.map((c) => (<option key={c.id} value={c.id}>{c.title}</option>))}
             </select>
@@ -355,7 +355,7 @@ export function CourseSectionsScreen({ mode }: { mode: "manage" | "edit" | "move
           </div>
         )}
 
-        {note && <p className="rounded-xl bg-surface2 px-3 py-2 text-xs font-semibold text-muted">{note}</p>}
+        {note && <p className="rounded-[12px] bg-surface2 px-4 py-2 text-xs font-semibold text-muted">{note}</p>}
       </Card>
 
       <Card className="space-y-4 p-6">
@@ -377,7 +377,7 @@ export function CourseSectionsScreen({ mode }: { mode: "manage" | "edit" | "move
                     <input
                       value={draft.name}
                       onChange={(e) => setDrafts({ ...drafts, [s.id]: { ...draft, name: e.target.value } })}
-                      className="w-full rounded-lg border border-line bg-surface px-2 py-1.5 text-sm font-semibold text-ink"
+                      className="w-full rounded-[8px] border border-line bg-surface px-2 py-2 text-sm font-semibold text-ink"
                     />
                   ) : s.name}
                   badge={<Badge tone={s.isActive ? "success" : "muted"}>{s.isActive ? "مفعّلة" : "معطّلة"}</Badge>}
@@ -388,7 +388,7 @@ export function CourseSectionsScreen({ mode }: { mode: "manage" | "edit" | "move
                   actions={
                     <>
                       {mode === "move" && (
-                        <label className="flex items-center gap-1.5 text-xs font-bold text-muted">
+                        <label className="flex items-center gap-2 text-xs font-bold text-muted">
                           <input
                             type="checkbox"
                             checked={picked.includes(s.id)}
@@ -449,7 +449,7 @@ export function CourseSectionsScreen({ mode }: { mode: "manage" | "edit" | "move
                       </td>
                       <td className={td}><Badge tone={s.isActive ? "success" : "muted"}>{s.isActive ? "مفعّلة" : "معطّلة"}</Badge></td>
                       <td className={td}>
-                        <div className="flex flex-wrap gap-1.5">
+                        <div className="flex flex-wrap gap-2">
                           {mode === "edit" && (
                             <Button type="button" variant="outline" size="sm" className="h-9 text-xs" onClick={() => void saveRow(s)}>حفظ</Button>
                           )}

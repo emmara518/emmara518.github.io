@@ -41,14 +41,14 @@ export function ExpiryBadge({ state, dateLabel }: { state: ExpiryState; dateLabe
   }
   if (state === "expired") {
     return (
-      <span className="inline-flex items-center gap-1 text-xs font-semibold text-danger">
+      <span className="inline-flex items-center gap-2 text-xs font-semibold text-danger">
         <AlarmClock size={12} /> منتهي {dateLabel ? <span dir="ltr" className="tabular-nums">({dateLabel})</span> : null}
       </span>
     );
   }
   if (state === "expiring") {
     return (
-      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--gold-ink)]">
+      <span className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--gold-ink)]">
         <AlarmClock size={12} /> ينتهي قريباً {dateLabel ? <span dir="ltr" className="tabular-nums">({dateLabel})</span> : null}
       </span>
     );
@@ -253,10 +253,10 @@ export function KpiCard({
   iconTone?: "brand" | "gold" | "success";
 }) {
   return (
-    <div className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-5 shadow-card">
+    <div className="flex items-center gap-4 rounded-[16px] border border-line bg-surface p-6 shadow-card">
       <div
         className={cn(
-          "grid size-12 shrink-0 place-items-center rounded-2xl",
+          "grid size-12 shrink-0 place-items-center rounded-[16px]",
           iconTone === "brand" && "bg-brand/10 text-brand",
           iconTone === "gold" && "bg-gold/10 text-[var(--gold-ink)]",
           iconTone === "success" && "bg-success/10 text-success"

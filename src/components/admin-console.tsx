@@ -116,7 +116,7 @@ function FilterChips({
   label: string;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={label}>
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={label}>
       {options.map((opt) => {
         const active = value === opt.value;
         return (
@@ -126,7 +126,7 @@ function FilterChips({
             aria-pressed={active}
             onClick={() => onChange(opt.value)}
             className={cn(
-              "cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-all",
+              "cursor-pointer rounded-full border px-4 py-2 text-xs font-semibold transition-all",
               active
                 ? "border-brand bg-brand/10 text-brand"
                 : "border-line bg-surface text-muted hover:border-brand/40 hover:text-ink"
@@ -161,7 +161,7 @@ function DateRangeInputs({
         value={from}
         onChange={(e) => onChange({ from: e.target.value, to })}
         aria-label="من تاريخ"
-        className="h-9 cursor-pointer rounded-xl border border-line bg-surface px-2.5 text-xs tabular-nums text-ink outline-none transition-colors focus:border-brand"
+        className="h-9 cursor-pointer rounded-[12px] border border-line bg-surface px-2 text-xs tabular-nums text-ink outline-none transition-colors focus:border-brand"
       />
       <span className="text-xs text-muted">→</span>
       <input
@@ -169,13 +169,13 @@ function DateRangeInputs({
         value={to}
         onChange={(e) => onChange({ from, to: e.target.value })}
         aria-label="إلى تاريخ"
-        className="h-9 cursor-pointer rounded-xl border border-line bg-surface px-2.5 text-xs tabular-nums text-ink outline-none transition-colors focus:border-brand"
+        className="h-9 cursor-pointer rounded-[12px] border border-line bg-surface px-2 text-xs tabular-nums text-ink outline-none transition-colors focus:border-brand"
       />
       {hasValue && (
         <button
           type="button"
           onClick={() => onChange({ from: "", to: "" })}
-          className="cursor-pointer rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:text-ink"
+          className="cursor-pointer rounded-[8px] border border-line px-2 py-2 text-xs text-muted transition-colors hover:text-ink"
         >
           مسح
         </button>
@@ -260,15 +260,15 @@ function RevenueChart({ data }: { data: { month: string; total: number }[] }) {
     return <p className="py-8 text-center text-base text-muted">لا توجد بيانات إيرادات بعد.</p>;
   }
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {data.map((d) => (
-        <div key={d.month} className="flex items-center gap-3">
-          <span className="w-16 shrink-0 text-xs font-medium text-muted" dir="ltr">
+        <div key={d.month} className="flex items-center gap-4">
+          <span className="w-16 shrink-0 text-xs font-semibold text-muted" dir="ltr">
             {d.month}
           </span>
-          <div className="h-7 flex-1 overflow-hidden rounded-lg bg-surface2">
+          <div className="h-7 flex-1 overflow-hidden rounded-[8px] bg-surface2">
             <div
-              className="h-full rounded-lg bg-brand"
+              className="h-full rounded-[8px] bg-brand"
               style={{ width: `${Math.max(4, (d.total / max) * 100)}%` }}
               role="meter"
               aria-valuenow={d.total}
@@ -1699,6 +1699,11 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
   /* ── Per-video view limit ── */
   const [maxViewsDraft, setMaxViewsDraft] = useState<Record<string, string>>({});
 
+  /* Phone: the two user filters fold behind one control. */
+  const [usersFiltersOpen, setUsersFiltersOpen] = useState(false);
+  const activeUserFilterCount =
+    (userRoleFilter !== "all" ? 1 : 0) + (userStatusFilter !== "all" ? 1 : 0);
+
   /* ── Advanced users search ── */
   const [advQuery, setAdvQuery] = useState("");
   const [advCourse, setAdvCourse] = useState("all");
@@ -2530,7 +2535,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           onClick={() => setCoverModal({ course: c, url: c.coverImageUrl ?? "" })}
           title="تعديل صورة الغلاف"
           aria-label={`تعديل غلاف ${c.title}`}
-          className="group relative block size-14 cursor-pointer overflow-hidden rounded-xl border border-line bg-surface2 transition-colors hover:border-brand/60"
+          className="group relative block size-14 cursor-pointer overflow-hidden rounded-[12px] border border-line bg-surface2 transition-colors hover:border-brand/60"
         >
           {c.coverImageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -2569,7 +2574,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       key: "lessons",
       header: "الدروس",
       sortValue: (c) => c.lessonsCount,
-      render: (c) => <span className="tabular-nums font-medium">{c.lessonsCount} درس</span>,
+      render: (c) => <span className="tabular-nums font-semibold">{c.lessonsCount} درس</span>,
     },
     {
       key: "price",
@@ -2587,7 +2592,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           aria-label={`حالة نشر ${c.title}`}
           disabled={pendingIds.has(`course-${c.id}`)}
           className={cn(
-            "cursor-pointer rounded-lg border px-2 py-1.5 text-xs font-semibold outline-none transition-colors",
+            "cursor-pointer rounded-[8px] border px-2 py-2 text-xs font-semibold outline-none transition-colors",
             c.status === "published" && "border-success/30 bg-success/10 text-success",
             c.status === "draft" && "border-line bg-surface2 text-muted",
             c.status === "archived" && "border-danger/30 bg-danger/10 text-danger"
@@ -2605,7 +2610,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       className: "text-center",
       hideOnMobile: true,
       render: (c) => (
-        <div className="flex items-center justify-center gap-1.5">
+        <div className="flex items-center justify-center gap-2">
           <button
             type="button"
             onClick={() =>
@@ -2622,7 +2627,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             }
             aria-label={`تعديل ${c.title}`}
             title="تعديل الكورس"
-            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:border-brand/50 hover:text-brand"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-[8px] border border-line px-2 py-2 text-xs text-muted transition-colors hover:border-brand/50 hover:text-brand"
           >
             <Pencil size={14} />
           </button>
@@ -2631,7 +2636,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             onClick={() => setCoverModal({ course: c, url: c.coverImageUrl ?? "" })}
             aria-label={`تعديل غلاف ${c.title}`}
             title="تعديل الغلاف"
-            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:border-brand/50 hover:text-brand"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-[8px] border border-line px-2 py-2 text-xs text-muted transition-colors hover:border-brand/50 hover:text-brand"
           >
             <ImagePlus size={14} />
           </button>
@@ -2641,7 +2646,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             aria-pressed={c.requireSequentialProgress}
             title={c.requireSequentialProgress ? "التسلسل الإجباري مفعّل — اضغط للتعطيل" : "تفعيل التسلسل الإجباري للفيديوهات"}
             className={cn(
-              "inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1.5 text-xs transition-colors",
+              "inline-flex cursor-pointer items-center gap-2 rounded-[8px] border px-2 py-2 text-xs transition-colors",
               c.requireSequentialProgress
                 ? "border-success/40 bg-success/10 text-success"
                 : "border-line text-muted hover:border-brand/50 hover:text-brand"
@@ -2654,7 +2659,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             target="_blank"
             aria-label={`معاينة ${c.title}`}
             title="معاينة"
-            className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1.5 text-xs font-medium text-brand transition-colors hover:border-brand/50"
+            className="inline-flex items-center gap-2 rounded-[8px] border border-line px-2 py-2 text-xs font-semibold text-brand transition-colors hover:border-brand/50"
           >
             <Eye size={14} />
           </Link>
@@ -2663,7 +2668,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             onClick={() => requestDeleteCourse(c)}
             aria-label={`حذف ${c.title}`}
             title="حذف"
-            className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:border-danger/50 hover:text-danger cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-[8px] border border-line px-2 py-2 text-xs text-muted transition-colors hover:border-danger/50 hover:text-danger cursor-pointer"
           >
             <Trash2 size={14} />
           </button>
@@ -2729,7 +2734,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
            arrow that can only return early is the dead button this fixes. */
         const orderable = (pos?.size ?? 0) > 1;
         return (
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-2">
             <span className="grid size-6 place-items-center rounded-md bg-surface2 text-xs font-bold tabular-nums text-muted">
               {(pos?.index ?? 0) + 1}
             </span>
@@ -2831,7 +2836,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           disabled={pendingIds.has(`exam-${e.id}`)}
           aria-pressed={e.isPublished}
           className={cn(
-            "cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all",
+            "cursor-pointer rounded-[8px] border px-2 py-2 text-xs font-semibold transition-all",
             e.isPublished
               ? "border-success/30 bg-success/10 text-success hover:bg-success/20"
               : "border-line bg-surface2 text-muted hover:text-ink"
@@ -2849,13 +2854,13 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       className: "text-center",
       hideOnMobile: true,
       render: (e) => (
-        <div className="flex items-center justify-center gap-1.5">
+        <div className="flex items-center justify-center gap-2">
           <button
             type="button"
             onClick={() => setExamQuestionsFor({ id: e.id, title: e.title })}
             aria-label={`إدارة أسئلة ${e.title}`}
             title="إدارة الأسئلة"
-            className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:border-brand/50 hover:text-brand cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-[8px] border border-line px-2 py-2 text-xs text-muted transition-colors hover:border-brand/50 hover:text-brand cursor-pointer"
           >
             <ListChecks size={14} />
             <span className="hidden sm:inline">الأسئلة</span>
@@ -2880,7 +2885,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             }
             aria-label={`تعديل ${e.title}`}
             title="تعديل"
-            className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:border-brand/50 hover:text-brand cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-[8px] border border-line px-2 py-2 text-xs text-muted transition-colors hover:border-brand/50 hover:text-brand cursor-pointer"
           >
             <Pencil size={14} />
             <span className="hidden sm:inline">تعديل</span>
@@ -2891,7 +2896,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               onClick={() => requestRestoreExam(e)}
               aria-label={`استرجاع ${e.title} من الأرشيف`}
               title="استرجاع من الأرشيف"
-              className="inline-flex items-center rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:border-brand/50 hover:text-brand cursor-pointer"
+              className="inline-flex items-center rounded-[8px] border border-line px-2 py-2 text-xs text-muted transition-colors hover:border-brand/50 hover:text-brand cursor-pointer"
             >
               <RotateCcw size={14} />
             </button>
@@ -2901,7 +2906,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               onClick={() => requestDeleteExam(e)}
               aria-label={`أرشفة ${e.title}`}
               title="أرشفة"
-              className="inline-flex items-center rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:border-danger/50 hover:text-danger cursor-pointer"
+              className="inline-flex items-center rounded-[8px] border border-line px-2 py-2 text-xs text-muted transition-colors hover:border-danger/50 hover:text-danger cursor-pointer"
             >
               <Trash2 size={14} />
             </button>
@@ -2918,7 +2923,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       sortValue: (q) => q.prompt,
       render: (q) => (
         <div className="max-w-xs">
-          <p className="line-clamp-2 font-medium text-ink">{q.prompt}</p>
+          <p className="line-clamp-2 font-semibold text-ink">{q.prompt}</p>
           {q.explanation ? <p className="mt-0.5 line-clamp-1 text-xs text-muted">{q.explanation}</p> : null}
         </div>
       ),
@@ -2939,7 +2944,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       key: "correct",
       header: "الإجابة الصحيحة",
       render: (q) => (
-        <span className="font-medium text-success">
+        <span className="font-semibold text-success">
           الخيار ({(q.correctIndex ?? 0) + 1}): {q.options?.[q.correctIndex] ?? "—"}
         </span>
       ),
@@ -2965,7 +2970,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           onClick={() => requestDeleteQuestion(q)}
           aria-label="حذف السؤال"
           title="حذف"
-          className="inline-flex items-center rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:border-danger/50 hover:text-danger cursor-pointer"
+          className="inline-flex items-center rounded-[8px] border border-line px-2 py-2 text-xs text-muted transition-colors hover:border-danger/50 hover:text-danger cursor-pointer"
         >
           <Trash2 size={14} />
         </button>
@@ -3055,7 +3060,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       render: (c) => {
         if (c.usedCount >= c.maxUses) {
           return (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success/10 px-2.5 py-1 text-xs font-bold text-success">
+            <span className="inline-flex items-center gap-2 rounded-full border border-success/30 bg-success/10 px-2 py-1 text-xs font-bold text-success">
               <CheckCircle2 size={11} />
               تم الاستخدام
             </span>
@@ -3063,14 +3068,14 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
         }
         if (c.usedCount > 0) {
           return (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1 text-xs font-bold text-[var(--gold-ink)]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-2 py-1 text-xs font-bold text-[var(--gold-ink)]">
               <Hourglass size={11} />
               {c.usedCount} / {c.maxUses} (جزئي)
             </span>
           );
         }
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface2 px-2.5 py-1 text-xs font-bold text-muted">
+          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface2 px-2 py-1 text-xs font-bold text-muted">
             <Ticket size={11} />
             {c.usedCount} / {c.maxUses} (متاح)
           </span>
@@ -3087,7 +3092,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           disabled={pendingIds.has(`coupon-${c.id}`)}
           aria-pressed={c.isActive}
           className={cn(
-            "cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all",
+            "cursor-pointer rounded-[8px] border px-2 py-2 text-xs font-semibold transition-all",
             c.isActive
               ? "border-success/30 bg-success/10 text-success hover:bg-success/20"
               : "border-line bg-surface2 text-muted hover:text-ink"
@@ -3118,7 +3123,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           onClick={() => requestDeleteCoupon(c)}
           aria-label={`حذف الكود ${c.code}`}
           title="حذف"
-          className="inline-flex items-center rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:border-danger/50 hover:text-danger cursor-pointer"
+          className="inline-flex items-center rounded-[8px] border border-line px-2 py-2 text-xs text-muted transition-colors hover:border-danger/50 hover:text-danger cursor-pointer"
         >
           <Trash2 size={14} />
         </button>
@@ -3142,7 +3147,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       key: "course",
       header: "الكورس",
       sortValue: (s) => s.courseTitle,
-      render: (s) => <span className="font-medium text-ink">{s.courseTitle}</span>,
+      render: (s) => <span className="font-semibold text-ink">{s.courseTitle}</span>,
     },
     {
       key: "price",
@@ -3179,7 +3184,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           type="button"
           onClick={() => copyText(s.id, "تم نسخ معرّف الاشتراك")}
           title={`نسخ المعرّف الكامل: ${s.id}`}
-          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-line px-2 py-1 font-mono text-xs text-muted transition-colors hover:border-brand/50 hover:text-brand"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-[8px] border border-line px-2 py-1 font-mono text-xs text-muted transition-colors hover:border-brand/50 hover:text-brand"
           dir="ltr"
         >
           …{s.id.slice(-8)}
@@ -3199,7 +3204,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           aria-label={`إلغاء اشتراك ${s.studentName}`}
           title="إلغاء الاشتراك"
           disabled={s.status !== "active"}
-          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:border-danger/50 hover:text-danger disabled:pointer-events-none disabled:opacity-40"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-[8px] border border-line px-2 py-2 text-xs text-muted transition-colors hover:border-danger/50 hover:text-danger disabled:pointer-events-none disabled:opacity-40"
         >
           <Ban size={14} />
           <span>إلغاء</span>
@@ -3259,7 +3264,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           >
             {hl(u.name)}
           </button>
-          <span className="flex items-center gap-1 text-xs text-muted">
+          <span className="flex items-center gap-2 text-xs text-muted">
             <span dir="ltr">{u.email}</span>
             <button
               type="button"
@@ -3284,7 +3289,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             onChange={(e) => requestRoleChange(u, e.target.value as Role)}
             aria-label={`رتبة ${u.name}`}
             disabled={pendingIds.has(`user-${u.id}`)}
-            className="cursor-pointer rounded-lg border border-line bg-surface px-2 py-1.5 text-xs font-medium text-ink outline-none transition-colors focus:border-brand"
+            className="cursor-pointer rounded-[8px] border border-line bg-surface px-2 py-2 text-xs font-semibold text-ink outline-none transition-colors focus:border-brand"
           >
             {/* Every role the database can hold. A parent (or centre) account
                 used to render as "طالب", so any save silently demoted them. */}
@@ -3315,7 +3320,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           disabled={pendingIds.has(`user-${u.id}`)}
           aria-pressed={u.isActive}
           className={cn(
-            "cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all",
+            "cursor-pointer rounded-[8px] border px-2 py-2 text-xs font-semibold transition-all",
             u.isActive
               ? "border-success/30 bg-success/10 text-success hover:border-danger/30 hover:bg-danger/10 hover:text-danger"
               : "border-danger/30 bg-danger/10 text-danger hover:border-success/30 hover:bg-success/10 hover:text-success"
@@ -3335,7 +3340,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           onClick={() => setWalletModalUser(u)}
           variant="outline"
           size="sm"
-          className="h-9 gap-1.5 text-xs"
+          className="h-9 gap-2 text-xs"
         >
           <Wallet size={13} className="text-brand" />
           تعديل المحفظة
@@ -3395,7 +3400,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           }
           aria-label={`حذف ${f.title}`}
           title="حذف الملف"
-          className="inline-flex cursor-pointer items-center rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:border-danger/50 hover:text-danger"
+          className="inline-flex cursor-pointer items-center rounded-[8px] border border-line px-2 py-2 text-xs text-muted transition-colors hover:border-danger/50 hover:text-danger"
         >
           <Trash2 size={14} />
         </button>
@@ -3437,9 +3442,9 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
         const ids = Array.isArray(u.enrolledCourseIds) ? u.enrolledCourseIds : [];
         if (ids.length === 0) return <span className="text-xs text-muted">غير مشترك</span>;
         return (
-          <div className="flex max-w-56 flex-wrap gap-1">
+          <div className="flex max-w-56 flex-wrap gap-2">
             {ids.map((cid) => (
-              <span key={cid} className="rounded-md bg-brand/10 px-1.5 py-0.5 text-xs font-semibold text-brand">
+              <span key={cid} className="rounded-md bg-brand/10 px-2 py-0.5 text-xs font-semibold text-brand">
                 {localCourses.find((c) => c.id === cid)?.title ?? "كورس"}
               </span>
             ))}
@@ -3456,7 +3461,13 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       key: "balance",
       header: "المحفظة",
       sortValue: (u) => u.balanceCents,
-      render: (u) => <span className="tabular-nums font-semibold text-[var(--gold-ink)]">{formatEGP(u.balanceCents)}</span>,
+      render: (u) => (
+        /* A zero balance is not a warning: red is for things that need a
+           decision. Only a real balance takes the accent. */
+        <span className={u.balanceCents === 0 ? "tabular-nums font-semibold text-muted" : "tabular-nums font-semibold text-[var(--gold-ink)]"}>
+          {formatEGP(u.balanceCents)}
+        </span>
+      ),
     },
     {
       key: "joined",
@@ -3474,7 +3485,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           onClick={() => setProfileUser(u)}
           title="الملف الكامل للطالب"
           aria-label={`فتح ملف ${u.name}`}
-          className="cursor-pointer rounded-lg border border-line px-2 py-1.5 text-muted transition-colors hover:border-brand/50 hover:text-brand"
+          className="cursor-pointer rounded-[8px] border border-line px-2 py-2 text-muted transition-colors hover:border-brand/50 hover:text-brand"
         >
           <Eye size={14} />
         </button>
@@ -3486,16 +3497,16 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
     <TablePrefsProvider
       value={{ density, pageSize, onPageSizeChange: changePageSize }}
     >
-    <div ref={viewRef} className="view-enter space-y-3 sm:space-y-6">
+    <div ref={viewRef} className="view-enter space-y-4 sm:space-y-6">
       {/* ── Server fetch error banner ── */}
       {fetchErrors.length > 0 ? (
         <div
           role="status"
-          className="flex items-start gap-3 rounded-2xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm font-bold text-danger"
+          className="flex items-start gap-4 rounded-[16px] border border-danger/30 bg-danger/10 px-4 py-4 text-sm font-bold text-danger"
         >
           <span aria-hidden className="mt-0.5">⚠</span>
           <div className="space-y-1">
-            <p className="font-extrabold">
+            <p className="font-bold">
               تعذّر تحميل بعض الأقسام ({fetchErrors.length})
             </p>
             <ul className="list-inside list-disc text-xs font-semibold text-danger/90">
@@ -3505,7 +3516,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 </li>
               ))}
             </ul>
-            <p className="text-[11px] font-medium text-muted">
+            <p className="text-[11px] font-semibold text-muted">
               هذه الأقسام قد تبدو فارغة لكنها لم تُحمَّل. أعد تحديث الصفحة أو تحقّق من السجل.
             </p>
           </div>
@@ -3518,11 +3529,11 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           {activeSubFeature === "home" ? (
             <>
           <div className="mb-1 hidden items-center gap-2 sm:flex">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold text-brand">
+            <span className="inline-flex items-center gap-2 rounded-full bg-brand/10 px-4 py-1 text-xs font-semibold text-brand">
               <span className="size-1.5 animate-pulse rounded-full bg-brand" />
               مركز العمليات والإدارة الموحد
             </span>
-            <span className="text-xs font-medium text-muted">· مرحبًا، {actor.name}</span>
+            <span className="text-xs font-semibold text-muted">· مرحبًا، {actor.name}</span>
           </div>
           {/* Phone: one compact line, so the tab content starts above the fold. */}
           <h1 className="type-headline-display truncate text-lg leading-tight sm:text-5xl">لوحة الإدارة الأكاديمية</h1>
@@ -3552,11 +3563,11 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             onClick={() => setPaletteOpen(true)}
             aria-label="لوحة الأوامر السريعة"
             title="لوحة الأوامر (Ctrl+K)"
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-xs text-muted transition-colors hover:border-brand/50 hover:text-ink"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-[12px] border border-line bg-surface px-4 py-2 text-xs text-muted transition-colors hover:border-brand/50 hover:text-ink"
           >
             <Search size={14} className="text-brand" />
             <span className="hidden lg:inline">أوامر سريعة</span>
-            <kbd className="rounded-md border border-line bg-surface2 px-1.5 py-0.5 font-mono text-xs" dir="ltr">
+            <kbd className="rounded-md border border-line bg-surface2 px-2 py-0.5 font-mono text-xs" dir="ltr">
               Ctrl K
             </kbd>
           </button>
@@ -3566,7 +3577,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             aria-pressed={autoRefresh}
             title="تحديث تلقائي كل 30 ثانية"
             className={cn(
-              "inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors",
+              "inline-flex cursor-pointer items-center gap-2 rounded-[12px] border px-4 py-2 text-xs font-semibold transition-colors",
               "hidden sm:inline-flex",
               autoRefresh
                 ? "border-brand/50 bg-brand/10 text-brand"
@@ -3576,13 +3587,13 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             <Zap size={14} className={autoRefresh ? "text-brand" : "text-brand opacity-70"} />
             <span>تحديث تلقائي</span>
           </button>
-          <span className="hidden items-center gap-1.5 text-xs text-muted lg:inline-flex" title="وقت آخر تحديث للبيانات">
+          <span className="hidden items-center gap-2 text-xs text-muted lg:inline-flex" title="وقت آخر تحديث للبيانات">
             <Timer size={13} />
             {relativeTime(lastRefreshed.toISOString())}
           </span>
           <Link
             href="/courses"
-            className="hidden items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-surface2 sm:inline-flex"
+            className="hidden items-center gap-2 rounded-[12px] border border-line bg-surface px-4.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-surface2 sm:inline-flex"
           >
             <ExternalLink size={14} className="text-brand" />
             <span>عرض المنصة كطالب</span>
@@ -3597,29 +3608,29 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               onClick={() => setMoreOpen((v) => !v)}
               aria-expanded={moreOpen}
               aria-label="المزيد من الخيارات"
-              className="inline-flex size-11 cursor-pointer items-center justify-center rounded-xl border border-line bg-surface text-xs font-semibold text-ink"
+              className="inline-flex size-11 cursor-pointer items-center justify-center rounded-[12px] border border-line bg-surface text-xs font-semibold text-ink"
             >
               <SlidersHorizontal size={17} className="text-brand" />
             </button>
             {moreOpen ? (
               <>
                 <div className="fixed inset-0 z-40" aria-hidden onClick={() => setMoreOpen(false)} />
-                <div className="absolute end-0 top-full z-50 mt-2 w-60 space-y-1 rounded-2xl border border-line bg-surface p-2 shadow-lift">
+                <div className="absolute end-0 top-full z-50 mt-2 w-60 space-y-1 rounded-[16px] border border-line bg-surface p-2 shadow-lift">
                   <button
                     type="button"
                     onClick={() => { setMoreOpen(false); setPaletteOpen(true); }}
-                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-ink hover:bg-surface2"
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-[12px] px-4 py-2 text-xs font-semibold text-ink hover:bg-surface2"
                   >
                     <Search size={14} className="text-brand" />
                     أوامر سريعة
-                    <kbd className="ms-auto rounded-md border border-line bg-surface2 px-1.5 py-0.5 font-mono text-xs" dir="ltr">Ctrl K</kbd>
+                    <kbd className="ms-auto rounded-md border border-line bg-surface2 px-2 py-0.5 font-mono text-xs" dir="ltr">Ctrl K</kbd>
                   </button>
                   {activeSubFeature === "home" ? (
                     <>
                       <button
                         type="button"
                         onClick={() => { setMoreOpen(false); selectSubFeature("users", "add_student"); }}
-                        className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-ink hover:bg-surface2"
+                        className="flex w-full cursor-pointer items-center gap-2 rounded-[12px] px-4 py-2 text-xs font-semibold text-ink hover:bg-surface2"
                       >
                         <UserPlus size={14} className="text-brand" />
                         إضافة طالب
@@ -3627,7 +3638,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                       <button
                         type="button"
                         onClick={() => { setMoreOpen(false); selectSubFeature("billing_codes", "manual_payment"); }}
-                        className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-ink hover:bg-surface2"
+                        className="flex w-full cursor-pointer items-center gap-2 rounded-[12px] px-4 py-2 text-xs font-semibold text-ink hover:bg-surface2"
                       >
                         <CreditCard size={14} className="text-brand" />
                         دفع سنتر
@@ -3637,7 +3648,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                   <button
                     type="button"
                     onClick={() => { setMoreOpen(false); toggleAutoRefresh(); }}
-                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-ink hover:bg-surface2"
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-[12px] px-4 py-2 text-xs font-semibold text-ink hover:bg-surface2"
                   >
                     <Zap size={14} className="text-brand" />
                     {autoRefresh ? "إيقاف التحديث التلقائي" : "تحديث تلقائي"}
@@ -3645,12 +3656,12 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                   <Link
                     href="/courses"
                     onClick={() => setMoreOpen(false)}
-                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-ink hover:bg-surface2"
+                    className="flex w-full items-center gap-2 rounded-[12px] px-4 py-2 text-xs font-semibold text-ink hover:bg-surface2"
                   >
                     <ExternalLink size={14} className="text-brand" />
                     عرض المنصة كطالب
                   </Link>
-                  <p className="flex items-center gap-2 px-3 py-1.5 text-[11px] text-muted">
+                  <p className="flex items-center gap-2 px-4 py-2 text-[11px] text-muted">
                     <Timer size={13} />
                     آخر تحديث {relativeTime(lastRefreshed.toISOString())}
                   </p>
@@ -3663,7 +3674,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             type="button"
             onClick={refreshNow}
             aria-label="تحديث البيانات من السيرفر"
-            className="inline-flex size-11 cursor-pointer items-center justify-center rounded-xl border border-line bg-surface text-xs font-semibold text-ink transition-colors hover:bg-surface2 sm:h-auto sm:w-auto sm:gap-1.5 sm:px-3.5 sm:py-2"
+            className="inline-flex size-11 cursor-pointer items-center justify-center rounded-[12px] border border-line bg-surface text-xs font-semibold text-ink transition-colors hover:bg-surface2 sm:h-auto sm:w-auto sm:gap-2 sm:px-4.5 sm:py-2"
           >
             <RefreshCw size={14} className="text-brand" />
             <span className="hidden sm:inline">تحديث</span>
@@ -3674,7 +3685,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             type="button"
             onClick={() => selectSubFeature("billing_codes", "create_codes")}
             aria-label="توليد أكواد تفعيل"
-            className="inline-flex size-11 cursor-pointer items-center justify-center rounded-xl bg-brand text-xs font-semibold text-white shadow-sm transition-all hover:brightness-110 sm:h-auto sm:w-auto sm:gap-1.5 sm:px-3.5 sm:py-2"
+            className="inline-flex size-11 cursor-pointer items-center justify-center rounded-[12px] bg-brand text-xs font-semibold text-white shadow-sm transition-all hover:brightness-110 sm:h-auto sm:w-auto sm:gap-2 sm:px-4.5 sm:py-2"
           >
             <Sparkles size={14} />
             <span className="hidden sm:inline">توليد أكواد</span>
@@ -3682,7 +3693,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           <button
             type="button"
             onClick={() => selectSubFeature("users", "add_student")}
-            className="hidden cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-surface2 px-3.5 py-2 text-xs font-semibold text-ink transition-all hover:bg-line sm:inline-flex"
+            className="hidden cursor-pointer items-center gap-2 rounded-[12px] border border-line bg-surface2 px-4.5 py-2 text-xs font-semibold text-ink transition-all hover:bg-line sm:inline-flex"
           >
             <UserPlus size={14} className="text-brand" />
             <span>إضافة طالب</span>
@@ -3690,7 +3701,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           <button
             type="button"
             onClick={() => selectSubFeature("billing_codes", "manual_payment")}
-            className="hidden cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-surface2 px-3.5 py-2 text-xs font-semibold text-ink transition-all hover:bg-line sm:inline-flex"
+            className="hidden cursor-pointer items-center gap-2 rounded-[12px] border border-line bg-surface2 px-4.5 py-2 text-xs font-semibold text-ink transition-all hover:bg-line sm:inline-flex"
           >
             <CreditCard size={14} className="text-brand" />
             <span>دفع سنتر</span>
@@ -3703,8 +3714,8 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       {/* ── GLOBAL SEARCH & DATA EXPORT BAR ── */}
       <div
         className={cn(
-          "flex flex-row items-center gap-2 rounded-2xl border border-line bg-surface p-2 shadow-xs",
-          "sm:gap-3 sm:p-3"
+          "flex flex-row items-center gap-2 rounded-[16px] border border-line bg-surface p-2 shadow-xs",
+          "sm:gap-4 sm:p-4"
         )}
       >
         <div className="relative w-full flex-1">
@@ -3743,7 +3754,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               variant="outline"
               size="sm"
               aria-label="تصدير الطلاب"
-              className="w-11 shrink-0 justify-center px-0 text-xs sm:w-auto sm:px-3.5"
+              className="w-11 shrink-0 justify-center px-0 text-xs sm:w-auto sm:px-4.5"
             >
               <Download size={15} className="text-brand" />
               <span className="hidden sm:inline">تصدير الطلاب</span>
@@ -3775,7 +3786,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               variant="outline"
               size="sm"
               aria-label="تصدير الأكواد"
-              className="w-11 shrink-0 justify-center px-0 text-xs sm:w-auto sm:px-3.5"
+              className="w-11 shrink-0 justify-center px-0 text-xs sm:w-auto sm:px-4.5"
             >
               <Download size={15} className="text-brand" />
               <span className="hidden sm:inline">تصدير الأكواد</span>
@@ -3805,7 +3816,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               variant="outline"
               size="sm"
               aria-label="تصدير الكورسات"
-              className="w-11 shrink-0 justify-center px-0 text-xs sm:w-auto sm:px-3.5"
+              className="w-11 shrink-0 justify-center px-0 text-xs sm:w-auto sm:px-4.5"
             >
               <Download size={15} className="text-brand" />
               <span className="hidden sm:inline">تصدير الكورسات</span>
@@ -3839,7 +3850,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               variant="outline"
               size="sm"
               aria-label="تصدير النتائج"
-              className="w-11 shrink-0 justify-center px-0 text-xs sm:w-auto sm:px-3.5"
+              className="w-11 shrink-0 justify-center px-0 text-xs sm:w-auto sm:px-4.5"
             >
               <Download size={15} className="text-brand" />
               <span className="hidden sm:inline">تصدير النتائج</span>
@@ -3859,7 +3870,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">
-            <Card className="space-y-3 border-brand/20 bg-surface p-5">
+            <Card className="space-y-4 border-brand/20 bg-surface p-6">
               <div className="flex items-center gap-2 text-base font-semibold text-brand">
                 <Sparkles size={18} /> تفعيل فوري سريع
               </div>
@@ -3870,7 +3881,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 تفعيل اشتراك طالب الآن
               </Button>
             </Card>
-            <Card className="space-y-3 p-5">
+            <Card className="space-y-4 p-6">
               <div className="flex items-center gap-2 text-base font-semibold text-ink">
                 <GraduationCap size={18} className="text-[var(--gold-ink)]" /> بنك الأسئلة والامتحانات
               </div>
@@ -3881,7 +3892,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 إدارة الامتحانات والأسئلة
               </Button>
             </Card>
-            <Card className="space-y-3 p-5">
+            <Card className="space-y-4 p-6">
               <div className="flex items-center gap-2 text-base font-semibold text-ink">
                 <KeyRound size={18} className="text-brand" /> أكواد السنتر والشحن
               </div>
@@ -3895,7 +3906,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <Card className="space-y-4 p-5">
+            <Card className="space-y-4 p-6">
               <div className="flex items-center justify-between">
                 <h3 className="flex items-center gap-2 type-card-heading">
                   <Receipt size={16} className="text-brand" /> أحدث عمليات الشراء والاشتراك
@@ -3907,7 +3918,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               ) : (
                 <div className="divide-y divide-line/60">
                   {overview.recentOrders.map((o) => (
-                    <div key={o.id} className="flex items-center justify-between py-2.5 text-xs">
+                    <div key={o.id} className="flex items-center justify-between py-2 text-xs">
                       <div>
                         <p className="font-semibold text-ink">{o.studentName}</p>
                         <p className="text-xs text-muted">{o.courseTitle}</p>
@@ -3924,7 +3935,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               )}
             </Card>
 
-            <Card className="space-y-4 p-5">
+            <Card className="space-y-4 p-6">
               <div className="flex items-center justify-between">
                 <h3 className="flex items-center gap-2 type-card-heading">
                   <Clock size={16} className="text-[var(--gold-ink)]" /> سجل تدقيق العمليات الأخير
@@ -3938,7 +3949,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               ) : (
                 <div className="divide-y divide-line/60">
                   {overview.recentAudit.map((a) => (
-                    <div key={a.id} className="flex items-center justify-between py-2.5 text-xs">
+                    <div key={a.id} className="flex items-center justify-between py-2 text-xs">
                       <div>
                         <p className="font-semibold text-ink">{actionLabel(a.action)}</p>
                         <p className="text-xs text-muted">
@@ -4203,7 +4214,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 placeholder="مثال: الرياضيات البحتة - الصف الثالث الثانوي"
               />
             </Field>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-4">
               <Field label="الرابط اللاتيني (Slug)" hint="يستخدم في رابط صفحة الكورس">
                 <Input
                   required
@@ -4225,7 +4236,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 />
               </Field>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-4">
               <Field label="الصف الدراسي">
                 <Select value={cGrade} onChange={(e) => setCGrade(e.target.value)}>
                   {grades.map((g) => (
@@ -4253,7 +4264,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 placeholder="شرح شامل وتفصيلي للمنهج مع حل اختبارات بنك الأسئلة والتدريبات..."
               />
             </Field>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto]">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto]">
               <Field label="رابط صورة الغلاف (اختياري)" hint="تظهر على كارت الكورس في صفحة الكورسات — اتركه فارغاً للغلاف التلقائي">
                 <Input
                   dir="ltr"
@@ -4268,13 +4279,13 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                   <img
                     src={cCover}
                     alt="معاينة الغلاف"
-                    className="h-16 w-28 rounded-xl border border-line object-cover"
+                    className="h-16 w-28 rounded-[12px] border border-line object-cover"
                     onError={(e) => ((e.target as HTMLImageElement).style.opacity = "0.2")}
                   />
                 </div>
               ) : null}
             </div>
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface2/50 p-3.5 transition-colors hover:border-brand/40">
+            <label className="flex cursor-pointer items-start gap-4 rounded-[12px] border border-line bg-surface2/50 p-4.5 transition-colors hover:border-brand/40">
               <input
                 type="checkbox"
                 checked={cSequential}
@@ -4301,14 +4312,14 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
 
       {activeCategory === "academic" && activeSubFeature === "videos_manage" && (
         <div className="space-y-4">
-          <Card className="flex flex-wrap items-center justify-between gap-3 p-5">
+          <Card className="flex flex-wrap items-center justify-between gap-4 p-6">
             <SectionHeader
               icon={Film}
               title="إدارة الفيديوهات والمحاضرات"
               count={localCourses.length}
               hint="اختر كورساً لفتح لوحة التخصيص الكاملة: ترتيب الدروس والمحاضرات وحد المشاهدات"
             />
-            <span className="rounded-xl border border-line bg-surface2 px-3 py-2 text-xs font-medium text-muted">
+            <span className="rounded-[12px] border border-line bg-surface2 px-4 py-2 text-xs font-semibold text-muted">
               اترك حقل المشاهدات فارغاً = غير محدود
             </span>
           </Card>
@@ -4333,10 +4344,10 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                     key={course.id}
                     type="button"
                     onClick={() => setContentCourseId(course.id)}
-                    className="group flex cursor-pointer flex-col gap-3 rounded-2xl border border-line bg-surface p-4 text-start shadow-card transition-all hover:border-brand/50 hover:shadow-lift"
+                    className="group flex cursor-pointer flex-col gap-4 rounded-[16px] border border-line bg-surface p-4 text-start shadow-card transition-all hover:border-brand/50 hover:shadow-lift"
                   >
-                    <div className="flex items-center gap-3">
-                      <span className="relative block size-14 shrink-0 overflow-hidden rounded-xl border border-line bg-surface2">
+                    <div className="flex items-center gap-4">
+                      <span className="relative block size-14 shrink-0 overflow-hidden rounded-[12px] border border-line bg-surface2">
                         {course.coverImageUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={course.coverImageUrl} alt="" className="size-full object-cover" />
@@ -4352,22 +4363,22 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="rounded-lg bg-surface2 px-2.5 py-1 text-xs font-semibold tabular-nums text-muted">
+                      <span className="rounded-[8px] bg-surface2 px-2 py-1 text-xs font-semibold tabular-nums text-muted">
                         <Layers size={11} className="me-1 inline text-brand" />
                         {lessonsTotal} درس
                       </span>
-                      <span className="rounded-lg bg-surface2 px-2.5 py-1 text-xs font-semibold tabular-nums text-muted">
+                      <span className="rounded-[8px] bg-surface2 px-2 py-1 text-xs font-semibold tabular-nums text-muted">
                         <Film size={11} className="me-1 inline text-brand" />
                         {videosTotal} فيديو
                       </span>
                       {course.requireSequentialProgress && (
-                        <span className="rounded-lg bg-success/10 px-2.5 py-1 text-xs font-semibold text-success">
+                        <span className="rounded-[8px] bg-success/10 px-2 py-1 text-xs font-semibold text-success">
                           <Link2 size={11} className="me-1 inline" />
                           متسلسل
                         </span>
                       )}
                     </div>
-                    <span className="mt-auto inline-flex items-center gap-1.5 border-t border-line pt-3 text-xs font-bold text-brand">
+                    <span className="mt-auto inline-flex items-center gap-2 border-t border-line pt-3 text-xs font-bold text-brand">
                       فتح لوحة تخصيص الكورس
                       <ArrowUp size={13} className="-rotate-90 transition-transform group-hover:-translate-x-0.5" />
                     </span>
@@ -4395,7 +4406,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
         <div className="space-y-6">
           <Card className="space-y-4 p-6">
             <SectionHeader icon={Layers} title="المراحل الدراسية" count={localStages.length} hint="أضف ورتّب المراحل التي تُبنى عليها الصفوف والمسارات" />
-            <form onSubmit={handleAddStage} className="grid gap-3 rounded-2xl border border-line bg-surface2/50 p-4 sm:grid-cols-[1fr_180px_100px_auto]">
+            <form onSubmit={handleAddStage} className="grid gap-4 rounded-[16px] border border-line bg-surface2/50 p-4 sm:grid-cols-[1fr_180px_100px_auto]">
               <Field label="اسم المرحلة">
                 <Input required value={stageName} onChange={(e) => setStageName(e.target.value)} placeholder="مثال: المرحلة الإعدادية" />
               </Field>
@@ -4434,7 +4445,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                   });
                 }}
                 renderItem={(s, handleProps) => (
-                  <div className="flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface p-2">
+                  <div className="flex flex-wrap items-center gap-2 rounded-[8px] border border-line bg-surface p-2">
                     <button type="button" {...handleProps} aria-label="اسحب لإعادة الترتيب" title="اسحب">
                       <GripVertical size={14} />
                     </button>
@@ -4445,7 +4456,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                         if (v && v !== s.name) handleUpdateStage(s, { name: v });
                       }}
                       aria-label={`اسم المرحلة ${s.name}`}
-                      className="h-9 flex-1 rounded-lg border border-line bg-surface px-2.5 text-sm font-semibold text-ink outline-none transition-colors focus:border-brand"
+                      className="h-9 flex-1 rounded-[8px] border border-line bg-surface px-2 text-sm font-semibold text-ink outline-none transition-colors focus:border-brand"
                     />
                     <span className="font-mono text-xs text-muted" dir="ltr">/{s.slug}</span>
                     <input
@@ -4457,13 +4468,13 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                         if (!isNaN(v) && v !== s.sortOrder) handleUpdateStage(s, { sortOrder: v });
                       }}
                       aria-label={`ترتيب المرحلة ${s.name}`}
-                      className="h-9 w-16 rounded-lg border border-line bg-surface px-2 text-center text-sm tabular-nums text-ink outline-none transition-colors focus:border-brand"
+                      className="h-9 w-16 rounded-[8px] border border-line bg-surface px-2 text-center text-sm tabular-nums text-ink outline-none transition-colors focus:border-brand"
                     />
                     <button
                       type="button"
                       onClick={() => requestDeleteStage(s)}
                       aria-label={`حذف المرحلة ${s.name}`}
-                      className="inline-flex cursor-pointer items-center rounded-lg border border-line px-2 py-1.5 text-xs text-muted transition-colors hover:border-danger/50 hover:text-danger"
+                      className="inline-flex cursor-pointer items-center rounded-[8px] border border-line px-2 py-2 text-xs text-muted transition-colors hover:border-danger/50 hover:text-danger"
                     >
                       <Trash2 size={12} />
                     </button>
@@ -4475,9 +4486,9 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
 
           <Card className="space-y-4 p-6">
             <SectionHeader icon={GraduationCap} title="الصفوف الدراسية المسجلة" count={grades.length} hint="الصفوف المرتبطة بالنظام الأكاديمي" />
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-3">
               {grades.map((g) => (
-                <div key={g.id} className="space-y-1 rounded-xl border border-line bg-surface2 p-4">
+                <div key={g.id} className="space-y-1 rounded-[12px] border border-line bg-surface2 p-4">
                   <p className="font-semibold text-ink">{g.name}</p>
                 </div>
               ))}
@@ -4518,13 +4529,13 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               <p className="text-xs text-muted">استخدم النموذج أدناه لإنشاء أول مجموعة (مثلاً: تدريبي / تشخيصي / نهائي)</p>
             </div>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {examGroups
                 .filter((g) => !examCourseId || g.courseId === examCourseId)
                 .map((g) => {
                   const courseTitle = localCourses.find((c) => c.id === g.courseId)?.title ?? "";
                   return (
-                    <div key={g.id} className="rounded-xl border border-line bg-surface2/40 p-3">
+                    <div key={g.id} className="rounded-[12px] border border-line bg-surface2/40 p-4">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="truncate text-sm font-bold text-ink">{g.name}</p>
@@ -4580,7 +4591,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 pushToast("err", json?.error?.message ?? "فشل");
               }
             }}
-            className="grid gap-2 rounded-xl border border-line bg-surface2/30 p-3 sm:grid-cols-[1fr_1fr_auto]"
+            className="grid gap-2 rounded-[12px] border border-line bg-surface2/30 p-4 sm:grid-cols-[1fr_1fr_auto]"
           >
             <Input id="newGroupName" aria-label="اسم مجموعة الامتحانات" placeholder="اسم المجموعة (مثلاً: تدريبي، تشخيصي، نهائي)" className="h-9 text-sm" />
             <Select
@@ -4688,7 +4699,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 placeholder="امتحان تفاضل وتكامل - الوحدة الأولى (النهايات والاتصال)"
               />
             </Field>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-4">
               <Field label="المقرر الدراسي المرتبط">
                 <Select value={examCourseId} onChange={(e) => setExamCourseId(e.target.value)}>
                   {courses.map((c) => (
@@ -4712,7 +4723,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 </Select>
               </Field>
             </div>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-4">
               <Field label="مدة الامتحان (دقيقة)">
                 <Input required type="number" dir="ltr" min="5" max="300" value={examDuration} onChange={(e) => setExamDuration(e.target.value)} />
               </Field>
@@ -4723,7 +4734,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 <Input type="number" dir="ltr" min="1" max="20" placeholder="∞" value={examMaxAttempts} onChange={(e) => setExamMaxAttempts(e.target.value)} />
               </Field>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-4">
               <Field label="وقت لكل سؤال (ثانية، فاضي = مفتوح)">
                 <Input type="number" dir="ltr" min="10" max="3600" placeholder="∞" value={examPerQuestionSec} onChange={(e) => setExamPerQuestionSec(e.target.value)} />
               </Field>
@@ -4738,7 +4749,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 </Select>
               </Field>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-4">
               <Field label="متاح من" hint="بتوقيت القاهرة">
                 <Input type="datetime-local" value={examAvailableFrom} onChange={(e) => setExamAvailableFrom(e.target.value)} />
               </Field>
@@ -4746,7 +4757,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 <Input type="datetime-local" value={examAvailableUntil} onChange={(e) => setExamAvailableUntil(e.target.value)} />
               </Field>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-4">
               <Field label="امتحان مسبق مطلوب (اختياري)">
                 <Select value={examPrerequisiteId} onChange={(e) => setExamPrerequisiteId(e.target.value)}>
                   <option value="">— بدون شرط —</option>
@@ -4758,17 +4769,17 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 </Select>
               </Field>
               <div className="space-y-2 pt-1">
-                <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-ink">
+                <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-ink">
                   <input type="checkbox" checked={examShuffle} onChange={(e) => setExamShuffle(e.target.checked)} className="rounded accent-brand" />
                   خلط ترتيب الأسئلة
                 </label>
-                <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-ink">
+                <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-ink">
                   <input type="checkbox" checked={examShowResults} onChange={(e) => setExamShowResults(e.target.checked)} className="rounded accent-brand" />
                   عرض النتيجة فوراً للطالب
                 </label>
               </div>
             </div>
-            <label className="flex cursor-pointer items-center gap-2 pt-1 text-xs font-medium text-ink">
+            <label className="flex cursor-pointer items-center gap-2 pt-1 text-xs font-semibold text-ink">
               <input
                 type="checkbox"
                 checked={examIsPublished}
@@ -4868,7 +4879,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 ))}
               </Select>
             </Field>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-4">
               <Field label="الفرع">
                 <Select value={qSubjectId} onChange={(e) => setQSubjectId(e.target.value)}>
                   {subjects.map((s) => (
@@ -4891,7 +4902,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 placeholder="إذا كانت س + ص = 10 و س² - ص² = 40، فما هي قيمة س - ص؟"
               />
             </Field>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
               <Field label="الخيار الأول (1)">
                 <Input required value={qOpt1} onChange={(e) => setQOpt1(e.target.value)} placeholder="4" />
               </Field>
@@ -4960,7 +4971,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               ))}
             </Select>
           </Field>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <Field label="الفرع">
               <Select value={bulkSubjectId} onChange={(e) => setBulkSubjectId(e.target.value)}>
                 {subjects.map((s) => (
@@ -4974,7 +4985,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               <Input value={bulkTopic} onChange={(e) => setBulkTopic(e.target.value)} placeholder="عام" />
             </Field>
           </div>
-          <div className="rounded-xl border border-line bg-surface2/60 p-3.5 text-sm leading-relaxed text-muted">
+          <div className="rounded-[12px] border border-line bg-surface2/60 p-4.5 text-sm leading-relaxed text-muted">
             <p className="font-semibold text-ink">صيغة كل سؤال:</p>
             <p>
               سطر السؤال (يمكن أن يبدأ بترقيم)، ثم كل خيار في سطر، ثم سطر{" "}
@@ -4996,7 +5007,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           {bulkResult && (
             <div
               className={cn(
-                "rounded-xl border p-4 text-sm leading-relaxed",
+                "rounded-[12px] border p-4 text-sm leading-relaxed",
                 bulkResult.added > 0 ? "border-success/30 bg-success/10" : "border-danger/30 bg-danger/10"
               )}
               role="status"
@@ -5052,7 +5063,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 </Field>
               )}
               {codeKind === "course_access" && (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-4">
                   <Field label="السنتر (اختياري)">
                     <Select value={codeCenterId} onChange={(e) => { setCodeCenterId(e.target.value); setCodeCenterGroupId(""); }} className="h-10 text-xs">
                       <option value="">بدون سنتر</option>
@@ -5072,7 +5083,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                   <Input required type="number" dir="ltr" min="5" value={codeAmount} onChange={(e) => setCodeAmount(e.target.value)} placeholder="150" />
                 </Field>
               )}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-4">
                 <Field label="بادئة الكود (Prefix)">
                   <Input required dir="ltr" value={codePrefix} onChange={(e) => setCodePrefix(e.target.value.toUpperCase())} placeholder="MATH" />
                 </Field>
@@ -5080,7 +5091,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                   <Input required type="number" dir="ltr" min="1" max="100" value={codeCount} onChange={(e) => setCodeCount(e.target.value)} />
                 </Field>
               </div>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-3 gap-4">
                 {codeKind === "course_percent" && (
                   <Field label="نسبة الخصم %">
                     <Input required type="number" dir="ltr" min="1" max="100" value={codePercent} onChange={(e) => setCodePercent(e.target.value)} />
@@ -5114,14 +5125,14 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                         navigator.clipboard.writeText(generatedCodes.join("\n"));
                         pushToast("ok", "تم نسخ جميع الأكواد إلى الحافظة بنجاح!");
                       }}
-                      className="flex cursor-pointer items-center gap-1 text-xs font-semibold text-brand hover:underline"
+                      className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-brand hover:underline"
                     >
                       <Copy size={13} /> نسخ الكل
                     </button>
                     <button
                       type="button"
                       onClick={() => setPrintVouchersModal(generatedCodes)}
-                      className="flex cursor-pointer items-center gap-1 text-xs font-semibold text-[var(--gold-ink)] hover:underline"
+                      className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[var(--gold-ink)] hover:underline"
                     >
                       <Printer size={13} /> بطاقات السنتر
                     </button>
@@ -5135,9 +5146,9 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 <p className="text-base">حدد الخيارات واضغط «توليد وحفظ» لإنشاء الأكواد وعرضها.</p>
               </div>
             ) : (
-              <div className="custom-scrollbar grid max-h-96 gap-2.5 overflow-y-auto sm:grid-cols-2">
+              <div className="custom-scrollbar grid max-h-96 gap-2 overflow-y-auto sm:grid-cols-2">
                 {generatedCodes.map((code, idx) => (
-                  <div key={code} className="flex items-center justify-between rounded-xl border border-line bg-surface2 p-2.5">
+                  <div key={code} className="flex items-center justify-between rounded-[12px] border border-line bg-surface2 p-2.5">
                     <span className="select-all font-mono text-xs font-semibold text-ink" dir="ltr">
                       {code}
                     </span>
@@ -5232,7 +5243,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 ))}
               </Select>
             </Field>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-4">
               <Field label="طريقة الدفع">
                 <Select value={mpMethod} onChange={(e) => setMpMethod(e.target.value as typeof mpMethod)}>
                   <option value="center_cash">نقداً بالسنتر</option>
@@ -5260,13 +5271,13 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             count={paymentRequests.filter((r) => r.status === "pending").length}
             hint="راجع إيصال التحويل ثم أصدر كود شحن رصيد أو كود تفعيل كورس — يصل الطالب عبر الإشعارات"
             actions={
-              <div className="flex gap-1.5">
+              <div className="flex gap-2">
                 {(["pending", "approved", "rejected", "all"] as const).map((f) => (
                   <button
                     key={f}
                     type="button"
                     onClick={() => setPrFilter(f)}
-                    className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
+                    className={`cursor-pointer rounded-full px-4 py-2 text-xs font-bold transition-colors ${
                       prFilter === f ? "bg-brand text-white" : "bg-surface2 text-muted hover:text-ink"
                     }`}
                   >
@@ -5285,25 +5296,25 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               <p className="text-base">لا توجد طلبات في هذه القائمة.</p>
             </div>
           ) : (
-            <div className="grid gap-3 lg:grid-cols-2">
+            <div className="grid gap-4 lg:grid-cols-2">
               {paymentRequests
                 .filter((r) => prFilter === "all" || r.status === prFilter)
                 .map((r) => {
                   const kind = prIssueKind[r.id] ?? "wallet_balance";
                   const busy = prBusyId === r.id;
                   return (
-                    <div key={r.id} className="space-y-3 rounded-2xl border border-line bg-surface2/40 p-4">
+                    <div key={r.id} className="space-y-4 rounded-[16px] border border-line bg-surface2/40 p-4">
                       {/* student + request meta */}
-                      <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start justify-between gap-4">
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-extrabold text-ink">{r.studentName}</p>
+                          <p className="truncate text-sm font-bold text-ink">{r.studentName}</p>
                           <p className="truncate font-mono text-xs text-muted" dir="ltr">
                             {r.studentEmail}
                             {r.studentPhone ? ` · ${r.studentPhone}` : ""}
                           </p>
                         </div>
                         <span
-                          className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${
+                          className={`shrink-0 rounded-full px-2 py-1 text-xs font-bold ${
                             r.status === "pending"
                               ? "bg-amber-500/15 text-amber-600"
                               : r.status === "approved"
@@ -5329,13 +5340,13 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                         href={`/api/v1/admin/payment-requests/${r.id}/screenshot`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-brand hover:underline"
+                        className="inline-flex items-center gap-2 text-xs font-bold text-brand hover:underline"
                       >
                         <ImageIcon size={13} /> عرض إيصال التحويل
                       </a>
 
                       {r.status === "approved" && r.issuedCode ? (
-                        <div className="flex items-center justify-between gap-2 rounded-xl border border-success/30 bg-success/10 px-3 py-2">
+                        <div className="flex items-center justify-between gap-2 rounded-[12px] border border-success/30 bg-success/10 px-4 py-2">
                           <span className="select-all font-mono text-xs font-bold text-success" dir="ltr">
                             {r.issuedCode}
                           </span>
@@ -5346,7 +5357,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                               setPrCopiedId(r.id);
                               setTimeout(() => setPrCopiedId(null), 1500);
                             }}
-                            className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-success hover:underline"
+                            className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-success hover:underline"
                           >
                             {prCopiedId === r.id ? <Check size={12} /> : <Copy size={12} />} نسخ
                           </button>
@@ -5360,7 +5371,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                       {/* actions for pending */}
                       {r.status === "pending" ? (
                         prRejectOpen === r.id ? (
-                          <div className="space-y-2 rounded-xl border border-danger/30 bg-danger/5 p-3">
+                          <div className="space-y-2 rounded-[12px] border border-danger/30 bg-danger/5 p-4">
                             <Input
                               placeholder="سبب الرفض (يظهر للطالب)"
                               value={prRejectNote}
@@ -5378,11 +5389,11 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                           </div>
                         ) : (
                           <div className="space-y-2.5 border-t border-line pt-3">
-                            <div className="flex gap-1.5">
+                            <div className="flex gap-2">
                               <button
                                 type="button"
                                 onClick={() => setPrIssueKind({ ...prIssueKind, [r.id]: "wallet_balance" })}
-                                className={`flex-1 cursor-pointer rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${
+                                className={`flex-1 cursor-pointer rounded-[12px] border px-4 py-2 text-xs font-bold transition-colors ${
                                   kind === "wallet_balance"
                                     ? "border-brand bg-neon-lime-soft text-brand"
                                     : "border-line text-muted hover:text-ink"
@@ -5393,7 +5404,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                               <button
                                 type="button"
                                 onClick={() => setPrIssueKind({ ...prIssueKind, [r.id]: "course_access" })}
-                                className={`flex-1 cursor-pointer rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${
+                                className={`flex-1 cursor-pointer rounded-[12px] border px-4 py-2 text-xs font-bold transition-colors ${
                                   kind === "course_access"
                                     ? "border-brand bg-neon-lime-soft text-brand"
                                     : "border-line text-muted hover:text-ink"
@@ -5518,32 +5529,75 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       )}
 
       {activeCategory === "users" && activeSubFeature === "users_table" && (
-        <Card className="space-y-4 p-6">
-          <SectionHeader
-            icon={Users}
-            title="مستخدمو وطلاب المنصة"
-            count={filteredUsers.length}
-            hint="تعديل الرتب، تجميد/تفعيل الحسابات، وشحن وتعديل رصيد المحفظة"
-            actions={
-              <>
-                <Select value={userRoleFilter} onChange={(e) => setUserRoleFilter(e.target.value)} aria-label="فلتر رتبة المستخدم" className="h-9 w-28 text-xs">
-                  <option value="all">كل الرتب</option>
-                  <option value="student">طلاب</option>
-                  <option value="teacher">معلمون</option>
-                  <option value="admin">مديرون</option>
-                  <option value="assistant">مشرفون</option>
-                </Select>
-                <Select value={userStatusFilter} onChange={(e) => setUserStatusFilter(e.target.value)} aria-label="فلتر حالة المستخدم" className="h-9 w-28 text-xs">
-                  <option value="all">كل الحالات</option>
-                  <option value="active">نشط فقط</option>
-                  <option value="inactive">مجمد فقط</option>
-                </Select>
-                <Button onClick={() => setActiveSubFeature("add_student")} variant="primary" size="sm">
-                  <UserPlus size={14} /> إضافة طالب
-                </Button>
-              </>
-            }
-          />
+        <Card className="space-y-4 p-4 sm:p-6">
+          {/* One toolbar, one card: the screen title lives in the page header,
+              so the card carries the tools and the count - nothing else. */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative min-w-0 flex-1">
+              <Search size={15} className="absolute end-3 top-1/2 -translate-y-1/2 text-muted" />
+              <Input
+                type="search"
+                value={globalSearch}
+                onChange={(e) => setGlobalSearch(e.target.value)}
+                placeholder="ابحث بالاسم أو البريد أو الموبايل…"
+                aria-label="بحث في المستخدمين"
+                className="h-11 w-full pe-9 text-sm"
+              />
+            </div>
+            <div className="hidden items-center gap-2 md:flex">
+              <Select value={userRoleFilter} onChange={(e) => setUserRoleFilter(e.target.value)} aria-label="فلتر رتبة المستخدم" className="h-11 w-32 text-sm">
+                <option value="all">كل الرتب</option>
+                <option value="student">طلاب</option>
+                <option value="teacher">معلمون</option>
+                <option value="admin">مديرون</option>
+                <option value="assistant">مشرفون</option>
+              </Select>
+              <Select value={userStatusFilter} onChange={(e) => setUserStatusFilter(e.target.value)} aria-label="فلتر حالة المستخدم" className="h-11 w-32 text-sm">
+                <option value="all">كل الحالات</option>
+                <option value="active">نشط فقط</option>
+                <option value="inactive">مجمد فقط</option>
+              </Select>
+            </div>
+            {/* Phone: one control instead of two full-width filters. */}
+            <button
+              type="button"
+              onClick={() => setUsersFiltersOpen((v) => !v)}
+              aria-expanded={usersFiltersOpen}
+              aria-controls="users-filters"
+              className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-[12px] border border-line bg-surface px-4 text-sm font-semibold text-ink md:hidden"
+            >
+              <SlidersHorizontal size={15} className="text-brand" />
+              فلاتر
+              {activeUserFilterCount > 0 && (
+                <span className="grid size-5 place-items-center rounded-full bg-brand text-[11px] font-bold text-white">{activeUserFilterCount}</span>
+              )}
+            </button>
+            <Button onClick={() => setActiveSubFeature("add_student")} variant="primary" size="sm" className="h-11 shrink-0">
+              <UserPlus size={15} /> إضافة طالب
+            </Button>
+          </div>
+          {usersFiltersOpen ? (
+            <div id="users-filters" className="flex flex-col gap-2 md:hidden">
+              <Select value={userRoleFilter} onChange={(e) => setUserRoleFilter(e.target.value)} aria-label="فلتر رتبة المستخدم" className="h-11 w-full text-sm">
+                <option value="all">كل الرتب</option>
+                <option value="student">طلاب</option>
+                <option value="teacher">معلمون</option>
+                <option value="admin">مديرون</option>
+                <option value="assistant">مشرفون</option>
+              </Select>
+              <Select value={userStatusFilter} onChange={(e) => setUserStatusFilter(e.target.value)} aria-label="فلتر حالة المستخدم" className="h-11 w-full text-sm">
+                <option value="all">كل الحالات</option>
+                <option value="active">نشط فقط</option>
+                <option value="inactive">مجمد فقط</option>
+              </Select>
+            </div>
+          ) : null}
+          <div className="flex items-center justify-between gap-2 text-xs text-muted">
+            <span>
+              <span className="font-bold tabular-nums text-ink">{filteredUsers.length}</span> مستخدم
+            </span>
+            <span className="hidden sm:inline">تعديل الرتب · تجميد/تفعيل · شحن المحفظة</span>
+          </div>
           <AdminTable
             columns={userColumns}
             rows={filteredUsers}
@@ -5551,7 +5605,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             mobileTitle={(u) => (
               <div>
                 <p className="font-semibold text-ink">{u.name}</p>
-                <span className="flex items-center gap-1 text-xs text-muted">
+                <span className="flex items-center gap-2 text-xs text-muted">
                   <span dir="ltr">{u.email}</span>
                   <button
                     type="button"
@@ -5585,7 +5639,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             <Field label="الاسم الرباعي للطالب">
               <Input required value={newStudentName} onChange={(e) => setNewStudentName(e.target.value)} placeholder="أحمد محمد السيد علي" />
             </Field>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-4">
               <Field label="البريد الإلكتروني">
                 <Input required type="email" dir="ltr" value={newStudentEmail} onChange={(e) => setNewStudentEmail(e.target.value)} placeholder="student@gmail.com" />
               </Field>
@@ -5616,7 +5670,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 // students were listed here as if they were staff.
                 .filter((u) => isAdminRole(u.role))
                 .map((admin) => (
-                  <div key={admin.id} className="flex items-center justify-between py-3 text-xs">
+                  <div key={admin.id} className="flex items-center justify-between py-4 text-xs">
                     <div>
                       <p className="font-semibold text-ink">{admin.name}</p>
                       <p className="text-muted" dir="ltr">{admin.email}</p>
@@ -5673,9 +5727,9 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           {cgFormOpen && (
             <form
               onSubmit={createCommunityGroup}
-              className="space-y-3 rounded-xl border border-brand/40 bg-brand/5 p-4"
+              className="space-y-4 rounded-[12px] border border-brand/40 bg-brand/5 p-4"
             >
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="اسم المجموعة">
                   <Input required value={cgName} onChange={(e) => setCgName(e.target.value)} placeholder="مثال: جروب الفائقين" />
                 </Field>
@@ -5716,7 +5770,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               <Field label="الوصف">
                 <Input value={cgDescription} onChange={(e) => setCgDescription(e.target.value)} placeholder="وصف مختصر للمجموعة" />
               </Field>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="رابط صورة الغلاف (اختياري)">
                   <Input dir="ltr" value={cgCover} onChange={(e) => setCgCover(e.target.value)} placeholder="https://..." />
                 </Field>
@@ -5724,7 +5778,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                   <Input type="number" min="0" value={cgSortOrder} onChange={(e) => setCgSortOrder(e.target.value)} />
                 </Field>
               </div>
-              <label className="flex items-center gap-2 text-xs font-medium text-ink">
+              <label className="flex items-center gap-2 text-xs font-semibold text-ink">
                 <input type="checkbox" checked={cgModeration} onChange={(e) => setCgModeration(e.target.checked)} className="rounded accent-brand" />
                 تتطلب مراجعة المشرفين قبل ظهور المنشورات
               </label>
@@ -5761,7 +5815,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 };
                 const sl = scopeLabels[g.scope] ?? scopeLabels.public;
                 return (
-                  <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface2/40 p-3">
+                  <div className="flex flex-wrap items-center gap-2 rounded-[12px] border border-line bg-surface2/40 p-4">
                     <button type="button" {...handleProps} title="اسحب" aria-label="اسحب المجموعة">
                       <GripVertical size={14} />
                     </button>
@@ -5776,7 +5830,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                         {(g as any).courseTitle ?? ""} {(g as any).stageName ?? ""} · {g.postsCount} منشور · {g.membersCount} عضو
                       </p>
                     </div>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => toggleCgActive(g)}
@@ -5927,7 +5981,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             count={communityPosts.filter((p) => (p.status || "approved") === "pending").length}
             hint="اعتمد المنشورات لتظهر للطلاب، وردّ على أسئلة الطلاب بحل مصور أو فيديو يظهر كتعليق أسفل المنشور"
             actions={
-              <div className="flex items-center gap-1.5" role="group" aria-label="تصفية بالحالة">
+              <div className="flex items-center gap-2" role="group" aria-label="تصفية بالحالة">
                 {([
                   ["pending", "قيد المراجعة"],
                   ["approved", "معتمدة"],
@@ -5940,7 +5994,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                     onClick={() => setPostStatusFilter(value)}
                     aria-pressed={postStatusFilter === value}
                     className={cn(
-                      "cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition-all",
+                      "cursor-pointer rounded-full border px-4 py-2 text-xs font-semibold transition-all",
                       postStatusFilter === value
                         ? "border-brand bg-brand/10 text-brand"
                         : "border-line bg-surface text-muted hover:text-ink"
@@ -5968,7 +6022,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 const draft = replyDrafts[p.id] ?? { body: "", mediaKind: "none", file: null as File | null };
                 const replies = postReplies[p.id];
                 return (
-                  <div key={p.id} className={cn("space-y-3 py-4", pendingIds.has(key) && "opacity-50")}>
+                  <div key={p.id} className={cn("space-y-4 py-4", pendingIds.has(key) && "opacity-50")}>
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="font-semibold text-ink">
                         {p.authorName}
@@ -5986,7 +6040,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                         <span className="tabular-nums text-muted" dir="ltr">{formatDate(p.createdAt)}</span>
                       </div>
                     </div>
-                    <p className="rounded-xl bg-surface2 p-3 text-sm leading-relaxed text-ink">{p.body}</p>
+                    <p className="rounded-[12px] bg-surface2 p-4 text-sm leading-relaxed text-ink">{p.body}</p>
 
                     <div className="flex flex-wrap items-center gap-2">
                       {status !== "approved" && (
@@ -6008,7 +6062,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                         type="button"
                         onClick={() => requestDeletePost(p)}
                         disabled={pendingIds.has(key)}
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-line px-2 py-1.5 text-xs transition-colors hover:border-danger/50 hover:text-danger"
+                        className="inline-flex cursor-pointer items-center gap-2 rounded-[8px] border border-line px-2 py-2 text-xs transition-colors hover:border-danger/50 hover:text-danger"
                       >
                         <Trash2 size={12} /> حذف
                       </button>
@@ -6016,18 +6070,18 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
 
                     {/* Assistant replies thread */}
                     {replies && (
-                      <div className="space-y-2 rounded-xl border border-line bg-surface2/30 p-3">
+                      <div className="space-y-2 rounded-[12px] border border-line bg-surface2/30 p-4">
                         {replies.loading ? (
-                          <p className="flex items-center justify-center gap-2 py-3 text-xs text-muted">
+                          <p className="flex items-center justify-center gap-2 py-4 text-xs text-muted">
                             <Loader2 size={14} className="animate-spin" /> جارٍ تحميل الردود...
                           </p>
                         ) : replies.rows.length === 0 ? (
                           <p className="py-2 text-center text-base text-muted">لا توجد ردود بعد — كن أول من يجيب على الطالب.</p>
                         ) : (
                           replies.rows.map((r) => (
-                            <div key={r.id} className="space-y-1.5 rounded-lg border border-line bg-surface p-3">
+                            <div key={r.id} className="space-y-1.5 rounded-[8px] border border-line bg-surface p-4">
                               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                                <span className="inline-flex items-center gap-1.5 font-semibold text-brand">
+                                <span className="inline-flex items-center gap-2 font-semibold text-brand">
                                   <ShieldCheck size={12} /> {r.authorName}
                                   <span className="text-muted">· مشرف</span>
                                 </span>
@@ -6039,18 +6093,18 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                                 <img
                                   src={`/api/v1/community/replies/${r.id}/media`}
                                   alt="مرفق الحل"
-                                  className="max-h-64 rounded-lg border border-line object-contain"
+                                  className="max-h-64 rounded-[8px] border border-line object-contain"
                                 />
                               )}
                               {r.mediaKey && r.mediaKind === "video" && (
-                                <video controls src={`/api/v1/community/replies/${r.id}/media`} className="max-h-64 w-full rounded-lg border border-line" />
+                                <video controls src={`/api/v1/community/replies/${r.id}/media`} className="max-h-64 w-full rounded-[8px] border border-line" />
                               )}
                               {r.mediaKey && (r.mediaKind === "file" || r.mediaKind === "none") && (
                                 <a
                                   href={`/api/v1/community/replies/${r.id}/media`}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="inline-flex items-center gap-1.5 text-xs font-bold text-brand hover:underline"
+                                  className="inline-flex items-center gap-2 text-xs font-bold text-brand hover:underline"
                                 >
                                   <Paperclip size={12} /> فتح المرفق
                                 </a>
@@ -6060,7 +6114,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                         )}
 
                         {/* Reply composer */}
-                        <div className="space-y-2 rounded-lg border border-dashed border-line bg-surface p-3">
+                        <div className="space-y-2 rounded-[8px] border border-dashed border-line bg-surface p-4">
                           <Textarea
                             rows={2}
                             value={draft.body}
@@ -6117,14 +6171,14 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       {/* ═══ ADVANCED SEARCH & FILTERS ═══ */}
       {activeCategory === "advanced_search" && activeSubFeature === "users_advanced" && (
         <div className="space-y-4">
-          <Card className="space-y-4 p-5">
+          <Card className="space-y-4 p-6">
             <SectionHeader
               icon={UserPlus}
               title="البحث المتقدم في المستخدمين والطلاب"
               count={filteredAdvancedUsers.length}
               hint="ابحث بالاسم أو البريد أو رقم الموبايل، وصفّي النتائج بالرتبة والحالة والاشتراك في كورس محدد وتاريخ التسجيل"
             />
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               <Field label="بحث فوري">
                 <div className="relative">
                   <Search size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
@@ -6147,14 +6201,14 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                   ))}
                 </Select>
               </Field>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-4">
                 <Field label="من تاريخ">
                   <input
                     type="date"
                     value={advFrom}
                     onChange={(e) => setAdvFrom(e.target.value)}
                     aria-label="التسجيل من تاريخ"
-                    className="h-10 cursor-pointer rounded-xl border border-line bg-surface px-2.5 text-xs tabular-nums text-ink outline-none focus:border-brand"
+                    className="h-10 cursor-pointer rounded-[12px] border border-line bg-surface px-2 text-xs tabular-nums text-ink outline-none focus:border-brand"
                   />
                 </Field>
                 <Field label="إلى تاريخ">
@@ -6163,7 +6217,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                     value={advTo}
                     onChange={(e) => setAdvTo(e.target.value)}
                     aria-label="التسجيل إلى تاريخ"
-                    className="h-10 cursor-pointer rounded-xl border border-line bg-surface px-2.5 text-xs tabular-nums text-ink outline-none focus:border-brand"
+                    className="h-10 cursor-pointer rounded-[12px] border border-line bg-surface px-2 text-xs tabular-nums text-ink outline-none focus:border-brand"
                   />
                 </Field>
               </div>
@@ -6209,7 +6263,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             )}
           </Card>
 
-          <Card className="space-y-3 p-5">
+          <Card className="space-y-4 p-6">
             <div className="flex items-center justify-between">
               <p className="text-sm font-bold text-ink">
                 النتائج: <span className="tabular-nums text-brand">{filteredAdvancedUsers.length}</span> مستخدم
@@ -6273,10 +6327,10 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="content-manager-title"
-                className="flex max-h-[88vh] w-full max-w-3xl animate-in fade-in zoom-in-95 flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-lift"
+                className="flex max-h-[88vh] w-full max-w-3xl animate-in fade-in zoom-in-95 flex-col overflow-hidden rounded-[16px] border border-line bg-surface shadow-lift"
               >
                 {/* dialog header */}
-                <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-5 py-4">
+                <div className="flex shrink-0 items-center justify-between gap-4 border-b border-line px-5 py-4">
                   <div className="min-w-0">
                     <h3 id="content-manager-title" className="truncate type-card-heading">
                       {course.title}
@@ -6290,26 +6344,26 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                     type="button"
                     onClick={() => setContentCourseId(null)}
                     aria-label="إغلاق لوحة التخصيص"
-                    className="cursor-pointer rounded-lg p-1.5 text-muted transition-colors hover:bg-surface2 hover:text-ink"
+                    className="cursor-pointer rounded-[8px] p-1.5 text-muted transition-colors hover:bg-surface2 hover:text-ink"
                   >
                     <X size={18} />
                   </button>
                 </div>
 
                 {/* dialog body */}
-                <div className="custom-scrollbar flex-1 space-y-4 overflow-y-auto p-5">
+                <div className="custom-scrollbar flex-1 space-y-4 overflow-y-auto p-6">
                   {/* Tabs: Lessons | Videos | Files */}
                   <div className="flex items-center gap-2 border-b border-line pb-3">
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface2 px-3 py-1.5 text-xs font-bold text-ink">
+                    <span className="inline-flex items-center gap-2 rounded-[8px] bg-surface2 px-4 py-2 text-xs font-bold text-ink">
                       <Layers size={12} /> الدروس ({courseLessons.length})
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface2 px-3 py-1.5 text-xs font-bold text-ink">
+                    <span className="inline-flex items-center gap-2 rounded-[8px] bg-surface2 px-4 py-2 text-xs font-bold text-ink">
                       <Film size={12} /> الفيديوهات ({videos.filter((v) => courseLessons.some((l) => l.id === v.lessonId)).length})
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface2 px-3 py-1.5 text-xs font-bold text-ink">
+                    <span className="inline-flex items-center gap-2 rounded-[8px] bg-surface2 px-4 py-2 text-xs font-bold text-ink">
                       <FileText size={12} /> الملازم ({localCourseFiles.filter((f) => f.courseId === contentCourseId).length})
                     </span>
-                    <div className="ms-auto flex items-center gap-1.5">
+                    <div className="ms-auto flex items-center gap-2">
                       <Button onClick={() => setAddLessonOpen((v) => !v)} variant="primary" size="sm">
                         <Plus size={13} /> إضافة درس
                       </Button>
@@ -6321,7 +6375,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
 
                   {/* Add lesson form */}
                   {addLessonOpen && (
-                    <form onSubmit={createNewLesson} className="space-y-2 rounded-xl border border-brand/40 bg-brand/5 p-3">
+                    <form onSubmit={createNewLesson} className="space-y-2 rounded-[12px] border border-brand/40 bg-brand/5 p-4">
                       <Input
                         placeholder="عنوان الدرس"
                         value={nlTitle}
@@ -6356,7 +6410,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
 
                   {/* Add file form */}
                   {addFileOpen && (
-                    <form onSubmit={uploadCourseFileAction} className="space-y-2 rounded-xl border border-brand/40 bg-brand/5 p-3">
+                    <form onSubmit={uploadCourseFileAction} className="space-y-2 rounded-[12px] border border-brand/40 bg-brand/5 p-4">
                       <div className="grid gap-2 sm:grid-cols-2">
                         <Input
                           placeholder="عنوان الملف"
@@ -6404,13 +6458,13 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                     const courseFilesList = localCourseFiles.filter((f) => f.courseId === contentCourseId);
                     if (courseFilesList.length === 0) return null;
                     return (
-                      <details className="rounded-xl border border-line bg-surface2/30 p-3" open>
+                      <details className="rounded-[12px] border border-line bg-surface2/30 p-4" open>
                         <summary className="cursor-pointer text-xs font-bold text-ink">
                           الملفات والملازم ({courseFilesList.length})
                         </summary>
                         <ul className="mt-2 space-y-1.5">
                           {courseFilesList.map((f) => (
-                            <li key={f.id} className="flex items-center justify-between gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-xs">
+                            <li key={f.id} className="flex items-center justify-between gap-2 rounded-[8px] border border-line bg-surface px-4 py-2 text-xs">
                               <div className="flex min-w-0 items-center gap-2">
                                 <FileText size={12} className="text-brand" />
                                 <div className="min-w-0">
@@ -6421,7 +6475,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                                   </p>
                                 </div>
                               </div>
-                              <div className="flex items-center gap-1">
+                              <div className="flex items-center gap-2">
                                 {f.isFreePreview && <Badge tone="success">مجاني</Badge>}
                                 <button
                                   type="button"
@@ -6466,18 +6520,18 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                           if (!saved) setLocalLessons(previous);
                         });
                       }}
-                      className="space-y-3"
+                      className="space-y-4"
                       renderItem={(lesson, handleProps) => {
                         const lessonVideos = videos.filter((v) => v.lessonId === lesson.id);
                         const isRenaming = renameTarget?.kind === "lesson" && renameTarget.id === lesson.id;
                         return (
-                          <section className="rounded-xl border border-line bg-surface2/30 p-3">
+                          <section className="rounded-[12px] border border-line bg-surface2/30 p-4">
                             <div className="flex flex-wrap items-center gap-2">
                               <button type="button" {...handleProps} title="اسحب لإعادة الترتيب" aria-label="اسحب">
                                 <GripVertical size={14} />
                               </button>
                               {isRenaming ? (
-                                <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                                <div className="flex min-w-0 flex-1 items-center gap-2">
                                   <Input
                                     value={renameTarget.title}
                                     onChange={(e) => updateRename({ title: e.target.value })}
@@ -6522,19 +6576,19 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                                   const draft = maxViewsDraft[v.id] ?? (v.maxViews != null ? String(v.maxViews) : "");
                                   const isV = renameTarget?.kind === "video" && renameTarget.id === v.id;
                                   return (
-                                    <div key={v.id} className={cn("rounded-lg border border-line bg-surface px-2.5 py-1.5", pendingIds.has(`video-${v.id}`) && "opacity-50")}>
-                                      <div className="flex flex-wrap items-center gap-1.5">
+                                    <div key={v.id} className={cn("rounded-[8px] border border-line bg-surface px-2 py-2", pendingIds.has(`video-${v.id}`) && "opacity-50")}>
+                                      <div className="flex flex-wrap items-center gap-2">
                                         <button type="button" {...vHandle} title="اسحب" aria-label="اسحب الفيديو">
                                           <GripVertical size={12} />
                                         </button>
                                         {isV ? (
-                                          <div className="flex flex-1 flex-col gap-1">
+                                          <div className="flex flex-1 flex-col gap-2">
                                             <Input
                                               value={renameTarget.title}
                                               onChange={(e) => updateRename({ title: e.target.value })}
                                               className="h-7 text-xs"
                                             />
-                                            <div className="flex items-center gap-1" dir="ltr">
+                                            <div className="flex items-center gap-2" dir="ltr">
                                               <Input
                                                 value={renameTarget.youtubeId}
                                                 onChange={(e) => updateRename({ youtubeId: e.target.value })}
@@ -6578,7 +6632,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
 
                               {/* Add video form (inline) */}
                               {addVideoForLesson === lesson.id ? (
-                                <form onSubmit={createNewVideo} className="rounded-lg border border-brand/30 bg-brand/5 p-2 space-y-1.5">
+                                <form onSubmit={createNewVideo} className="rounded-[8px] border border-brand/30 bg-brand/5 p-2 space-y-1.5">
                                   <Input
                                     placeholder="عنوان الفيديو"
                                     value={nvTitle}
@@ -6586,7 +6640,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                                     autoFocus
                                     className="h-7 text-xs"
                                   />
-                                  <div className="flex items-center gap-1.5" dir="ltr">
+                                  <div className="flex items-center gap-2" dir="ltr">
                                     <Input
                                       value={nvYoutubeId}
                                       onChange={(e) => setNvYoutubeId(e.target.value)}
@@ -6603,7 +6657,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                                       className="h-7 w-16 text-center text-xs"
                                     />
                                   </div>
-                                  <div className="flex justify-end gap-1.5">
+                                  <div className="flex justify-end gap-2">
                                     <Button type="button" onClick={() => setAddVideoForLesson(null)} variant="ghost" size="sm" className="h-6 px-2 text-xs">إلغاء</Button>
                                     <Button type="submit" disabled={nvBusy} variant="primary" size="sm" className="h-6 px-2 text-xs">
                                       {nvBusy ? <Loader2 size={11} className="animate-spin" /> : <Plus size={11} />}
@@ -6615,7 +6669,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                                 <button
                                   type="button"
                                   onClick={() => { setAddVideoForLesson(lesson.id); setNvTitle(""); setNvYoutubeId(""); }}
-                                  className="flex w-full items-center justify-center gap-1 rounded-md border border-dashed border-line py-1.5 text-xs font-bold text-muted transition-colors hover:border-brand hover:text-brand"
+                                  className="flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-line py-2 text-xs font-bold text-muted transition-colors hover:border-brand hover:text-brand"
                                 >
                                   <Plus size={11} /> إضافة فيديو للدرس
                                 </button>
@@ -6629,7 +6683,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 </div>
 
                 {/* dialog footer */}
-                <div className="flex shrink-0 items-center justify-between border-t border-line px-5 py-3">
+                <div className="flex shrink-0 items-center justify-between border-t border-line px-5 py-4">
                   <p className="text-xs leading-relaxed text-muted">
                     الترتيب هنا هو نفسه ترتيب المشاهدة عند الطالب — والتسلسل الإجباري يتبعه أيضاً.
                   </p>
@@ -6658,7 +6712,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             role="dialog"
             aria-modal="true"
             aria-labelledby="cover-modal-title"
-            className="flex max-h-[88vh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-2xl border border-line bg-surface p-6 shadow-lift animate-in fade-in zoom-in-95"
+            className="flex max-h-[88vh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-[16px] border border-line bg-surface p-6 shadow-lift animate-in fade-in zoom-in-95"
           >
             <div className="flex items-center justify-between border-b border-line pb-3">
               <h3 id="cover-modal-title" className="flex items-center gap-2 type-card-heading">
@@ -6682,7 +6736,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 placeholder="https://i.ytimg.com/vi/.../maxresdefault.jpg"
               />
             </Field>
-            <div className="grid h-36 place-items-center overflow-hidden rounded-xl border border-line bg-surface2">
+            <div className="grid h-36 place-items-center overflow-hidden rounded-[12px] border border-line bg-surface2">
               {coverModal.url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={coverModal.url} alt="معاينة الغلاف" className="h-full w-full object-cover" />
@@ -6716,7 +6770,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             role="dialog"
             aria-modal="true"
             aria-labelledby="wallet-modal-title"
-            className="flex max-h-[88vh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-2xl border border-line bg-surface p-6 shadow-lift animate-in fade-in zoom-in-95"
+            className="flex max-h-[88vh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-[16px] border border-line bg-surface p-6 shadow-lift animate-in fade-in zoom-in-95"
           >
             <div className="flex items-center justify-between border-b border-line pb-3">
               <h3 id="wallet-modal-title" className="flex items-center gap-2 type-card-heading">
@@ -6731,7 +6785,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 <X size={18} />
               </button>
             </div>
-            <div className="space-y-1 rounded-xl bg-surface2 p-3 text-xs">
+            <div className="space-y-1 rounded-[12px] bg-surface2 p-4 text-xs">
               <p>
                 <strong>اسم الطالب:</strong> {walletModalUser.name}
               </p>
@@ -6740,14 +6794,14 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 <span className="font-semibold tabular-nums text-brand">{formatEGP(walletModalUser.balanceCents)}</span>
               </p>
             </div>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {["50", "100", "200", "-50"].map((amt) => (
                 <button
                   key={amt}
                   type="button"
                   onClick={() => setWalletAdjustAmount(amt)}
                   className={cn(
-                    "cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold tabular-nums transition-colors",
+                    "cursor-pointer rounded-[8px] border px-4 py-2 text-xs font-semibold tabular-nums transition-colors",
                     walletAdjustAmount === amt
                       ? "border-brand bg-brand/10 text-brand"
                       : "border-line bg-surface text-muted hover:text-ink"
@@ -6776,7 +6830,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 <Input value={walletAdjustReason} onChange={(e) => setWalletAdjustReason(e.target.value)} placeholder="مكافأة أو شحن يدوي بالسنتر" />
               </Field>
               {walletError ? (
-                <p role="alert" className="rounded-xl bg-danger/10 px-3 py-2 text-xs font-bold text-danger">
+                <p role="alert" className="rounded-[12px] bg-danger/10 px-4 py-2 text-xs font-bold text-danger">
                   {walletError}
                 </p>
               ) : null}
@@ -6797,7 +6851,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       {/* ═══ MODAL: PRINTABLE CENTER VOUCHER CARDS ═══ */}
       {printVouchersModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-xs">
-          <div className="my-8 flex max-h-[90vh] w-full max-w-4xl flex-col space-y-4 rounded-2xl border border-line bg-surface p-6 shadow-lift">
+          <div className="my-8 flex max-h-[90vh] w-full max-w-4xl flex-col space-y-4 rounded-[16px] border border-line bg-surface p-6 shadow-lift">
             <div className="no-print flex items-center justify-between border-b border-line pb-3">
               <div>
                 <h3 className="flex items-center gap-2 type-card-heading">
@@ -6806,7 +6860,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 <p className="text-xs text-muted">ستُطبع البطاقات فقط دون باقي عناصر الصفحة</p>
               </div>
               <div className="flex items-center gap-2">
-                <Button onClick={printVouchers} variant="primary" size="sm" className="gap-1.5 text-xs">
+                <Button onClick={printVouchers} variant="primary" size="sm" className="gap-2 text-xs">
                   <Printer size={14} /> طباعة البطاقات
                 </Button>
                 <button
@@ -6824,10 +6878,10 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               {printVouchersModal.map((code, idx) => (
                 <div
                   key={`${code}-${idx}`}
-                  className="relative space-y-3 overflow-hidden rounded-2xl border-2 border-dashed border-line bg-surface2/60 p-4"
+                  className="relative space-y-4 overflow-hidden rounded-[16px] border-2 border-dashed border-line bg-surface2/60 p-4"
                 >
                   <div className="flex items-center justify-between border-b border-line/60 pb-2">
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-2">
                       <span className="size-2 rounded-full bg-brand" />
                       <span className="text-xs font-semibold text-ink">دروس ماث Dros Math</span>
                     </div>
@@ -6838,7 +6892,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
 
                   <div className="space-y-1 py-2 text-center">
                     <p className="text-xs text-muted">كود التفعيل والشحن</p>
-                    <div className="select-all rounded-lg border border-line bg-surface px-2 py-1.5 font-mono text-base font-bold tracking-wider text-brand">
+                    <div className="select-all rounded-[8px] border border-line bg-surface px-2 py-2 font-mono text-base font-bold tracking-wider text-brand">
                       {code}
                     </div>
                   </div>
@@ -6883,7 +6937,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
         <div className="space-y-6">
           <Card className="space-y-4 p-6">
             <SectionHeader icon={Building2} title="السناتر" count={localCenters.length} hint="أضف السناتر التي تبيع كروت الكورسات، وتابع طلابها ومجموعاتها" />
-            <form onSubmit={saveCenter} className="grid gap-3 rounded-2xl border border-line bg-surface2/50 p-4 sm:grid-cols-3">
+            <form onSubmit={saveCenter} className="grid gap-4 rounded-[16px] border border-line bg-surface2/50 p-4 sm:grid-cols-3">
               <Field label="اسم السنتر"><Input required value={centerForm.name} onChange={(e) => setCenterForm({ ...centerForm, name: e.target.value })} placeholder="مثال: سنتر النخبة" /></Field>
               <Field label="التليفون"><Input dir="ltr" value={centerForm.phone} onChange={(e) => setCenterForm({ ...centerForm, phone: e.target.value })} placeholder="01000000000" /></Field>
               <Field label="العنوان"><Input value={centerForm.address} onChange={(e) => setCenterForm({ ...centerForm, address: e.target.value })} placeholder="المعادي — القاهرة" /></Field>
@@ -6899,25 +6953,25 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             {localCenters.length === 0 ? (
               <p className="py-8 text-center text-base text-muted">لا توجد سناتر بعد — أضف أول سنتر من النموذج أعلاه.</p>
             ) : (
-              <div className="overflow-auto rounded-2xl border border-line">
+              <div className="overflow-auto rounded-[16px] border border-line">
                 <table className="w-full text-sm">
                   <thead><tr className="bg-surface2 text-xs font-bold text-ink-secondary">
-                    <th className="p-3 text-start">السنتر</th><th className="p-3 text-start">التليفون</th><th className="p-3 text-start">العنوان</th>
-                    <th className="p-3 text-start">المسؤول</th><th className="p-3 text-start">الطلاب</th><th className="p-3 text-start">المجموعات</th>
-                    <th className="p-3 text-start">الحالة</th><th className="p-3 text-start">إجراءات</th>
+                    <th className="p-4 text-start">السنتر</th><th className="p-4 text-start">التليفون</th><th className="p-4 text-start">العنوان</th>
+                    <th className="p-4 text-start">المسؤول</th><th className="p-4 text-start">الطلاب</th><th className="p-4 text-start">المجموعات</th>
+                    <th className="p-4 text-start">الحالة</th><th className="p-4 text-start">إجراءات</th>
                   </tr></thead>
                   <tbody className="divide-y divide-line">
                     {localCenters.map((c) => (
                       <tr key={c.id} className="hover:bg-surface2/40">
-                        <td className="p-3 font-semibold text-ink">{c.name}</td>
-                        <td className="p-3 tabular-nums" dir="ltr">{c.phone || "—"}</td>
-                        <td className="p-3 text-muted">{c.address || "—"}</td>
-                        <td className="p-3 text-muted">{c.managerName || "—"}</td>
-                        <td className="p-3 tabular-nums">{c.studentsCount}</td>
-                        <td className="p-3 tabular-nums">{c.groupsCount}</td>
-                        <td className="p-3"><Badge tone={c.isActive ? "success" : "muted"}>{c.isActive ? "مفعل" : "معطل"}</Badge></td>
-                        <td className="p-3">
-                          <div className="flex flex-wrap gap-1.5">
+                        <td className="p-4 font-semibold text-ink">{c.name}</td>
+                        <td className="p-4 tabular-nums" dir="ltr">{c.phone || "—"}</td>
+                        <td className="p-4 text-muted">{c.address || "—"}</td>
+                        <td className="p-4 text-muted">{c.managerName || "—"}</td>
+                        <td className="p-4 tabular-nums">{c.studentsCount}</td>
+                        <td className="p-4 tabular-nums">{c.groupsCount}</td>
+                        <td className="p-4"><Badge tone={c.isActive ? "success" : "muted"}>{c.isActive ? "مفعل" : "معطل"}</Badge></td>
+                        <td className="p-4">
+                          <div className="flex flex-wrap gap-2">
                             <Button size="sm" variant="outline" onClick={() => { setCenterEditId(c.id); setCenterForm({ name: c.name, phone: c.phone ?? "", address: c.address ?? "", managerName: c.managerName ?? "", discountPercent: String(c.discountPercent), notes: c.notes }); }}>تعديل</Button>
                             <Button size="sm" variant="outline" onClick={() => void toggleCenter(c)}>{c.isActive ? "تعطيل" : "تفعيل"}</Button>
                             <Button
@@ -6952,7 +7006,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
         <div className="space-y-6">
           <Card className="space-y-4 p-6">
             <SectionHeader icon={Layers} title="مجموعات السنتر" count={localCenterGroups.length} hint="كل سنتر بيقسم طلابه لمجموعات حسب الصف والمواعيد" />
-            <form onSubmit={saveGroup} className="grid gap-3 rounded-2xl border border-line bg-surface2/50 p-4 sm:grid-cols-3">
+            <form onSubmit={saveGroup} className="grid gap-4 rounded-[16px] border border-line bg-surface2/50 p-4 sm:grid-cols-3">
               <Field label="السنتر">
                 <Select value={groupForm.centerId} onChange={(e) => setGroupForm({ ...groupForm, centerId: e.target.value })}>
                   <option value="">اختر السنتر</option>
@@ -6978,23 +7032,23 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             {localCenterGroups.length === 0 ? (
               <p className="py-8 text-center text-base text-muted">لا توجد مجموعات بعد.</p>
             ) : (
-              <div className="overflow-auto rounded-2xl border border-line">
+              <div className="overflow-auto rounded-[16px] border border-line">
                 <table className="w-full text-sm">
                   <thead><tr className="bg-surface2 text-xs font-bold text-ink-secondary">
-                    <th className="p-3 text-start">السنتر</th><th className="p-3 text-start">المجموعة</th><th className="p-3 text-start">الصف</th>
-                    <th className="p-3 text-start">المدرس</th><th className="p-3 text-start">المواعيد</th><th className="p-3 text-start">المسجلين</th><th className="p-3 text-start">إجراءات</th>
+                    <th className="p-4 text-start">السنتر</th><th className="p-4 text-start">المجموعة</th><th className="p-4 text-start">الصف</th>
+                    <th className="p-4 text-start">المدرس</th><th className="p-4 text-start">المواعيد</th><th className="p-4 text-start">المسجلين</th><th className="p-4 text-start">إجراءات</th>
                   </tr></thead>
                   <tbody className="divide-y divide-line">
                     {localCenterGroups.map((g) => (
                       <tr key={g.id} className="hover:bg-surface2/40">
-                        <td className="p-3 text-muted">{g.centerName}</td>
-                        <td className="p-3 font-semibold text-ink">{g.name}</td>
-                        <td className="p-3 text-muted">{g.gradeName || "—"}</td>
-                        <td className="p-3 text-muted">{g.teacherName || "—"}</td>
-                        <td className="p-3 text-muted">{g.scheduleNote || "—"}</td>
-                        <td className="p-3 tabular-nums">{g.studentsCount}{g.capacity ? ` / ${g.capacity}` : ""}</td>
-                        <td className="p-3">
-                          <div className="flex flex-wrap gap-1.5">
+                        <td className="p-4 text-muted">{g.centerName}</td>
+                        <td className="p-4 font-semibold text-ink">{g.name}</td>
+                        <td className="p-4 text-muted">{g.gradeName || "—"}</td>
+                        <td className="p-4 text-muted">{g.teacherName || "—"}</td>
+                        <td className="p-4 text-muted">{g.scheduleNote || "—"}</td>
+                        <td className="p-4 tabular-nums">{g.studentsCount}{g.capacity ? ` / ${g.capacity}` : ""}</td>
+                        <td className="p-4">
+                          <div className="flex flex-wrap gap-2">
                             <Button size="sm" variant="outline" onClick={() => { setGroupEditId(g.id); setGroupForm({ centerId: g.centerId, name: g.name, gradeId: g.gradeId ?? "", teacherName: g.teacherName ?? "", scheduleNote: g.scheduleNote ?? "", capacity: String(g.capacity) }); }}>تعديل</Button>
                             <Button
                               size="sm"
@@ -7028,7 +7082,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
         <div className="space-y-6">
           <Card className="space-y-4 p-6">
             <SectionHeader icon={Users} title="طلاب السناتر" count={localCenterStudents.length} hint="كل طالب مرتبط بسنتر ومجموعة وكارت، مع حالة اشتراكه" />
-            <div className="grid gap-2 rounded-2xl border border-line bg-surface2/50 p-3 sm:grid-cols-4">
+            <div className="grid gap-2 rounded-[16px] border border-line bg-surface2/50 p-4 sm:grid-cols-4">
               <Select value={centerFilters.centerId} onChange={(e) => setCenterFilters({ ...centerFilters, centerId: e.target.value })}>
                 <option value="all">كل السناتر</option>
                 {localCenters.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -7054,34 +7108,34 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               );
               if (rows.length === 0) return <p className="py-8 text-center text-base text-muted">لا يوجد طلاب مطابقون.</p>;
               return (
-                <div className="overflow-auto rounded-2xl border border-line">
+                <div className="overflow-auto rounded-[16px] border border-line">
                   <table className="w-full text-sm">
                     <thead><tr className="bg-surface2 text-xs font-bold text-ink-secondary">
-                      <th className="p-3 text-start">الطالب</th><th className="p-3 text-start">التليفون</th><th className="p-3 text-start">السنتر</th>
-                      <th className="p-3 text-start">المجموعة</th><th className="p-3 text-start">الكود</th><th className="p-3 text-start">الكورس</th>
-                      <th className="p-3 text-start">الاشتراك</th><th className="p-3 text-start">إجراءات</th>
+                      <th className="p-4 text-start">الطالب</th><th className="p-4 text-start">التليفون</th><th className="p-4 text-start">السنتر</th>
+                      <th className="p-4 text-start">المجموعة</th><th className="p-4 text-start">الكود</th><th className="p-4 text-start">الكورس</th>
+                      <th className="p-4 text-start">الاشتراك</th><th className="p-4 text-start">إجراءات</th>
                     </tr></thead>
                     <tbody className="divide-y divide-line">
                       {rows.map((r) => (
                         <tr key={r.id} className="hover:bg-surface2/40">
-                          <td className="p-3 font-semibold text-ink">{r.studentName}</td>
-                          <td className="p-3 tabular-nums" dir="ltr">{r.studentPhone || "—"}</td>
-                          <td className="p-3 text-muted">{r.centerName}</td>
-                          <td className="p-3 text-muted">{r.groupName || "—"}</td>
-                          <td className="p-3 font-mono text-xs" dir="ltr">
+                          <td className="p-4 font-semibold text-ink">{r.studentName}</td>
+                          <td className="p-4 tabular-nums" dir="ltr">{r.studentPhone || "—"}</td>
+                          <td className="p-4 text-muted">{r.centerName}</td>
+                          <td className="p-4 text-muted">{r.groupName || "—"}</td>
+                          <td className="p-4 font-mono text-xs" dir="ltr">
                             {r.cardCode || "—"}
                             {r.cardCenterId && r.cardCenterId !== r.centerId ? (
                               <span
-                                className="ms-2 inline-flex items-center rounded-full bg-gold-soft px-1.5 py-0.5 align-middle font-sans text-[10px] font-bold text-gold-ink"
+                                className="ms-2 inline-flex items-center rounded-full bg-gold-soft px-2 py-0.5 align-middle font-sans text-[10px] font-bold text-gold-ink"
                                 title={`الكارت من ${r.cardCenterName ?? "سنتر آخر"} — الطالب اتنقل`}
                               >
                                 كارت سنتر آخر
                               </span>
                             ) : null}
                           </td>
-                          <td className="p-3 text-muted">{r.courseTitle || "—"}</td>
-                          <td className="p-3"><Badge tone={r.subscriptionStatus === "active" ? "success" : r.subscriptionStatus ? "muted" : "gold"}>{r.subscriptionStatus === "active" ? "نشط" : r.subscriptionStatus === "cancelled" ? "ملغي" : r.subscriptionStatus ?? "—"}</Badge></td>
-                          <td className="p-3">
+                          <td className="p-4 text-muted">{r.courseTitle || "—"}</td>
+                          <td className="p-4"><Badge tone={r.subscriptionStatus === "active" ? "success" : r.subscriptionStatus ? "muted" : "gold"}>{r.subscriptionStatus === "active" ? "نشط" : r.subscriptionStatus === "cancelled" ? "ملغي" : r.subscriptionStatus ?? "—"}</Badge></td>
+                          <td className="p-4">
                             <Button size="sm" variant="outline" onClick={() => { setReplaceTarget({ id: r.id, name: r.studentName, code: r.cardCode }); setActiveCategory("centers"); setActiveSubFeature("center_replace_code"); }}>استبدال كود</Button>
                           </td>
                         </tr>
@@ -7099,7 +7153,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
         <div className="space-y-6">
           <Card className="space-y-4 p-6">
             <SectionHeader icon={UserPlus} title="اضافة طالب بكارت سنتر" hint="إنشاء حساب الطالب واستهلاك الكارت وفتح اشتراك الكورس في عملية واحدة" />
-            <form onSubmit={submitCenterStudent} className="grid gap-3 sm:grid-cols-3">
+            <form onSubmit={submitCenterStudent} className="grid gap-4 sm:grid-cols-3">
               <Field label="السنتر">
                 <Select required value={centerStudentForm.centerId} onChange={(e) => setCenterStudentForm({ ...centerStudentForm, centerId: e.target.value, groupId: "" })}>
                   <option value="">اختر السنتر</option>
@@ -7130,7 +7184,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
         <div className="space-y-6">
           <Card className="space-y-4 p-6">
             <SectionHeader icon={KeyRound} title="استبدال كود السنتر" hint="بنلغي اشتراك الكارت القديم ونفتح الجديد في نفس العملية — الطالب مايفقدش وصوله" />
-            <form onSubmit={submitReplaceCard} className="grid gap-3 sm:grid-cols-3">
+            <form onSubmit={submitReplaceCard} className="grid gap-4 sm:grid-cols-3">
               <Field label="الطالب">
                 <Select required value={replaceTarget?.id ?? ""} onChange={(e) => { const r = localCenterStudents.find((x) => x.id === e.target.value); setReplaceTarget(r ? { id: r.id, name: r.studentName, code: r.cardCode } : null); }}>
                   <option value="">اختر الطالب</option>
@@ -7148,7 +7202,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               </div>
             </form>
             {replaceTarget ? (
-              <p className="rounded-xl border border-line bg-surface2/50 p-3 text-xs text-muted">
+              <p className="rounded-[12px] border border-line bg-surface2/50 p-4 text-xs text-muted">
                 هيتلغي اشتراك كارت <span className="font-mono" dir="ltr">{replaceTarget.code ?? "—"}</span> ويتفتح اشتراك الكارت الجديد، وتتسجل العملية في سجل التدقيق باسمك.
               </p>
             ) : null}
@@ -7158,7 +7212,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
 
       {activeCategory === "centers" && activeSubFeature === "center_subscribers_stats" && (
         <div className="space-y-6">
-          <div className="grid gap-3 sm:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-4">
             <KpiCard icon={Building2} label="السناتر" value={localCenterStats.length} />
             <KpiCard icon={Users} label="طلاب السناتر" value={localCenterStats.reduce((a, s) => a + s.students, 0)} iconTone="gold" />
             <KpiCard icon={CheckCircle2} label="اشتراكات نشطة" value={localCenterStats.reduce((a, s) => a + s.activeSubscriptions, 0)} iconTone="success" />
@@ -7169,23 +7223,23 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             {localCenterStats.length === 0 ? (
               <p className="py-8 text-center text-base text-muted">لا توجد بيانات بعد.</p>
             ) : (
-              <div className="overflow-auto rounded-2xl border border-line">
+              <div className="overflow-auto rounded-[16px] border border-line">
                 <table className="w-full text-sm">
                   <thead><tr className="bg-surface2 text-xs font-bold text-ink-secondary">
-                    <th className="p-3 text-start">السنتر</th><th className="p-3 text-start">المجموعات</th><th className="p-3 text-start">الطلاب</th>
-                    <th className="p-3 text-start">اشتراكات نشطة</th><th className="p-3 text-start">اشتراكات ملغية</th><th className="p-3 text-start">الإيراد المحصّل</th>
-                    <th className="p-3 text-start" title="سعر الكورس × عدد الكروت المستهلكة — رقم تقديري مش فلوس محصّلة">قيمة الكروت المستهلكة</th>
+                    <th className="p-4 text-start">السنتر</th><th className="p-4 text-start">المجموعات</th><th className="p-4 text-start">الطلاب</th>
+                    <th className="p-4 text-start">اشتراكات نشطة</th><th className="p-4 text-start">اشتراكات ملغية</th><th className="p-4 text-start">الإيراد المحصّل</th>
+                    <th className="p-4 text-start" title="سعر الكورس × عدد الكروت المستهلكة — رقم تقديري مش فلوس محصّلة">قيمة الكروت المستهلكة</th>
                   </tr></thead>
                   <tbody className="divide-y divide-line">
                     {localCenterStats.map((s2) => (
                       <tr key={s2.centerId} className="hover:bg-surface2/40">
-                        <td className="p-3 font-semibold text-ink">{s2.centerName}</td>
-                        <td className="p-3 tabular-nums">{s2.groups}</td>
-                        <td className="p-3 tabular-nums">{s2.students}</td>
-                        <td className="p-3 tabular-nums text-success">{s2.activeSubscriptions}</td>
-                        <td className="p-3 tabular-nums text-danger">{s2.cancelledSubscriptions}</td>
-                        <td className="p-3 tabular-nums font-semibold">{formatEGP(s2.revenueCents)}</td>
-                        <td className="p-3 tabular-nums text-muted">
+                        <td className="p-4 font-semibold text-ink">{s2.centerName}</td>
+                        <td className="p-4 tabular-nums">{s2.groups}</td>
+                        <td className="p-4 tabular-nums">{s2.students}</td>
+                        <td className="p-4 tabular-nums text-success">{s2.activeSubscriptions}</td>
+                        <td className="p-4 tabular-nums text-danger">{s2.cancelledSubscriptions}</td>
+                        <td className="p-4 tabular-nums font-semibold">{formatEGP(s2.revenueCents)}</td>
+                        <td className="p-4 tabular-nums text-muted">
                           {formatEGP(s2.cardsValueCents)}
                           <span className="ms-1 text-[10px] text-muted">تقديري ({s2.cardsUsed} كارت)</span>
                         </td>
@@ -7274,7 +7328,7 @@ function LoginSessionsSection() {
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={current === 1}
                 aria-label="الصفحة السابقة"
-                className="grid size-9 cursor-pointer place-items-center rounded-lg border border-line text-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+                className="grid size-9 cursor-pointer place-items-center rounded-[8px] border border-line text-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronRight size={15} />
               </button>
@@ -7284,7 +7338,7 @@ function LoginSessionsSection() {
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={current === totalPages}
                 aria-label="الصفحة التالية"
-                className="grid size-9 cursor-pointer place-items-center rounded-lg border border-line text-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+                className="grid size-9 cursor-pointer place-items-center rounded-[8px] border border-line text-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeft size={15} />
               </button>
@@ -7293,7 +7347,7 @@ function LoginSessionsSection() {
         }
       />
       {revokeError ? (
-        <p role="status" className="rounded-xl border border-danger/30 bg-danger/10 px-3 py-2 text-xs font-bold text-danger">{revokeError}</p>
+        <p role="status" className="rounded-[12px] border border-danger/30 bg-danger/10 px-4 py-2 text-xs font-bold text-danger">{revokeError}</p>
       ) : null}
       {loaded && rows.length === 0 ? (
         <p className="py-8 text-center text-base text-muted">لا توجد جلسات نشطة.</p>
@@ -7304,15 +7358,15 @@ function LoginSessionsSection() {
             const started = new Date(r.createdAt).getTime();
             const now = Date.now();
             return (
-            <div key={r.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface2/40 p-3">
+            <div key={r.id} className="flex flex-wrap items-center gap-2 rounded-[12px] border border-line bg-surface2/40 p-4">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-bold text-ink">{r.userName}</p>
                 <p className="font-mono text-xs text-muted" dir="ltr">{r.userEmail} · {r.userRole}</p>
                 <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-                  <span className="inline-flex items-center gap-1 rounded-md bg-surface px-1.5 py-0.5 font-semibold text-ink">
+                  <span className="inline-flex items-center gap-2 rounded-md bg-surface px-2 py-0.5 font-semibold text-ink">
                     <span aria-hidden>{dev.icon}</span>{dev.device}
                   </span>
-                  <span className="rounded-md bg-surface px-1.5 py-0.5" dir="ltr">{describeBrowser(r.userAgent)}</span>
+                  <span className="rounded-md bg-surface px-2 py-0.5" dir="ltr">{describeBrowser(r.userAgent)}</span>
                   <span>·</span>
                   <span>بدأت منذ {spanLabel(started, now)}</span>
                   <span>·</span>
@@ -7366,12 +7420,12 @@ function ModeratorStatsSection() {
         <KpiCard icon={MessageSquare} label="ردود المشرفين" value={data?.totals.replies ?? 0} hint="إجمالي الردود" />
         <KpiCard icon={Send} label="مرفوضة" value={data?.totals.rejectedPosts ?? 0} hint="لم تظهر" />
       </div>
-      <Card className="space-y-3 p-5">
+      <Card className="space-y-4 p-6">
         <SectionHeader icon={ShieldCheck} title="أكثر المشرفين نشاطاً" count={data?.top.length ?? 0} hint="حسب عدد الردود على منشورات الطلاب" />
         {data && data.top.length > 0 ? (
           <ul className="space-y-2">
             {data.top.map((m) => (
-              <li key={m.userId} className="flex items-center justify-between gap-2 rounded-xl border border-line bg-surface2/40 p-3">
+              <li key={m.userId} className="flex items-center justify-between gap-2 rounded-[12px] border border-line bg-surface2/40 p-4">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold text-ink">{m.userName}</p>
                   <p className="text-xs text-muted">آخر رد: {new Date(m.lastReplyAt).toLocaleString("ar-EG")}</p>
@@ -7446,7 +7500,7 @@ function CancelSubscriptionSection({ subscriptions }: { subscriptions: Subscript
             },
           });
         }}
-        className="space-y-3"
+        className="space-y-4"
       >
         <Field label="اختر الاشتراك من السجل">
           <Select
@@ -7464,7 +7518,7 @@ function CancelSubscriptionSection({ subscriptions }: { subscriptions: Subscript
         </Field>
 
         {selected ? (
-          <div className="space-y-1 rounded-xl border border-line bg-surface2/60 px-3 py-2.5 text-xs">
+          <div className="space-y-1 rounded-[12px] border border-line bg-surface2/60 px-4 py-2 text-xs">
             <p className="font-semibold text-ink">{selected.studentName}</p>
             <p className="text-muted">
               {selected.courseTitle} · {formatEGP(selected.priceCents)} · {statusLabel(selected.status)}
@@ -7480,7 +7534,7 @@ function CancelSubscriptionSection({ subscriptions }: { subscriptions: Subscript
           <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="مثال: طلب استرداد، احتيال..." />
         </Field>
         {done && (
-          <p className="rounded-xl border border-success/30 bg-success/10 px-3 py-2 text-xs font-bold text-success">تم إلغاء الاشتراك {done.slice(0, 8)}…</p>
+          <p className="rounded-[12px] border border-success/30 bg-success/10 px-4 py-2 text-xs font-bold text-success">تم إلغاء الاشتراك {done.slice(0, 8)}…</p>
         )}
         <Button type="submit" disabled={busy || !subscriptionId} variant="primary" className="w-full">
           {busy ? <Loader2 size={16} className="animate-spin" /> : <Banknote size={16} />}
@@ -7572,7 +7626,7 @@ function CgMembersManager() {
   if (groups.length === 0) return null;
 
   return (
-    <div className="rounded-xl border border-line bg-surface2/30 p-3">
+    <div className="rounded-[12px] border border-line bg-surface2/30 p-4">
       <p className="text-xs font-bold text-muted">إدارة أعضاء المجموعات (custom)</p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <Select value={selected} onChange={(e) => setSelected(e.target.value)} className="h-9 max-w-64 text-xs">
@@ -7592,13 +7646,13 @@ function CgMembersManager() {
         </Button>
       </div>
       {members.length > 0 && (
-        <ul className="mt-3 space-y-1">
+        <ul className="mt-4 space-y-1">
           {members.map((m) => (
-            <li key={m.id} className="flex items-center justify-between gap-2 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs">
+            <li key={m.id} className="flex items-center justify-between gap-2 rounded-[8px] border border-line bg-surface px-4 py-2 text-xs">
               <div className="min-w-0">
                 <span className="font-bold text-ink">{m.name}</span>
                 <span className="ms-2 text-muted" dir="ltr">{m.email}</span>
-                <span className="ms-2 rounded bg-surface2 px-1.5 py-0.5 text-xs font-bold text-muted">{m.role}</span>
+                <span className="ms-2 rounded bg-surface2 px-2 py-0.5 text-xs font-bold text-muted">{m.role}</span>
               </div>
               <button type="button" onClick={() => remove(m.userId)} className="rounded p-1 text-muted hover:text-danger">
                 <Trash2 size={11} />

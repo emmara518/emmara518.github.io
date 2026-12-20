@@ -16,8 +16,8 @@ type Lesson = { id: string; title: string; courseTitle: string; isPrepaid?: bool
 type SessionRow = { id: string; userName: string; userEmail: string; createdAt: string; expiresAt: string; revokedAt: string | null };
 type Student = { id: string; name: string };
 
-const th = "whitespace-nowrap px-3 py-3 text-right text-xs font-bold text-muted";
-const td = "px-3 py-3 align-middle text-sm text-ink";
+const th = "whitespace-nowrap px-4 py-4 text-right text-xs font-bold text-muted";
+const td = "px-4 py-4 align-middle text-sm text-ink";
 const field = "w-full border-0 border-b border-line bg-transparent px-0 py-2 text-sm text-ink outline-none focus:border-brand";
 const lbl = "text-xs font-bold text-muted";
 const DECISION: Record<string, { label: string; tone: "success" | "danger" | "gold" | "muted" }> = {
@@ -67,7 +67,7 @@ export function EssayScheduleScreen() {
             <span className={lbl}>موعد التصحيح</span>
             <input value={form.due} onChange={(e) => setForm({ ...form, due: e.target.value })} type="datetime-local" className={field} />
           </label>
-          <div className="flex items-center gap-3 sm:col-span-2 lg:col-span-4">
+          <div className="flex items-center gap-4 sm:col-span-2 lg:col-span-4">
             <Button type="submit">إضافة السؤال</Button>
             {note && <span className="text-xs font-semibold text-muted">{note}</span>}
           </div>
@@ -191,7 +191,7 @@ export function EssayReviewScreen() {
             <input value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} className={field} />
           </label>
           <div className="flex items-end"><Button type="submit" className="w-full">تسجيل</Button></div>
-          {note && <p className="rounded-xl bg-surface2 px-3 py-2 text-xs font-semibold text-muted sm:col-span-2 lg:col-span-5">{note}</p>}
+          {note && <p className="rounded-[12px] bg-surface2 px-4 py-2 text-xs font-semibold text-muted sm:col-span-2 lg:col-span-5">{note}</p>}
         </form>
       </Card>
 
@@ -269,7 +269,7 @@ export function PrepaidLessonsScreen() {
   return (
     <Card className="space-y-4 p-6">
       <SectionHeader icon={Lock} title="تعديل المحاضرات مسبقة الدفع" count={rows.length} hint="المحاضرة مسبقة الدفع الطالب بيدفع تمنها لوحده بدل اشتراك الكورس كله" />
-      {note && <p className="rounded-xl bg-surface2 px-3 py-2 text-xs font-semibold text-muted">{note}</p>}
+      {note && <p className="rounded-[12px] bg-surface2 px-4 py-2 text-xs font-semibold text-muted">{note}</p>}
       {rows.length === 0 ? (
         <p className="py-10 text-center text-base text-muted">لا توجد محاضرات.</p>
       ) : (
@@ -292,7 +292,7 @@ export function PrepaidLessonsScreen() {
                     value={prices[l.id] ?? (l.prepaidPriceCents ? String(l.prepaidPriceCents / 100) : "")}
                     onChange={(e) => setPrices({ ...prices, [l.id]: e.target.value })}
                     placeholder="السعر"
-                    className="h-9 w-20 rounded-xl border border-line bg-surface px-2 text-sm tabular-nums text-ink"
+                    className="h-9 w-20 rounded-[12px] border border-line bg-surface px-2 text-sm tabular-nums text-ink"
                   />
                   <Button type="button" variant="outline" size="sm" className="h-9 text-xs" onClick={() => void save(l, true)}>تفعيل</Button>
                   <Button type="button" variant="outline" size="sm" className="h-9 text-xs" onClick={() => void save(l, false)}>إلغاء</Button>
@@ -316,7 +316,7 @@ export function PrepaidLessonsScreen() {
                   <td className={td}><Badge tone={l.isPrepaid ? "success" : "muted"}>{l.isPrepaid ? "مسبقة الدفع" : "ضمن الاشتراك"}</Badge></td>
                   <td className={cn(td, "tabular-nums")}>{l.isPrepaid ? ((l.prepaidPriceCents ?? 0) / 100).toFixed(0) : "—"}</td>
                   <td className={td}>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-2">
                       <input
                         type="number" min="0" aria-label={`سعر ${l.title}`}
                         value={prices[l.id] ?? (l.prepaidPriceCents ? String(l.prepaidPriceCents / 100) : "")}
@@ -363,13 +363,13 @@ export function SessionRevocationScreen() {
         count={rows.length}
         hint="الجلسات المنتهية والفعّالة — إنهاء الجلسة بيسجّل وقت الخروج ويقطع الوصول"
         actions={
-          <select value={state} onChange={(e) => setState(e.target.value as "revoked" | "all")} className="h-9 rounded-xl border border-line bg-surface px-3 text-xs text-ink">
+          <select value={state} onChange={(e) => setState(e.target.value as "revoked" | "all")} className="h-9 rounded-[12px] border border-line bg-surface px-4 text-xs text-ink">
             <option value="all">كل الجلسات</option>
             <option value="revoked">المنتهية فقط</option>
           </select>
         }
       />
-      {note && <p className="rounded-xl bg-surface2 px-3 py-2 text-xs font-semibold text-muted">{note}</p>}
+      {note && <p className="rounded-[12px] bg-surface2 px-4 py-2 text-xs font-semibold text-muted">{note}</p>}
       {rows.length === 0 ? (
         <p className="py-10 text-center text-base text-muted">لا توجد جلسات في هذه القائمة.</p>
       ) : (
@@ -494,16 +494,16 @@ export function EssayFollowupScreen() {
           count={table.length}
           hint="الالتزام بمواعيد تصحيح المقالي — الأرقام من مراجعات المقالي الفعلية ومواعيد استحقاقها"
         />
-        <div className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-line bg-surface2 p-4">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="rounded-[12px] border border-line bg-surface2 p-4">
             <p className={lbl}>مستحق النهاردة</p>
             <p className="mt-1 font-mono text-2xl font-bold text-ink">{dueToday.length}</p>
           </div>
-          <div className="rounded-xl border border-line bg-surface2 p-4">
+          <div className="rounded-[12px] border border-line bg-surface2 p-4">
             <p className={lbl}>فات موعده ولسه معلّق</p>
             <p className="mt-1 font-mono text-2xl font-bold text-danger">{overdue.length}</p>
           </div>
-          <div className="rounded-xl border border-line bg-surface2 p-4">
+          <div className="rounded-[12px] border border-line bg-surface2 p-4">
             <p className={lbl}>أقدم حاجة فاتت موعدها</p>
             <p className="mt-1 text-sm font-bold text-ink">
               {oldestOverdue ? `${oldestOverdue.prompt.slice(0, 40)} — ${formatDate(oldestOverdue.reviewDueAt!)}` : "مفيش"}
@@ -590,7 +590,7 @@ export function EssayReviewByDateScreen() {
         count={rows.length}
         hint="كل مراجعة بتاريخها، الأحدث الأول — للقراءة فقط"
       />
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-wrap items-end gap-4">
         <label className="block space-y-1">
           <span className={lbl}>من تاريخ</span>
           <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={field} />

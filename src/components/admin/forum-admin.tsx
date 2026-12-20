@@ -85,8 +85,8 @@ const VIEW_META = {
   },
 } as const;
 
-const th = "whitespace-nowrap px-3 py-3 text-right text-xs font-bold text-muted";
-const td = "px-3 py-3 align-top text-sm text-ink";
+const th = "whitespace-nowrap px-4 py-4 text-right text-xs font-bold text-muted";
+const td = "px-4 py-4 align-top text-sm text-ink";
 
 export function ForumPostsScreen({ view }: { view: keyof typeof VIEW_META }) {
   const [rows, setRows] = useState<PostRow[]>([]);
@@ -140,8 +140,8 @@ export function ForumPostsScreen({ view }: { view: keyof typeof VIEW_META }) {
   return (
     <Card className="space-y-4 p-6">
       <SectionHeader icon={meta.icon} title={meta.title} count={rows.length} hint={meta.hint} />
-      {note && <p className="rounded-xl bg-surface2 px-3 py-2 text-xs font-semibold text-muted">{note}</p>}
-      {error && <p className="rounded-xl bg-danger/10 px-3 py-2 text-xs font-bold text-danger">{error}</p>}
+      {note && <p className="rounded-[12px] bg-surface2 px-4 py-2 text-xs font-semibold text-muted">{note}</p>}
+      {error && <p className="rounded-[12px] bg-danger/10 px-4 py-2 text-xs font-bold text-danger">{error}</p>}
       {loading ? (
         <p className="py-10 text-center text-base text-muted">جارِ التحميل…</p>
       ) : empty ? (
@@ -163,11 +163,11 @@ export function ForumPostsScreen({ view }: { view: keyof typeof VIEW_META }) {
               ]}
               actions={
                 view === "deleted" ? (
-                  <Button type="button" variant="outline" size="sm" className="h-9 gap-1.5 text-xs" disabled={busy === p.id} onClick={() => void moderate(p.id, "restore")}>
+                  <Button type="button" variant="outline" size="sm" className="h-9 gap-2 text-xs" disabled={busy === p.id} onClick={() => void moderate(p.id, "restore")}>
                     <RotateCcw size={13} /> استرجاع
                   </Button>
                 ) : (
-                  <Button type="button" variant="outline" size="sm" className="h-9 gap-1.5 text-xs" disabled={busy === p.id} onClick={() => void moderate(p.id, "delete")}>
+                  <Button type="button" variant="outline" size="sm" className="h-9 gap-2 text-xs" disabled={busy === p.id} onClick={() => void moderate(p.id, "delete")}>
                     <Trash2 size={13} /> حذف
                   </Button>
                 )
@@ -215,7 +215,7 @@ export function ForumPostsScreen({ view }: { view: keyof typeof VIEW_META }) {
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="h-9 gap-1.5 text-xs"
+                        className="h-9 gap-2 text-xs"
                         disabled={busy === p.id}
                         onClick={() => void moderate(p.id, "restore")}
                       >
@@ -226,7 +226,7 @@ export function ForumPostsScreen({ view }: { view: keyof typeof VIEW_META }) {
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="h-9 gap-1.5 text-xs"
+                        className="h-9 gap-2 text-xs"
                         disabled={busy === p.id}
                         onClick={() => void moderate(p.id, "delete")}
                       >
@@ -283,11 +283,11 @@ export function ForumCommentsScreen() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="ابحث في التعليقات…"
-            className="h-9 w-48 rounded-xl border border-line bg-surface px-3 text-xs text-ink"
+            className="h-9 w-48 rounded-[12px] border border-line bg-surface px-4 text-xs text-ink"
           />
         }
       />
-      {error && <p className="rounded-xl bg-danger/10 px-3 py-2 text-xs font-bold text-danger">{error}</p>}
+      {error && <p className="rounded-[12px] bg-danger/10 px-4 py-2 text-xs font-bold text-danger">{error}</p>}
       {loading ? (
         <p className="py-10 text-center text-base text-muted">جارِ التحميل…</p>
       ) : visible.length === 0 ? (
@@ -435,7 +435,7 @@ export function ForumNotificationsScreen() {
               className="w-full border-0 border-b border-line bg-transparent px-0 py-2 text-sm text-ink outline-none focus:border-brand"
             />
           </label>
-          <div className="flex items-center gap-3 sm:col-span-2">
+          <div className="flex items-center gap-4 sm:col-span-2">
             <Button type="submit" disabled={sending} className="gap-2">
               <Send size={14} /> {sending ? "جارِ الإرسال…" : "إرسال الإشعار"}
             </Button>

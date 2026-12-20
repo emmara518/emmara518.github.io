@@ -27,9 +27,9 @@ export function MobileRow({
   actions?: ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-line bg-surface p-3">
+    <div className="rounded-[12px] border border-line bg-surface p-4">
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0 flex-1 text-sm font-extrabold leading-relaxed text-ink">{title}</div>
+        <div className="min-w-0 flex-1 text-sm font-bold leading-relaxed text-ink">{title}</div>
         {badge}
       </div>
       <dl className="mt-2 space-y-1">
@@ -40,7 +40,7 @@ export function MobileRow({
           </div>
         ))}
       </dl>
-      {actions && <div className="mt-2.5 flex flex-wrap items-center gap-1.5">{actions}</div>}
+      {actions && <div className="mt-2.5 flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }

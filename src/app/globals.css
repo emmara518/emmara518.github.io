@@ -2233,3 +2233,16 @@ html[data-theme="dark"] .student-skin .skin-option[aria-checked="true"] {
   --radius-card: 16px;
   --radius-control: 12px;
 }
+
+/* ── Admin radii: one scale ───────────────────────────────────────────────
+   The public reference skin redefines Tailwind's radius tokens in rem, which
+   reached the admin and produced 6.4 / 12.8 / 20.8px corners beside 12 and 16.
+   The panel pins them: chips 8, controls 12, cards 16. */
+.admin-skin {
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 12px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 16px;
+}

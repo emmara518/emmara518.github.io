@@ -174,8 +174,8 @@ export function CommandPalette({
       aria-modal="true"
       aria-label="لوحة الأوامر السريعة"
     >
-      <div className="w-full max-w-xl overflow-hidden rounded-2xl border border-line bg-surface shadow-lift animate-in fade-in zoom-in-95">
-        <div className="flex items-center gap-3 border-b border-line px-4">
+      <div className="w-full max-w-xl overflow-hidden rounded-[16px] border border-line bg-surface shadow-lift animate-in fade-in zoom-in-95">
+        <div className="flex items-center gap-4 border-b border-line px-4">
           <Search size={17} className="shrink-0 text-muted" />
           <input
             ref={inputRef}
@@ -188,7 +188,7 @@ export function CommandPalette({
             aria-label="ابحث في الأوامر"
             className="h-13 w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted"
           />
-          <kbd className="shrink-0 rounded-md border border-line bg-surface2 px-1.5 py-0.5 font-mono text-xs text-muted" dir="ltr">
+          <kbd className="shrink-0 rounded-md border border-line bg-surface2 px-2 py-0.5 font-mono text-xs text-muted" dir="ltr">
             ESC
           </kbd>
         </div>
@@ -215,12 +215,12 @@ export function CommandPalette({
                     onMouseEnter={() => setActiveIdx(idx)}
                     onClick={() => runCommand(cmd)}
                     className={cn(
-                      "flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm transition-colors",
+                      "flex w-full cursor-pointer items-center gap-4 rounded-[12px] px-4 py-2 text-start text-sm transition-colors",
                       active ? "bg-brand/10 text-ink" : "text-muted hover:bg-surface2"
                     )}
                   >
                     {cmd.icon ? <span className={cn("shrink-0", active ? "text-brand" : "text-muted")}>{cmd.icon}</span> : null}
-                    <span className="flex-1 font-medium text-ink">{cmd.label}</span>
+                    <span className="flex-1 font-semibold text-ink">{cmd.label}</span>
                     {active && <CornerDownLeft size={14} className="shrink-0 text-brand" />}
                   </button>
                 </div>
@@ -229,20 +229,20 @@ export function CommandPalette({
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-line bg-surface2/60 px-4 py-2.5 text-xs text-muted">
-          <span className="flex items-center gap-3">
-            <span className="flex items-center gap-1">
+        <div className="flex items-center justify-between gap-4 border-t border-line bg-surface2/60 px-4 py-2 text-xs text-muted">
+          <span className="flex items-center gap-4">
+            <span className="flex items-center gap-2">
               <kbd className="rounded border border-line bg-surface px-1 font-mono" dir="ltr">↑↓</kbd> تنقل
             </span>
-            <span className="flex items-center gap-1">
+            <span className="flex items-center gap-2">
               <kbd className="rounded border border-line bg-surface px-1 font-mono" dir="ltr">Enter</kbd> تنفيذ
             </span>
           </span>
-          <span className="flex items-center gap-3">
-            <span className="flex items-center gap-1">
+          <span className="flex items-center gap-4">
+            <span className="flex items-center gap-2">
               <kbd className="rounded border border-line bg-surface px-1 font-mono" dir="ltr">/</kbd> بحث
             </span>
-            <span className="flex items-center gap-1">
+            <span className="flex items-center gap-2">
               <kbd className="rounded border border-line bg-surface px-1 font-mono" dir="ltr">Ctrl K</kbd> اللوحة
             </span>
           </span>
