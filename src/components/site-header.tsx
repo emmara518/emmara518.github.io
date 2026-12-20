@@ -103,8 +103,10 @@ export function SiteHeader({ user, pending = false }: { user: HeaderUser; pendin
             href="/"
             aria-label="دروس ماث — الرئيسية"
             /* Phone: the reference centres the logo on the bar (x 156 of 390),
-               so it leaves the flex row and sits on the centre line. */
-            className="shrink-0 max-sm:pointer-events-none max-sm:absolute max-sm:left-1/2 max-sm:top-1/2 max-sm:-translate-x-1/2 max-sm:-translate-y-1/2"
+               so it leaves the flex row and sits on the centre line. It stays
+               a live link there — the menu button ends at x 330 and the logo at
+               234, so there is no overlap left to shield. */
+            className="shrink-0 max-sm:absolute max-sm:left-1/2 max-sm:top-1/2 max-sm:-translate-x-1/2 max-sm:-translate-y-1/2"
           >
             <Image
               src="/brand/logo.svg"
