@@ -227,7 +227,7 @@ export function ExamQuestionsModal({
               ) : null}
               {attached.map((q, i) => (
                 <li key={q.id} className="flex items-start gap-2 rounded-[12px] border border-line bg-surface2/50 p-2.5">
-                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-[12px] bg-surface text-[11px] font-bold tabular-nums text-muted">
+                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-[12px] bg-surface text-xs font-bold tabular-nums text-muted">
                     {i + 1}
                   </span>
                   <p className="min-w-0 flex-1 text-xs leading-6 text-ink">{q.prompt}</p>
@@ -248,9 +248,9 @@ export function ExamQuestionsModal({
                         if (e.key === "Enter") e.currentTarget.blur();
                       }}
                       aria-label={`درجة السؤال ${i + 1}`}
-                      className="h-8 w-12 rounded-[12px] border border-line bg-surface px-2 text-center text-[11px] font-bold tabular-nums text-ink disabled:opacity-50"
+                      className="h-8 w-12 rounded-[12px] border border-line bg-surface px-2 text-center text-xs font-bold tabular-nums text-ink disabled:opacity-50"
                     />
-                    <span className="text-[11px] text-muted">د</span>
+                    <span className="text-xs text-muted">د</span>
                   </span>
                   {/* Side by side, 32px each: stacked 17px arrows were a
                       mis-tap waiting to happen on a 390 phone. */}
@@ -319,7 +319,7 @@ export function ExamQuestionsModal({
                     />
                     <span className="min-w-0">
                       <span className="block text-xs leading-6 text-ink">{q.prompt}</span>
-                      <span className="block text-[11px] text-muted">
+                      <span className="block text-xs text-muted">
                         {[q.subjectName, q.topic, q.difficulty].filter(Boolean).join(" · ")}
                       </span>
                     </span>

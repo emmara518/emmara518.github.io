@@ -526,7 +526,7 @@ html:not(.dark) {
   align-items: center;
   gap: 0.5rem;
   font-family: var(--font-ui-stack);
-  font-size: 0.6875rem;        /* 11px */
+  font-size: 0.75rem;          /* 12px — the small step of the scale, not 11 */
   font-weight: 700;             /* was 800 */
   line-height: 1;
   letter-spacing: 0.14em;
@@ -1676,7 +1676,7 @@ html.dark body:has(.site-ref) { background-color: #080c14 !important; }
 
   /* ── reference geometry ── */
   /* tokens: --border-radius-small .4rem · medium 1rem · large 1.3rem */
-  --radius-lg: 0.4rem;
+  --radius-lg: 0.5rem;   /* 8px — the scale's small radius, not 6.4 */
   --radius-xl: 1rem;
   --radius-2xl: 1.3rem;
   /* measured, not chosen: .shadow-large--oblique { box-shadow: -5px 5px 20px #0006 }
@@ -1895,7 +1895,7 @@ html[data-theme="dark"] .student-skin .type-eyebrow-display {
    = radius .375rem · #f3f4f6 · #cbd5e1 · -5px 5px 20px #0006              */
 .student-skin .shadow-card,
 .student-skin .shadow-lift {
-  border-radius: 0.4rem;
+  border-radius: 0.5rem;   /* 8px: the scale's small radius (was 6.4) */
   border: 1px solid var(--card-border);
   background-color: var(--card-bg);
 }
@@ -2118,7 +2118,7 @@ html[data-theme="dark"] .student-skin .skin-option[aria-checked="true"] {
 .student-skin .skin-invoices {
   background-color: var(--card-bg);
   border-color: var(--card-border);
-  border-radius: 0.4rem;
+  border-radius: 0.5rem;   /* 8px: the scale's small radius (was 6.4) */
   box-shadow: var(--shadow-card);
 }
 

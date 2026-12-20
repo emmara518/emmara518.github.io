@@ -51,7 +51,7 @@ export default function RouteError({
           </p>
         ) : null}
         {error?.digest ? (
-          <p className="font-mono text-[11px] text-muted/80" dir="ltr">
+          <p className="font-mono text-xs text-muted/80" dir="ltr">
             digest: {error.digest}
           </p>
         ) : null}

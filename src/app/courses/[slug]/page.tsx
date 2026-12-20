@@ -66,7 +66,7 @@ function Pill({
         <span className="text-[18px] font-bold leading-none tabular-nums">{value}</span>
         <span className="grid place-items-center text-[14px] leading-none text-yellow-300">{icon}</span>
       </span>
-      <span className="flex items-center px-4 text-[13px] leading-none sm:text-sm">{label}</span>
+      <span className="flex items-center px-4 text-sm leading-none sm:text-sm">{label}</span>
     </span>
   );
 }
@@ -150,7 +150,7 @@ export default async function CourseDetailPage({
               </p>
             ) : null}
 
-            <div className="flex flex-col gap-2 text-[12px] sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 sm:text-[13px]">
+            <div className="flex flex-col gap-2 text-[12px] sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 sm:text-sm">
               <span className="inline-flex items-center gap-2">
                 <CalendarDays size={13} aria-hidden />
                 <span className="font-bold underline">تاريخ انشاء الكورس</span>
@@ -210,7 +210,7 @@ export default async function CourseDetailPage({
                       </span>
                       <span className="flex-1 font-bold text-sr-ink">{lesson.title}</span>
                       {lesson.isFreePreview && !owned ? (
-                        <span className="rounded-full bg-sr-teal/15 px-2 py-2 text-[11px] font-bold text-sr-teal">
+                        <span className="rounded-full bg-sr-teal/15 px-2 py-2 text-xs font-bold text-sr-teal">
                           معاينة مجانية
                         </span>
                       ) : null}

@@ -63,7 +63,7 @@ export function YearAccordion({
 
               <span className="flex items-center gap-4">
                 {cat.kind === "other" ? (
-                  <span className="rounded-full bg-[#FDE68A] px-4 py-2 text-[11px] font-bold text-[#111827]">
+                  <span className="rounded-full bg-[#FDE68A] px-4 py-2 text-xs font-bold text-[#111827]">
                     {gradeName}
                   </span>
                 ) : null}

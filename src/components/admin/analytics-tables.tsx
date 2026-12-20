@@ -52,9 +52,9 @@ function score(scoreValue: number | null, max: number) {
 function Stat({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
   return (
     <div className="rounded-[12px] border border-line bg-surface px-4 py-2">
-      <div className="text-[11px] font-bold text-muted">{label}</div>
+      <div className="text-xs font-bold text-muted">{label}</div>
       <div className="mt-0.5 text-[18px] font-bold text-ink">{value}</div>
-      {hint ? <div className="text-[10px] text-muted">{hint}</div> : null}
+      {hint ? <div className="text-xs text-muted">{hint}</div> : null}
     </div>
   );
 }

@@ -3537,7 +3537,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                 </li>
               ))}
             </ul>
-            <p className="text-[11px] font-semibold text-muted">
+            <p className="text-xs font-semibold text-muted">
               هذه الأقسام قد تبدو فارغة لكنها لم تُحمَّل. أعد تحديث الصفحة أو تحقّق من السجل.
             </p>
           </div>
@@ -3545,8 +3545,8 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       ) : null}
 
       {/* ── TOP HEADER ── */}
-      <div className="flex flex-row items-center justify-between gap-2 border-b border-line pb-3 md:gap-4 md:pb-5">
-        <div className="min-w-0 flex-1 md:flex-none">
+      <div className="flex flex-col items-stretch gap-2 border-b border-line pb-3 sm:flex-row sm:items-center sm:justify-between md:gap-4 md:pb-5">
+        <div className="min-w-0 sm:flex-1 md:flex-none">
           {activeSubFeature === "home" ? (
             <>
           <div className="mb-1 hidden items-center gap-2 sm:flex">
@@ -3684,7 +3684,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                     <ExternalLink size={14} className="text-muted" />
                     عرض المنصة كطالب
                   </Link>
-                  <p className="flex items-center gap-2 px-4 py-2 text-[11px] text-muted">
+                  <p className="flex items-center gap-2 px-4 py-2 text-xs text-muted">
                     <Timer size={13} />
                     آخر تحديث {relativeTime(lastRefreshed.toISOString())}
                   </p>
@@ -4328,7 +4328,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               {busy ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
               حفظ كمسودة
             </Button>
-            <p className="text-[11px] leading-relaxed text-muted">
+            <p className="text-xs leading-relaxed text-muted">
               المقرر بيتحفظ كمسودة. تنشره من جدول الكورسات بزرار «نشر» عشان يظهر للطلبة.
             </p>
           </form>
@@ -5455,7 +5455,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                                       value={prIssueReason[r.id] ?? ""}
                                       onChange={(e) => setPrIssueReason({ ...prIssueReason, [r.id]: e.target.value })}
                                     />
-                                    <p className="text-[11px] text-warning">
+                                    <p className="text-xs text-warning">
                                       الإيصال {r.amountEgp} ج.م — أقصى مبلغ {r.amountEgp * 2} ج.م
                                     </p>
                                   </div>
@@ -5594,7 +5594,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               <SlidersHorizontal size={15} className="text-muted" />
               فلاتر
               {activeUserFilterCount > 0 && (
-                <span className="grid size-5 place-items-center rounded-full bg-brand text-[11px] font-bold text-white">{activeUserFilterCount}</span>
+                <span className="grid size-5 place-items-center rounded-full bg-brand text-xs font-bold text-white">{activeUserFilterCount}</span>
               )}
             </button>
             <Button onClick={() => setActiveSubFeature("add_student")} variant="primary" size="sm" className="h-11 shrink-0">
@@ -7151,7 +7151,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                             {r.cardCode || "—"}
                             {r.cardCenterId && r.cardCenterId !== r.centerId ? (
                               <span
-                                className="ms-2 inline-flex items-center rounded-full bg-gold-soft px-2 py-2 align-middle font-sans text-[10px] font-bold text-gold-ink"
+                                className="ms-2 inline-flex items-center rounded-full bg-gold-soft px-2 py-2 align-middle font-sans text-xs font-bold text-gold-ink"
                                 title={`الكارت من ${r.cardCenterName ?? "سنتر آخر"} — الطالب اتنقل`}
                               >
                                 كارت سنتر آخر
@@ -7266,7 +7266,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                         <td className="p-4 tabular-nums font-semibold">{formatEGP(s2.revenueCents)}</td>
                         <td className="p-4 tabular-nums text-muted">
                           {formatEGP(s2.cardsValueCents)}
-                          <span className="ms-1 text-[10px] text-muted">تقديري ({s2.cardsUsed} كارت)</span>
+                          <span className="ms-1 text-xs text-muted">تقديري ({s2.cardsUsed} كارت)</span>
                         </td>
                       </tr>
                     ))}

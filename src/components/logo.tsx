@@ -98,7 +98,7 @@ export function LogoWordmark({
             </span>
           </div>
           {showTagline ? (
-            <div className="mt-1.5 flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">
+            <div className="mt-1.5 flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-muted">
               <span>ENGLISH MATH · MR. MOHAMED SAEED</span>
             </div>
           ) : null}

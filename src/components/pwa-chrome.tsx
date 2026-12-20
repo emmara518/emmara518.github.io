@@ -121,7 +121,7 @@ export function PwaChrome() {
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-sm">أنت غير متصل بالإنترنت</p>
-            <p className="text-[11px] font-normal text-muted">
+            <p className="text-xs font-normal text-muted">
               الصفحة الحالية من الذاكرة المحلية. البيانات الحية متوقفة.
             </p>
           </div>
@@ -143,7 +143,7 @@ export function PwaChrome() {
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-bold text-ink">ثبّت DROS MATH</p>
-            <p className="text-[11px] font-normal text-muted">وصول سريع · يعمل بدون إنترنت</p>
+            <p className="text-xs font-normal text-muted">وصول سريع · يعمل بدون إنترنت</p>
           </div>
           <button
             type="button"

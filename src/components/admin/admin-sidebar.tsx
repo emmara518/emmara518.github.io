@@ -270,7 +270,7 @@ export function AdminSidebar({
             {extraRows.length > 0 && (
               <>
                 <li aria-hidden className="my-2 border-t border-line" />
-                <li className="px-2 py-2 text-[11px] font-bold uppercase tracking-wide text-muted">إضافات</li>
+                <li className="px-2 py-2 text-xs font-bold uppercase tracking-wide text-muted">إضافات</li>
                 {extraRows.map((row) => {
                   const RowIcon = row.icon;
                   const activeRow = row.id === activeSubFeature;

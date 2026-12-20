@@ -193,7 +193,7 @@ export const Topbar = forwardRef<HTMLButtonElement, TopbarProps>(function Topbar
                    three-digit pill grows away from the bell instead of over
                    it. 31/35px put that edge 4.5px clear of the 17px glyph
                    inside a 40px (mobile) / 44px (sm+) button. */
-                className="notif-count-badge absolute -top-0.5 start-[35px] grid h-4 min-w-4 place-items-center rounded-full bg-danger px-2 font-mono text-[10px] font-bold leading-none text-white ring-2 ring-surface"
+                className="notif-count-badge absolute -top-0.5 start-[35px] grid h-4 min-w-4 place-items-center rounded-full bg-danger px-2 font-mono text-xs font-bold leading-none text-white ring-2 ring-surface"
               >
                 {unread > 99 ? "+99" : unread > 9 ? "+9" : unread}
               </span>

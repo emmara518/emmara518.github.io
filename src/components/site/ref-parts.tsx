@@ -123,7 +123,7 @@ export function CourseCard({
         <div className="flex items-start justify-between gap-4">
           <h3 className="line-clamp-2 text-[18px] font-bold leading-6 text-sr-ink">{title}</h3>
           {gradeName ? (
-            <span className="shrink-0 rounded-full bg-sr-blush px-2 py-2 text-[11px] font-bold text-sr-on-primary">
+            <span className="shrink-0 rounded-full bg-sr-blush px-2 py-2 text-xs font-bold text-sr-on-primary">
               {gradeName}
             </span>
           ) : null}
@@ -138,7 +138,7 @@ export function CourseCard({
 
         <div className="mt-4 flex items-center gap-2 border-t border-sr-line pt-3">
           {priceBeforeDiscountCents && priceBeforeDiscountCents > priceCents ? (
-            <span className="text-[11px] text-sr-muted line-through">
+            <span className="text-xs text-sr-muted line-through">
               {formatEGPRef(priceBeforeDiscountCents)}
             </span>
           ) : null}
