@@ -456,10 +456,16 @@ body:has(.admin-skin) [role="status"] > div:has(> button[aria-label="إغلاق"
   display: flex;
   gap: 0.25rem;
   overflow-x: auto;
-  padding: 0 1rem;
+  padding: 0 0.75rem;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
   scrollbar-width: none;
+  scroll-behavior: smooth;
+  scroll-padding-inline: 0.75rem;
+  /* The strip scrolls sideways when a hub has more screens than fit. Fading
+     both edges says so instead of slicing a chip in half with no hint. */
+  mask-image: linear-gradient(to left, transparent 0, #000 0.75rem, #000 calc(100% - 0.75rem), transparent 100%);
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 0.75rem, #000 calc(100% - 0.75rem), transparent 100%);
 }
 
 .admin-tabs::-webkit-scrollbar {
@@ -468,6 +474,8 @@ body:has(.admin-skin) [role="status"] > div:has(> button[aria-label="إغلاق"
 
 .admin-tab {
   display: inline-flex;
+  /* Never compress a chip: a squeezed label was the "cut tabs" symptom. */
+  flex: 0 0 auto;
   align-items: center;
   gap: 0.4rem;
   padding: 0.7rem 0.85rem;

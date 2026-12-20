@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { ChevronLeft, Gauge, Menu, X } from "lucide-react";
 import { AdminThemeToggle } from "@/app/admin/admin-theme-toggle";
 import { findCategory, findSubFeature } from "./nav-config";
@@ -25,6 +26,15 @@ export function AdminTopbar({
   const sub = findSubFeature(subFeature);
   const tabs = (cat?.subFeatures ?? []).filter((s) => !s.hidden);
 
+  /* A hub can carry a dozen screens; the strip scrolls, and on a phone the
+     active one started off-screen (measured: the chip sat at x −1252). */
+  const stripRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const active = stripRef.current?.querySelector<HTMLElement>('.admin-tab[aria-selected="true"]');
+    if (!active) return;
+    active.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [subFeature, category]);
+
   return (
     <>
     <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b border-line bg-bg/85 px-3 backdrop-blur-md sm:px-5">
@@ -33,7 +43,7 @@ export function AdminTopbar({
         type="button"
         onClick={onToggleMobileMenu}
         aria-label={mobileOpen ? "إغلاق القائمة الجانبية" : "فتح القائمة الجانبية"}
-        className="grid size-11 cursor-pointer place-items-center rounded-xl border border-line bg-surface text-muted transition-colors hover:text-ink lg:hidden"
+        className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl border border-line bg-surface text-muted transition-colors hover:text-ink lg:hidden"
       >
         {mobileOpen ? <X size={17} /> : <Menu size={17} />}
       </button>
@@ -70,7 +80,7 @@ export function AdminTopbar({
 
       <div
         className={cn(
-          "ms-auto flex items-center gap-2",
+          "ms-auto flex shrink-0 items-center gap-2",
           mobileOpen && "lg:flex hidden",
         )}
       >
@@ -81,7 +91,7 @@ export function AdminTopbar({
     {/* Tab strip — the reference panel puts the active group's screens in the
         header; one click switches between them without opening the sidebar. */}
     {tabs.length > 1 ? (
-      <div className="admin-tabs" role="tablist" aria-label="شاشات القسم">
+      <div className="admin-tabs" role="tablist" aria-label="شاشات القسم" ref={stripRef}>
         {tabs.map((sub) => {
           const SubIcon = sub.icon;
           const active = sub.id === subFeature;

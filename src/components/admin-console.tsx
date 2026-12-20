@@ -3447,7 +3447,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
     <TablePrefsProvider
       value={{ density, pageSize, onPageSizeChange: changePageSize }}
     >
-    <div ref={viewRef} className="view-enter space-y-6">
+    <div ref={viewRef} className="view-enter space-y-3 sm:space-y-6">
       {/* ── Server fetch error banner ── */}
       {fetchErrors.length > 0 ? (
         <div
@@ -3474,8 +3474,8 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       ) : null}
 
       {/* ── TOP HEADER ── */}
-      <div className="flex flex-col gap-4 border-b border-line pb-5 md:flex-row md:items-center md:justify-between">
-        <div className="min-w-0">
+      <div className="flex flex-row items-center justify-between gap-2 border-b border-line pb-3 md:gap-4 md:pb-5">
+        <div className="min-w-0 flex-1 md:flex-none">
           {activeSubFeature === "home" ? (
             <>
           <div className="mb-1 hidden items-center gap-2 sm:flex">
@@ -3486,7 +3486,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
             <span className="text-xs font-medium text-muted">· مرحبًا، {actor.name}</span>
           </div>
           {/* Phone: one compact line, so the tab content starts above the fold. */}
-          <h1 className="type-headline-display text-2xl leading-tight sm:text-5xl">لوحة الإدارة الأكاديمية</h1>
+          <h1 className="type-headline-display truncate text-lg leading-tight sm:text-5xl">لوحة الإدارة الأكاديمية</h1>
           <p className="mt-1 hidden text-base leading-relaxed text-muted sm:block">
             إدارة متكاملة لجميع محتويات المنصة، الطلاب، المقررات، الامتحانات، والعمليات المالية.
           </p>
@@ -3506,7 +3506,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           )}
         </div>
 
-        <div className="relative flex flex-wrap items-center gap-2">
+        <div className="relative flex shrink-0 items-center gap-2">
           <div className="hidden items-center gap-2 sm:flex">
           <button
             type="button"
@@ -3568,10 +3568,9 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               onClick={() => setMoreOpen((v) => !v)}
               aria-expanded={moreOpen}
               aria-label="المزيد من الخيارات"
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink"
+              className="inline-flex size-11 cursor-pointer items-center justify-center rounded-xl border border-line bg-surface text-xs font-semibold text-ink"
             >
-              <SlidersHorizontal size={14} className="text-brand" />
-              <span>المزيد</span>
+              <SlidersHorizontal size={17} className="text-brand" />
             </button>
             {moreOpen ? (
               <>
@@ -3642,20 +3641,22 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           <button
             type="button"
             onClick={refreshNow}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-surface2"
+            aria-label="تحديث البيانات من السيرفر"
+            className="inline-flex size-11 cursor-pointer items-center justify-center rounded-xl border border-line bg-surface text-xs font-semibold text-ink transition-colors hover:bg-surface2 sm:h-auto sm:w-auto sm:gap-1.5 sm:px-3.5 sm:py-2"
           >
             <RefreshCw size={14} className="text-brand" />
-            <span>تحديث</span>
+            <span className="hidden sm:inline">تحديث</span>
           </button>
           {activeSubFeature === "home" ? (
             <>
           <button
             type="button"
             onClick={() => selectSubFeature("billing_codes", "create_codes")}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:brightness-110"
+            aria-label="توليد أكواد تفعيل"
+            className="inline-flex size-11 cursor-pointer items-center justify-center rounded-xl bg-brand text-xs font-semibold text-white shadow-sm transition-all hover:brightness-110 sm:h-auto sm:w-auto sm:gap-1.5 sm:px-3.5 sm:py-2"
           >
             <Sparkles size={14} />
-            <span>توليد أكواد</span>
+            <span className="hidden sm:inline">توليد أكواد</span>
           </button>
           <button
             type="button"
@@ -3681,8 +3682,8 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       {/* ── GLOBAL SEARCH & DATA EXPORT BAR ── */}
       <div
         className={cn(
-          "flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 shadow-xs",
-          "flex-col sm:flex-row"
+          "flex flex-row items-center gap-2 rounded-2xl border border-line bg-surface p-2 shadow-xs",
+          "sm:gap-3 sm:p-3"
         )}
       >
         <div className="relative w-full flex-1">
@@ -3720,10 +3721,11 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               }
               variant="outline"
               size="sm"
-              className="shrink-0 justify-center text-xs"
+              aria-label="تصدير الطلاب"
+              className="w-11 shrink-0 justify-center px-0 text-xs sm:w-auto sm:px-3.5"
             >
-              <Download size={14} className="text-brand" />
-              تصدير الطلاب
+              <Download size={15} className="text-brand" />
+              <span className="hidden sm:inline">تصدير الطلاب</span>
             </Button>
           )}
           {activeCategory === "billing_codes" && activeSubFeature === "codes_table" && (
@@ -3751,10 +3753,11 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               }
               variant="outline"
               size="sm"
-              className="shrink-0 justify-center text-xs"
+              aria-label="تصدير الأكواد"
+              className="w-11 shrink-0 justify-center px-0 text-xs sm:w-auto sm:px-3.5"
             >
-              <Download size={14} className="text-brand" />
-              تصدير الأكواد
+              <Download size={15} className="text-brand" />
+              <span className="hidden sm:inline">تصدير الأكواد</span>
             </Button>
           )}
           {activeCategory === "academic" && (
@@ -3780,10 +3783,11 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               }
               variant="outline"
               size="sm"
-              className="shrink-0 justify-center text-xs"
+              aria-label="تصدير الكورسات"
+              className="w-11 shrink-0 justify-center px-0 text-xs sm:w-auto sm:px-3.5"
             >
-              <Download size={14} className="text-brand" />
-              تصدير الكورسات
+              <Download size={15} className="text-brand" />
+              <span className="hidden sm:inline">تصدير الكورسات</span>
             </Button>
           )}
           {activeCategory === "exams" && activeSubFeature === "exam_results_table" && (
@@ -3813,10 +3817,11 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
               }
               variant="outline"
               size="sm"
-              className="shrink-0 justify-center text-xs"
+              aria-label="تصدير النتائج"
+              className="w-11 shrink-0 justify-center px-0 text-xs sm:w-auto sm:px-3.5"
             >
-              <Download size={14} className="text-brand" />
-              تصدير النتائج
+              <Download size={15} className="text-brand" />
+              <span className="hidden sm:inline">تصدير النتائج</span>
             </Button>
           )}
         </div>
