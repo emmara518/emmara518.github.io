@@ -3584,6 +3584,26 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
                     أوامر سريعة
                     <kbd className="ms-auto rounded-md border border-line bg-surface2 px-1.5 py-0.5 font-mono text-xs" dir="ltr">Ctrl K</kbd>
                   </button>
+                  {activeSubFeature === "home" ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => { setMoreOpen(false); selectSubFeature("users", "add_student"); }}
+                        className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-ink hover:bg-surface2"
+                      >
+                        <UserPlus size={14} className="text-brand" />
+                        إضافة طالب
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setMoreOpen(false); selectSubFeature("billing_codes", "manual_payment"); }}
+                        className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-ink hover:bg-surface2"
+                      >
+                        <CreditCard size={14} className="text-brand" />
+                        دفع سنتر
+                      </button>
+                    </>
+                  ) : null}
                   <button
                     type="button"
                     onClick={() => { setMoreOpen(false); changeDensity(density === "comfortable" ? "compact" : "comfortable"); }}
@@ -3638,7 +3658,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           <button
             type="button"
             onClick={() => selectSubFeature("users", "add_student")}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-surface2 px-3.5 py-2 text-xs font-semibold text-ink transition-all hover:bg-line"
+            className="hidden cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-surface2 px-3.5 py-2 text-xs font-semibold text-ink transition-all hover:bg-line sm:inline-flex"
           >
             <UserPlus size={14} className="text-brand" />
             <span>إضافة طالب</span>
@@ -3646,7 +3666,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
           <button
             type="button"
             onClick={() => selectSubFeature("billing_codes", "manual_payment")}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-surface2 px-3.5 py-2 text-xs font-semibold text-ink transition-all hover:bg-line"
+            className="hidden cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-surface2 px-3.5 py-2 text-xs font-semibold text-ink transition-all hover:bg-line sm:inline-flex"
           >
             <CreditCard size={14} className="text-brand" />
             <span>دفع سنتر</span>
