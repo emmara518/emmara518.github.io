@@ -175,7 +175,7 @@ export function AdminSidebar({
     <aside
       className={cn(
         "flex h-full select-none flex-col border-e border-line bg-surface transition-[width] duration-300 ease-in-out",
-        isRail ? "w-[76px]" : "w-72",
+        isRail ? "w-[76px]" : isMobile ? "w-full" : "w-72",
         className
       )}
     >

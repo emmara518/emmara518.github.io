@@ -208,7 +208,7 @@ export function DataTable<T extends { id: string }>({
             <div
               key={row.id}
               className={cn(
-                "rounded-[12px] border bg-surface p-4 space-y-2.5 transition-opacity",
+                "rounded-[12px] border bg-surface p-4 space-y-2 transition-opacity",
                 selected ? "border-brand ring-1 ring-brand/40" : "border-line",
                 pending && "opacity-50 pointer-events-none"
               )}
@@ -230,11 +230,11 @@ export function DataTable<T extends { id: string }>({
                   {mobileTitle ? mobileTitle(row) : columns[0]?.render(row)}
                 </div>
               </div>
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 {columns.slice(1).map((col) =>
                   col.hideOnMobile ? null : (
-                    <div key={col.key} className="flex items-center justify-between gap-4 text-sm">
-                      <span className="text-muted shrink-0">{col.header}</span>
+                    <div key={col.key} className="flex items-center justify-between gap-4 text-sm leading-tight">
+                      <span className="text-muted shrink-0 text-xs">{col.header}</span>
                       <span className="text-ink text-end">{col.render(row)}</span>
                     </div>
                   )

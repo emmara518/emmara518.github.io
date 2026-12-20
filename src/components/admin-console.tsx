@@ -3308,7 +3308,9 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       key: "balance",
       header: "المحفظة",
       sortValue: (u) => u.balanceCents,
-      render: (u) => <span className="font-semibold tabular-nums text-brand">{formatEGP(u.balanceCents)}</span>,
+      /* Money is a number, not a warning: the crimson brand colour read as an
+         error on every row. */
+      render: (u) => <span className="font-semibold tabular-nums text-ink">{formatEGP(u.balanceCents)}</span>,
     },
     {
       key: "status",
@@ -3423,6 +3425,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
     {
       key: "phone",
       header: "الموبايل",
+      hideOnMobile: true,
       render: (u) =>
         u.phone ? (
           <span className="font-mono text-xs tabular-nums text-muted" dir="ltr">{u.phone}</span>
@@ -3464,7 +3467,7 @@ const [availableExams, setAvailableExams] = useState<{ id: string; title: string
       render: (u) => (
         /* A zero balance is not a warning: red is for things that need a
            decision. Only a real balance takes the accent. */
-        <span className={u.balanceCents === 0 ? "tabular-nums font-semibold text-muted" : "tabular-nums font-semibold text-[var(--gold-ink)]"}>
+        <span className="tabular-nums font-semibold text-ink">
           {formatEGP(u.balanceCents)}
         </span>
       ),
