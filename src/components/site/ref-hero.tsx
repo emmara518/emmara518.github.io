@@ -12,7 +12,7 @@ export function RefHero() {
           457px instead of the screen — h1 at x 34 instead of 75. */}
         <div className="grid w-full grid-cols-[minmax(0,1fr)] items-center gap-10 px-2 sm:px-8 lg:w-[1166px] lg:grid-cols-[544px_506px] lg:gap-[116px] lg:px-0 lg:ms-[107px]">
           <div className="pt-6 text-center lg:pt-0 lg:text-start">
-            <h1 className="mx-auto max-w-[240px] font-sr-body text-[44px] font-bold leading-[60px] text-sr-ink sm:text-7xl sm:leading-[88px] lg:mx-0 lg:max-w-none lg:text-[80px] lg:leading-[120px]">
+            <h1 className="mx-auto max-w-[240px] font-sr-body text-[44px] font-bold leading-[60px] text-sr-ink sm:text-7xl sm:leading-[88px] lg:mx-0 lg:max-w-none lg:text-[80px] lg:leading-[120px]!">
               م/ محمد <span className="text-sr-primary">سعيد</span>
             </h1>
 
@@ -26,7 +26,7 @@ export function RefHero() {
 
             <Link
               href="/register"
-              className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-[12px] bg-sr-cta px-[41px] py-4 sm:mt-24 lg:px-[49px] lg:py-4 font-sr-display text-[18px] font-bold leading-7 lg:text-[18px] text-white shadow-[0_3px_8px_rgba(17,17,26,0.25),0_12px_36px_rgba(0,0,0,0.1)] transition-transform hover:-translate-y-0.5 sm:text-[18px]"
+              className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-[12px] bg-sr-cta px-[41px] py-4 sm:mt-24 lg:px-[49px] lg:py-4 font-sr-display text-[18px] font-bold leading-7 lg:text-[20px] text-white shadow-[0_3px_8px_rgba(17,17,26,0.25),0_12px_36px_rgba(0,0,0,0.1)] transition-transform hover:-translate-y-0.5 sm:text-[18px]"
             >
               اشترك دلوقتي
             </Link>
