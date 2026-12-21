@@ -86,7 +86,11 @@ export function CouponsManageScreen({
     router.refresh();
   }
 
-  const showCreate = mode !== "manage";
+  /* The three rows say what they show: «انشاء كوبونات فردية» is the form alone,
+     «اضافه و تعديل الكوبونات» is the form over the list, «جدول الكوبونات» is the
+     list alone. The old pair had manage and table the wrong way round, so the
+     add/edit row opened a list with no form in it. */
+  const showCreate = mode !== "table";
   const showManage = mode !== "create";
   const tableOnly = mode === "table";
 
