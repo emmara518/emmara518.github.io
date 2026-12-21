@@ -1443,6 +1443,9 @@ html.dark {
   --sr-muted: #d1d5db;
   --sr-surface: #080c14;
   --sr-surface2: #111827;
+  /* The gold ink only had a dark value inside .student-skin, so /login kept
+     #7A3F16 on #080c14 = 2.38:1. One value for every dark screen. */
+  --gold-ink: #ddd6fe;
   --sr-line: #1f2937;
   --sr-card: #111827;
   --sr-panel: #1c1b1f;
@@ -1673,7 +1676,7 @@ html.dark body:has(.site-ref) { background-color: #080c14 !important; }
   --gunmetal: #374151;
   --graphite: #6b7280;
 
-  --success: #0f766e;
+  --success: #0d645e;   /* 0f766e on the paid badge was 4.34:1 at 12px; this is 5.54:1 */
   --danger: #b91c1c;
   --warning: #b45309;
 
